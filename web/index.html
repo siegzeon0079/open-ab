@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-layout="classic">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>open-ab — Offline Allen-Bradley / Rockwell Inspector</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>open-ab</h1>
+      <a href="https://github.com/siegzeon0079/open-ab" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <span class="privacy-pill" data-i18n="privacy">100% Local in Your Browser (WebAssembly) — Files Never Leave Your Device</span>
+    </div>
+    <div class="toolbar">
+      <div class="pill-group" role="group" aria-label="Layout">
+        <button type="button" class="btn active" id="btn-layout-classic" data-layout-btn="classic" data-i18n="layoutClassic">Classic</button>
+        <button type="button" class="btn" id="btn-layout-compact" data-layout-btn="compact" data-i18n="layoutCompact">Compact</button>
+      </div>
+      <div class="pill-group" role="group" aria-label="Language">
+        <button type="button" class="btn active" id="btn-lang-en" data-lang-btn="en">EN</button>
+        <button type="button" class="btn" id="btn-lang-es" data-lang-btn="es">ES</button>
+      </div>
+      <button type="button" class="btn" id="btn-theme" data-i18n="toggleTheme">Toggle Theme</button>
+    </div>
+  </header>
+
+  <div class="subbar">
+    <div class="demo-group">
+      <label for="demo-select" class="shell-label" data-i18n="demosLabel">DEMOS</label>
+      <select id="demo-select" class="shell-select" aria-label="Instant Demos">
+        <option value="" disabled data-i18n="demoPlaceholder">Instant Demos...</option>
+        <option value="01_bottling_line_logix" selected>Bottling Line (ControlLogix + Safety + Motion)</option>
+        <option value="02_water_treatment_optix">Water Treatment (CompactLogix + Optix P&amp;ID)</option>
+        <option value="03_kiln_furnace_slc500">Kiln Furnace (SLC 500 + Crimson 3)</option>
+        <option value="04_grain_silo_micro850">Grain Silo (Micro850 + PF525 + PV800)</option>
+        <option value="05_palletizer_hmi_cell">Palletizer Cell (PVPlus .apa + PF40P)</option>
+      </select>
+    </div>
+
+    <div class="drop-zone" id="dropzone" role="button" tabindex="0">
+      <input type="file" id="file-input" accept=".l5x,.l5k,.acd,.rss,.slc,.sy5,.ccwarc,.7z,.apa,.gfx,.optix,.pba,.pva,.cha,.cd3,.iuux,.csf,.zip" hidden>
+      <span data-i18n="dropTitle">Drop an Allen-Bradley archive (.L5X, .ACD, .RSS, .ccwarc, .apa, .PBA, .cd3, .iuux, .zip), or click to select</span>
+    </div>
+
+    <div class="toolbar">
+      <select id="export-select" class="shell-select shell-select-export" aria-label="Export">
+        <option value="" data-i18n="exportPlaceholder">Export...</option>
+        <option value="html">dossier.html</option>
+        <option value="json">project.json</option>
+        <option value="plcopen">plcopen.xml</option>
+        <option value="zip">export.zip</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="error-banner" id="error-banner"></div>
+  <iframe id="viewer" title="open-ab ISA-101 Dossier Viewer"></iframe>
+
+  <footer data-i18n="footer">
+    open-ab is an independent clean-room MIT project not affiliated with Rockwell Automation, Red Lion, or PLCopen. All trademarks belong to their respective owners.
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

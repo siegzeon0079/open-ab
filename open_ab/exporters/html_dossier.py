@@ -1,8 +1,9 @@
-"""Self-contained ISA-101.01 HTML dossier exporter."""
+"""Self-contained ISA-101.01 HTML dossier exporter (Classic & Compact, EN/ES, Light/Dark)."""
 
 from __future__ import annotations
 
 import html
+import json
 import re
 from pathlib import Path
 
@@ -10,7 +11,8 @@ from open_ab import __version__
 from open_ab.analysis.hardware import build_hardware_inventory
 from open_ab.analysis.lint import run_lint
 from open_ab.analysis.xref import build_xref
-from open_ab.ir.model import ProjectIR, RoutineInfo
+from open_ab.exporters.plcopen_xml import export_plcopen_xml
+from open_ab.ir.model import HmiScreenInfo, ProjectIR, RoutineInfo
 
 _ST_TOKEN_RE = re.compile(
     r"(?P<cmt>//[^\n]*|\(\*.*?\*\))"
@@ -49,6 +51,7 @@ _DOSSIER_CSS = """
   --font-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
   --svg-bg: #FFFFFF;
   --svg-hdr-bg: #E8EDF3;
+  --svg-hdr-border: #CBD5E1;
   --svg-box: #FFFFFF;
   --svg-box-hdr: #E2E8F0;
   --svg-box-stroke: #525D6B;
@@ -89,6 +92,7 @@ _DOSSIER_CSS = """
   --hover-bg: #333C48;
   --svg-bg: #2D3540;
   --svg-hdr-bg: #252B33;
+  --svg-hdr-border: #38414D;
   --svg-box: #252B33;
   --svg-box-hdr: #333C48;
   --svg-box-stroke: #98A2B3;
@@ -107,7 +111,7 @@ _DOSSIER_CSS = """
 }
 
 * { box-sizing: border-box; }
-html, body { margin: 0; padding: 0; }
+html, body { margin: 0; padding: 0; overflow-x: hidden; }
 body {
   font-family: var(--font-ui);
   font-size: 14px;
@@ -117,6 +121,7 @@ body {
 }
 .mono { font-family: var(--font-mono); }
 .num { font-variant-numeric: tabular-nums; text-align: right; }
+.hidden { display: none !important; }
 
 .dossier-header {
   display: flex;
@@ -183,17 +188,20 @@ body {
   font-family: inherit;
   font-size: 12px;
   font-weight: 600;
+  line-height: 1.2;
   padding: 5px 10px;
   border-radius: 4px;
   border: 1px solid var(--border);
   background: var(--bg-elevated);
   color: var(--ink-primary);
   cursor: pointer;
+  white-space: nowrap;
 }
 .btn:hover { border-color: var(--accent-active); }
-.btn-primary {
-  background: var(--accent-active);
-  border-color: var(--accent-active);
+.btn-primary,
+[data-theme="dark"] .btn-primary {
+  background: #2563EB;
+  border-color: #2563EB;
   color: #FFFFFF;
 }
 
@@ -243,6 +251,7 @@ body {
   border: 1px solid var(--border);
   border-radius: 6px;
   overflow: hidden;
+  min-width: 0;
 }
 .explorer-title {
   font-size: 11px;
@@ -313,11 +322,8 @@ body {
   background: var(--bg-surface);
   border-bottom: 1px solid var(--border);
 }
-.pane-title {
-  font-size: 14px;
-  font-weight: 700;
-}
-.pane-body { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.pane-title { font-size: 14px; font-weight: 700; }
+.pane-body { padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; }
 
 .routine-view { display: none; }
 .routine-view.active { display: block; }
@@ -335,13 +341,22 @@ body {
   gap: 8px;
   padding: 6px 12px;
   font-size: 13px;
+  line-height: 1.3;
   background: var(--bg-surface);
   border-bottom: 1px solid var(--border);
+}
+.rung-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
 }
 .rung-comment { color: var(--ink-secondary); font-weight: 400; margin-left: 6px; }
 .rung-svg-wrap { padding: 8px 10px; overflow-x: auto; background: var(--bg-elevated); }
 .rung-svg-wrap svg.lad-svg { width: 100%; height: auto; display: block; }
 .rung-svg-wrap svg.wide-svg { width: auto; min-width: 100%; max-width: none; height: auto; display: block; }
+.rung-svg-wrap svg.fbd-svg,
+.rung-svg-wrap svg.hmi-svg { max-width: 100%; height: auto; display: block; }
 
 pre.code-well {
   margin: 0;
@@ -364,7 +379,8 @@ pre.code-well {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 8px 12px;
+  padding: 8px 14px;
+  min-height: 44px;
   background: var(--bg-surface);
   border-bottom: 1px solid var(--border);
 }
@@ -381,10 +397,7 @@ pre.code-well {
 .sub-band.spaced { border-top: 1px solid var(--border); }
 
 .table-wrap { overflow-x: auto; }
-table.data-table {
-  width: 100%;
-  border-collapse: collapse;
-}
+table.data-table { width: 100%; border-collapse: collapse; }
 table.data-table th {
   font-size: 11px;
   font-weight: 700;
@@ -436,6 +449,13 @@ table.data-table th.num, table.data-table td.num { text-align: right; }
   color: var(--accent-info-ink);
 }
 
+.hmi-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+}
+
 .muted { color: var(--ink-secondary); font-size: 13px; }
 .footer {
   padding: 8px 18px;
@@ -445,53 +465,377 @@ table.data-table th.num, table.data-table td.num { text-align: right; }
   background: var(--bg-surface);
   margin-top: 12px;
 }
+html.embedded .footer,
+html.embedded #theme-toggle,
+html.embedded #compact-theme-toggle {
+  display: none !important;
+}
+
+/* Compact Sidebar Layout Mode (docs/design_guidelines.md Section 2) */
+.compact-shell { display: none; }
+[data-layout="compact"] header.dossier-header,
+[data-layout="compact"] nav.tab-bar,
+[data-layout="compact"] body > main { display: none !important; }
+[data-layout="compact"] .compact-shell {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  min-height: 100vh;
+  width: 100%;
+  background: var(--bg-canvas);
+}
+.compact-sidebar {
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border);
+  padding: 16px 14px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.compact-brand-title { font-weight: 700; font-size: 16px; color: var(--ink-primary); }
+.compact-brand-sub { font-size: 12px; color: var(--ink-secondary); }
+.compact-nav { display: flex; flex-direction: column; gap: 2px; }
+.compact-nav a {
+  color: var(--ink-primary);
+  text-decoration: none;
+  padding: 6px 10px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.compact-nav a:hover { background: var(--bg-canvas); color: var(--accent-active); }
+.compact-main {
+  padding: 20px 24px 40px;
+  max-width: none;
+  width: 100%;
+  min-width: 0;
+}
+.compact-overview-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.compact-overview-head h1 { margin: 0; font-size: 20px; }
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.kpi-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 10px 12px;
+}
+.kpi-card-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-secondary);
+}
+.kpi-card-value {
+  font-size: 15px;
+  font-weight: 700;
+  margin-top: 3px;
+  color: var(--ink-primary);
+  font-variant-numeric: tabular-nums;
+}
+.compact-section {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+.compact-section-head {
+  font-size: 16px;
+  font-weight: 700;
+  padding: 12px 16px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+}
+.compact-section-body {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
 """
 
 _DOSSIER_JS = """
 (function() {
-  var saved = null;
-  try { saved = localStorage.getItem('open-ab-theme'); } catch (e) {}
-  if (saved === 'dark' || saved === 'light') {
-    document.documentElement.setAttribute('data-theme', saved);
-  }
-  var toggle = document.getElementById('theme-toggle');
-  if (toggle) {
-    toggle.addEventListener('click', function() {
-      var cur = document.documentElement.getAttribute('data-theme') || 'light';
-      var next = cur === 'dark' ? 'light' : 'dark';
-      document.documentElement.setAttribute('data-theme', next);
-      try { localStorage.setItem('open-ab-theme', next); } catch (e) {}
+  var I18N = {
+    en: {
+      tabLogic: "Logic",
+      tabTags: "Tags",
+      tabXref: "Cross-Reference",
+      tabLint: "Lint",
+      tabHardware: "Hardware & Motion",
+      tabHmi: "HMI",
+      tabPlcopen: "PLCopen XML",
+      explorerTitle: "Block Explorer",
+      filterPh: "Filter tags, xref, lint, hardware...",
+      copyPng: "Copy PNG",
+      copied: "Copied",
+      copy: "Copy",
+      downloadSt: "Download .st",
+      downloadXml: "Download",
+      toggleTheme: "Toggle Theme",
+      overview: "Overview",
+      tasks: "Tasks",
+      routines: "Routines",
+      axes: "Axes"
+    },
+    es: {
+      tabLogic: "Lógica",
+      tabTags: "Etiquetas",
+      tabXref: "Referencias Cruzadas",
+      tabLint: "Diagnósticos",
+      tabHardware: "Hardware y Movimiento",
+      tabHmi: "HMI",
+      tabPlcopen: "PLCopen XML",
+      explorerTitle: "Explorador de Bloques",
+      filterPh: "Filtrar etiquetas, xref, lint, hardware...",
+      copyPng: "Copiar PNG",
+      copied: "Copiado",
+      copy: "Copiar",
+      downloadSt: "Descargar .st",
+      downloadXml: "Descargar",
+      toggleTheme: "Cambiar Tema",
+      overview: "Resumen",
+      tasks: "Tareas",
+      routines: "Rutinas",
+      axes: "Ejes"
+    }
+  };
+
+  var curLang = "en";
+  try {
+    var sl = localStorage.getItem("open-ab-lang");
+    if (sl === "es" || sl === "en") curLang = sl;
+    var st = localStorage.getItem("open-ab-theme");
+    if (st === "dark" || st === "light") document.documentElement.setAttribute("data-theme", st);
+    var ly = localStorage.getItem("open-ab-layout");
+    if (ly === "compact" || ly === "classic") document.documentElement.setAttribute("data-layout", ly);
+  } catch (e) {}
+
+  function cropInlineSvgHeaders() {
+    document.querySelectorAll(".rung-svg-wrap svg").forEach(function(svg) {
+      if (svg.dataset.hdrCropped === "1") return;
+      var hdr = svg.querySelector("g.svg-hdr");
+      if (!hdr) return;
+      var vb = svg.getAttribute("viewBox");
+      if (!vb) return;
+      var parts = vb.trim().split(/[\\s,]+/).map(Number);
+      if (parts.length !== 4 || parts[3] <= 44) return;
+      svg.dataset.origViewbox = vb;
+      svg.dataset.origHeight = svg.getAttribute("height") || String(parts[3]);
+      var newH = parts[3] - 44;
+      svg.setAttribute("viewBox", parts[0] + " 44 " + parts[2] + " " + newH);
+      svg.setAttribute("height", String(newH));
+      hdr.style.display = "none";
+      svg.dataset.hdrCropped = "1";
     });
   }
-  document.querySelectorAll('.tab-btn').forEach(function(btn) {
-    btn.addEventListener('click', function() {
-      var target = btn.getAttribute('data-tab');
-      document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
-      document.querySelectorAll('.tab-panel').forEach(function(p) { p.classList.remove('active'); });
-      btn.classList.add('active');
-      var panel = document.getElementById('tab-' + target);
-      if (panel) panel.classList.add('active');
+
+  function applyLang(lang) {
+    curLang = lang === "es" ? "es" : "en";
+    document.documentElement.lang = curLang;
+    var d = I18N[curLang];
+    document.querySelectorAll("[data-i18n]").forEach(function(el) {
+      var k = el.getAttribute("data-i18n");
+      var suffix = el.getAttribute("data-count") || "";
+      if (d[k]) el.textContent = d[k] + suffix;
     });
+    var fi = document.getElementById("global-filter");
+    if (fi) fi.placeholder = d.filterPh;
+    document.querySelectorAll(".btn-copy-png").forEach(function(b) {
+      if (!b.dataset.busy) b.textContent = d.copyPng;
+    });
+  }
+
+  function inlineSvgVars(svgEl, isDark) {
+    var clone = svgEl.cloneNode(true);
+    var origVb = svgEl.dataset.origViewbox;
+    var origH = svgEl.dataset.origHeight;
+    if (origVb) clone.setAttribute("viewBox", origVb);
+    if (origH) clone.setAttribute("height", origH);
+    var hdr = clone.querySelector("g.svg-hdr");
+    if (hdr) hdr.style.display = "";
+
+    var map = isDark ? {
+      "--svg-bg": "#2D3540", "--svg-hdr-bg": "#252B33", "--svg-hdr-border": "#38414D",
+      "--svg-box": "#252B33", "--svg-box-hdr": "#333C48", "--svg-box-stroke": "#98A2B3",
+      "--svg-rail": "#CBD5E1", "--svg-wire": "#98A2B3", "--svg-sym": "#E2E6EC",
+      "--svg-sym-accent": "#60A5FA", "--svg-var-lbl": "#E2E6EC", "--svg-pin-lbl": "#98A2B3",
+      "--svg-inst-lbl": "#93C5FD", "--bg-surface": "#252B33", "--border": "#38414D",
+      "--accent-active": "#2563EB"
+    } : {
+      "--svg-bg": "#FFFFFF", "--svg-hdr-bg": "#E8EDF3", "--svg-hdr-border": "#CBD5E1",
+      "--svg-box": "#FFFFFF", "--svg-box-hdr": "#E2E8F0", "--svg-box-stroke": "#525D6B",
+      "--svg-rail": "#1E242B", "--svg-wire": "#525D6B", "--svg-sym": "#1E242B",
+      "--svg-sym-accent": "#2563EB", "--svg-var-lbl": "#1E242B", "--svg-pin-lbl": "#525D6B",
+      "--svg-inst-lbl": "#525D6B", "--bg-surface": "#F7F8FA", "--border": "#CFD5DE",
+      "--accent-active": "#2563EB"
+    };
+    var txt = new XMLSerializer().serializeToString(clone);
+    Object.keys(map).forEach(function(k) {
+      var re = new RegExp("var\\\\(" + k + "(?:\\\\s*,[^)]*)?\\\\)", "g");
+      txt = txt.replace(re, map[k]);
+    });
+    return txt;
+  }
+
+  function copySvgAsPng(btn) {
+    var card = btn.closest(".rung-card");
+    var svg = card ? card.querySelector("svg") : null;
+    if (!svg) return;
+    var isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    var origVb = (svg.dataset.origViewbox || svg.getAttribute("viewBox") || "0 0 800 400").split(/[\\s,]+/).map(Number);
+    var w = Math.max(100, origVb[2] || 800);
+    var h = Math.max(60, origVb[3] || 400);
+    var svgText = inlineSvgVars(svg, isDark);
+    var blob = new Blob([svgText], { type: "image/svg+xml;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var img = new Image();
+    img.onload = function() {
+      var scale = 2;
+      var canvas = document.createElement("canvas");
+      canvas.width = Math.round(w * scale);
+      canvas.height = Math.round(h * scale);
+      var ctx = canvas.getContext("2d");
+      ctx.fillStyle = isDark ? "#2D3540" : "#FFFFFF";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.scale(scale, scale);
+      ctx.drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      canvas.toBlob(function(pngBlob) {
+        if (pngBlob && navigator.clipboard && window.ClipboardItem) {
+          navigator.clipboard.write([new ClipboardItem({ "image/png": pngBlob })]).catch(function() {});
+        }
+        btn.dataset.busy = "1";
+        btn.textContent = I18N[curLang].copied;
+        setTimeout(function() {
+          delete btn.dataset.busy;
+          btn.textContent = I18N[curLang].copyPng;
+        }, 1200);
+      }, "image/png");
+    };
+    img.onerror = function() { URL.revokeObjectURL(url); };
+    img.src = url;
+  }
+
+  function downloadText(filename, content, mime) {
+    var blob = new Blob([content], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function switchTab(target) {
+    document.querySelectorAll(".tab-btn").forEach(function(b) {
+      b.classList.toggle("active", b.getAttribute("data-tab") === target);
+    });
+    document.querySelectorAll(".tab-panel").forEach(function(p) {
+      p.classList.toggle("active", p.id === "tab-" + target);
+    });
+  }
+
+  document.querySelectorAll(".tab-btn").forEach(function(btn) {
+    btn.addEventListener("click", function() { switchTab(btn.getAttribute("data-tab")); });
   });
-  document.querySelectorAll('.explorer-item').forEach(function(btn) {
-    btn.addEventListener('click', function() {
-      var target = btn.getAttribute('data-routine');
-      document.querySelectorAll('.explorer-item').forEach(function(b) { b.classList.remove('active'); });
-      document.querySelectorAll('.routine-view').forEach(function(v) { v.classList.remove('active'); });
-      btn.classList.add('active');
+  document.querySelectorAll(".explorer-item").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      var target = btn.getAttribute("data-routine");
+      if (!target) return;
+      document.querySelectorAll(".explorer-item").forEach(function(b) { b.classList.remove("active"); });
+      document.querySelectorAll(".routine-view").forEach(function(v) { v.classList.remove("active"); });
+      btn.classList.add("active");
       var view = document.getElementById(target);
-      if (view) view.classList.add('active');
+      if (view) view.classList.add("active");
     });
   });
-  var filterInput = document.getElementById('global-filter');
+
+  document.querySelectorAll(".btn-copy-png").forEach(function(btn) {
+    btn.addEventListener("click", function() { copySvgAsPng(btn); });
+  });
+  document.querySelectorAll(".btn-copy-code").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      var ta = btn.closest(".rung-card, .card").querySelector("textarea.raw-source");
+      if (!ta) return;
+      navigator.clipboard && navigator.clipboard.writeText(ta.value).catch(function() {});
+      btn.textContent = I18N[curLang].copied;
+      setTimeout(function() { btn.textContent = I18N[curLang].copy; }, 1200);
+    });
+  });
+  document.querySelectorAll(".btn-dl-code").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      var ta = btn.closest(".rung-card, .card").querySelector("textarea.raw-source");
+      if (!ta) return;
+      downloadText(
+        btn.getAttribute("data-filename") || "source.txt",
+        ta.value,
+        btn.getAttribute("data-mime") || "text/plain;charset=utf-8"
+      );
+    });
+  });
+
+  function toggleTheme() {
+    var cur = document.documentElement.getAttribute("data-theme") || "light";
+    var next = cur === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem("open-ab-theme", next); } catch (e) {}
+  }
+  var tBtn = document.getElementById("theme-toggle");
+  if (tBtn) tBtn.addEventListener("click", toggleTheme);
+  var ctBtn = document.getElementById("compact-theme-toggle");
+  if (ctBtn) ctBtn.addEventListener("click", toggleTheme);
+
+  var filterInput = document.getElementById("global-filter");
   if (filterInput) {
-    filterInput.addEventListener('input', function() {
+    filterInput.addEventListener("input", function() {
       var q = filterInput.value.trim().toLowerCase();
-      document.querySelectorAll('table.data-table tbody tr[data-search]').forEach(function(tr) {
-        var hay = (tr.getAttribute('data-search') || '').toLowerCase();
-        tr.style.display = (!q || hay.indexOf(q) !== -1) ? '' : 'none';
+      document.querySelectorAll("table.data-table tbody tr[data-search]").forEach(function(tr) {
+        var hay = (tr.getAttribute("data-search") || "").toLowerCase();
+        tr.style.display = (!q || hay.indexOf(q) !== -1) ? "" : "none";
       });
     });
+  }
+
+  window.addEventListener("message", function(ev) {
+    var msg = ev.data;
+    if (!msg || typeof msg !== "object") return;
+    if (msg.theme === "dark" || msg.theme === "light") {
+      document.documentElement.setAttribute("data-theme", msg.theme);
+    }
+    if (msg.layout === "compact" || msg.layout === "classic") {
+      document.documentElement.setAttribute("data-layout", msg.layout);
+    }
+    if (msg.lang === "en" || msg.lang === "es") {
+      applyLang(msg.lang);
+    }
+    if (typeof msg.switchTab === "string" && msg.switchTab) {
+      switchTab(msg.switchTab);
+    }
+  });
+
+  cropInlineSvgHeaders();
+  applyLang(curLang);
+  if (window.self !== window.top) {
+    window.parent.postMessage({ type: "open-ab-ready" }, "*");
   }
 })();
 """
@@ -526,12 +870,40 @@ def _render_rung_html(neutral_text: str, rung_number: int, comment: str) -> str:
 
         svg = render_rung_svg(neutral_text, rung_number=rung_number, comment=comment)
         body = f'<div class="rung-svg-wrap">{svg}</div>'
+        actions = '<span class="badge">RLL</span><button type="button" class="btn btn-copy-png">Copy PNG</button>'
     except (ImportError, ValueError, RuntimeError):
         body = f'<pre class="code-well">{_esc(neutral_text)}</pre>'
+        actions = '<span class="badge">RLL</span>'
     return (
         f'<div class="rung-card">'
         f'<div class="rung-head"><span><strong>Rung {rung_number}</strong>{comment_html}</span>'
-        f'<span class="badge">RLL</span></div>'
+        f'<span class="rung-head-actions">{actions}</span></div>'
+        f"{body}</div>"
+    )
+
+
+def _render_hmi_card(screen: HmiScreenInfo) -> str:
+    dims = f"{screen.width}x{screen.height}" if screen.width or screen.height else "auto"
+    badge_txt = "P&ID" if screen.display_mode.upper() == "P&ID" else "HMI"
+    try:
+        from open_ab.ladder.svg_hmi import render_hmi_svg
+
+        svg = render_hmi_svg(screen)
+        body = f'<div class="rung-svg-wrap">{svg}</div>'
+        copy_btn = '<button type="button" class="btn btn-copy-png">Copy PNG</button>'
+    except (ImportError, ValueError, RuntimeError):
+        body = f'<div class="pane-body"><p class="muted">{_esc(screen.details)}</p></div>'
+        copy_btn = ""
+    meta = f"{dims} · {len(screen.widgets)} widget(s)"
+    if screen.display_mode:
+        meta += f" · {screen.display_mode}"
+    if screen.update_rate_ms is not None:
+        meta += f" · {screen.update_rate_ms} ms"
+    return (
+        '<div class="rung-card">'
+        f'<div class="rung-head"><span><strong>{_esc(screen.name)}</strong>'
+        f'<span class="rung-comment">{_esc(meta)}</span></span>'
+        f'<span class="rung-head-actions"><span class="badge">{badge_txt}</span>{copy_btn}</span></div>'
         f"{body}</div>"
     )
 
@@ -544,10 +916,17 @@ def _render_routine_detail(routine: RoutineInfo, owner: str, is_safety: bool) ->
             blocks.append(_render_rung_html(rung.neutral_text, rung.number, rung.comment))
     if routine.st_lines:
         raw_st = "\n".join(routine.st_lines)
+        st_file = f"{owner}_{routine.name}.st".replace(":", "_").replace(" ", "_")
         blocks.append(
             '<div class="rung-card">'
             '<div class="rung-head"><span><strong>Structured Text</strong></span>'
-            '<span class="badge">ST</span></div>'
+            '<span class="rung-head-actions">'
+            '<span class="badge">ST</span>'
+            '<button type="button" class="btn btn-copy-code" data-i18n="copy">Copy</button>'
+            f'<button type="button" class="btn btn-primary btn-dl-code" data-filename="{_esc(st_file)}" '
+            'data-mime="text/plain;charset=utf-8" data-i18n="downloadSt">Download .st</button>'
+            "</span></div>"
+            f'<textarea class="raw-source hidden" aria-hidden="true">{html.escape(raw_st)}</textarea>'
             f'<pre class="code-well">{_highlight_st(raw_st)}</pre>'
             "</div>"
         )
@@ -559,7 +938,8 @@ def _render_routine_detail(routine: RoutineInfo, owner: str, is_safety: bool) ->
             blocks.append(
                 '<div class="rung-card">'
                 '<div class="rung-head"><span><strong>Function Block Diagram</strong></span>'
-                '<span class="badge">FBD</span></div>'
+                '<span class="rung-head-actions"><span class="badge">FBD</span>'
+                '<button type="button" class="btn btn-copy-png">Copy PNG</button></span></div>'
                 f'<div class="rung-svg-wrap">{fbd_svg}</div>'
                 "</div>"
             )
@@ -571,15 +951,15 @@ def _render_routine_detail(routine: RoutineInfo, owner: str, is_safety: bool) ->
             etype = _esc(str(elem.get("type") or elem.get("kind") or "BLOCK"))
             ename = _esc(str(elem.get("name") or elem.get("operand") or elem.get("tag") or f"Elem_{idx}"))
             rows.append(
-                f"<tr><td class=\"num mono\">{idx}</td>"
-                f"<td><span class=\"badge\">{etype}</span></td>"
-                f"<td class=\"mono\">{ename}</td>"
-                f"<td class=\"muted\">{_esc(str(elem))}</td></tr>"
+                f'<tr><td class="num mono">{idx}</td>'
+                f'<td><span class="badge">{etype}</span></td>'
+                f'<td class="mono">{ename}</td>'
+                f'<td class="muted">{_esc(json.dumps(elem, sort_keys=True))}</td></tr>'
             )
         blocks.append(
             '<div class="card"><div class="sub-band">FBD Elements</div>'
             '<div class="table-wrap"><table class="data-table">'
-            "<thead><tr><th class=\"num\">#</th><th>Type</th><th>Name / Operand</th><th>Details</th></tr></thead>"
+            '<thead><tr><th class="num">#</th><th>Type</th><th>Name / Operand</th><th>Details</th></tr></thead>'
             f"<tbody>{''.join(rows)}</tbody></table></div></div>"
         )
     if not blocks:
@@ -609,14 +989,16 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
     xref = ir.xref if ir.xref else build_xref(ir)
     diagnostics = ir.diagnostics if ir.diagnostics else run_lint(ir)
     hw_inv = build_hardware_inventory(ir)
+    plcopen_xml = export_plcopen_xml(ir)
 
     err_count = sum(1 for d in diagnostics if d.severity.upper() == "ERROR")
     warn_count = sum(1 for d in diagnostics if d.severity.upper() == "WARNING")
     info_count = sum(1 for d in diagnostics if d.severity.upper() == "INFO")
 
     task_safety = {t.name: t.is_safety for t in ir.tasks}
-    explorer_parts: list[str] = ['<div class="explorer-title">Block Explorer</div>']
+    explorer_parts: list[str] = ['<div class="explorer-title" data-i18n="explorerTitle">Block Explorer</div>']
     routine_views: list[str] = []
+    compact_logic_blocks: list[str] = []
     first_routine = True
 
     for prog in ir.programs:
@@ -631,10 +1013,9 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
                 f"<span>{_esc(routine.name)}</span>"
                 f'<span class="lang-badge">{_esc(routine.language)}</span></button>'
             )
-            routine_views.append(
-                f'<div id="{_esc(rid)}" class="routine-view{active_cls}">'
-                f"{_render_routine_detail(routine, prog.name, is_safety)}</div>"
-            )
+            detail_html = _render_routine_detail(routine, prog.name, is_safety)
+            routine_views.append(f'<div id="{_esc(rid)}" class="routine-view{active_cls}">{detail_html}</div>')
+            compact_logic_blocks.append(f'<div class="card">{detail_html}</div>')
             first_routine = False
 
     for aoi in ir.aois:
@@ -650,9 +1031,31 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
                 f"<span>{_esc(routine.name)}</span>"
                 f'<span class="lang-badge">{_esc(routine.language)}</span></button>'
             )
+            detail_html = _render_routine_detail(routine, "AOI:" + aoi.name, False)
+            routine_views.append(f'<div id="{_esc(rid)}" class="routine-view{active_cls}">{detail_html}</div>')
+            compact_logic_blocks.append(f'<div class="card">{detail_html}</div>')
+            first_routine = False
+
+    # Include HMI screens in Block Explorer so HMI-only archives (e.g. Demo 5) render visually immediately
+    if ir.hmi_screens:
+        explorer_parts.append(
+            '<div class="explorer-group"><span>HMI Screens</span>'
+            '<span class="badge">HMI</span></div>'
+        )
+        for s_idx, screen in enumerate(ir.hmi_screens):
+            rid = f"rt-h-{s_idx}-{screen.name}".replace(" ", "_").replace(":", "_")
+            active_cls = " active" if first_routine else ""
+            explorer_parts.append(
+                f'<button type="button" class="explorer-item{active_cls}" data-routine="{_esc(rid)}">'
+                f"<span>{_esc(screen.name)}</span>"
+                '<span class="lang-badge">HMI</span></button>'
+            )
+            hmi_card = _render_hmi_card(screen)
             routine_views.append(
                 f'<div id="{_esc(rid)}" class="routine-view{active_cls}">'
-                f"{_render_routine_detail(routine, 'AOI:' + aoi.name, False)}</div>"
+                f'<div class="pane-head"><span class="pane-title">{_esc(screen.name)}</span>'
+                f'<span class="muted">{_esc(screen.hmi_family)}</span></div>'
+                f'<div class="pane-body">{hmi_card}</div></div>'
             )
             first_routine = False
 
@@ -786,13 +1189,14 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
         hw_extra_sections.append(
             '<div class="sub-band spaced">VFD Changed-From-Default Parameter Diffs</div>'
             '<div class="table-wrap"><table class="data-table">'
-            "<thead><tr><th>Drive</th><th>Model / Rating</th><th class=\"num\">IP / Addr</th>"
+            '<thead><tr><th>Drive</th><th>Model / Rating</th><th class="num">IP / Addr</th>'
             "<th>Param #</th><th>English Name</th><th>Group</th>"
             "<th>Default</th><th>Configured</th><th>Units</th></tr></thead>"
             f"<tbody>{''.join(diff_rows)}</tbody></table></div>"
         )
 
-    # HMI section (inside Hardware 3g + standalone HMI tab)
+    # HMI cards + summary table
+    hmi_cards_html = "".join(_render_hmi_card(screen) for screen in ir.hmi_screens)
     hmi_rows: list[str] = []
     for screen in ir.hmi_screens:
         dims = f"{screen.width}x{screen.height}" if screen.width or screen.height else "-"
@@ -819,7 +1223,6 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
     ctrl = ir.controller
     meta_parts = [p for p in [ir.format_id, ctrl.processor_type, ctrl.software_version] if p]
     meta_line = " · ".join(meta_parts)
-
     total_routines = sum(len(p.routines) for p in ir.programs) + sum(len(a.routines) for a in ir.aois)
     summary = hw_inv["summary"]
 
@@ -827,8 +1230,21 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
     warn_pill = f'<span class="kpi-pill kpi-warn">▲ {warn_count} Warnings</span>' if warn_count else ""
     info_pill = f'<span class="kpi-pill kpi-info">◆ {info_count} Info</span>' if info_count else ""
 
+    hmi_cards_block = f'<div class="hmi-grid">{hmi_cards_html}</div>' if hmi_cards_html else ""
+    compact_logic_html = (
+        "".join(compact_logic_blocks)
+        or '<p class="muted">No PLC logic routines were found in this archive.</p>'
+    )
+    compact_hmi_html = (
+        f'<section id="c-hmi" class="compact-section">'
+        f'<div class="compact-section-head">HMI ({summary["hmi_screen_count"]})</div>'
+        f'<div class="compact-section-body">{hmi_cards_html}</div></section>'
+        if hmi_cards_html
+        else ""
+    )
+
     html_doc = f"""<!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" data-layout="classic">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -836,6 +1252,16 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
   <style>{_DOSSIER_CSS}</style>
 </head>
 <body>
+  <script>
+    try {{ if (window.self !== window.top) {{ document.documentElement.classList.add("embedded"); }} }} catch (e) {{ document.documentElement.classList.add("embedded"); }}
+    try {{
+      var pl = (window.parent && window.parent !== window) ? window.parent.document.documentElement.getAttribute("data-layout") : null;
+      if (pl === "compact" || pl === "classic") document.documentElement.setAttribute("data-layout", pl);
+      var pt = (window.parent && window.parent !== window) ? window.parent.document.documentElement.getAttribute("data-theme") : null;
+      if (pt === "dark" || pt === "light") document.documentElement.setAttribute("data-theme", pt);
+    }} catch (e) {{}}
+  </script>
+
   <header class="dossier-header">
     <div class="header-left">
       <h1>{_esc(ctrl.name or ir.source_name)}</h1>
@@ -851,17 +1277,18 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
     </div>
     <div class="header-actions">
       <input id="global-filter" class="filter-input" type="search" placeholder="Filter tags, xref, lint, hardware...">
-      <button id="theme-toggle" class="btn" type="button">Toggle Theme</button>
+      <button id="theme-toggle" class="btn" type="button" data-i18n="toggleTheme">Toggle Theme</button>
     </div>
   </header>
 
   <nav class="tab-bar" role="tablist">
-    <button class="tab-btn active" type="button" data-tab="logic">Logic</button>
-    <button class="tab-btn" type="button" data-tab="tags">Tags ({len(ir.tags)})</button>
-    <button class="tab-btn" type="button" data-tab="xref">Cross-Reference ({len(xref)})</button>
-    <button class="tab-btn" type="button" data-tab="lint">Lint ({len(diagnostics)})</button>
-    <button class="tab-btn" type="button" data-tab="hardware">Hardware &amp; Motion ({summary["device_count"]})</button>
-    <button class="tab-btn" type="button" data-tab="hmi">HMI ({summary["hmi_screen_count"]})</button>
+    <button class="tab-btn active" type="button" data-tab="logic" data-i18n="tabLogic">Logic</button>
+    <button class="tab-btn" type="button" data-tab="tags" data-i18n="tabTags" data-count=" ({len(ir.tags)})">Tags ({len(ir.tags)})</button>
+    <button class="tab-btn" type="button" data-tab="xref" data-i18n="tabXref" data-count=" ({len(xref)})">Cross-Reference ({len(xref)})</button>
+    <button class="tab-btn" type="button" data-tab="lint" data-i18n="tabLint" data-count=" ({len(diagnostics)})">Lint ({len(diagnostics)})</button>
+    <button class="tab-btn" type="button" data-tab="hardware" data-i18n="tabHardware" data-count=" ({summary["device_count"]})">Hardware &amp; Motion ({summary["device_count"]})</button>
+    <button class="tab-btn" type="button" data-tab="hmi" data-i18n="tabHmi" data-count=" ({summary["hmi_screen_count"]})">HMI ({summary["hmi_screen_count"]})</button>
+    <button class="tab-btn" type="button" data-tab="plcopen" data-i18n="tabPlcopen">PLCopen XML</button>
   </nav>
 
   <main>
@@ -925,6 +1352,8 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
     <section id="tab-hmi" class="tab-panel">
       <div class="card">
         <div class="table-toolbar"><strong>HMI Screens &amp; Tag Links</strong><span class="muted">{summary["hmi_screen_count"]} screen(s)</span></div>
+        {hmi_cards_block}
+        <div class="sub-band">HMI Summary Table</div>
         <div class="table-wrap">
           <table class="data-table">
             <thead><tr><th>Screen</th><th>Family</th><th class="num">Dimensions</th><th class="num">Widgets</th><th>Tag References</th></tr></thead>
@@ -933,7 +1362,89 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
         </div>
       </div>
     </section>
+
+    <section id="tab-plcopen" class="tab-panel">
+      <div class="card">
+        <div class="table-toolbar">
+          <span style="display:flex;align-items:center;gap:8px">
+            <strong class="mono">plcopen.xml</strong>
+            <span class="badge">TC6 XML (tc6_0201)</span>
+          </span>
+          <span style="display:flex;gap:6px">
+            <button type="button" class="btn btn-copy-code" data-i18n="copy">Copy</button>
+            <button type="button" class="btn btn-primary btn-dl-code" data-filename="plcopen.xml" data-mime="application/xml;charset=utf-8" data-i18n="downloadXml">Download</button>
+          </span>
+        </div>
+        <textarea class="raw-source hidden" aria-hidden="true">{html.escape(plcopen_xml)}</textarea>
+        <pre class="code-well">{html.escape(plcopen_xml)}</pre>
+      </div>
+    </section>
   </main>
+
+  <div class="compact-shell">
+    <aside class="compact-sidebar">
+      <div>
+        <div class="compact-brand-title">{_esc(ctrl.name or ir.source_name)}</div>
+        <div class="compact-brand-sub">{_esc(meta_line)}</div>
+      </div>
+      <nav class="compact-nav">
+        <a href="#c-overview" data-i18n="overview">Overview</a>
+        <a href="#c-logic" data-i18n="tabLogic">Logic</a>
+        <a href="#c-hmi" data-i18n="tabHmi">HMI</a>
+        <a href="#c-hardware" data-i18n="tabHardware">Hardware &amp; Motion</a>
+        <a href="#c-tags" data-i18n="tabTags">Tags</a>
+        <a href="#c-lint" data-i18n="tabLint">Lint</a>
+        <a href="#c-plcopen" data-i18n="tabPlcopen">PLCopen XML</a>
+      </nav>
+      <button id="compact-theme-toggle" class="btn" type="button" data-i18n="toggleTheme">Toggle Theme</button>
+    </aside>
+    <div class="compact-main">
+      <section id="c-overview">
+        <div class="compact-overview-head">
+          <h1>{_esc(ctrl.name or ir.source_name)}</h1>
+          <span class="muted">{_esc(meta_line)}</span>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-card-label">Tasks</div><div class="kpi-card-value">{len(ir.tasks)}</div></div>
+          <div class="kpi-card"><div class="kpi-card-label">Routines</div><div class="kpi-card-value">{total_routines}</div></div>
+          <div class="kpi-card"><div class="kpi-card-label">Tags</div><div class="kpi-card-value">{len(ir.tags)}</div></div>
+          <div class="kpi-card"><div class="kpi-card-label">Drives / Axes</div><div class="kpi-card-value">{summary["drive_count"]} / {summary["motion_axis_count"]}</div></div>
+          <div class="kpi-card"><div class="kpi-card-label">HMI Screens</div><div class="kpi-card-value">{summary["hmi_screen_count"]}</div></div>
+          <div class="kpi-card"><div class="kpi-card-label">Lint Findings</div><div class="kpi-card-value">{len(diagnostics)}</div></div>
+        </div>
+      </section>
+      <section id="c-logic" class="compact-section">
+        <div class="compact-section-head">Logic ({total_routines})</div>
+        <div class="compact-section-body">{compact_logic_html}</div>
+      </section>
+      {compact_hmi_html}
+      <section id="c-hardware" class="compact-section">
+        <div class="compact-section-head">Hardware &amp; Motion ({summary["device_count"]})</div>
+        <div class="table-wrap"><table class="data-table">
+          <thead><tr><th>Name</th><th>Model</th><th>Category</th><th class="num">Addr</th><th>Details</th></tr></thead>
+          <tbody>{dev_tbody}</tbody>
+        </table></div>
+      </section>
+      <section id="c-tags" class="compact-section">
+        <div class="compact-section-head">Tags ({len(ir.tags)})</div>
+        <div class="table-wrap"><table class="data-table">
+          <thead><tr><th>Name</th><th>Type</th><th>Scope</th><th>Address</th><th>Description</th></tr></thead>
+          <tbody>{tags_tbody}</tbody>
+        </table></div>
+      </section>
+      <section id="c-lint" class="compact-section">
+        <div class="compact-section-head">Lint ({len(diagnostics)})</div>
+        <div class="table-wrap"><table class="data-table">
+          <thead><tr><th>Code</th><th>Severity</th><th>Tag</th><th>Location</th><th>Message</th></tr></thead>
+          <tbody>{lint_tbody}</tbody>
+        </table></div>
+      </section>
+      <section id="c-plcopen" class="compact-section">
+        <div class="compact-section-head">PLCopen XML</div>
+        <pre class="code-well">{html.escape(plcopen_xml)}</pre>
+      </section>
+    </div>
+  </div>
 
   <footer class="footer">
     Generated offline by <strong>open-ab {_esc(__version__)}</strong> (clean-room MIT). Not affiliated with Rockwell Automation or Allen-Bradley.

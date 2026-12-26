@@ -1,0 +1,1719 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-layout="classic">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Palletizer_HMI — open-ab Dossier</title>
+  <style>
+:root, [data-theme="light"] {
+  --bg-canvas: #ECEEF2;
+  --bg-surface: #F7F8FA;
+  --bg-elevated: #FFFFFF;
+  --ink-primary: #1E242B;
+  --ink-secondary: #525D6B;
+  --border: #CFD5DE;
+  --accent-active: #2563EB;
+  --accent-active-bg: #DBEAFE;
+  --accent-active-ink: #1D4ED8;
+  --accent-error: #DC2626;
+  --accent-error-bg: #FEE2E2;
+  --accent-error-ink: #B91C1C;
+  --accent-warn: #D97706;
+  --accent-warn-bg: #FEF3C7;
+  --accent-warn-ink: #B45309;
+  --accent-info: #0369A1;
+  --accent-info-bg: #E0F2FE;
+  --accent-info-ink: #0369A1;
+  --code-bg: #F1F3F6;
+  --hover-bg: #F7F8FA;
+  --font-ui: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+  --svg-bg: #FFFFFF;
+  --svg-hdr-bg: #E8EDF3;
+  --svg-hdr-border: #CBD5E1;
+  --svg-box: #FFFFFF;
+  --svg-box-hdr: #E2E8F0;
+  --svg-box-stroke: #525D6B;
+  --svg-rail: #1E242B;
+  --svg-wire: #525D6B;
+  --svg-sym: #1E242B;
+  --svg-sym-accent: #2563EB;
+  --svg-var-lbl: #1E242B;
+  --svg-pin-lbl: #525D6B;
+  --svg-inst-lbl: #525D6B;
+  --hl-kw: #0550AE;
+  --hl-cmt: #6B7280;
+  --hl-num: #9A3412;
+  --hl-str: #116329;
+  --hl-op: #953800;
+}
+
+[data-theme="dark"] {
+  --bg-canvas: #1C2026;
+  --bg-surface: #252B33;
+  --bg-elevated: #2D3540;
+  --ink-primary: #E2E6EC;
+  --ink-secondary: #98A2B3;
+  --border: #38414D;
+  --accent-active: #2563EB;
+  --accent-active-bg: rgba(37, 99, 235, 0.24);
+  --accent-active-ink: #93C5FD;
+  --accent-error: #EF4444;
+  --accent-error-bg: rgba(220, 38, 38, 0.22);
+  --accent-error-ink: #FCA5A5;
+  --accent-warn: #F59E0B;
+  --accent-warn-bg: rgba(217, 119, 6, 0.22);
+  --accent-warn-ink: #FCD34D;
+  --accent-info: #38BDF8;
+  --accent-info-bg: rgba(3, 105, 161, 0.24);
+  --accent-info-ink: #93C5FD;
+  --code-bg: #161A20;
+  --hover-bg: #333C48;
+  --svg-bg: #2D3540;
+  --svg-hdr-bg: #252B33;
+  --svg-hdr-border: #38414D;
+  --svg-box: #252B33;
+  --svg-box-hdr: #333C48;
+  --svg-box-stroke: #98A2B3;
+  --svg-rail: #CBD5E1;
+  --svg-wire: #98A2B3;
+  --svg-sym: #E2E6EC;
+  --svg-sym-accent: #60A5FA;
+  --svg-var-lbl: #E2E6EC;
+  --svg-pin-lbl: #98A2B3;
+  --svg-inst-lbl: #93C5FD;
+  --hl-kw: #79C0FF;
+  --hl-cmt: #8B949E;
+  --hl-num: #FDBA74;
+  --hl-str: #7EE787;
+  --hl-op: #FFA657;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; overflow-x: hidden; }
+body {
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.5;
+  background: var(--bg-canvas);
+  color: var(--ink-primary);
+}
+.mono { font-family: var(--font-mono); }
+.num { font-variant-numeric: tabular-nums; text-align: right; }
+.hidden { display: none !important; }
+
+.dossier-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 8px 18px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+}
+.header-left h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.header-meta {
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+.kpi-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.kpi-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 10px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--ink-primary);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.kpi-err { background: var(--accent-error-bg); border-color: var(--accent-error); color: var(--accent-error-ink); }
+.kpi-warn { background: var(--accent-warn-bg); border-color: var(--accent-warn); color: var(--accent-warn-ink); }
+.kpi-info { background: var(--accent-info-bg); border-color: var(--accent-info); color: var(--accent-info-ink); }
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.filter-input {
+  height: 28px;
+  min-width: 220px;
+  padding: 0 10px;
+  font-family: inherit;
+  font-size: 12px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--ink-primary);
+}
+.btn {
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  padding: 5px 10px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--ink-primary);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn:hover { border-color: var(--accent-active); }
+.btn-primary,
+[data-theme="dark"] .btn-primary {
+  background: #2563EB;
+  border-color: #2563EB;
+  color: #FFFFFF;
+}
+
+.tab-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 14px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+}
+.tab-btn {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  padding: 8px 12px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.tab-btn:hover { color: var(--ink-primary); }
+.tab-btn.active {
+  color: var(--accent-active-ink);
+  border-bottom-color: var(--accent-active);
+}
+
+.tab-panel { display: none; padding: 12px; }
+.tab-panel.active { display: block; }
+
+.explorer-grid {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .explorer-grid { grid-template-columns: 1fr; }
+}
+
+.card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  min-width: 0;
+}
+.explorer-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 8px 12px;
+  background: var(--bg-surface);
+  color: var(--ink-secondary);
+  border-bottom: 1px solid var(--border);
+}
+.explorer-group {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  padding: 8px 10px 3px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.explorer-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border: 0;
+  border-left: 3px solid transparent;
+  background: transparent;
+  color: var(--ink-primary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  text-align: left;
+  cursor: pointer;
+}
+.explorer-item:hover { background: var(--hover-bg); }
+.explorer-item.active {
+  border-left-color: var(--accent-active);
+  background: var(--accent-active-bg);
+  color: var(--accent-active-ink);
+  font-weight: 600;
+}
+[data-theme="dark"] .explorer-item.active { color: var(--ink-primary); }
+.lang-badge {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--ink-secondary);
+  flex-shrink: 0;
+}
+
+.pane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 14px;
+  min-height: 44px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+}
+.pane-title { font-size: 14px; font-weight: 700; }
+.pane-body { padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; }
+
+.routine-view { display: none; }
+.routine-view.active { display: block; }
+
+.rung-card {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--bg-elevated);
+}
+.rung-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+  font-size: 13px;
+  line-height: 1.3;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+}
+.rung-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.rung-comment { color: var(--ink-secondary); font-weight: 400; margin-left: 6px; }
+.rung-svg-wrap { padding: 8px 10px; overflow-x: auto; background: var(--bg-elevated); }
+.rung-svg-wrap svg.lad-svg { width: 100%; height: auto; display: block; }
+.rung-svg-wrap svg.wide-svg { width: auto; min-width: 100%; max-width: none; height: auto; display: block; }
+.rung-svg-wrap svg.fbd-svg,
+.rung-svg-wrap svg.hmi-svg { max-width: 100%; height: auto; display: block; }
+
+pre.code-well {
+  margin: 0;
+  padding: 12px 14px;
+  background: var(--code-bg);
+  color: var(--ink-primary);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-x: auto;
+}
+.hl-kw { color: var(--hl-kw); font-weight: 600; }
+.hl-cmt { color: var(--hl-cmt); font-style: italic; }
+.hl-num { color: var(--hl-num); }
+.hl-str { color: var(--hl-str); }
+.hl-op { color: var(--hl-op); }
+
+.table-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 14px;
+  min-height: 44px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+}
+.sub-band {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 8px 12px;
+  background: var(--bg-surface);
+  color: var(--ink-secondary);
+  border-bottom: 1px solid var(--border);
+}
+.sub-band.spaced { border-top: 1px solid var(--border); }
+
+.table-wrap { overflow-x: auto; }
+table.data-table { width: 100%; border-collapse: collapse; }
+table.data-table th {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  text-align: left;
+  padding: 7px 10px;
+  background: var(--bg-surface);
+  color: var(--ink-secondary);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+table.data-table td {
+  font-size: 13px;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+table.data-table tbody tr:hover td { background: var(--hover-bg); }
+table.data-table th.num, table.data-table td.num { text-align: right; }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  padding: 2px 7px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+.badge-error, .badge-safety {
+  background: var(--accent-error-bg);
+  border-color: var(--accent-error);
+  color: var(--accent-error-ink);
+}
+.badge-warn {
+  background: var(--accent-warn-bg);
+  border-color: var(--accent-warn);
+  color: var(--accent-warn-ink);
+}
+.badge-info {
+  background: var(--accent-info-bg);
+  border-color: var(--accent-info);
+  color: var(--accent-info-ink);
+}
+
+.hmi-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+}
+
+.muted { color: var(--ink-secondary); font-size: 13px; }
+.footer {
+  padding: 8px 18px;
+  font-size: 11px;
+  color: var(--ink-secondary);
+  border-top: 1px solid var(--border);
+  background: var(--bg-surface);
+  margin-top: 12px;
+}
+html.embedded .footer,
+html.embedded #theme-toggle,
+html.embedded #compact-theme-toggle {
+  display: none !important;
+}
+
+/* Compact Sidebar Layout Mode (docs/design_guidelines.md Section 2) */
+.compact-shell { display: none; }
+[data-layout="compact"] header.dossier-header,
+[data-layout="compact"] nav.tab-bar,
+[data-layout="compact"] body > main { display: none !important; }
+[data-layout="compact"] .compact-shell {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  min-height: 100vh;
+  width: 100%;
+  background: var(--bg-canvas);
+}
+.compact-sidebar {
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border);
+  padding: 16px 14px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.compact-brand-title { font-weight: 700; font-size: 16px; color: var(--ink-primary); }
+.compact-brand-sub { font-size: 12px; color: var(--ink-secondary); }
+.compact-nav { display: flex; flex-direction: column; gap: 2px; }
+.compact-nav a {
+  color: var(--ink-primary);
+  text-decoration: none;
+  padding: 6px 10px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.compact-nav a:hover { background: var(--bg-canvas); color: var(--accent-active); }
+.compact-main {
+  padding: 20px 24px 40px;
+  max-width: none;
+  width: 100%;
+  min-width: 0;
+}
+.compact-overview-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.compact-overview-head h1 { margin: 0; font-size: 20px; }
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.kpi-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 10px 12px;
+}
+.kpi-card-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-secondary);
+}
+.kpi-card-value {
+  font-size: 15px;
+  font-weight: 700;
+  margin-top: 3px;
+  color: var(--ink-primary);
+  font-variant-numeric: tabular-nums;
+}
+.compact-section {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+.compact-section-head {
+  font-size: 16px;
+  font-weight: 700;
+  padding: 12px 16px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+}
+.compact-section-body {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+</style>
+</head>
+<body>
+  <script>
+    try { if (window.self !== window.top) { document.documentElement.classList.add("embedded"); } } catch (e) { document.documentElement.classList.add("embedded"); }
+    try {
+      var pl = (window.parent && window.parent !== window) ? window.parent.document.documentElement.getAttribute("data-layout") : null;
+      if (pl === "compact" || pl === "classic") document.documentElement.setAttribute("data-layout", pl);
+      var pt = (window.parent && window.parent !== window) ? window.parent.document.documentElement.getAttribute("data-theme") : null;
+      if (pt === "dark" || pt === "light") document.documentElement.setAttribute("data-theme", pt);
+    } catch (e) {}
+  </script>
+
+  <header class="dossier-header">
+    <div class="header-left">
+      <h1>Palletizer_HMI</h1>
+      <div class="header-meta">apa · 2711P-T10C4D8</div>
+    </div>
+    <div class="kpi-strip">
+      <span class="kpi-pill">0 Tasks</span>
+      <span class="kpi-pill">0 Routines</span>
+      <span class="kpi-pill">13 Tags</span>
+      <span class="kpi-pill">0 Axes</span>
+      <span class="kpi-pill">2 HMI</span>
+      <span class="kpi-pill kpi-warn">▲ 2 Warnings</span>
+    </div>
+    <div class="header-actions">
+      <input id="global-filter" class="filter-input" type="search" placeholder="Filter tags, xref, lint, hardware...">
+      <button id="theme-toggle" class="btn" type="button" data-i18n="toggleTheme">Toggle Theme</button>
+    </div>
+  </header>
+
+  <nav class="tab-bar" role="tablist">
+    <button class="tab-btn active" type="button" data-tab="logic" data-i18n="tabLogic">Logic</button>
+    <button class="tab-btn" type="button" data-tab="tags" data-i18n="tabTags" data-count=" (13)">Tags (13)</button>
+    <button class="tab-btn" type="button" data-tab="xref" data-i18n="tabXref" data-count=" (22)">Cross-Reference (22)</button>
+    <button class="tab-btn" type="button" data-tab="lint" data-i18n="tabLint" data-count=" (2)">Lint (2)</button>
+    <button class="tab-btn" type="button" data-tab="hardware" data-i18n="tabHardware" data-count=" (2)">Hardware &amp; Motion (2)</button>
+    <button class="tab-btn" type="button" data-tab="hmi" data-i18n="tabHmi" data-count=" (2)">HMI (2)</button>
+    <button class="tab-btn" type="button" data-tab="plcopen" data-i18n="tabPlcopen">PLCopen XML</button>
+  </nav>
+
+  <main>
+    <section id="tab-logic" class="tab-panel active">
+      <div class="explorer-grid">
+        <aside class="card"><div class="explorer-title" data-i18n="explorerTitle">Block Explorer</div><div class="explorer-group"><span>HMI Screens</span><span class="badge">HMI</span></div><button type="button" class="explorer-item active" data-routine="rt-h-0-Faults"><span>Faults</span><span class="lang-badge">HMI</span></button><button type="button" class="explorer-item" data-routine="rt-h-1-Overview"><span>Overview</span><span class="lang-badge">HMI</span></button></aside>
+        <div class="card"><div id="rt-h-0-Faults" class="routine-view active"><div class="pane-head"><span class="pane-title">Faults</span><span class="muted">PanelView Plus</span></div><div class="pane-body"><div class="rung-card"><div class="rung-head"><span><strong>Faults</strong><span class="rung-comment">800x600 · 6 widget(s) · On-Top · 500 ms</span></span><span class="rung-head-actions"><span class="badge">HMI</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="848" height="684" viewBox="0 0 848 684" class="logic-svg hmi-svg" role="img" aria-label="Faults">
+<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.hmi-hdr-title{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.hmi-pill-txt{font-family:ui-monospace, "Cascadia Code", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.hmi-canvas-bg{fill:var(--svg-bg,#FFFFFF);}.hmi-frame{fill:var(--bg-surface,#F7F8FA);stroke:var(--border,#CFD5DE);stroke-width:1;}.hmi-pipe{fill:none;stroke:var(--svg-wire,#525D6B);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;}.hmi-vessel{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.6;}.hmi-valve{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-sym,#1E242B);stroke-width:1.5;}.hmi-btn{fill:var(--svg-box,#FFFFFF);stroke:var(--accent-active,#2563EB);stroke-width:1.5;}.hmi-io{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.4;}.hmi-other{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.2;}.hmi-frame-box{fill:none;stroke:var(--border,#94A3B8);stroke-width:1;stroke-dasharray:4 3;}.hmi-circle{fill:var(--svg-box,#FFFFFF);stroke:var(--accent-active,#2563EB);stroke-width:1.5;}.hmi-lbl{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.hmi-annot{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:11px;font-weight:600;fill:var(--svg-pin-lbl,#525D6B);}.hmi-tag{font-family:ui-monospace, "Cascadia Code", Consolas, monospace;font-size:9px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}</style>
+<defs><clipPath id="hmi-clip-1"><rect x="86.0" y="126.0" width="256.0" height="40.0"/></clipPath><clipPath id="hmi-clip-2"><rect x="526.0" y="126.0" width="176.0" height="44.0"/></clipPath><clipPath id="hmi-clip-3"><rect x="86.0" y="206.0" width="616.0" height="44.0"/></clipPath><clipPath id="hmi-clip-4"><rect x="86.0" y="276.0" width="616.0" height="44.0"/></clipPath><clipPath id="hmi-clip-5"><rect x="86.0" y="346.0" width="616.0" height="44.0"/></clipPath><clipPath id="hmi-clip-6"><rect x="86.0" y="416.0" width="616.0" height="44.0"/></clipPath></defs>
+<g class="svg-hdr">
+<rect class="svg-hdr-bg" x="0" y="0" width="848" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
+<line class="svg-hdr-line" x1="0" y1="44" x2="848" y2="44" stroke="var(--svg-hdr-border, #CBD5E1)" stroke-width="1"/>
+<text class="hmi-hdr-title" x="14" y="26" fill="var(--svg-var-lbl, #1E242B)">Faults (800x600) — 6 widget(s)</text>
+<rect x="784.0" y="11.0" width="50.0" height="22.0" rx="4" fill="#2563EB"/>
+<text class="hmi-pill-txt" x="809.0" y="26.0" text-anchor="middle" fill="#FFFFFF">HMI</text>
+</g>
+<rect class="hmi-canvas-bg" x="0" y="44" width="848" height="640" fill="var(--svg-bg, #FFFFFF)"/>
+<rect class="hmi-frame" x="24.0" y="64.0" width="800.0" height="600.0" rx="2" fill="var(--bg-surface, #F7F8FA)" stroke="var(--border, #CFD5DE)"/>
+<g class="hmi-layer" data-layer="Layer_Main">
+<g>
+<title>"Fault History" — Hdr_Faults (Text)</title>
+<rect class="hmi-other" x="84.0" y="124.0" width="260.0" height="44.0" rx="2"/>
+<text class="hmi-lbl" x="214.0" y="149.8" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-1)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="214.0" dy="0.0">Fault History</tspan></text>
+</g>
+<g>
+<title>"Reset Faults" — Btn_Reset (Button) — Tags: Fault_Reset_Cmd</title>
+<rect class="hmi-btn" x="524.0" y="124.0" width="180.0" height="48.0" rx="4"/>
+<text class="hmi-lbl" x="614.0" y="151.8" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-2)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="614.0" dy="0.0">Reset Faults</tspan></text>
+</g>
+<g>
+<title>"E-Stop Tripped" — Alm_EStop (AlarmBanner) — Tags: Alarm_EStop_Tripped</title>
+<rect class="hmi-io" x="84.0" y="204.0" width="620.0" height="48.0" rx="2"/>
+<text class="hmi-lbl" x="394.0" y="231.8" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-3)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="394.0" dy="0.0">E-Stop Tripped</tspan></text>
+</g>
+<g>
+<title>"Infeed Jam" — Alm_Jam (AlarmBanner) — Tags: Alarm_Infeed_Jam</title>
+<rect class="hmi-io" x="84.0" y="274.0" width="620.0" height="48.0" rx="2"/>
+<text class="hmi-lbl" x="394.0" y="301.9" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-4)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="394.0" dy="0.0">Infeed Jam</tspan></text>
+</g>
+<g>
+<title>"Lift Overload" — Alm_Overload (AlarmBanner) — Tags: Alarm_Lift_Overload</title>
+<rect class="hmi-io" x="84.0" y="344.0" width="620.0" height="48.0" rx="2"/>
+<text class="hmi-lbl" x="394.0" y="371.9" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-5)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="394.0" dy="0.0">Lift Overload</tspan></text>
+</g>
+<g>
+<title>"Drive Fault" — Alm_Drive (AlarmBanner) — Tags: Alarm_Drive_Fault</title>
+<rect class="hmi-io" x="84.0" y="414.0" width="620.0" height="48.0" rx="2"/>
+<text class="hmi-lbl" x="394.0" y="441.9" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-6)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="394.0" dy="0.0">Drive Fault</tspan></text>
+</g>
+</g>
+</svg></div></div></div></div><div id="rt-h-1-Overview" class="routine-view"><div class="pane-head"><span class="pane-title">Overview</span><span class="muted">PanelView Plus</span></div><div class="pane-body"><div class="rung-card"><div class="rung-head"><span><strong>Overview</strong><span class="rung-comment">800x600 · 8 widget(s) · Replace · 250 ms</span></span><span class="rung-head-actions"><span class="badge">HMI</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="848" height="684" viewBox="0 0 848 684" class="logic-svg hmi-svg" role="img" aria-label="Overview">
+<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.hmi-hdr-title{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.hmi-pill-txt{font-family:ui-monospace, "Cascadia Code", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.hmi-canvas-bg{fill:var(--svg-bg,#FFFFFF);}.hmi-frame{fill:var(--bg-surface,#F7F8FA);stroke:var(--border,#CFD5DE);stroke-width:1;}.hmi-pipe{fill:none;stroke:var(--svg-wire,#525D6B);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;}.hmi-vessel{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.6;}.hmi-valve{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-sym,#1E242B);stroke-width:1.5;}.hmi-btn{fill:var(--svg-box,#FFFFFF);stroke:var(--accent-active,#2563EB);stroke-width:1.5;}.hmi-io{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.4;}.hmi-other{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.2;}.hmi-frame-box{fill:none;stroke:var(--border,#94A3B8);stroke-width:1;stroke-dasharray:4 3;}.hmi-circle{fill:var(--svg-box,#FFFFFF);stroke:var(--accent-active,#2563EB);stroke-width:1.5;}.hmi-lbl{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.hmi-annot{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:11px;font-weight:600;fill:var(--svg-pin-lbl,#525D6B);}.hmi-tag{font-family:ui-monospace, "Cascadia Code", Consolas, monospace;font-size:9px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}</style>
+<defs><clipPath id="hmi-clip-1"><rect x="86.0" y="146.0" width="156.0" height="48.0"/></clipPath><clipPath id="hmi-clip-2"><rect x="286.0" y="146.0" width="156.0" height="48.0"/></clipPath><clipPath id="hmi-clip-3"><rect x="86.0" y="236.0" width="186.0" height="52.0"/></clipPath><clipPath id="hmi-clip-4"><rect x="316.0" y="236.0" width="186.0" height="52.0"/></clipPath></defs>
+<g class="svg-hdr">
+<rect class="svg-hdr-bg" x="0" y="0" width="848" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
+<line class="svg-hdr-line" x1="0" y1="44" x2="848" y2="44" stroke="var(--svg-hdr-border, #CBD5E1)" stroke-width="1"/>
+<text class="hmi-hdr-title" x="14" y="26" fill="var(--svg-var-lbl, #1E242B)">Overview (800x600) — 8 widget(s)</text>
+<rect x="784.0" y="11.0" width="50.0" height="22.0" rx="4" fill="#2563EB"/>
+<text class="hmi-pill-txt" x="809.0" y="26.0" text-anchor="middle" fill="#FFFFFF">HMI</text>
+</g>
+<rect class="hmi-canvas-bg" x="0" y="44" width="848" height="640" fill="var(--svg-bg, #FFFFFF)"/>
+<rect class="hmi-frame" x="24.0" y="64.0" width="800.0" height="600.0" rx="2" fill="var(--bg-surface, #F7F8FA)" stroke="var(--border, #CFD5DE)"/>
+<g class="hmi-layer" data-layer="Layer_Main">
+<g>
+<title>"Infeed Start" — Btn_Start (Button) — Tags: Infeed_Start_Cmd</title>
+<rect class="hmi-btn" x="84.0" y="144.0" width="160.0" height="52.0" rx="4"/>
+<text class="hmi-lbl" x="164.0" y="173.8" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-1)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="164.0" dy="0.0">Infeed Start</tspan></text>
+</g>
+<g>
+<title>"Infeed Stop" — Btn_Stop (Button) — Tags: Infeed_Stop_Cmd</title>
+<rect class="hmi-btn" x="284.0" y="144.0" width="160.0" height="52.0" rx="4"/>
+<text class="hmi-lbl" x="364.0" y="173.8" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-2)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="364.0" dy="0.0">Infeed Stop</tspan></text>
+</g>
+<g>
+<title>"Layer Count" — Num_Layers (NumericDisplay) — Tags: Pallet_Layer_Count</title>
+<rect class="hmi-io" x="84.0" y="234.0" width="190.0" height="56.0" rx="2"/>
+<text class="hmi-lbl" x="179.0" y="265.9" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-3)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="179.0" dy="0.0">Layer Count</tspan></text>
+</g>
+<g>
+<title>"Line Speed (FPM)" — Num_Speed (NumericDisplay) — Tags: Infeed_Speed_FPM</title>
+<rect class="hmi-io" x="314.0" y="234.0" width="190.0" height="56.0" rx="2"/>
+<text class="hmi-lbl" x="409.0" y="265.9" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-4)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="409.0" dy="0.0">Line Speed (FPM)</tspan></text>
+</g>
+<g>
+<title>"Cycle Active" — Ind_Cycle (Indicator) — Tags: Cycle_Active</title>
+<ellipse class="hmi-circle" cx="634.0" cy="170.0" rx="90.0" ry="26.0" fill="var(--svg-box, #FFFFFF)" stroke="var(--accent-active, #2563EB)" stroke-width="1.5"/>
+<text class="hmi-lbl" x="634.0" y="173.5" text-anchor="middle" font-size="11.0" fill="var(--svg-var-lbl, #1E242B)">Cycle A…</text>
+</g>
+<g>
+<title>"Auto Mode" — Ind_Auto (Indicator) — Tags: Auto_Mode_Active</title>
+<ellipse class="hmi-circle" cx="634.0" cy="260.0" rx="90.0" ry="26.0" fill="var(--svg-box, #FFFFFF)" stroke="var(--accent-active, #2563EB)" stroke-width="1.5"/>
+<text class="hmi-lbl" x="634.0" y="263.5" text-anchor="middle" font-size="11.0" fill="var(--svg-var-lbl, #1E242B)">Auto Mo…</text>
+</g>
+<g>
+<title>"Palletizer Ready" — Ind_Ready (Indicator) — Tags: Palletizer_Ready</title>
+<ellipse class="hmi-circle" cx="184.0" cy="360.0" rx="100.0" ry="26.0" fill="var(--svg-box, #FFFFFF)" stroke="var(--accent-active, #2563EB)" stroke-width="1.5"/>
+<text class="hmi-lbl" x="184.0" y="363.5" text-anchor="middle" font-size="11.0" fill="var(--svg-var-lbl, #1E242B)">Palleti…</text>
+</g>
+<g>
+<title>"Safety OK" — Ind_Safety (Indicator) — Tags: Safety_Chain_OK</title>
+<ellipse class="hmi-circle" cx="424.0" cy="360.0" rx="100.0" ry="26.0" fill="var(--svg-box, #FFFFFF)" stroke="var(--accent-active, #2563EB)" stroke-width="1.5"/>
+<text class="hmi-lbl" x="424.0" y="363.5" text-anchor="middle" font-size="11.0" fill="var(--svg-var-lbl, #1E242B)">Safety …</text>
+</g>
+</g>
+</svg></div></div></div></div></div>
+      </div>
+    </section>
+
+    <section id="tab-tags" class="tab-panel">
+      <div class="card">
+        <div class="table-toolbar"><strong>Tags &amp; Symbols</strong><span class="muted">13 total</span></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Name</th><th>Type</th><th>Scope</th><th>Address / Alias</th><th>Description</th></tr></thead>
+            <tbody><tr data-search="Infeed_Start_Cmd BOOL HMI_TagDB B3:0/0 Operator infeed start command"><td class="mono">Infeed_Start_Cmd</td><td class="mono">BOOL</td><td>HMI_TagDB</td><td class="mono">B3:0/0</td><td>Operator infeed start command</td></tr><tr data-search="Infeed_Stop_Cmd BOOL HMI_TagDB B3:0/1 Operator infeed stop command"><td class="mono">Infeed_Stop_Cmd</td><td class="mono">BOOL</td><td>HMI_TagDB</td><td class="mono">B3:0/1</td><td>Operator infeed stop command</td></tr><tr data-search="Pallet_Layer_Count INT HMI_TagDB N7:10 Current pallet layer count"><td class="mono">Pallet_Layer_Count</td><td class="mono">INT</td><td>HMI_TagDB</td><td class="mono">N7:10</td><td>Current pallet layer count</td></tr><tr data-search="Infeed_Speed_FPM REAL HMI_TagDB F8:2 Infeed conveyor line speed"><td class="mono">Infeed_Speed_FPM</td><td class="mono">REAL</td><td>HMI_TagDB</td><td class="mono">F8:2</td><td>Infeed conveyor line speed</td></tr><tr data-search="Cycle_Active BOOL HMI_TagDB B3:0/2 Palletizer cycle active status"><td class="mono">Cycle_Active</td><td class="mono">BOOL</td><td>HMI_TagDB</td><td class="mono">B3:0/2</td><td>Palletizer cycle active status</td></tr><tr data-search="Auto_Mode_Active BOOL HMI_TagDB B3:0/3 Automatic mode selected"><td class="mono">Auto_Mode_Active</td><td class="mono">BOOL</td><td>HMI_TagDB</td><td class="mono">B3:0/3</td><td>Automatic mode selected</td></tr><tr data-search="Palletizer_Ready BOOL HMI_TagDB B3:0/4 Ready to index next layer"><td class="mono">Palletizer_Ready</td><td class="mono">BOOL</td><td>HMI_TagDB</td><td class="mono">B3:0/4</td><td>Ready to index next layer</td></tr><tr data-search="Safety_Chain_OK BOOL HMI_TagDB B3:0/5 Guard safety circuit healthy"><td class="mono">Safety_Chain_OK</td><td class="mono">BOOL</td><td>HMI_TagDB</td><td class="mono">B3:0/5</td><td>Guard safety circuit healthy</td></tr><tr data-search="Fault_Reset_Cmd BOOL HMI_TagDB B3:0/6 Reset latched palletizer faults"><td class="mono">Fault_Reset_Cmd</td><td class="mono">BOOL</td><td>HMI_TagDB</td><td class="mono">B3:0/6</td><td>Reset latched palletizer faults</td></tr><tr data-search="Alarm_EStop_Tripped BOOL HMI_TagDB B3:1/0 E-Stop circuit open"><td class="mono">Alarm_EStop_Tripped</td><td class="mono">BOOL</td><td>HMI_TagDB</td><td class="mono">B3:1/0</td><td>E-Stop circuit open</td></tr><tr data-search="Alarm_Infeed_Jam BOOL HMI_TagDB B3:1/1 Infeed photoeye jam fault"><td class="mono">Alarm_Infeed_Jam</td><td class="mono">BOOL</td><td>HMI_TagDB</td><td class="mono">B3:1/1</td><td>Infeed photoeye jam fault</td></tr><tr data-search="Alarm_Lift_Overload BOOL HMI_TagDB B3:1/2 Hoist motor thermal overload"><td class="mono">Alarm_Lift_Overload</td><td class="mono">BOOL</td><td>HMI_TagDB</td><td class="mono">B3:1/2</td><td>Hoist motor thermal overload</td></tr><tr data-search="Alarm_Drive_Fault BOOL HMI_TagDB B3:1/3 PowerFlex 40P drive fault"><td class="mono">Alarm_Drive_Fault</td><td class="mono">BOOL</td><td>HMI_TagDB</td><td class="mono">B3:1/3</td><td>PowerFlex 40P drive fault</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-xref" class="tab-panel">
+      <div class="card">
+        <div class="table-toolbar"><strong>Cross-Reference</strong><span class="muted">22 references</span></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Tag</th><th>Location</th><th>Access</th><th>Instruction</th><th>Source</th></tr></thead>
+            <tbody><tr data-search="Fault_Reset_Cmd HMI:Faults:Btn_Reset READ Button HMI"><td class="mono">Fault_Reset_Cmd</td><td class="mono">HMI:Faults:Btn_Reset</td><td><span class="badge">READ</span></td><td class="mono">Button</td><td>HMI</td></tr><tr data-search="Alarm_EStop_Tripped HMI:Faults:Alm_EStop READ AlarmBanner HMI"><td class="mono">Alarm_EStop_Tripped</td><td class="mono">HMI:Faults:Alm_EStop</td><td><span class="badge">READ</span></td><td class="mono">AlarmBanner</td><td>HMI</td></tr><tr data-search="Alarm_Infeed_Jam HMI:Faults:Alm_Jam READ AlarmBanner HMI"><td class="mono">Alarm_Infeed_Jam</td><td class="mono">HMI:Faults:Alm_Jam</td><td><span class="badge">READ</span></td><td class="mono">AlarmBanner</td><td>HMI</td></tr><tr data-search="Alarm_Lift_Overload HMI:Faults:Alm_Overload READ AlarmBanner HMI"><td class="mono">Alarm_Lift_Overload</td><td class="mono">HMI:Faults:Alm_Overload</td><td><span class="badge">READ</span></td><td class="mono">AlarmBanner</td><td>HMI</td></tr><tr data-search="Alarm_Drive_Fault HMI:Faults:Alm_Drive READ AlarmBanner HMI"><td class="mono">Alarm_Drive_Fault</td><td class="mono">HMI:Faults:Alm_Drive</td><td><span class="badge">READ</span></td><td class="mono">AlarmBanner</td><td>HMI</td></tr><tr data-search="Infeed_Start_Cmd HMI:Overview:Btn_Start READ Button HMI"><td class="mono">Infeed_Start_Cmd</td><td class="mono">HMI:Overview:Btn_Start</td><td><span class="badge">READ</span></td><td class="mono">Button</td><td>HMI</td></tr><tr data-search="Infeed_Stop_Cmd HMI:Overview:Btn_Stop READ Button HMI"><td class="mono">Infeed_Stop_Cmd</td><td class="mono">HMI:Overview:Btn_Stop</td><td><span class="badge">READ</span></td><td class="mono">Button</td><td>HMI</td></tr><tr data-search="Pallet_Layer_Count HMI:Overview:Num_Layers READ NumericDisplay HMI"><td class="mono">Pallet_Layer_Count</td><td class="mono">HMI:Overview:Num_Layers</td><td><span class="badge">READ</span></td><td class="mono">NumericDisplay</td><td>HMI</td></tr><tr data-search="Infeed_Speed_FPM HMI:Overview:Num_Speed READ NumericDisplay HMI"><td class="mono">Infeed_Speed_FPM</td><td class="mono">HMI:Overview:Num_Speed</td><td><span class="badge">READ</span></td><td class="mono">NumericDisplay</td><td>HMI</td></tr><tr data-search="Cycle_Active HMI:Overview:Ind_Cycle READ Indicator HMI"><td class="mono">Cycle_Active</td><td class="mono">HMI:Overview:Ind_Cycle</td><td><span class="badge">READ</span></td><td class="mono">Indicator</td><td>HMI</td></tr><tr data-search="Auto_Mode_Active HMI:Overview:Ind_Auto READ Indicator HMI"><td class="mono">Auto_Mode_Active</td><td class="mono">HMI:Overview:Ind_Auto</td><td><span class="badge">READ</span></td><td class="mono">Indicator</td><td>HMI</td></tr><tr data-search="Palletizer_Ready HMI:Overview:Ind_Ready READ Indicator HMI"><td class="mono">Palletizer_Ready</td><td class="mono">HMI:Overview:Ind_Ready</td><td><span class="badge">READ</span></td><td class="mono">Indicator</td><td>HMI</td></tr><tr data-search="Safety_Chain_OK HMI:Overview:Ind_Safety READ Indicator HMI"><td class="mono">Safety_Chain_OK</td><td class="mono">HMI:Overview:Ind_Safety</td><td><span class="badge">READ</span></td><td class="mono">Indicator</td><td>HMI</td></tr><tr data-search="Infeed_VFD.Motor NP Volts Drive:Infeed_VFD:P031 WRITE VFD_PARAM DRIVE"><td class="mono">Infeed_VFD.Motor NP Volts</td><td class="mono">Drive:Infeed_VFD:P031</td><td><span class="badge">WRITE</span></td><td class="mono">VFD_PARAM</td><td>DRIVE</td></tr><tr data-search="Infeed_VFD.Start Source Drive:Infeed_VFD:P036 WRITE VFD_PARAM DRIVE"><td class="mono">Infeed_VFD.Start Source</td><td class="mono">Drive:Infeed_VFD:P036</td><td><span class="badge">WRITE</span></td><td class="mono">VFD_PARAM</td><td>DRIVE</td></tr><tr data-search="Infeed_VFD.Speed Reference Drive:Infeed_VFD:P038 WRITE VFD_PARAM DRIVE"><td class="mono">Infeed_VFD.Speed Reference</td><td class="mono">Drive:Infeed_VFD:P038</td><td><span class="badge">WRITE</span></td><td class="mono">VFD_PARAM</td><td>DRIVE</td></tr><tr data-search="Infeed_VFD.Accel Time 1 Drive:Infeed_VFD:P039 WRITE VFD_PARAM DRIVE"><td class="mono">Infeed_VFD.Accel Time 1</td><td class="mono">Drive:Infeed_VFD:P039</td><td><span class="badge">WRITE</span></td><td class="mono">VFD_PARAM</td><td>DRIVE</td></tr><tr data-search="Infeed_VFD.Decel Time 1 Drive:Infeed_VFD:P040 WRITE VFD_PARAM DRIVE"><td class="mono">Infeed_VFD.Decel Time 1</td><td class="mono">Drive:Infeed_VFD:P040</td><td><span class="badge">WRITE</span></td><td class="mono">VFD_PARAM</td><td>DRIVE</td></tr><tr data-search="Infeed_VFD.Maximum Freq Drive:Infeed_VFD:P035 WRITE VFD_PARAM DRIVE"><td class="mono">Infeed_VFD.Maximum Freq</td><td class="mono">Drive:Infeed_VFD:P035</td><td><span class="badge">WRITE</span></td><td class="mono">VFD_PARAM</td><td>DRIVE</td></tr><tr data-search="Infeed_Start_Cmd Drive:Infeed_VFD READ VFD_TAG DRIVE"><td class="mono">Infeed_Start_Cmd</td><td class="mono">Drive:Infeed_VFD</td><td><span class="badge">READ</span></td><td class="mono">VFD_TAG</td><td>DRIVE</td></tr><tr data-search="Infeed_Stop_Cmd Drive:Infeed_VFD READ VFD_TAG DRIVE"><td class="mono">Infeed_Stop_Cmd</td><td class="mono">Drive:Infeed_VFD</td><td><span class="badge">READ</span></td><td class="mono">VFD_TAG</td><td>DRIVE</td></tr><tr data-search="Infeed_Speed_FPM Drive:Infeed_VFD READ VFD_TAG DRIVE"><td class="mono">Infeed_Speed_FPM</td><td class="mono">Drive:Infeed_VFD</td><td><span class="badge">READ</span></td><td class="mono">VFD_TAG</td><td>DRIVE</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-lint" class="tab-panel">
+      <div class="card">
+        <div class="table-toolbar"><strong>Static Diagnostics (OA001–OA006)</strong><span class="muted">2 findings</span></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Code</th><th>Severity</th><th>Tag</th><th>Location</th><th>Message</th></tr></thead>
+            <tbody><tr data-search="OA005 WARNING Start Source Drive:Infeed_VFD:P036 Drive &#x27;Infeed_VFD&#x27; parameter P036 (Start Source) overrides default &#x27;0&#x27; -&gt; &#x27;5&#x27; [comm]."><td class="mono">OA005</td><td><span class="badge badge-warn">WARNING</span></td><td class="mono">Start Source</td><td class="mono">Drive:Infeed_VFD:P036</td><td>Drive &#x27;Infeed_VFD&#x27; parameter P036 (Start Source) overrides default &#x27;0&#x27; -&gt; &#x27;5&#x27; [comm].</td></tr><tr data-search="OA005 WARNING Speed Reference Drive:Infeed_VFD:P038 Drive &#x27;Infeed_VFD&#x27; parameter P038 (Speed Reference) overrides default &#x27;0&#x27; -&gt; &#x27;5&#x27; [comm]."><td class="mono">OA005</td><td><span class="badge badge-warn">WARNING</span></td><td class="mono">Speed Reference</td><td class="mono">Drive:Infeed_VFD:P038</td><td>Drive &#x27;Infeed_VFD&#x27; parameter P038 (Speed Reference) overrides default &#x27;0&#x27; -&gt; &#x27;5&#x27; [comm].</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-hardware" class="tab-panel">
+      <div class="card">
+        <div class="table-toolbar"><strong>Hardware, Motion &amp; Drive Inventory</strong><span class="muted">0 safety module(s)</span></div>
+        <div class="sub-band">Devices &amp; Modules</div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Name / Station</th><th>Model / Catalog</th><th>Category</th><th class="num">Rack / Slot / Addr</th><th>Firmware / Details</th></tr></thead>
+            <tbody><tr data-search="Palletizer_HMI 2711P-T10C4D8 HMI - PanelView Plus ME (2 screen(s))"><td class="mono">Palletizer_HMI</td><td class="mono">2711P-T10C4D8</td><td><span class="badge">HMI</span></td><td class="mono num">-</td><td> PanelView Plus ME (2 screen(s))</td></tr><tr data-search="Infeed_VFD PowerFlex 40P DRIVE 192.168.30.31 480V 5.0HP"><td class="mono">Infeed_VFD</td><td class="mono">PowerFlex 40P</td><td><span class="badge">DRIVE</span></td><td class="mono num">192.168.30.31</td><td>4.02 480V 5.0HP</td></tr></tbody>
+          </table>
+        </div>
+        <div class="sub-band spaced">Drives, Axes &amp; Technology Objects</div><div class="table-wrap"><table class="data-table"><thead><tr><th>Name</th><th>Type / Model</th><th class="num">Bus / Address</th><th>Details / Parameters</th></tr></thead><tbody><tr data-search="Infeed_VFD PowerFlex 40P (480V 5.0HP) 192.168.30.31 6 non-default parameter(s)"><td class="mono">Infeed_VFD</td><td class="mono">PowerFlex 40P (480V 5.0HP)</td><td class="mono num">192.168.30.31</td><td>6 non-default parameter(s)</td></tr></tbody></table></div><div class="sub-band spaced">VFD Changed-From-Default Parameter Diffs</div><div class="table-wrap"><table class="data-table"><thead><tr><th>Drive</th><th>Model / Rating</th><th class="num">IP / Addr</th><th>Param #</th><th>English Name</th><th>Group</th><th>Default</th><th>Configured</th><th>Units</th></tr></thead><tbody><tr data-search="Infeed_VFD PowerFlex 40P (480V 5.0HP) 192.168.30.31 P031 Motor NP Volts V motor"><td class="mono">Infeed_VFD</td><td class="mono">PowerFlex 40P (480V 5.0HP)</td><td class="mono num">192.168.30.31</td><td class="mono">P031</td><td>Motor NP Volts</td><td>V</td><td class="mono">460</td><td class="mono">480</td><td class="mono">Motor Control</td></tr><tr data-search="Infeed_VFD PowerFlex 40P (480V 5.0HP) 192.168.30.31 P036 Start Source  comm"><td class="mono">Infeed_VFD</td><td class="mono">PowerFlex 40P (480V 5.0HP)</td><td class="mono num">192.168.30.31</td><td class="mono">P036</td><td>Start Source</td><td>-</td><td class="mono">0</td><td class="mono">5</td><td class="mono">Basic Program</td></tr><tr data-search="Infeed_VFD PowerFlex 40P (480V 5.0HP) 192.168.30.31 P038 Speed Reference  comm"><td class="mono">Infeed_VFD</td><td class="mono">PowerFlex 40P (480V 5.0HP)</td><td class="mono num">192.168.30.31</td><td class="mono">P038</td><td>Speed Reference</td><td>-</td><td class="mono">0</td><td class="mono">5</td><td class="mono">Basic Program</td></tr><tr data-search="Infeed_VFD PowerFlex 40P (480V 5.0HP) 192.168.30.31 P039 Accel Time 1 sec motor"><td class="mono">Infeed_VFD</td><td class="mono">PowerFlex 40P (480V 5.0HP)</td><td class="mono num">192.168.30.31</td><td class="mono">P039</td><td>Accel Time 1</td><td>sec</td><td class="mono">10.0</td><td class="mono">4.5</td><td class="mono">Basic Program</td></tr><tr data-search="Infeed_VFD PowerFlex 40P (480V 5.0HP) 192.168.30.31 P040 Decel Time 1 sec motor"><td class="mono">Infeed_VFD</td><td class="mono">PowerFlex 40P (480V 5.0HP)</td><td class="mono num">192.168.30.31</td><td class="mono">P040</td><td>Decel Time 1</td><td>sec</td><td class="mono">10.0</td><td class="mono">6.0</td><td class="mono">Basic Program</td></tr><tr data-search="Infeed_VFD PowerFlex 40P (480V 5.0HP) 192.168.30.31 P035 Maximum Freq Hz motor"><td class="mono">Infeed_VFD</td><td class="mono">PowerFlex 40P (480V 5.0HP)</td><td class="mono num">192.168.30.31</td><td class="mono">P035</td><td>Maximum Freq</td><td>Hz</td><td class="mono">60.0</td><td class="mono">65.0</td><td class="mono">Basic Program</td></tr></tbody></table></div><div class="sub-band spaced">HMI Inventory</div><div class="table-wrap"><table class="data-table"><thead><tr><th>Name / Screen</th><th>Type</th><th class="num">Size</th><th class="num">Widgets</th><th>Tag Refs</th></tr></thead><tbody><tr data-search="Faults PanelView Plus Fault_Reset_Cmd, Alarm_EStop_Tripped, Alarm_Infeed_Jam, Alarm_Lift_Overload, Alarm_Drive_Fault Display #2 · On-Top · 500 ms"><td class="mono">Faults</td><td><span class="badge">PanelView Plus</span></td><td class="mono num">800x600</td><td class="num">6</td><td class="mono">Fault_Reset_Cmd, Alarm_EStop_Tripped, Alarm_Infeed_Jam, Alarm_Lift_Overload, Alarm_Drive_Fault</td></tr><tr data-search="Overview PanelView Plus Infeed_Start_Cmd, Infeed_Stop_Cmd, Pallet_Layer_Count, Infeed_Speed_FPM, Cycle_Active, Auto_Mode_Active, Palletizer_Ready, Safety_Chain_OK Display #1 · Replace · 250 ms"><td class="mono">Overview</td><td><span class="badge">PanelView Plus</span></td><td class="mono num">800x600</td><td class="num">8</td><td class="mono">Infeed_Start_Cmd, Infeed_Stop_Cmd, Pallet_Layer_Count, Infeed_Speed_FPM, Cycle_Active, Auto_Mode_Active, Palletizer_Ready, Safety_Chain_OK</td></tr></tbody></table></div>
+      </div>
+    </section>
+
+    <section id="tab-hmi" class="tab-panel">
+      <div class="card">
+        <div class="table-toolbar"><strong>HMI Screens &amp; Tag Links</strong><span class="muted">2 screen(s)</span></div>
+        <div class="hmi-grid"><div class="rung-card"><div class="rung-head"><span><strong>Faults</strong><span class="rung-comment">800x600 · 6 widget(s) · On-Top · 500 ms</span></span><span class="rung-head-actions"><span class="badge">HMI</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="848" height="684" viewBox="0 0 848 684" class="logic-svg hmi-svg" role="img" aria-label="Faults">
+<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.hmi-hdr-title{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.hmi-pill-txt{font-family:ui-monospace, "Cascadia Code", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.hmi-canvas-bg{fill:var(--svg-bg,#FFFFFF);}.hmi-frame{fill:var(--bg-surface,#F7F8FA);stroke:var(--border,#CFD5DE);stroke-width:1;}.hmi-pipe{fill:none;stroke:var(--svg-wire,#525D6B);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;}.hmi-vessel{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.6;}.hmi-valve{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-sym,#1E242B);stroke-width:1.5;}.hmi-btn{fill:var(--svg-box,#FFFFFF);stroke:var(--accent-active,#2563EB);stroke-width:1.5;}.hmi-io{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.4;}.hmi-other{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.2;}.hmi-frame-box{fill:none;stroke:var(--border,#94A3B8);stroke-width:1;stroke-dasharray:4 3;}.hmi-circle{fill:var(--svg-box,#FFFFFF);stroke:var(--accent-active,#2563EB);stroke-width:1.5;}.hmi-lbl{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.hmi-annot{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:11px;font-weight:600;fill:var(--svg-pin-lbl,#525D6B);}.hmi-tag{font-family:ui-monospace, "Cascadia Code", Consolas, monospace;font-size:9px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}</style>
+<defs><clipPath id="hmi-clip-1"><rect x="86.0" y="126.0" width="256.0" height="40.0"/></clipPath><clipPath id="hmi-clip-2"><rect x="526.0" y="126.0" width="176.0" height="44.0"/></clipPath><clipPath id="hmi-clip-3"><rect x="86.0" y="206.0" width="616.0" height="44.0"/></clipPath><clipPath id="hmi-clip-4"><rect x="86.0" y="276.0" width="616.0" height="44.0"/></clipPath><clipPath id="hmi-clip-5"><rect x="86.0" y="346.0" width="616.0" height="44.0"/></clipPath><clipPath id="hmi-clip-6"><rect x="86.0" y="416.0" width="616.0" height="44.0"/></clipPath></defs>
+<g class="svg-hdr">
+<rect class="svg-hdr-bg" x="0" y="0" width="848" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
+<line class="svg-hdr-line" x1="0" y1="44" x2="848" y2="44" stroke="var(--svg-hdr-border, #CBD5E1)" stroke-width="1"/>
+<text class="hmi-hdr-title" x="14" y="26" fill="var(--svg-var-lbl, #1E242B)">Faults (800x600) — 6 widget(s)</text>
+<rect x="784.0" y="11.0" width="50.0" height="22.0" rx="4" fill="#2563EB"/>
+<text class="hmi-pill-txt" x="809.0" y="26.0" text-anchor="middle" fill="#FFFFFF">HMI</text>
+</g>
+<rect class="hmi-canvas-bg" x="0" y="44" width="848" height="640" fill="var(--svg-bg, #FFFFFF)"/>
+<rect class="hmi-frame" x="24.0" y="64.0" width="800.0" height="600.0" rx="2" fill="var(--bg-surface, #F7F8FA)" stroke="var(--border, #CFD5DE)"/>
+<g class="hmi-layer" data-layer="Layer_Main">
+<g>
+<title>"Fault History" — Hdr_Faults (Text)</title>
+<rect class="hmi-other" x="84.0" y="124.0" width="260.0" height="44.0" rx="2"/>
+<text class="hmi-lbl" x="214.0" y="149.8" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-1)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="214.0" dy="0.0">Fault History</tspan></text>
+</g>
+<g>
+<title>"Reset Faults" — Btn_Reset (Button) — Tags: Fault_Reset_Cmd</title>
+<rect class="hmi-btn" x="524.0" y="124.0" width="180.0" height="48.0" rx="4"/>
+<text class="hmi-lbl" x="614.0" y="151.8" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-2)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="614.0" dy="0.0">Reset Faults</tspan></text>
+</g>
+<g>
+<title>"E-Stop Tripped" — Alm_EStop (AlarmBanner) — Tags: Alarm_EStop_Tripped</title>
+<rect class="hmi-io" x="84.0" y="204.0" width="620.0" height="48.0" rx="2"/>
+<text class="hmi-lbl" x="394.0" y="231.8" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-3)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="394.0" dy="0.0">E-Stop Tripped</tspan></text>
+</g>
+<g>
+<title>"Infeed Jam" — Alm_Jam (AlarmBanner) — Tags: Alarm_Infeed_Jam</title>
+<rect class="hmi-io" x="84.0" y="274.0" width="620.0" height="48.0" rx="2"/>
+<text class="hmi-lbl" x="394.0" y="301.9" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-4)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="394.0" dy="0.0">Infeed Jam</tspan></text>
+</g>
+<g>
+<title>"Lift Overload" — Alm_Overload (AlarmBanner) — Tags: Alarm_Lift_Overload</title>
+<rect class="hmi-io" x="84.0" y="344.0" width="620.0" height="48.0" rx="2"/>
+<text class="hmi-lbl" x="394.0" y="371.9" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-5)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="394.0" dy="0.0">Lift Overload</tspan></text>
+</g>
+<g>
+<title>"Drive Fault" — Alm_Drive (AlarmBanner) — Tags: Alarm_Drive_Fault</title>
+<rect class="hmi-io" x="84.0" y="414.0" width="620.0" height="48.0" rx="2"/>
+<text class="hmi-lbl" x="394.0" y="441.9" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-6)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="394.0" dy="0.0">Drive Fault</tspan></text>
+</g>
+</g>
+</svg></div></div><div class="rung-card"><div class="rung-head"><span><strong>Overview</strong><span class="rung-comment">800x600 · 8 widget(s) · Replace · 250 ms</span></span><span class="rung-head-actions"><span class="badge">HMI</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="848" height="684" viewBox="0 0 848 684" class="logic-svg hmi-svg" role="img" aria-label="Overview">
+<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.hmi-hdr-title{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.hmi-pill-txt{font-family:ui-monospace, "Cascadia Code", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.hmi-canvas-bg{fill:var(--svg-bg,#FFFFFF);}.hmi-frame{fill:var(--bg-surface,#F7F8FA);stroke:var(--border,#CFD5DE);stroke-width:1;}.hmi-pipe{fill:none;stroke:var(--svg-wire,#525D6B);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;}.hmi-vessel{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.6;}.hmi-valve{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-sym,#1E242B);stroke-width:1.5;}.hmi-btn{fill:var(--svg-box,#FFFFFF);stroke:var(--accent-active,#2563EB);stroke-width:1.5;}.hmi-io{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.4;}.hmi-other{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.2;}.hmi-frame-box{fill:none;stroke:var(--border,#94A3B8);stroke-width:1;stroke-dasharray:4 3;}.hmi-circle{fill:var(--svg-box,#FFFFFF);stroke:var(--accent-active,#2563EB);stroke-width:1.5;}.hmi-lbl{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.hmi-annot{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:11px;font-weight:600;fill:var(--svg-pin-lbl,#525D6B);}.hmi-tag{font-family:ui-monospace, "Cascadia Code", Consolas, monospace;font-size:9px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}</style>
+<defs><clipPath id="hmi-clip-1"><rect x="86.0" y="146.0" width="156.0" height="48.0"/></clipPath><clipPath id="hmi-clip-2"><rect x="286.0" y="146.0" width="156.0" height="48.0"/></clipPath><clipPath id="hmi-clip-3"><rect x="86.0" y="236.0" width="186.0" height="52.0"/></clipPath><clipPath id="hmi-clip-4"><rect x="316.0" y="236.0" width="186.0" height="52.0"/></clipPath></defs>
+<g class="svg-hdr">
+<rect class="svg-hdr-bg" x="0" y="0" width="848" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
+<line class="svg-hdr-line" x1="0" y1="44" x2="848" y2="44" stroke="var(--svg-hdr-border, #CBD5E1)" stroke-width="1"/>
+<text class="hmi-hdr-title" x="14" y="26" fill="var(--svg-var-lbl, #1E242B)">Overview (800x600) — 8 widget(s)</text>
+<rect x="784.0" y="11.0" width="50.0" height="22.0" rx="4" fill="#2563EB"/>
+<text class="hmi-pill-txt" x="809.0" y="26.0" text-anchor="middle" fill="#FFFFFF">HMI</text>
+</g>
+<rect class="hmi-canvas-bg" x="0" y="44" width="848" height="640" fill="var(--svg-bg, #FFFFFF)"/>
+<rect class="hmi-frame" x="24.0" y="64.0" width="800.0" height="600.0" rx="2" fill="var(--bg-surface, #F7F8FA)" stroke="var(--border, #CFD5DE)"/>
+<g class="hmi-layer" data-layer="Layer_Main">
+<g>
+<title>"Infeed Start" — Btn_Start (Button) — Tags: Infeed_Start_Cmd</title>
+<rect class="hmi-btn" x="84.0" y="144.0" width="160.0" height="52.0" rx="4"/>
+<text class="hmi-lbl" x="164.0" y="173.8" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-1)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="164.0" dy="0.0">Infeed Start</tspan></text>
+</g>
+<g>
+<title>"Infeed Stop" — Btn_Stop (Button) — Tags: Infeed_Stop_Cmd</title>
+<rect class="hmi-btn" x="284.0" y="144.0" width="160.0" height="52.0" rx="4"/>
+<text class="hmi-lbl" x="364.0" y="173.8" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-2)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="364.0" dy="0.0">Infeed Stop</tspan></text>
+</g>
+<g>
+<title>"Layer Count" — Num_Layers (NumericDisplay) — Tags: Pallet_Layer_Count</title>
+<rect class="hmi-io" x="84.0" y="234.0" width="190.0" height="56.0" rx="2"/>
+<text class="hmi-lbl" x="179.0" y="265.9" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-3)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="179.0" dy="0.0">Layer Count</tspan></text>
+</g>
+<g>
+<title>"Line Speed (FPM)" — Num_Speed (NumericDisplay) — Tags: Infeed_Speed_FPM</title>
+<rect class="hmi-io" x="314.0" y="234.0" width="190.0" height="56.0" rx="2"/>
+<text class="hmi-lbl" x="409.0" y="265.9" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-4)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="409.0" dy="0.0">Line Speed (FPM)</tspan></text>
+</g>
+<g>
+<title>"Cycle Active" — Ind_Cycle (Indicator) — Tags: Cycle_Active</title>
+<ellipse class="hmi-circle" cx="634.0" cy="170.0" rx="90.0" ry="26.0" fill="var(--svg-box, #FFFFFF)" stroke="var(--accent-active, #2563EB)" stroke-width="1.5"/>
+<text class="hmi-lbl" x="634.0" y="173.5" text-anchor="middle" font-size="11.0" fill="var(--svg-var-lbl, #1E242B)">Cycle A…</text>
+</g>
+<g>
+<title>"Auto Mode" — Ind_Auto (Indicator) — Tags: Auto_Mode_Active</title>
+<ellipse class="hmi-circle" cx="634.0" cy="260.0" rx="90.0" ry="26.0" fill="var(--svg-box, #FFFFFF)" stroke="var(--accent-active, #2563EB)" stroke-width="1.5"/>
+<text class="hmi-lbl" x="634.0" y="263.5" text-anchor="middle" font-size="11.0" fill="var(--svg-var-lbl, #1E242B)">Auto Mo…</text>
+</g>
+<g>
+<title>"Palletizer Ready" — Ind_Ready (Indicator) — Tags: Palletizer_Ready</title>
+<ellipse class="hmi-circle" cx="184.0" cy="360.0" rx="100.0" ry="26.0" fill="var(--svg-box, #FFFFFF)" stroke="var(--accent-active, #2563EB)" stroke-width="1.5"/>
+<text class="hmi-lbl" x="184.0" y="363.5" text-anchor="middle" font-size="11.0" fill="var(--svg-var-lbl, #1E242B)">Palleti…</text>
+</g>
+<g>
+<title>"Safety OK" — Ind_Safety (Indicator) — Tags: Safety_Chain_OK</title>
+<ellipse class="hmi-circle" cx="424.0" cy="360.0" rx="100.0" ry="26.0" fill="var(--svg-box, #FFFFFF)" stroke="var(--accent-active, #2563EB)" stroke-width="1.5"/>
+<text class="hmi-lbl" x="424.0" y="363.5" text-anchor="middle" font-size="11.0" fill="var(--svg-var-lbl, #1E242B)">Safety …</text>
+</g>
+</g>
+</svg></div></div></div>
+        <div class="sub-band">HMI Summary Table</div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Screen</th><th>Family</th><th class="num">Dimensions</th><th class="num">Widgets</th><th>Tag References</th></tr></thead>
+            <tbody><tr data-search="Faults PanelView Plus Fault_Reset_Cmd, Alarm_EStop_Tripped, Alarm_Infeed_Jam, Alarm_Lift_Overload, Alarm_Drive_Fault Display #2 · On-Top · 500 ms"><td class="mono">Faults</td><td><span class="badge">PanelView Plus</span></td><td class="mono num">800x600</td><td class="num">6</td><td class="mono">Fault_Reset_Cmd, Alarm_EStop_Tripped, Alarm_Infeed_Jam, Alarm_Lift_Overload, Alarm_Drive_Fault</td></tr><tr data-search="Overview PanelView Plus Infeed_Start_Cmd, Infeed_Stop_Cmd, Pallet_Layer_Count, Infeed_Speed_FPM, Cycle_Active, Auto_Mode_Active, Palletizer_Ready, Safety_Chain_OK Display #1 · Replace · 250 ms"><td class="mono">Overview</td><td><span class="badge">PanelView Plus</span></td><td class="mono num">800x600</td><td class="num">8</td><td class="mono">Infeed_Start_Cmd, Infeed_Stop_Cmd, Pallet_Layer_Count, Infeed_Speed_FPM, Cycle_Active, Auto_Mode_Active, Palletizer_Ready, Safety_Chain_OK</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-plcopen" class="tab-panel">
+      <div class="card">
+        <div class="table-toolbar">
+          <span style="display:flex;align-items:center;gap:8px">
+            <strong class="mono">plcopen.xml</strong>
+            <span class="badge">TC6 XML (tc6_0201)</span>
+          </span>
+          <span style="display:flex;gap:6px">
+            <button type="button" class="btn btn-copy-code" data-i18n="copy">Copy</button>
+            <button type="button" class="btn btn-primary btn-dl-code" data-filename="plcopen.xml" data-mime="application/xml;charset=utf-8" data-i18n="downloadXml">Download</button>
+          </span>
+        </div>
+        <textarea class="raw-source hidden" aria-hidden="true">&lt;?xml version=&#x27;1.0&#x27; encoding=&#x27;utf-8&#x27;?&gt;
+&lt;project xmlns=&quot;http://www.plcopen.org/xml/tc6_0201&quot; xmlns:xhtml=&quot;http://www.w3.org/1999/xhtml&quot;&gt;
+  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.3.0&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
+  &lt;contentHeader name=&quot;Palletizer_HMI&quot;&gt;
+    &lt;coordinateInfo&gt;
+      &lt;fbd&gt;
+        &lt;scaling x=&quot;1&quot; y=&quot;1&quot; /&gt;
+      &lt;/fbd&gt;
+      &lt;ld&gt;
+        &lt;scaling x=&quot;1&quot; y=&quot;1&quot; /&gt;
+      &lt;/ld&gt;
+      &lt;sfc&gt;
+        &lt;scaling x=&quot;1&quot; y=&quot;1&quot; /&gt;
+      &lt;/sfc&gt;
+    &lt;/coordinateInfo&gt;
+  &lt;/contentHeader&gt;
+  &lt;types&gt;
+    &lt;dataTypes /&gt;
+    &lt;pous /&gt;
+  &lt;/types&gt;
+  &lt;instances&gt;
+    &lt;configurations&gt;
+      &lt;configuration name=&quot;Config1&quot;&gt;
+        &lt;resource name=&quot;Palletizer_HMI&quot;&gt;
+          &lt;globalVars&gt;
+            &lt;variable name=&quot;Infeed_Start_Cmd&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Operator infeed start command&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Infeed_Stop_Cmd&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Operator infeed stop command&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Pallet_Layer_Count&quot;&gt;
+              &lt;type&gt;
+                &lt;INT /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Current pallet layer count&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Infeed_Speed_FPM&quot;&gt;
+              &lt;type&gt;
+                &lt;REAL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Infeed conveyor line speed&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Cycle_Active&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Palletizer cycle active status&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Auto_Mode_Active&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Automatic mode selected&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Palletizer_Ready&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Ready to index next layer&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Safety_Chain_OK&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Guard safety circuit healthy&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Fault_Reset_Cmd&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Reset latched palletizer faults&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Alarm_EStop_Tripped&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;E-Stop circuit open&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Alarm_Infeed_Jam&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Infeed photoeye jam fault&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Alarm_Lift_Overload&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Hoist motor thermal overload&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Alarm_Drive_Fault&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;PowerFlex 40P drive fault&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+          &lt;/globalVars&gt;
+        &lt;/resource&gt;
+      &lt;/configuration&gt;
+    &lt;/configurations&gt;
+  &lt;/instances&gt;
+&lt;/project&gt;
+</textarea>
+        <pre class="code-well">&lt;?xml version=&#x27;1.0&#x27; encoding=&#x27;utf-8&#x27;?&gt;
+&lt;project xmlns=&quot;http://www.plcopen.org/xml/tc6_0201&quot; xmlns:xhtml=&quot;http://www.w3.org/1999/xhtml&quot;&gt;
+  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.3.0&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
+  &lt;contentHeader name=&quot;Palletizer_HMI&quot;&gt;
+    &lt;coordinateInfo&gt;
+      &lt;fbd&gt;
+        &lt;scaling x=&quot;1&quot; y=&quot;1&quot; /&gt;
+      &lt;/fbd&gt;
+      &lt;ld&gt;
+        &lt;scaling x=&quot;1&quot; y=&quot;1&quot; /&gt;
+      &lt;/ld&gt;
+      &lt;sfc&gt;
+        &lt;scaling x=&quot;1&quot; y=&quot;1&quot; /&gt;
+      &lt;/sfc&gt;
+    &lt;/coordinateInfo&gt;
+  &lt;/contentHeader&gt;
+  &lt;types&gt;
+    &lt;dataTypes /&gt;
+    &lt;pous /&gt;
+  &lt;/types&gt;
+  &lt;instances&gt;
+    &lt;configurations&gt;
+      &lt;configuration name=&quot;Config1&quot;&gt;
+        &lt;resource name=&quot;Palletizer_HMI&quot;&gt;
+          &lt;globalVars&gt;
+            &lt;variable name=&quot;Infeed_Start_Cmd&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Operator infeed start command&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Infeed_Stop_Cmd&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Operator infeed stop command&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Pallet_Layer_Count&quot;&gt;
+              &lt;type&gt;
+                &lt;INT /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Current pallet layer count&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Infeed_Speed_FPM&quot;&gt;
+              &lt;type&gt;
+                &lt;REAL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Infeed conveyor line speed&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Cycle_Active&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Palletizer cycle active status&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Auto_Mode_Active&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Automatic mode selected&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Palletizer_Ready&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Ready to index next layer&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Safety_Chain_OK&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Guard safety circuit healthy&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Fault_Reset_Cmd&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Reset latched palletizer faults&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Alarm_EStop_Tripped&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;E-Stop circuit open&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Alarm_Infeed_Jam&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Infeed photoeye jam fault&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Alarm_Lift_Overload&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Hoist motor thermal overload&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Alarm_Drive_Fault&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;PowerFlex 40P drive fault&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+          &lt;/globalVars&gt;
+        &lt;/resource&gt;
+      &lt;/configuration&gt;
+    &lt;/configurations&gt;
+  &lt;/instances&gt;
+&lt;/project&gt;
+</pre>
+      </div>
+    </section>
+  </main>
+
+  <div class="compact-shell">
+    <aside class="compact-sidebar">
+      <div>
+        <div class="compact-brand-title">Palletizer_HMI</div>
+        <div class="compact-brand-sub">apa · 2711P-T10C4D8</div>
+      </div>
+      <nav class="compact-nav">
+        <a href="#c-overview" data-i18n="overview">Overview</a>
+        <a href="#c-logic" data-i18n="tabLogic">Logic</a>
+        <a href="#c-hmi" data-i18n="tabHmi">HMI</a>
+        <a href="#c-hardware" data-i18n="tabHardware">Hardware &amp; Motion</a>
+        <a href="#c-tags" data-i18n="tabTags">Tags</a>
+        <a href="#c-lint" data-i18n="tabLint">Lint</a>
+        <a href="#c-plcopen" data-i18n="tabPlcopen">PLCopen XML</a>
+      </nav>
+      <button id="compact-theme-toggle" class="btn" type="button" data-i18n="toggleTheme">Toggle Theme</button>
+    </aside>
+    <div class="compact-main">
+      <section id="c-overview">
+        <div class="compact-overview-head">
+          <h1>Palletizer_HMI</h1>
+          <span class="muted">apa · 2711P-T10C4D8</span>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-card-label">Tasks</div><div class="kpi-card-value">0</div></div>
+          <div class="kpi-card"><div class="kpi-card-label">Routines</div><div class="kpi-card-value">0</div></div>
+          <div class="kpi-card"><div class="kpi-card-label">Tags</div><div class="kpi-card-value">13</div></div>
+          <div class="kpi-card"><div class="kpi-card-label">Drives / Axes</div><div class="kpi-card-value">1 / 0</div></div>
+          <div class="kpi-card"><div class="kpi-card-label">HMI Screens</div><div class="kpi-card-value">2</div></div>
+          <div class="kpi-card"><div class="kpi-card-label">Lint Findings</div><div class="kpi-card-value">2</div></div>
+        </div>
+      </section>
+      <section id="c-logic" class="compact-section">
+        <div class="compact-section-head">Logic (0)</div>
+        <div class="compact-section-body"><p class="muted">No PLC logic routines were found in this archive.</p></div>
+      </section>
+      <section id="c-hmi" class="compact-section"><div class="compact-section-head">HMI (2)</div><div class="compact-section-body"><div class="rung-card"><div class="rung-head"><span><strong>Faults</strong><span class="rung-comment">800x600 · 6 widget(s) · On-Top · 500 ms</span></span><span class="rung-head-actions"><span class="badge">HMI</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="848" height="684" viewBox="0 0 848 684" class="logic-svg hmi-svg" role="img" aria-label="Faults">
+<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.hmi-hdr-title{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.hmi-pill-txt{font-family:ui-monospace, "Cascadia Code", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.hmi-canvas-bg{fill:var(--svg-bg,#FFFFFF);}.hmi-frame{fill:var(--bg-surface,#F7F8FA);stroke:var(--border,#CFD5DE);stroke-width:1;}.hmi-pipe{fill:none;stroke:var(--svg-wire,#525D6B);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;}.hmi-vessel{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.6;}.hmi-valve{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-sym,#1E242B);stroke-width:1.5;}.hmi-btn{fill:var(--svg-box,#FFFFFF);stroke:var(--accent-active,#2563EB);stroke-width:1.5;}.hmi-io{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.4;}.hmi-other{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.2;}.hmi-frame-box{fill:none;stroke:var(--border,#94A3B8);stroke-width:1;stroke-dasharray:4 3;}.hmi-circle{fill:var(--svg-box,#FFFFFF);stroke:var(--accent-active,#2563EB);stroke-width:1.5;}.hmi-lbl{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.hmi-annot{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:11px;font-weight:600;fill:var(--svg-pin-lbl,#525D6B);}.hmi-tag{font-family:ui-monospace, "Cascadia Code", Consolas, monospace;font-size:9px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}</style>
+<defs><clipPath id="hmi-clip-1"><rect x="86.0" y="126.0" width="256.0" height="40.0"/></clipPath><clipPath id="hmi-clip-2"><rect x="526.0" y="126.0" width="176.0" height="44.0"/></clipPath><clipPath id="hmi-clip-3"><rect x="86.0" y="206.0" width="616.0" height="44.0"/></clipPath><clipPath id="hmi-clip-4"><rect x="86.0" y="276.0" width="616.0" height="44.0"/></clipPath><clipPath id="hmi-clip-5"><rect x="86.0" y="346.0" width="616.0" height="44.0"/></clipPath><clipPath id="hmi-clip-6"><rect x="86.0" y="416.0" width="616.0" height="44.0"/></clipPath></defs>
+<g class="svg-hdr">
+<rect class="svg-hdr-bg" x="0" y="0" width="848" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
+<line class="svg-hdr-line" x1="0" y1="44" x2="848" y2="44" stroke="var(--svg-hdr-border, #CBD5E1)" stroke-width="1"/>
+<text class="hmi-hdr-title" x="14" y="26" fill="var(--svg-var-lbl, #1E242B)">Faults (800x600) — 6 widget(s)</text>
+<rect x="784.0" y="11.0" width="50.0" height="22.0" rx="4" fill="#2563EB"/>
+<text class="hmi-pill-txt" x="809.0" y="26.0" text-anchor="middle" fill="#FFFFFF">HMI</text>
+</g>
+<rect class="hmi-canvas-bg" x="0" y="44" width="848" height="640" fill="var(--svg-bg, #FFFFFF)"/>
+<rect class="hmi-frame" x="24.0" y="64.0" width="800.0" height="600.0" rx="2" fill="var(--bg-surface, #F7F8FA)" stroke="var(--border, #CFD5DE)"/>
+<g class="hmi-layer" data-layer="Layer_Main">
+<g>
+<title>"Fault History" — Hdr_Faults (Text)</title>
+<rect class="hmi-other" x="84.0" y="124.0" width="260.0" height="44.0" rx="2"/>
+<text class="hmi-lbl" x="214.0" y="149.8" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-1)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="214.0" dy="0.0">Fault History</tspan></text>
+</g>
+<g>
+<title>"Reset Faults" — Btn_Reset (Button) — Tags: Fault_Reset_Cmd</title>
+<rect class="hmi-btn" x="524.0" y="124.0" width="180.0" height="48.0" rx="4"/>
+<text class="hmi-lbl" x="614.0" y="151.8" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-2)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="614.0" dy="0.0">Reset Faults</tspan></text>
+</g>
+<g>
+<title>"E-Stop Tripped" — Alm_EStop (AlarmBanner) — Tags: Alarm_EStop_Tripped</title>
+<rect class="hmi-io" x="84.0" y="204.0" width="620.0" height="48.0" rx="2"/>
+<text class="hmi-lbl" x="394.0" y="231.8" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-3)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="394.0" dy="0.0">E-Stop Tripped</tspan></text>
+</g>
+<g>
+<title>"Infeed Jam" — Alm_Jam (AlarmBanner) — Tags: Alarm_Infeed_Jam</title>
+<rect class="hmi-io" x="84.0" y="274.0" width="620.0" height="48.0" rx="2"/>
+<text class="hmi-lbl" x="394.0" y="301.9" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-4)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="394.0" dy="0.0">Infeed Jam</tspan></text>
+</g>
+<g>
+<title>"Lift Overload" — Alm_Overload (AlarmBanner) — Tags: Alarm_Lift_Overload</title>
+<rect class="hmi-io" x="84.0" y="344.0" width="620.0" height="48.0" rx="2"/>
+<text class="hmi-lbl" x="394.0" y="371.9" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-5)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="394.0" dy="0.0">Lift Overload</tspan></text>
+</g>
+<g>
+<title>"Drive Fault" — Alm_Drive (AlarmBanner) — Tags: Alarm_Drive_Fault</title>
+<rect class="hmi-io" x="84.0" y="414.0" width="620.0" height="48.0" rx="2"/>
+<text class="hmi-lbl" x="394.0" y="441.9" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-6)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="394.0" dy="0.0">Drive Fault</tspan></text>
+</g>
+</g>
+</svg></div></div><div class="rung-card"><div class="rung-head"><span><strong>Overview</strong><span class="rung-comment">800x600 · 8 widget(s) · Replace · 250 ms</span></span><span class="rung-head-actions"><span class="badge">HMI</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="848" height="684" viewBox="0 0 848 684" class="logic-svg hmi-svg" role="img" aria-label="Overview">
+<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.hmi-hdr-title{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.hmi-pill-txt{font-family:ui-monospace, "Cascadia Code", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.hmi-canvas-bg{fill:var(--svg-bg,#FFFFFF);}.hmi-frame{fill:var(--bg-surface,#F7F8FA);stroke:var(--border,#CFD5DE);stroke-width:1;}.hmi-pipe{fill:none;stroke:var(--svg-wire,#525D6B);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;}.hmi-vessel{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.6;}.hmi-valve{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-sym,#1E242B);stroke-width:1.5;}.hmi-btn{fill:var(--svg-box,#FFFFFF);stroke:var(--accent-active,#2563EB);stroke-width:1.5;}.hmi-io{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.4;}.hmi-other{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.2;}.hmi-frame-box{fill:none;stroke:var(--border,#94A3B8);stroke-width:1;stroke-dasharray:4 3;}.hmi-circle{fill:var(--svg-box,#FFFFFF);stroke:var(--accent-active,#2563EB);stroke-width:1.5;}.hmi-lbl{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.hmi-annot{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:11px;font-weight:600;fill:var(--svg-pin-lbl,#525D6B);}.hmi-tag{font-family:ui-monospace, "Cascadia Code", Consolas, monospace;font-size:9px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}</style>
+<defs><clipPath id="hmi-clip-1"><rect x="86.0" y="146.0" width="156.0" height="48.0"/></clipPath><clipPath id="hmi-clip-2"><rect x="286.0" y="146.0" width="156.0" height="48.0"/></clipPath><clipPath id="hmi-clip-3"><rect x="86.0" y="236.0" width="186.0" height="52.0"/></clipPath><clipPath id="hmi-clip-4"><rect x="316.0" y="236.0" width="186.0" height="52.0"/></clipPath></defs>
+<g class="svg-hdr">
+<rect class="svg-hdr-bg" x="0" y="0" width="848" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
+<line class="svg-hdr-line" x1="0" y1="44" x2="848" y2="44" stroke="var(--svg-hdr-border, #CBD5E1)" stroke-width="1"/>
+<text class="hmi-hdr-title" x="14" y="26" fill="var(--svg-var-lbl, #1E242B)">Overview (800x600) — 8 widget(s)</text>
+<rect x="784.0" y="11.0" width="50.0" height="22.0" rx="4" fill="#2563EB"/>
+<text class="hmi-pill-txt" x="809.0" y="26.0" text-anchor="middle" fill="#FFFFFF">HMI</text>
+</g>
+<rect class="hmi-canvas-bg" x="0" y="44" width="848" height="640" fill="var(--svg-bg, #FFFFFF)"/>
+<rect class="hmi-frame" x="24.0" y="64.0" width="800.0" height="600.0" rx="2" fill="var(--bg-surface, #F7F8FA)" stroke="var(--border, #CFD5DE)"/>
+<g class="hmi-layer" data-layer="Layer_Main">
+<g>
+<title>"Infeed Start" — Btn_Start (Button) — Tags: Infeed_Start_Cmd</title>
+<rect class="hmi-btn" x="84.0" y="144.0" width="160.0" height="52.0" rx="4"/>
+<text class="hmi-lbl" x="164.0" y="173.8" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-1)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="164.0" dy="0.0">Infeed Start</tspan></text>
+</g>
+<g>
+<title>"Infeed Stop" — Btn_Stop (Button) — Tags: Infeed_Stop_Cmd</title>
+<rect class="hmi-btn" x="284.0" y="144.0" width="160.0" height="52.0" rx="4"/>
+<text class="hmi-lbl" x="364.0" y="173.8" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-2)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="364.0" dy="0.0">Infeed Stop</tspan></text>
+</g>
+<g>
+<title>"Layer Count" — Num_Layers (NumericDisplay) — Tags: Pallet_Layer_Count</title>
+<rect class="hmi-io" x="84.0" y="234.0" width="190.0" height="56.0" rx="2"/>
+<text class="hmi-lbl" x="179.0" y="265.9" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-3)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="179.0" dy="0.0">Layer Count</tspan></text>
+</g>
+<g>
+<title>"Line Speed (FPM)" — Num_Speed (NumericDisplay) — Tags: Infeed_Speed_FPM</title>
+<rect class="hmi-io" x="314.0" y="234.0" width="190.0" height="56.0" rx="2"/>
+<text class="hmi-lbl" x="409.0" y="265.9" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-4)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="409.0" dy="0.0">Line Speed (FPM)</tspan></text>
+</g>
+<g>
+<title>"Cycle Active" — Ind_Cycle (Indicator) — Tags: Cycle_Active</title>
+<ellipse class="hmi-circle" cx="634.0" cy="170.0" rx="90.0" ry="26.0" fill="var(--svg-box, #FFFFFF)" stroke="var(--accent-active, #2563EB)" stroke-width="1.5"/>
+<text class="hmi-lbl" x="634.0" y="173.5" text-anchor="middle" font-size="11.0" fill="var(--svg-var-lbl, #1E242B)">Cycle A…</text>
+</g>
+<g>
+<title>"Auto Mode" — Ind_Auto (Indicator) — Tags: Auto_Mode_Active</title>
+<ellipse class="hmi-circle" cx="634.0" cy="260.0" rx="90.0" ry="26.0" fill="var(--svg-box, #FFFFFF)" stroke="var(--accent-active, #2563EB)" stroke-width="1.5"/>
+<text class="hmi-lbl" x="634.0" y="263.5" text-anchor="middle" font-size="11.0" fill="var(--svg-var-lbl, #1E242B)">Auto Mo…</text>
+</g>
+<g>
+<title>"Palletizer Ready" — Ind_Ready (Indicator) — Tags: Palletizer_Ready</title>
+<ellipse class="hmi-circle" cx="184.0" cy="360.0" rx="100.0" ry="26.0" fill="var(--svg-box, #FFFFFF)" stroke="var(--accent-active, #2563EB)" stroke-width="1.5"/>
+<text class="hmi-lbl" x="184.0" y="363.5" text-anchor="middle" font-size="11.0" fill="var(--svg-var-lbl, #1E242B)">Palleti…</text>
+</g>
+<g>
+<title>"Safety OK" — Ind_Safety (Indicator) — Tags: Safety_Chain_OK</title>
+<ellipse class="hmi-circle" cx="424.0" cy="360.0" rx="100.0" ry="26.0" fill="var(--svg-box, #FFFFFF)" stroke="var(--accent-active, #2563EB)" stroke-width="1.5"/>
+<text class="hmi-lbl" x="424.0" y="363.5" text-anchor="middle" font-size="11.0" fill="var(--svg-var-lbl, #1E242B)">Safety …</text>
+</g>
+</g>
+</svg></div></div></div></section>
+      <section id="c-hardware" class="compact-section">
+        <div class="compact-section-head">Hardware &amp; Motion (2)</div>
+        <div class="table-wrap"><table class="data-table">
+          <thead><tr><th>Name</th><th>Model</th><th>Category</th><th class="num">Addr</th><th>Details</th></tr></thead>
+          <tbody><tr data-search="Palletizer_HMI 2711P-T10C4D8 HMI - PanelView Plus ME (2 screen(s))"><td class="mono">Palletizer_HMI</td><td class="mono">2711P-T10C4D8</td><td><span class="badge">HMI</span></td><td class="mono num">-</td><td> PanelView Plus ME (2 screen(s))</td></tr><tr data-search="Infeed_VFD PowerFlex 40P DRIVE 192.168.30.31 480V 5.0HP"><td class="mono">Infeed_VFD</td><td class="mono">PowerFlex 40P</td><td><span class="badge">DRIVE</span></td><td class="mono num">192.168.30.31</td><td>4.02 480V 5.0HP</td></tr></tbody>
+        </table></div>
+      </section>
+      <section id="c-tags" class="compact-section">
+        <div class="compact-section-head">Tags (13)</div>
+        <div class="table-wrap"><table class="data-table">
+          <thead><tr><th>Name</th><th>Type</th><th>Scope</th><th>Address</th><th>Description</th></tr></thead>
+          <tbody><tr data-search="Infeed_Start_Cmd BOOL HMI_TagDB B3:0/0 Operator infeed start command"><td class="mono">Infeed_Start_Cmd</td><td class="mono">BOOL</td><td>HMI_TagDB</td><td class="mono">B3:0/0</td><td>Operator infeed start command</td></tr><tr data-search="Infeed_Stop_Cmd BOOL HMI_TagDB B3:0/1 Operator infeed stop command"><td class="mono">Infeed_Stop_Cmd</td><td class="mono">BOOL</td><td>HMI_TagDB</td><td class="mono">B3:0/1</td><td>Operator infeed stop command</td></tr><tr data-search="Pallet_Layer_Count INT HMI_TagDB N7:10 Current pallet layer count"><td class="mono">Pallet_Layer_Count</td><td class="mono">INT</td><td>HMI_TagDB</td><td class="mono">N7:10</td><td>Current pallet layer count</td></tr><tr data-search="Infeed_Speed_FPM REAL HMI_TagDB F8:2 Infeed conveyor line speed"><td class="mono">Infeed_Speed_FPM</td><td class="mono">REAL</td><td>HMI_TagDB</td><td class="mono">F8:2</td><td>Infeed conveyor line speed</td></tr><tr data-search="Cycle_Active BOOL HMI_TagDB B3:0/2 Palletizer cycle active status"><td class="mono">Cycle_Active</td><td class="mono">BOOL</td><td>HMI_TagDB</td><td class="mono">B3:0/2</td><td>Palletizer cycle active status</td></tr><tr data-search="Auto_Mode_Active BOOL HMI_TagDB B3:0/3 Automatic mode selected"><td class="mono">Auto_Mode_Active</td><td class="mono">BOOL</td><td>HMI_TagDB</td><td class="mono">B3:0/3</td><td>Automatic mode selected</td></tr><tr data-search="Palletizer_Ready BOOL HMI_TagDB B3:0/4 Ready to index next layer"><td class="mono">Palletizer_Ready</td><td class="mono">BOOL</td><td>HMI_TagDB</td><td class="mono">B3:0/4</td><td>Ready to index next layer</td></tr><tr data-search="Safety_Chain_OK BOOL HMI_TagDB B3:0/5 Guard safety circuit healthy"><td class="mono">Safety_Chain_OK</td><td class="mono">BOOL</td><td>HMI_TagDB</td><td class="mono">B3:0/5</td><td>Guard safety circuit healthy</td></tr><tr data-search="Fault_Reset_Cmd BOOL HMI_TagDB B3:0/6 Reset latched palletizer faults"><td class="mono">Fault_Reset_Cmd</td><td class="mono">BOOL</td><td>HMI_TagDB</td><td class="mono">B3:0/6</td><td>Reset latched palletizer faults</td></tr><tr data-search="Alarm_EStop_Tripped BOOL HMI_TagDB B3:1/0 E-Stop circuit open"><td class="mono">Alarm_EStop_Tripped</td><td class="mono">BOOL</td><td>HMI_TagDB</td><td class="mono">B3:1/0</td><td>E-Stop circuit open</td></tr><tr data-search="Alarm_Infeed_Jam BOOL HMI_TagDB B3:1/1 Infeed photoeye jam fault"><td class="mono">Alarm_Infeed_Jam</td><td class="mono">BOOL</td><td>HMI_TagDB</td><td class="mono">B3:1/1</td><td>Infeed photoeye jam fault</td></tr><tr data-search="Alarm_Lift_Overload BOOL HMI_TagDB B3:1/2 Hoist motor thermal overload"><td class="mono">Alarm_Lift_Overload</td><td class="mono">BOOL</td><td>HMI_TagDB</td><td class="mono">B3:1/2</td><td>Hoist motor thermal overload</td></tr><tr data-search="Alarm_Drive_Fault BOOL HMI_TagDB B3:1/3 PowerFlex 40P drive fault"><td class="mono">Alarm_Drive_Fault</td><td class="mono">BOOL</td><td>HMI_TagDB</td><td class="mono">B3:1/3</td><td>PowerFlex 40P drive fault</td></tr></tbody>
+        </table></div>
+      </section>
+      <section id="c-lint" class="compact-section">
+        <div class="compact-section-head">Lint (2)</div>
+        <div class="table-wrap"><table class="data-table">
+          <thead><tr><th>Code</th><th>Severity</th><th>Tag</th><th>Location</th><th>Message</th></tr></thead>
+          <tbody><tr data-search="OA005 WARNING Start Source Drive:Infeed_VFD:P036 Drive &#x27;Infeed_VFD&#x27; parameter P036 (Start Source) overrides default &#x27;0&#x27; -&gt; &#x27;5&#x27; [comm]."><td class="mono">OA005</td><td><span class="badge badge-warn">WARNING</span></td><td class="mono">Start Source</td><td class="mono">Drive:Infeed_VFD:P036</td><td>Drive &#x27;Infeed_VFD&#x27; parameter P036 (Start Source) overrides default &#x27;0&#x27; -&gt; &#x27;5&#x27; [comm].</td></tr><tr data-search="OA005 WARNING Speed Reference Drive:Infeed_VFD:P038 Drive &#x27;Infeed_VFD&#x27; parameter P038 (Speed Reference) overrides default &#x27;0&#x27; -&gt; &#x27;5&#x27; [comm]."><td class="mono">OA005</td><td><span class="badge badge-warn">WARNING</span></td><td class="mono">Speed Reference</td><td class="mono">Drive:Infeed_VFD:P038</td><td>Drive &#x27;Infeed_VFD&#x27; parameter P038 (Speed Reference) overrides default &#x27;0&#x27; -&gt; &#x27;5&#x27; [comm].</td></tr></tbody>
+        </table></div>
+      </section>
+      <section id="c-plcopen" class="compact-section">
+        <div class="compact-section-head">PLCopen XML</div>
+        <pre class="code-well">&lt;?xml version=&#x27;1.0&#x27; encoding=&#x27;utf-8&#x27;?&gt;
+&lt;project xmlns=&quot;http://www.plcopen.org/xml/tc6_0201&quot; xmlns:xhtml=&quot;http://www.w3.org/1999/xhtml&quot;&gt;
+  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.3.0&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
+  &lt;contentHeader name=&quot;Palletizer_HMI&quot;&gt;
+    &lt;coordinateInfo&gt;
+      &lt;fbd&gt;
+        &lt;scaling x=&quot;1&quot; y=&quot;1&quot; /&gt;
+      &lt;/fbd&gt;
+      &lt;ld&gt;
+        &lt;scaling x=&quot;1&quot; y=&quot;1&quot; /&gt;
+      &lt;/ld&gt;
+      &lt;sfc&gt;
+        &lt;scaling x=&quot;1&quot; y=&quot;1&quot; /&gt;
+      &lt;/sfc&gt;
+    &lt;/coordinateInfo&gt;
+  &lt;/contentHeader&gt;
+  &lt;types&gt;
+    &lt;dataTypes /&gt;
+    &lt;pous /&gt;
+  &lt;/types&gt;
+  &lt;instances&gt;
+    &lt;configurations&gt;
+      &lt;configuration name=&quot;Config1&quot;&gt;
+        &lt;resource name=&quot;Palletizer_HMI&quot;&gt;
+          &lt;globalVars&gt;
+            &lt;variable name=&quot;Infeed_Start_Cmd&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Operator infeed start command&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Infeed_Stop_Cmd&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Operator infeed stop command&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Pallet_Layer_Count&quot;&gt;
+              &lt;type&gt;
+                &lt;INT /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Current pallet layer count&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Infeed_Speed_FPM&quot;&gt;
+              &lt;type&gt;
+                &lt;REAL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Infeed conveyor line speed&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Cycle_Active&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Palletizer cycle active status&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Auto_Mode_Active&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Automatic mode selected&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Palletizer_Ready&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Ready to index next layer&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Safety_Chain_OK&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Guard safety circuit healthy&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Fault_Reset_Cmd&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Reset latched palletizer faults&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Alarm_EStop_Tripped&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;E-Stop circuit open&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Alarm_Infeed_Jam&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Infeed photoeye jam fault&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Alarm_Lift_Overload&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Hoist motor thermal overload&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Alarm_Drive_Fault&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;PowerFlex 40P drive fault&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+          &lt;/globalVars&gt;
+        &lt;/resource&gt;
+      &lt;/configuration&gt;
+    &lt;/configurations&gt;
+  &lt;/instances&gt;
+&lt;/project&gt;
+</pre>
+      </section>
+    </div>
+  </div>
+
+  <footer class="footer">
+    Generated offline by <strong>open-ab 0.3.0</strong> (clean-room MIT). Not affiliated with Rockwell Automation or Allen-Bradley.
+  </footer>
+  <script>
+(function() {
+  var I18N = {
+    en: {
+      tabLogic: "Logic",
+      tabTags: "Tags",
+      tabXref: "Cross-Reference",
+      tabLint: "Lint",
+      tabHardware: "Hardware & Motion",
+      tabHmi: "HMI",
+      tabPlcopen: "PLCopen XML",
+      explorerTitle: "Block Explorer",
+      filterPh: "Filter tags, xref, lint, hardware...",
+      copyPng: "Copy PNG",
+      copied: "Copied",
+      copy: "Copy",
+      downloadSt: "Download .st",
+      downloadXml: "Download",
+      toggleTheme: "Toggle Theme",
+      overview: "Overview",
+      tasks: "Tasks",
+      routines: "Routines",
+      axes: "Axes"
+    },
+    es: {
+      tabLogic: "Lógica",
+      tabTags: "Etiquetas",
+      tabXref: "Referencias Cruzadas",
+      tabLint: "Diagnósticos",
+      tabHardware: "Hardware y Movimiento",
+      tabHmi: "HMI",
+      tabPlcopen: "PLCopen XML",
+      explorerTitle: "Explorador de Bloques",
+      filterPh: "Filtrar etiquetas, xref, lint, hardware...",
+      copyPng: "Copiar PNG",
+      copied: "Copiado",
+      copy: "Copiar",
+      downloadSt: "Descargar .st",
+      downloadXml: "Descargar",
+      toggleTheme: "Cambiar Tema",
+      overview: "Resumen",
+      tasks: "Tareas",
+      routines: "Rutinas",
+      axes: "Ejes"
+    }
+  };
+
+  var curLang = "en";
+  try {
+    var sl = localStorage.getItem("open-ab-lang");
+    if (sl === "es" || sl === "en") curLang = sl;
+    var st = localStorage.getItem("open-ab-theme");
+    if (st === "dark" || st === "light") document.documentElement.setAttribute("data-theme", st);
+    var ly = localStorage.getItem("open-ab-layout");
+    if (ly === "compact" || ly === "classic") document.documentElement.setAttribute("data-layout", ly);
+  } catch (e) {}
+
+  function cropInlineSvgHeaders() {
+    document.querySelectorAll(".rung-svg-wrap svg").forEach(function(svg) {
+      if (svg.dataset.hdrCropped === "1") return;
+      var hdr = svg.querySelector("g.svg-hdr");
+      if (!hdr) return;
+      var vb = svg.getAttribute("viewBox");
+      if (!vb) return;
+      var parts = vb.trim().split(/[\s,]+/).map(Number);
+      if (parts.length !== 4 || parts[3] <= 44) return;
+      svg.dataset.origViewbox = vb;
+      svg.dataset.origHeight = svg.getAttribute("height") || String(parts[3]);
+      var newH = parts[3] - 44;
+      svg.setAttribute("viewBox", parts[0] + " 44 " + parts[2] + " " + newH);
+      svg.setAttribute("height", String(newH));
+      hdr.style.display = "none";
+      svg.dataset.hdrCropped = "1";
+    });
+  }
+
+  function applyLang(lang) {
+    curLang = lang === "es" ? "es" : "en";
+    document.documentElement.lang = curLang;
+    var d = I18N[curLang];
+    document.querySelectorAll("[data-i18n]").forEach(function(el) {
+      var k = el.getAttribute("data-i18n");
+      var suffix = el.getAttribute("data-count") || "";
+      if (d[k]) el.textContent = d[k] + suffix;
+    });
+    var fi = document.getElementById("global-filter");
+    if (fi) fi.placeholder = d.filterPh;
+    document.querySelectorAll(".btn-copy-png").forEach(function(b) {
+      if (!b.dataset.busy) b.textContent = d.copyPng;
+    });
+  }
+
+  function inlineSvgVars(svgEl, isDark) {
+    var clone = svgEl.cloneNode(true);
+    var origVb = svgEl.dataset.origViewbox;
+    var origH = svgEl.dataset.origHeight;
+    if (origVb) clone.setAttribute("viewBox", origVb);
+    if (origH) clone.setAttribute("height", origH);
+    var hdr = clone.querySelector("g.svg-hdr");
+    if (hdr) hdr.style.display = "";
+
+    var map = isDark ? {
+      "--svg-bg": "#2D3540", "--svg-hdr-bg": "#252B33", "--svg-hdr-border": "#38414D",
+      "--svg-box": "#252B33", "--svg-box-hdr": "#333C48", "--svg-box-stroke": "#98A2B3",
+      "--svg-rail": "#CBD5E1", "--svg-wire": "#98A2B3", "--svg-sym": "#E2E6EC",
+      "--svg-sym-accent": "#60A5FA", "--svg-var-lbl": "#E2E6EC", "--svg-pin-lbl": "#98A2B3",
+      "--svg-inst-lbl": "#93C5FD", "--bg-surface": "#252B33", "--border": "#38414D",
+      "--accent-active": "#2563EB"
+    } : {
+      "--svg-bg": "#FFFFFF", "--svg-hdr-bg": "#E8EDF3", "--svg-hdr-border": "#CBD5E1",
+      "--svg-box": "#FFFFFF", "--svg-box-hdr": "#E2E8F0", "--svg-box-stroke": "#525D6B",
+      "--svg-rail": "#1E242B", "--svg-wire": "#525D6B", "--svg-sym": "#1E242B",
+      "--svg-sym-accent": "#2563EB", "--svg-var-lbl": "#1E242B", "--svg-pin-lbl": "#525D6B",
+      "--svg-inst-lbl": "#525D6B", "--bg-surface": "#F7F8FA", "--border": "#CFD5DE",
+      "--accent-active": "#2563EB"
+    };
+    var txt = new XMLSerializer().serializeToString(clone);
+    Object.keys(map).forEach(function(k) {
+      var re = new RegExp("var\\(" + k + "(?:\\s*,[^)]*)?\\)", "g");
+      txt = txt.replace(re, map[k]);
+    });
+    return txt;
+  }
+
+  function copySvgAsPng(btn) {
+    var card = btn.closest(".rung-card");
+    var svg = card ? card.querySelector("svg") : null;
+    if (!svg) return;
+    var isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    var origVb = (svg.dataset.origViewbox || svg.getAttribute("viewBox") || "0 0 800 400").split(/[\s,]+/).map(Number);
+    var w = Math.max(100, origVb[2] || 800);
+    var h = Math.max(60, origVb[3] || 400);
+    var svgText = inlineSvgVars(svg, isDark);
+    var blob = new Blob([svgText], { type: "image/svg+xml;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var img = new Image();
+    img.onload = function() {
+      var scale = 2;
+      var canvas = document.createElement("canvas");
+      canvas.width = Math.round(w * scale);
+      canvas.height = Math.round(h * scale);
+      var ctx = canvas.getContext("2d");
+      ctx.fillStyle = isDark ? "#2D3540" : "#FFFFFF";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.scale(scale, scale);
+      ctx.drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      canvas.toBlob(function(pngBlob) {
+        if (pngBlob && navigator.clipboard && window.ClipboardItem) {
+          navigator.clipboard.write([new ClipboardItem({ "image/png": pngBlob })]).catch(function() {});
+        }
+        btn.dataset.busy = "1";
+        btn.textContent = I18N[curLang].copied;
+        setTimeout(function() {
+          delete btn.dataset.busy;
+          btn.textContent = I18N[curLang].copyPng;
+        }, 1200);
+      }, "image/png");
+    };
+    img.onerror = function() { URL.revokeObjectURL(url); };
+    img.src = url;
+  }
+
+  function downloadText(filename, content, mime) {
+    var blob = new Blob([content], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function switchTab(target) {
+    document.querySelectorAll(".tab-btn").forEach(function(b) {
+      b.classList.toggle("active", b.getAttribute("data-tab") === target);
+    });
+    document.querySelectorAll(".tab-panel").forEach(function(p) {
+      p.classList.toggle("active", p.id === "tab-" + target);
+    });
+  }
+
+  document.querySelectorAll(".tab-btn").forEach(function(btn) {
+    btn.addEventListener("click", function() { switchTab(btn.getAttribute("data-tab")); });
+  });
+  document.querySelectorAll(".explorer-item").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      var target = btn.getAttribute("data-routine");
+      if (!target) return;
+      document.querySelectorAll(".explorer-item").forEach(function(b) { b.classList.remove("active"); });
+      document.querySelectorAll(".routine-view").forEach(function(v) { v.classList.remove("active"); });
+      btn.classList.add("active");
+      var view = document.getElementById(target);
+      if (view) view.classList.add("active");
+    });
+  });
+
+  document.querySelectorAll(".btn-copy-png").forEach(function(btn) {
+    btn.addEventListener("click", function() { copySvgAsPng(btn); });
+  });
+  document.querySelectorAll(".btn-copy-code").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      var ta = btn.closest(".rung-card, .card").querySelector("textarea.raw-source");
+      if (!ta) return;
+      navigator.clipboard && navigator.clipboard.writeText(ta.value).catch(function() {});
+      btn.textContent = I18N[curLang].copied;
+      setTimeout(function() { btn.textContent = I18N[curLang].copy; }, 1200);
+    });
+  });
+  document.querySelectorAll(".btn-dl-code").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      var ta = btn.closest(".rung-card, .card").querySelector("textarea.raw-source");
+      if (!ta) return;
+      downloadText(
+        btn.getAttribute("data-filename") || "source.txt",
+        ta.value,
+        btn.getAttribute("data-mime") || "text/plain;charset=utf-8"
+      );
+    });
+  });
+
+  function toggleTheme() {
+    var cur = document.documentElement.getAttribute("data-theme") || "light";
+    var next = cur === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem("open-ab-theme", next); } catch (e) {}
+  }
+  var tBtn = document.getElementById("theme-toggle");
+  if (tBtn) tBtn.addEventListener("click", toggleTheme);
+  var ctBtn = document.getElementById("compact-theme-toggle");
+  if (ctBtn) ctBtn.addEventListener("click", toggleTheme);
+
+  var filterInput = document.getElementById("global-filter");
+  if (filterInput) {
+    filterInput.addEventListener("input", function() {
+      var q = filterInput.value.trim().toLowerCase();
+      document.querySelectorAll("table.data-table tbody tr[data-search]").forEach(function(tr) {
+        var hay = (tr.getAttribute("data-search") || "").toLowerCase();
+        tr.style.display = (!q || hay.indexOf(q) !== -1) ? "" : "none";
+      });
+    });
+  }
+
+  window.addEventListener("message", function(ev) {
+    var msg = ev.data;
+    if (!msg || typeof msg !== "object") return;
+    if (msg.theme === "dark" || msg.theme === "light") {
+      document.documentElement.setAttribute("data-theme", msg.theme);
+    }
+    if (msg.layout === "compact" || msg.layout === "classic") {
+      document.documentElement.setAttribute("data-layout", msg.layout);
+    }
+    if (msg.lang === "en" || msg.lang === "es") {
+      applyLang(msg.lang);
+    }
+    if (typeof msg.switchTab === "string" && msg.switchTab) {
+      switchTab(msg.switchTab);
+    }
+  });
+
+  cropInlineSvgHeaders();
+  applyLang(curLang);
+  if (window.self !== window.top) {
+    window.parent.postMessage({ type: "open-ab-ready" }, "*");
+  }
+})();
+</script>
+</body>
+</html>

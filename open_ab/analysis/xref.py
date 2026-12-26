@@ -404,7 +404,8 @@ def build_xref(ir: ProjectIR) -> list[CrossRefEntry]:
     for screen in ir.hmi_screens:
         seen_screen_tags: set[str] = set()
         for widget in screen.widgets:
-            for ref in widget.tag_refs:
+            for raw_ref in widget.tag_refs:
+                ref = _normalize_hmi_ref(raw_ref)
                 if not ref:
                     continue
                 seen_screen_tags.add(ref)
@@ -417,7 +418,8 @@ def build_xref(ir: ProjectIR) -> list[CrossRefEntry]:
                         source="HMI",
                     )
                 )
-        for ref in screen.tag_refs:
+        for raw_ref in screen.tag_refs:
+            ref = _normalize_hmi_ref(raw_ref)
             if not ref or ref in seen_screen_tags:
                 continue
             entries.append(
@@ -430,4 +432,42 @@ def build_xref(ir: ProjectIR) -> list[CrossRefEntry]:
                 )
             )
 
+    # Drive cross-references (PLC <-> VFD parameter overrides & drive-linked tags)
+    for drive in ir.drives:
+        drive_prefix = drive.name.lower()
+        for diff in drive.diffs:
+            entries.append(
+                CrossRefEntry(
+                    tag=f"{drive.name}.{diff.name}" if diff.name else f"{drive.name}.P{diff.param_number}",
+                    location=f"Drive:{drive.name}:{diff.param_number}",
+                    access="WRITE",
+                    instruction="VFD_PARAM",
+                    source="DRIVE",
+                )
+            )
+        for tag in ir.tags:
+            if tag.name and drive_prefix and tag.name.lower().startswith(drive_prefix.split("_", 1)[0]):
+                entries.append(
+                    CrossRefEntry(
+                        tag=tag.name,
+                        location=f"Drive:{drive.name}",
+                        access="READ",
+                        instruction="VFD_TAG",
+                        source="DRIVE",
+                    )
+                )
+
     return entries
+
+
+_HMI_EXPR_RE = re.compile(r"\{(?:::)?\[[^\]]+\](?:Program:[^.}]+?\.)?([^}\s]+)\}")
+
+
+def _normalize_hmi_ref(raw_ref: str) -> str:
+    clean = raw_ref.strip()
+    if not clean:
+        return ""
+    m = _HMI_EXPR_RE.search(clean)
+    if m:
+        return m.group(1).strip()
+    return clean

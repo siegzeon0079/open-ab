@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-import logging
 import re
-import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from open_ab.containers.lzf import decompress_crimson3_cd3
@@ -12,15 +10,12 @@ from open_ab.ir.model import (
     ControllerInfo,
     HardwareNode,
     HmiScreenInfo,
-    HmiWidgetInfo,
     ProgramInfo,
     ProjectIR,
     RoutineInfo,
     RungInfo,
     TagInfo,
 )
-
-_LOG = logging.getLogger(__name__)
 
 _SLC_ADDR_RE = re.compile(r"\b(?:[NBFTRCISO]\d*:\d+(?:/\d+)?(?:\.\w+)?|S:\d+(?:/\d+)?)\b")
 _PROJECT_RE = re.compile(r'^\s*PROJECT\s+"?([^"\r\n]+)"?', re.IGNORECASE)
@@ -69,60 +64,16 @@ def parse_sy5_symbols(sy5_text: str) -> list[TagInfo]:
 
 
 def parse_crimson3_stub(data: bytes, source_name: str = "") -> HmiScreenInfo:
-    """Decompress a Crimson 3.0 .cd3 stub via LZF and extract HMI metadata/tags."""
+    """Decompress a Crimson 3.0 .cd3 file via LZF and return its primary HmiScreenInfo."""
+    from open_ab.parsers.hmi_crimson3 import parse_crimson3_cd3
+
+    screens, _tags, _meta = parse_crimson3_cd3(data, source_name=source_name)
+    if screens:
+        return screens[0]
     raw = decompress_crimson3_cd3(data)
-    text = raw.decode("utf-8", errors="replace")
-
-    screen_name = Path(source_name).stem if source_name else "Crimson3_Screen"
-    width = 0
-    height = 0
-    widgets: list[HmiWidgetInfo] = []
-    tag_refs: list[str] = []
-
-    for match in _SLC_ADDR_RE.finditer(text):
-        addr = match.group(0)
-        if addr not in tag_refs:
-            tag_refs.append(addr)
-
-    # Attempt XML parse if decompressed payload contains XML elements
-    xml_start = text.find("<")
-    if xml_start != -1:
-        try:
-            root = ET.fromstring(text[xml_start:])
-            screen_name = root.attrib.get("Name", screen_name) or screen_name
-            for w_attr in ("Width", "width"):
-                if w_attr in root.attrib:
-                    width = int(root.attrib[w_attr])
-            for h_attr in ("Height", "height"):
-                if h_attr in root.attrib:
-                    height = int(root.attrib[h_attr])
-            for el in root.iter():
-                etag = el.tag.split("}", 1)[-1]
-                if etag in ("Widget", "Primitive", "Button", "Indicator", "NumericDisplay"):
-                    wrefs = list(
-                        dict.fromkeys(_SLC_ADDR_RE.findall(" ".join(el.attrib.values()) + (el.text or "")))
-                    )
-                    for r in wrefs:
-                        if r not in tag_refs:
-                            tag_refs.append(r)
-                    widgets.append(
-                        HmiWidgetInfo(
-                            name=el.attrib.get("Name", etag),
-                            widget_type=el.attrib.get("Type", etag),
-                            caption=el.attrib.get("Caption", el.attrib.get("Text", "")),
-                            tag_refs=wrefs,
-                        )
-                    )
-        except (ET.ParseError, ValueError) as exc:
-            _LOG.debug("Crimson 3 XML parse skipped: %s", exc)
-
     return HmiScreenInfo(
-        name=screen_name,
+        name=Path(source_name).stem if source_name else "Crimson3_Screen",
         hmi_family="Crimson 3.0",
-        width=width,
-        height=height,
-        widgets=widgets,
-        tag_refs=tag_refs,
         details=f"Decompressed {len(raw)} bytes via LZF",
     )
 

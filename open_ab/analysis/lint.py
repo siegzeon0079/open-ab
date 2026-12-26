@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import re
 from collections import defaultdict
 
 from open_ab.analysis.xref import build_xref
 from open_ab.ir.model import CrossRefEntry, LintDiagnostic, ProjectIR
+
+_HMI_EXPR_RE = re.compile(r"\{(?:::)?\[[^\]]+\](?:Program:[^.}]+?\.)?([^}\s]+)\}")
 
 _SAFETY_COMM_CATEGORIES = frozenset(
     {
@@ -56,7 +59,12 @@ def _is_safety_or_comm_override(category: str, name: str, param_number: str) -> 
 
 def _collect_known_tag_keys(ir: ProjectIR) -> set[str]:
     keys: set[str] = set()
+    has_plc = bool(ir.programs or ir.aois)
     for tag in ir.tags:
+        # When paired with a PLC, prefer resolving HMI refs against PLC/symbol tags
+        # and HMI_TagDB entries whose addresses exist.
+        if has_plc and tag.scope == "HMI_TagDB" and not tag.address:
+            continue
         if tag.name:
             keys.add(tag.name.lower())
             keys.add(_normalize_base_tag(tag.name).lower())
@@ -66,6 +74,9 @@ def _collect_known_tag_keys(ir: ProjectIR) -> set[str]:
     for axis in ir.motion_axes:
         if axis.name:
             keys.add(axis.name.lower())
+    for drive in ir.drives:
+        if drive.name:
+            keys.add(drive.name.lower())
     return keys
 
 
@@ -246,8 +257,11 @@ def _run_oa006(ir: ProjectIR) -> list[LintDiagnostic]:
         for ref in screen.tag_refs:
             refs_with_loc.append((ref, f"HMI:{screen.name}"))
 
-        for ref, loc in refs_with_loc:
-            clean = ref.strip()
+        for raw_ref, loc in refs_with_loc:
+            clean = raw_ref.strip()
+            m = _HMI_EXPR_RE.search(clean)
+            if m:
+                clean = m.group(1).strip()
             if not clean:
                 continue
             low = clean.lower()

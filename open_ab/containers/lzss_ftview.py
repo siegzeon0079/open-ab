@@ -59,6 +59,39 @@ def decompress_ftview_lzss(data: bytes) -> bytes:
     return bytes(out)
 
 
+def decompress_ftview_lzss_chunked(data: bytes) -> bytes:
+    """Decompress one or more concatenated FactoryTalk View LZSS chunks.
+
+    Each chunk starts with ``<u32 comp_sz> + 00 00 42 00`` followed by
+    ``comp_sz`` bytes of compressed data. Falls back to single-chunk
+    :func:`decompress_ftview_lzss` when only one chunk is present.
+    """
+    if len(data) < FTVIEW_LZSS_HEADER_SIZE or data[4:8] != FTVIEW_LZSS_MAGIC:
+        return decompress_ftview_lzss(data)
+
+    out = bytearray()
+    pos = 0
+    total = len(data)
+    chunks = 0
+
+    while pos + FTVIEW_LZSS_HEADER_SIZE <= total:
+        comp_sz = struct.unpack_from("<I", data, pos)[0]
+        if data[pos + 4 : pos + 8] != FTVIEW_LZSS_MAGIC:
+            break
+        chunk_end = pos + FTVIEW_LZSS_HEADER_SIZE + comp_sz
+        if chunk_end > total:
+            if chunks == 0:
+                return decompress_ftview_lzss(data[pos:])
+            break
+        out.extend(decompress_ftview_lzss(data[pos:chunk_end]))
+        pos = chunk_end
+        chunks += 1
+
+    if chunks == 0:
+        return decompress_ftview_lzss(data)
+    return bytes(out)
+
+
 def compress_ftview_lzss(raw: bytes, chunk_size: int = 4096) -> bytes:
     """Compress raw bytes into the FactoryTalk View LZSS format."""
     window = max(1, min(chunk_size, _MAX_DIST))

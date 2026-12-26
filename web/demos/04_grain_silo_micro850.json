@@ -1,0 +1,536 @@
+{
+  "source_name": "04_grain_silo_micro850.ccwarc",
+  "format_id": "ccwarc",
+  "controller": {
+    "name": "GrainSilo_M850",
+    "processor_type": "Micro850",
+    "family": "Micro800",
+    "software_version": "",
+    "major_rev": "",
+    "minor_rev": "",
+    "target_type": "Controller",
+    "description": ""
+  },
+  "tasks": [],
+  "programs": [
+    {
+      "name": "MainProgram",
+      "task": "",
+      "main_routine": "SiloFill_LD",
+      "description": "",
+      "is_safety": false,
+      "routines": [
+        {
+          "name": "SiloFill_LD",
+          "language": "RLL",
+          "program": "MainProgram",
+          "description": "",
+          "rungs": [
+            {
+              "number": 0,
+              "neutral_text": "SOR XIC(Silo_Start_PB) XIO(Silo_High_Level) OTE(Auger_Run_Cmd) EOR\nSOR XIC(Auger_Run_Cmd) XIC(Elevator_Ready) OTE(Elevator_Run_Cmd) EOR",
+              "comment": "",
+              "source": "controller/Controller/Micro850/Micro850/SiloFill_LD.stf",
+              "dialect": "ccw"
+            }
+          ],
+          "st_lines": [],
+          "fbd_elements": []
+        }
+      ]
+    }
+  ],
+  "aois": [
+    {
+      "name": "ScaleWeight_ST",
+      "revision": "",
+      "vendor": "",
+      "description": "",
+      "parameters": [],
+      "local_tags": [],
+      "routines": [
+        {
+          "name": "ScaleWeight_ST",
+          "language": "ST",
+          "program": "ScaleWeight_ST",
+          "description": "",
+          "rungs": [],
+          "st_lines": [
+            "// Scale 0..32767 counts to 0..120.0 metric tons",
+            "IF RawCounts > 0.0 THEN",
+            "  TonsOut := (RawCounts / 32767.0) * 120.0;",
+            "ELSE",
+            "  TonsOut := 0.0;",
+            "END_IF;"
+          ],
+          "fbd_elements": []
+        }
+      ]
+    }
+  ],
+  "tags": [
+    {
+      "name": "Silo_Start_PB",
+      "data_type": "BOOL",
+      "scope": "Controller",
+      "description": "Operator silo fill start pushbutton",
+      "alias_for": "",
+      "address": "",
+      "value": "FALSE",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Silo_High_Level",
+      "data_type": "BOOL",
+      "scope": "Controller",
+      "description": "High-level paddle switch cutout",
+      "alias_for": "",
+      "address": "",
+      "value": "FALSE",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Auger_Run_Cmd",
+      "data_type": "BOOL",
+      "scope": "Controller",
+      "description": "Run command to grain auger PowerFlex 525",
+      "alias_for": "",
+      "address": "",
+      "value": "FALSE",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Elevator_Ready",
+      "data_type": "BOOL",
+      "scope": "Controller",
+      "description": "Bucket elevator healthy permissive",
+      "alias_for": "",
+      "address": "",
+      "value": "TRUE",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Elevator_Run_Cmd",
+      "data_type": "BOOL",
+      "scope": "Controller",
+      "description": "Run command to bucket elevator PowerFlex 525",
+      "alias_for": "",
+      "address": "",
+      "value": "FALSE",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Silo_Weight_Raw",
+      "data_type": "REAL",
+      "scope": "Controller",
+      "description": "Load cell raw analog input",
+      "alias_for": "",
+      "address": "",
+      "value": "0.0",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Silo_Weight_Tons",
+      "data_type": "REAL",
+      "scope": "Controller",
+      "description": "Scaled silo weight in metric tons",
+      "alias_for": "",
+      "address": "",
+      "value": "0.0",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    }
+  ],
+  "hardware": [
+    {
+      "name": "GrainSilo_M850",
+      "catalog_number": "Micro850",
+      "category": "CPU",
+      "vendor": "Rockwell Automation",
+      "parent": "",
+      "rack_slot_addr": "0",
+      "firmware": "",
+      "is_safety": false,
+      "details": ""
+    },
+    {
+      "name": "GrainSilo_HMI",
+      "catalog_number": "2711R-T7T",
+      "category": "HMI",
+      "vendor": "Rockwell Automation",
+      "parent": "",
+      "rack_slot_addr": "-",
+      "firmware": "",
+      "is_safety": false,
+      "details": "Library.pvc metadata"
+    },
+    {
+      "name": "Auger_VFD",
+      "catalog_number": "PowerFlex 525",
+      "category": "DRIVE",
+      "vendor": "Rockwell Automation",
+      "parent": "",
+      "rack_slot_addr": "192.168.10.21",
+      "firmware": "7.001",
+      "is_safety": false,
+      "details": "1P 240V 1.0HP"
+    },
+    {
+      "name": "Elevator_VFD",
+      "catalog_number": "PowerFlex 525",
+      "category": "DRIVE",
+      "vendor": "Rockwell Automation",
+      "parent": "",
+      "rack_slot_addr": "192.168.10.22",
+      "firmware": "7.001",
+      "is_safety": false,
+      "details": "3P 480V 2.0HP"
+    }
+  ],
+  "motion_axes": [],
+  "drives": [
+    {
+      "name": "Auger_VFD",
+      "model": "PowerFlex 525",
+      "address": "192.168.10.21",
+      "firmware": "7.001",
+      "rating": "1P 240V 1.0HP",
+      "diffs": [
+        {
+          "param_number": "P041",
+          "name": "Accel Time 1",
+          "default_value": "10",
+          "actual_value": "6.5",
+          "category": "motor",
+          "group": "Basic Program",
+          "units": "sec"
+        },
+        {
+          "param_number": "P042",
+          "name": "Decel Time 1",
+          "default_value": "10",
+          "actual_value": "8",
+          "category": "motor",
+          "group": "Basic Program",
+          "units": "sec"
+        },
+        {
+          "param_number": "P044",
+          "name": "Maximum Freq",
+          "default_value": "60",
+          "actual_value": "65",
+          "category": "motor",
+          "group": "Basic Program",
+          "units": "Hz"
+        },
+        {
+          "param_number": "P046",
+          "name": "Start Source 1",
+          "default_value": "1",
+          "actual_value": "5",
+          "category": "comm",
+          "group": "Basic Program",
+          "units": ""
+        },
+        {
+          "param_number": "P047",
+          "name": "Speed Reference 1",
+          "default_value": "1",
+          "actual_value": "15",
+          "category": "comm",
+          "group": "Basic Program",
+          "units": ""
+        }
+      ]
+    },
+    {
+      "name": "Elevator_VFD",
+      "model": "PowerFlex 525",
+      "address": "192.168.10.22",
+      "firmware": "7.001",
+      "rating": "3P 480V 2.0HP",
+      "diffs": [
+        {
+          "param_number": "P031",
+          "name": "Motor NP Volts",
+          "default_value": "460",
+          "actual_value": "480",
+          "category": "motor",
+          "group": "Motor Control",
+          "units": "V"
+        },
+        {
+          "param_number": "P041",
+          "name": "Accel Time 1",
+          "default_value": "10",
+          "actual_value": "12",
+          "category": "motor",
+          "group": "Basic Program",
+          "units": "sec"
+        },
+        {
+          "param_number": "P042",
+          "name": "Decel Time 1",
+          "default_value": "10",
+          "actual_value": "14.5",
+          "category": "motor",
+          "group": "Basic Program",
+          "units": "sec"
+        },
+        {
+          "param_number": "P044",
+          "name": "Maximum Freq",
+          "default_value": "60",
+          "actual_value": "58",
+          "category": "motor",
+          "group": "Basic Program",
+          "units": "Hz"
+        },
+        {
+          "param_number": "P046",
+          "name": "Start Source 1",
+          "default_value": "1",
+          "actual_value": "5",
+          "category": "comm",
+          "group": "Basic Program",
+          "units": ""
+        },
+        {
+          "param_number": "P047",
+          "name": "Speed Reference 1",
+          "default_value": "1",
+          "actual_value": "15",
+          "category": "comm",
+          "group": "Basic Program",
+          "units": ""
+        }
+      ]
+    }
+  ],
+  "hmi_screens": [
+    {
+      "name": "GrainSilo_HMI",
+      "hmi_family": "PanelView 800",
+      "width": 0,
+      "height": 0,
+      "widgets": [],
+      "tag_refs": [],
+      "details": "Model=2711R-T7T (Library.pvc)",
+      "display_number": null,
+      "display_mode": "",
+      "update_rate_ms": null,
+      "background_rgb": ""
+    }
+  ],
+  "xref": [
+    {
+      "tag": "Silo_Start_PB",
+      "location": "MainProgram.SiloFill_LD:Rung 0",
+      "access": "READ",
+      "instruction": "XIC",
+      "source": "RLL"
+    },
+    {
+      "tag": "Silo_High_Level",
+      "location": "MainProgram.SiloFill_LD:Rung 0",
+      "access": "READ",
+      "instruction": "XIO",
+      "source": "RLL"
+    },
+    {
+      "tag": "Auger_Run_Cmd",
+      "location": "MainProgram.SiloFill_LD:Rung 0",
+      "access": "WRITE",
+      "instruction": "OTE",
+      "source": "RLL"
+    },
+    {
+      "tag": "Auger_Run_Cmd",
+      "location": "MainProgram.SiloFill_LD:Rung 0",
+      "access": "READ",
+      "instruction": "XIC",
+      "source": "RLL"
+    },
+    {
+      "tag": "Elevator_Ready",
+      "location": "MainProgram.SiloFill_LD:Rung 0",
+      "access": "READ",
+      "instruction": "XIC",
+      "source": "RLL"
+    },
+    {
+      "tag": "Elevator_Run_Cmd",
+      "location": "MainProgram.SiloFill_LD:Rung 0",
+      "access": "WRITE",
+      "instruction": "OTE",
+      "source": "RLL"
+    },
+    {
+      "tag": "Auger_VFD.Accel Time 1",
+      "location": "Drive:Auger_VFD:P041",
+      "access": "WRITE",
+      "instruction": "VFD_PARAM",
+      "source": "DRIVE"
+    },
+    {
+      "tag": "Auger_VFD.Decel Time 1",
+      "location": "Drive:Auger_VFD:P042",
+      "access": "WRITE",
+      "instruction": "VFD_PARAM",
+      "source": "DRIVE"
+    },
+    {
+      "tag": "Auger_VFD.Maximum Freq",
+      "location": "Drive:Auger_VFD:P044",
+      "access": "WRITE",
+      "instruction": "VFD_PARAM",
+      "source": "DRIVE"
+    },
+    {
+      "tag": "Auger_VFD.Start Source 1",
+      "location": "Drive:Auger_VFD:P046",
+      "access": "WRITE",
+      "instruction": "VFD_PARAM",
+      "source": "DRIVE"
+    },
+    {
+      "tag": "Auger_VFD.Speed Reference 1",
+      "location": "Drive:Auger_VFD:P047",
+      "access": "WRITE",
+      "instruction": "VFD_PARAM",
+      "source": "DRIVE"
+    },
+    {
+      "tag": "Auger_Run_Cmd",
+      "location": "Drive:Auger_VFD",
+      "access": "READ",
+      "instruction": "VFD_TAG",
+      "source": "DRIVE"
+    },
+    {
+      "tag": "Elevator_VFD.Motor NP Volts",
+      "location": "Drive:Elevator_VFD:P031",
+      "access": "WRITE",
+      "instruction": "VFD_PARAM",
+      "source": "DRIVE"
+    },
+    {
+      "tag": "Elevator_VFD.Accel Time 1",
+      "location": "Drive:Elevator_VFD:P041",
+      "access": "WRITE",
+      "instruction": "VFD_PARAM",
+      "source": "DRIVE"
+    },
+    {
+      "tag": "Elevator_VFD.Decel Time 1",
+      "location": "Drive:Elevator_VFD:P042",
+      "access": "WRITE",
+      "instruction": "VFD_PARAM",
+      "source": "DRIVE"
+    },
+    {
+      "tag": "Elevator_VFD.Maximum Freq",
+      "location": "Drive:Elevator_VFD:P044",
+      "access": "WRITE",
+      "instruction": "VFD_PARAM",
+      "source": "DRIVE"
+    },
+    {
+      "tag": "Elevator_VFD.Start Source 1",
+      "location": "Drive:Elevator_VFD:P046",
+      "access": "WRITE",
+      "instruction": "VFD_PARAM",
+      "source": "DRIVE"
+    },
+    {
+      "tag": "Elevator_VFD.Speed Reference 1",
+      "location": "Drive:Elevator_VFD:P047",
+      "access": "WRITE",
+      "instruction": "VFD_PARAM",
+      "source": "DRIVE"
+    },
+    {
+      "tag": "Elevator_Ready",
+      "location": "Drive:Elevator_VFD",
+      "access": "READ",
+      "instruction": "VFD_TAG",
+      "source": "DRIVE"
+    },
+    {
+      "tag": "Elevator_Run_Cmd",
+      "location": "Drive:Elevator_VFD",
+      "access": "READ",
+      "instruction": "VFD_TAG",
+      "source": "DRIVE"
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "OA004",
+      "severity": "INFO",
+      "message": "PanelView 800 .cha file PVc Project/GrainSilo_HMI.cha stopped at 80-byte plaintext header (80 B read; encrypted payload skipped).",
+      "location": "PVc Project/GrainSilo_HMI.cha",
+      "tag": ""
+    },
+    {
+      "code": "OA003",
+      "severity": "INFO",
+      "message": "Tag 'Silo_Weight_Raw' is declared in Controller scope but unused.",
+      "location": "Controller",
+      "tag": "Silo_Weight_Raw"
+    },
+    {
+      "code": "OA003",
+      "severity": "INFO",
+      "message": "Tag 'Silo_Weight_Tons' is declared in Controller scope but unused.",
+      "location": "Controller",
+      "tag": "Silo_Weight_Tons"
+    },
+    {
+      "code": "OA005",
+      "severity": "WARNING",
+      "message": "Drive 'Auger_VFD' parameter P046 (Start Source 1) overrides default '1' -> '5' [comm].",
+      "location": "Drive:Auger_VFD:P046",
+      "tag": "Start Source 1"
+    },
+    {
+      "code": "OA005",
+      "severity": "WARNING",
+      "message": "Drive 'Auger_VFD' parameter P047 (Speed Reference 1) overrides default '1' -> '15' [comm].",
+      "location": "Drive:Auger_VFD:P047",
+      "tag": "Speed Reference 1"
+    },
+    {
+      "code": "OA005",
+      "severity": "WARNING",
+      "message": "Drive 'Elevator_VFD' parameter P046 (Start Source 1) overrides default '1' -> '5' [comm].",
+      "location": "Drive:Elevator_VFD:P046",
+      "tag": "Start Source 1"
+    },
+    {
+      "code": "OA005",
+      "severity": "WARNING",
+      "message": "Drive 'Elevator_VFD' parameter P047 (Speed Reference 1) overrides default '1' -> '15' [comm].",
+      "location": "Drive:Elevator_VFD:P047",
+      "tag": "Speed Reference 1"
+    }
+  ],
+  "metadata": {
+    "cha_guarded": [
+      "PVc Project/GrainSilo_HMI.cha"
+    ]
+  }
+}

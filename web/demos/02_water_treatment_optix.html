@@ -1,0 +1,2325 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-layout="classic">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WaterPlant_PLC — open-ab Dossier</title>
+  <style>
+:root, [data-theme="light"] {
+  --bg-canvas: #ECEEF2;
+  --bg-surface: #F7F8FA;
+  --bg-elevated: #FFFFFF;
+  --ink-primary: #1E242B;
+  --ink-secondary: #525D6B;
+  --border: #CFD5DE;
+  --accent-active: #2563EB;
+  --accent-active-bg: #DBEAFE;
+  --accent-active-ink: #1D4ED8;
+  --accent-error: #DC2626;
+  --accent-error-bg: #FEE2E2;
+  --accent-error-ink: #B91C1C;
+  --accent-warn: #D97706;
+  --accent-warn-bg: #FEF3C7;
+  --accent-warn-ink: #B45309;
+  --accent-info: #0369A1;
+  --accent-info-bg: #E0F2FE;
+  --accent-info-ink: #0369A1;
+  --code-bg: #F1F3F6;
+  --hover-bg: #F7F8FA;
+  --font-ui: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+  --svg-bg: #FFFFFF;
+  --svg-hdr-bg: #E8EDF3;
+  --svg-hdr-border: #CBD5E1;
+  --svg-box: #FFFFFF;
+  --svg-box-hdr: #E2E8F0;
+  --svg-box-stroke: #525D6B;
+  --svg-rail: #1E242B;
+  --svg-wire: #525D6B;
+  --svg-sym: #1E242B;
+  --svg-sym-accent: #2563EB;
+  --svg-var-lbl: #1E242B;
+  --svg-pin-lbl: #525D6B;
+  --svg-inst-lbl: #525D6B;
+  --hl-kw: #0550AE;
+  --hl-cmt: #6B7280;
+  --hl-num: #9A3412;
+  --hl-str: #116329;
+  --hl-op: #953800;
+}
+
+[data-theme="dark"] {
+  --bg-canvas: #1C2026;
+  --bg-surface: #252B33;
+  --bg-elevated: #2D3540;
+  --ink-primary: #E2E6EC;
+  --ink-secondary: #98A2B3;
+  --border: #38414D;
+  --accent-active: #2563EB;
+  --accent-active-bg: rgba(37, 99, 235, 0.24);
+  --accent-active-ink: #93C5FD;
+  --accent-error: #EF4444;
+  --accent-error-bg: rgba(220, 38, 38, 0.22);
+  --accent-error-ink: #FCA5A5;
+  --accent-warn: #F59E0B;
+  --accent-warn-bg: rgba(217, 119, 6, 0.22);
+  --accent-warn-ink: #FCD34D;
+  --accent-info: #38BDF8;
+  --accent-info-bg: rgba(3, 105, 161, 0.24);
+  --accent-info-ink: #93C5FD;
+  --code-bg: #161A20;
+  --hover-bg: #333C48;
+  --svg-bg: #2D3540;
+  --svg-hdr-bg: #252B33;
+  --svg-hdr-border: #38414D;
+  --svg-box: #252B33;
+  --svg-box-hdr: #333C48;
+  --svg-box-stroke: #98A2B3;
+  --svg-rail: #CBD5E1;
+  --svg-wire: #98A2B3;
+  --svg-sym: #E2E6EC;
+  --svg-sym-accent: #60A5FA;
+  --svg-var-lbl: #E2E6EC;
+  --svg-pin-lbl: #98A2B3;
+  --svg-inst-lbl: #93C5FD;
+  --hl-kw: #79C0FF;
+  --hl-cmt: #8B949E;
+  --hl-num: #FDBA74;
+  --hl-str: #7EE787;
+  --hl-op: #FFA657;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; overflow-x: hidden; }
+body {
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.5;
+  background: var(--bg-canvas);
+  color: var(--ink-primary);
+}
+.mono { font-family: var(--font-mono); }
+.num { font-variant-numeric: tabular-nums; text-align: right; }
+.hidden { display: none !important; }
+
+.dossier-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 8px 18px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+}
+.header-left h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.header-meta {
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+.kpi-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.kpi-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 10px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--ink-primary);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.kpi-err { background: var(--accent-error-bg); border-color: var(--accent-error); color: var(--accent-error-ink); }
+.kpi-warn { background: var(--accent-warn-bg); border-color: var(--accent-warn); color: var(--accent-warn-ink); }
+.kpi-info { background: var(--accent-info-bg); border-color: var(--accent-info); color: var(--accent-info-ink); }
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.filter-input {
+  height: 28px;
+  min-width: 220px;
+  padding: 0 10px;
+  font-family: inherit;
+  font-size: 12px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--ink-primary);
+}
+.btn {
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  padding: 5px 10px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--ink-primary);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn:hover { border-color: var(--accent-active); }
+.btn-primary,
+[data-theme="dark"] .btn-primary {
+  background: #2563EB;
+  border-color: #2563EB;
+  color: #FFFFFF;
+}
+
+.tab-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 14px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+}
+.tab-btn {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  padding: 8px 12px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.tab-btn:hover { color: var(--ink-primary); }
+.tab-btn.active {
+  color: var(--accent-active-ink);
+  border-bottom-color: var(--accent-active);
+}
+
+.tab-panel { display: none; padding: 12px; }
+.tab-panel.active { display: block; }
+
+.explorer-grid {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .explorer-grid { grid-template-columns: 1fr; }
+}
+
+.card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  min-width: 0;
+}
+.explorer-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 8px 12px;
+  background: var(--bg-surface);
+  color: var(--ink-secondary);
+  border-bottom: 1px solid var(--border);
+}
+.explorer-group {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  padding: 8px 10px 3px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.explorer-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border: 0;
+  border-left: 3px solid transparent;
+  background: transparent;
+  color: var(--ink-primary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  text-align: left;
+  cursor: pointer;
+}
+.explorer-item:hover { background: var(--hover-bg); }
+.explorer-item.active {
+  border-left-color: var(--accent-active);
+  background: var(--accent-active-bg);
+  color: var(--accent-active-ink);
+  font-weight: 600;
+}
+[data-theme="dark"] .explorer-item.active { color: var(--ink-primary); }
+.lang-badge {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--ink-secondary);
+  flex-shrink: 0;
+}
+
+.pane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 14px;
+  min-height: 44px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+}
+.pane-title { font-size: 14px; font-weight: 700; }
+.pane-body { padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; }
+
+.routine-view { display: none; }
+.routine-view.active { display: block; }
+
+.rung-card {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--bg-elevated);
+}
+.rung-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+  font-size: 13px;
+  line-height: 1.3;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+}
+.rung-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.rung-comment { color: var(--ink-secondary); font-weight: 400; margin-left: 6px; }
+.rung-svg-wrap { padding: 8px 10px; overflow-x: auto; background: var(--bg-elevated); }
+.rung-svg-wrap svg.lad-svg { width: 100%; height: auto; display: block; }
+.rung-svg-wrap svg.wide-svg { width: auto; min-width: 100%; max-width: none; height: auto; display: block; }
+.rung-svg-wrap svg.fbd-svg,
+.rung-svg-wrap svg.hmi-svg { max-width: 100%; height: auto; display: block; }
+
+pre.code-well {
+  margin: 0;
+  padding: 12px 14px;
+  background: var(--code-bg);
+  color: var(--ink-primary);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-x: auto;
+}
+.hl-kw { color: var(--hl-kw); font-weight: 600; }
+.hl-cmt { color: var(--hl-cmt); font-style: italic; }
+.hl-num { color: var(--hl-num); }
+.hl-str { color: var(--hl-str); }
+.hl-op { color: var(--hl-op); }
+
+.table-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 14px;
+  min-height: 44px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+}
+.sub-band {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 8px 12px;
+  background: var(--bg-surface);
+  color: var(--ink-secondary);
+  border-bottom: 1px solid var(--border);
+}
+.sub-band.spaced { border-top: 1px solid var(--border); }
+
+.table-wrap { overflow-x: auto; }
+table.data-table { width: 100%; border-collapse: collapse; }
+table.data-table th {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  text-align: left;
+  padding: 7px 10px;
+  background: var(--bg-surface);
+  color: var(--ink-secondary);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+table.data-table td {
+  font-size: 13px;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+table.data-table tbody tr:hover td { background: var(--hover-bg); }
+table.data-table th.num, table.data-table td.num { text-align: right; }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  padding: 2px 7px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+.badge-error, .badge-safety {
+  background: var(--accent-error-bg);
+  border-color: var(--accent-error);
+  color: var(--accent-error-ink);
+}
+.badge-warn {
+  background: var(--accent-warn-bg);
+  border-color: var(--accent-warn);
+  color: var(--accent-warn-ink);
+}
+.badge-info {
+  background: var(--accent-info-bg);
+  border-color: var(--accent-info);
+  color: var(--accent-info-ink);
+}
+
+.hmi-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+}
+
+.muted { color: var(--ink-secondary); font-size: 13px; }
+.footer {
+  padding: 8px 18px;
+  font-size: 11px;
+  color: var(--ink-secondary);
+  border-top: 1px solid var(--border);
+  background: var(--bg-surface);
+  margin-top: 12px;
+}
+html.embedded .footer,
+html.embedded #theme-toggle,
+html.embedded #compact-theme-toggle {
+  display: none !important;
+}
+
+/* Compact Sidebar Layout Mode (docs/design_guidelines.md Section 2) */
+.compact-shell { display: none; }
+[data-layout="compact"] header.dossier-header,
+[data-layout="compact"] nav.tab-bar,
+[data-layout="compact"] body > main { display: none !important; }
+[data-layout="compact"] .compact-shell {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  min-height: 100vh;
+  width: 100%;
+  background: var(--bg-canvas);
+}
+.compact-sidebar {
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border);
+  padding: 16px 14px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.compact-brand-title { font-weight: 700; font-size: 16px; color: var(--ink-primary); }
+.compact-brand-sub { font-size: 12px; color: var(--ink-secondary); }
+.compact-nav { display: flex; flex-direction: column; gap: 2px; }
+.compact-nav a {
+  color: var(--ink-primary);
+  text-decoration: none;
+  padding: 6px 10px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.compact-nav a:hover { background: var(--bg-canvas); color: var(--accent-active); }
+.compact-main {
+  padding: 20px 24px 40px;
+  max-width: none;
+  width: 100%;
+  min-width: 0;
+}
+.compact-overview-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.compact-overview-head h1 { margin: 0; font-size: 20px; }
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.kpi-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 10px 12px;
+}
+.kpi-card-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-secondary);
+}
+.kpi-card-value {
+  font-size: 15px;
+  font-weight: 700;
+  margin-top: 3px;
+  color: var(--ink-primary);
+  font-variant-numeric: tabular-nums;
+}
+.compact-section {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+.compact-section-head {
+  font-size: 16px;
+  font-weight: 700;
+  padding: 12px 16px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+}
+.compact-section-body {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+</style>
+</head>
+<body>
+  <script>
+    try { if (window.self !== window.top) { document.documentElement.classList.add("embedded"); } } catch (e) { document.documentElement.classList.add("embedded"); }
+    try {
+      var pl = (window.parent && window.parent !== window) ? window.parent.document.documentElement.getAttribute("data-layout") : null;
+      if (pl === "compact" || pl === "classic") document.documentElement.setAttribute("data-layout", pl);
+      var pt = (window.parent && window.parent !== window) ? window.parent.document.documentElement.getAttribute("data-theme") : null;
+      if (pt === "dark" || pt === "light") document.documentElement.setAttribute("data-theme", pt);
+    } catch (e) {}
+  </script>
+
+  <header class="dossier-header">
+    <div class="header-left">
+      <h1>WaterPlant_PLC</h1>
+      <div class="header-meta">l5x · 1769-L33ER · 34.00</div>
+    </div>
+    <div class="kpi-strip">
+      <span class="kpi-pill">1 Tasks</span>
+      <span class="kpi-pill">3 Routines</span>
+      <span class="kpi-pill">12 Tags</span>
+      <span class="kpi-pill">0 Axes</span>
+      <span class="kpi-pill">1 HMI</span>
+      
+    </div>
+    <div class="header-actions">
+      <input id="global-filter" class="filter-input" type="search" placeholder="Filter tags, xref, lint, hardware...">
+      <button id="theme-toggle" class="btn" type="button" data-i18n="toggleTheme">Toggle Theme</button>
+    </div>
+  </header>
+
+  <nav class="tab-bar" role="tablist">
+    <button class="tab-btn active" type="button" data-tab="logic" data-i18n="tabLogic">Logic</button>
+    <button class="tab-btn" type="button" data-tab="tags" data-i18n="tabTags" data-count=" (12)">Tags (12)</button>
+    <button class="tab-btn" type="button" data-tab="xref" data-i18n="tabXref" data-count=" (31)">Cross-Reference (31)</button>
+    <button class="tab-btn" type="button" data-tab="lint" data-i18n="tabLint" data-count=" (0)">Lint (0)</button>
+    <button class="tab-btn" type="button" data-tab="hardware" data-i18n="tabHardware" data-count=" (5)">Hardware &amp; Motion (5)</button>
+    <button class="tab-btn" type="button" data-tab="hmi" data-i18n="tabHmi" data-count=" (1)">HMI (1)</button>
+    <button class="tab-btn" type="button" data-tab="plcopen" data-i18n="tabPlcopen">PLCopen XML</button>
+  </nav>
+
+  <main>
+    <section id="tab-logic" class="tab-panel active">
+      <div class="explorer-grid">
+        <aside class="card"><div class="explorer-title" data-i18n="explorerTitle">Block Explorer</div><div class="explorer-group"><span>ClarifierProgram</span></div><button type="button" class="explorer-item active" data-routine="rt-p-ClarifierProgram-ClarifierControl-0"><span>ClarifierControl</span><span class="lang-badge">RLL</span></button><button type="button" class="explorer-item" data-routine="rt-p-ClarifierProgram-DoseCalc-1"><span>DoseCalc</span><span class="lang-badge">ST</span></button><button type="button" class="explorer-item" data-routine="rt-p-ClarifierProgram-LevelLoop-2"><span>LevelLoop</span><span class="lang-badge">FBD</span></button><div class="explorer-group"><span>HMI Screens</span><span class="badge">HMI</span></div><button type="button" class="explorer-item" data-routine="rt-h-0-Clarifier_Overview"><span>Clarifier_Overview</span><span class="lang-badge">HMI</span></button></aside>
+        <div class="card"><div id="rt-p-ClarifierProgram-ClarifierControl-0" class="routine-view active"><div class="pane-head"><div><span class="pane-title">ClarifierProgram.ClarifierControl</span> <span class="badge">RLL</span></div><span class="muted"></span></div><div class="pane-body"><div class="rung-card"><div class="rung-head"><span><strong>Rung 0</strong><span class="rung-comment">Open inlet valve and run scraper in auto mode</span></span><span class="rung-head-actions"><span class="badge">RLL</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="202" viewBox="0 0 960 202" class="logic-svg lad-svg" role="img" aria-label="Rung 0">
+<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.rung-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.lad-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.rail{stroke:var(--svg-rail,#1E242B);stroke-width:2.5;stroke-linecap:square;}.wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;}.sym{stroke:var(--svg-sym,#1E242B);stroke-width:2;fill:none;stroke-linecap:round;}.sym-accent{stroke:var(--svg-sym-accent,#2563EB);stroke-width:2;fill:none;stroke-linecap:round;}.sym-mod{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-sym-accent,#2563EB);}.var-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1;}.fn-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.pin-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.inst-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-inst-lbl,#525D6B);}.param-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-var-lbl,#1E242B);}</style>
+<g class="svg-hdr">
+<rect class="svg-hdr-bg" x="0" y="0" width="960" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
+<line class="svg-hdr-line" x1="0" y1="44" x2="960" y2="44" stroke="var(--svg-hdr-border, #CBD5E1)" stroke-width="1"/>
+<text class="rung-title" x="14" y="26" fill="var(--svg-var-lbl, #1E242B)">Rung 0 — Open inlet valve and run scraper in auto mode</text>
+<rect x="902.0" y="11.0" width="44.0" height="22.0" rx="4" fill="#2563EB"/>
+<text class="lad-pill-txt" x="924.0" y="26.0" text-anchor="middle" fill="#FFFFFF">LAD</text>
+</g>
+<rect class="canvas-bg" x="0" y="44" width="960" height="158" fill="var(--svg-bg, #FFFFFF)"/>
+<line class="rail" x1="24.0" y1="54.0" x2="24.0" y2="192.0" stroke="var(--svg-rail, #1E242B)" stroke-width="2.5"/>
+<line class="rail" x1="936.0" y1="54.0" x2="936.0" y2="192.0" stroke="var(--svg-rail, #1E242B)" stroke-width="2.5"/>
+<line class="wire" x1="24.0" y1="96.0" x2="42.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="918.0" y1="96.0" x2="936.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="42.0" y1="96.0" x2="102.5" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="116.5" y1="96.0" x2="177.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="sym" x1="102.5" y1="84.0" x2="102.5" y2="108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<line class="sym" x1="116.5" y1="84.0" x2="116.5" y2="108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<text class="var-lbl" x="109.5" y="78.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">Plant_Auto_Mode</text>
+<line class="wire" x1="193.0" y1="96.0" x2="272.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="286.0" y1="96.0" x2="365.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="sym" x1="272.0" y1="84.0" x2="272.0" y2="108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<line class="sym" x1="286.0" y1="84.0" x2="286.0" y2="108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<line class="sym-accent" x1="274.0" y1="106.0" x2="284.0" y2="86.0" stroke="var(--svg-sym-accent, #2563EB)" stroke-width="2"/>
+<text class="var-lbl" x="279.0" y="78.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">High_Turbidity_Alarm</text>
+<line class="wire" x1="177.0" y1="96.0" x2="193.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="365.0" y1="96.0" x2="728.8" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="728.8" y1="96.0" x2="744.8" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="902.0" y1="96.0" x2="918.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="744.8" y1="96.0" x2="744.8" y2="164.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="902.0" y1="96.0" x2="902.0" y2="164.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="744.8" y1="96.0" x2="767.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="767.0" y1="96.0" x2="823.5" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="845.5" y1="96.0" x2="902.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="sym" d="M 829.5 84.0 Q 817.5 96.0 829.5 108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2" fill="none"/>
+<path class="sym" d="M 839.5 84.0 Q 851.5 96.0 839.5 108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2" fill="none"/>
+<text class="var-lbl" x="834.5" y="78.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">Inlet_Valve_Cmd</text>
+<line class="wire" x1="744.8" y1="164.0" x2="812.4" y2="164.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="834.4" y1="164.0" x2="902.0" y2="164.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="sym" d="M 818.4 152.0 Q 806.4 164.0 818.4 176.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2" fill="none"/>
+<path class="sym" d="M 828.4 152.0 Q 840.4 164.0 828.4 176.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2" fill="none"/>
+<text class="var-lbl" x="823.4" y="146.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">Sludge_Scraper_Run</text>
+</svg></div></div><div class="rung-card"><div class="rung-head"><span><strong>Rung 1</strong><span class="rung-comment">Start coagulant dosing pump when inlet valve confirms open</span></span><span class="rung-head-actions"><span class="badge">RLL</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="134" viewBox="0 0 960 134" class="logic-svg lad-svg" role="img" aria-label="Rung 1">
+<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.rung-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.lad-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.rail{stroke:var(--svg-rail,#1E242B);stroke-width:2.5;stroke-linecap:square;}.wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;}.sym{stroke:var(--svg-sym,#1E242B);stroke-width:2;fill:none;stroke-linecap:round;}.sym-accent{stroke:var(--svg-sym-accent,#2563EB);stroke-width:2;fill:none;stroke-linecap:round;}.sym-mod{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-sym-accent,#2563EB);}.var-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1;}.fn-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.pin-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.inst-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-inst-lbl,#525D6B);}.param-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-var-lbl,#1E242B);}</style>
+<g class="svg-hdr">
+<rect class="svg-hdr-bg" x="0" y="0" width="960" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
+<line class="svg-hdr-line" x1="0" y1="44" x2="960" y2="44" stroke="var(--svg-hdr-border, #CBD5E1)" stroke-width="1"/>
+<text class="rung-title" x="14" y="26" fill="var(--svg-var-lbl, #1E242B)">Rung 1 — Start coagulant dosing pump when inlet valve confirms open</text>
+<rect x="902.0" y="11.0" width="44.0" height="22.0" rx="4" fill="#2563EB"/>
+<text class="lad-pill-txt" x="924.0" y="26.0" text-anchor="middle" fill="#FFFFFF">LAD</text>
+</g>
+<rect class="canvas-bg" x="0" y="44" width="960" height="90" fill="var(--svg-bg, #FFFFFF)"/>
+<line class="rail" x1="24.0" y1="54.0" x2="24.0" y2="124.0" stroke="var(--svg-rail, #1E242B)" stroke-width="2.5"/>
+<line class="rail" x1="936.0" y1="54.0" x2="936.0" y2="124.0" stroke="var(--svg-rail, #1E242B)" stroke-width="2.5"/>
+<line class="wire" x1="24.0" y1="96.0" x2="42.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="918.0" y1="96.0" x2="936.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="42.0" y1="96.0" x2="102.5" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="116.5" y1="96.0" x2="177.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="sym" x1="102.5" y1="84.0" x2="102.5" y2="108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<line class="sym" x1="116.5" y1="84.0" x2="116.5" y2="108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<text class="var-lbl" x="109.5" y="78.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">Plant_Auto_Mode</text>
+<line class="wire" x1="193.0" y1="96.0" x2="257.2" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="271.2" y1="96.0" x2="335.4" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="sym" x1="257.2" y1="84.0" x2="257.2" y2="108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<line class="sym" x1="271.2" y1="84.0" x2="271.2" y2="108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<text class="var-lbl" x="264.2" y="78.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">Inlet_Valve_Open</text>
+<line class="wire" x1="177.0" y1="96.0" x2="193.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="335.4" y1="96.0" x2="783.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="783.0" y1="96.0" x2="839.5" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="861.5" y1="96.0" x2="918.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="sym" d="M 845.5 84.0 Q 833.5 96.0 845.5 108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2" fill="none"/>
+<path class="sym" d="M 855.5 84.0 Q 867.5 96.0 855.5 108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2" fill="none"/>
+<text class="var-lbl" x="850.5" y="78.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">Dosing_Pump_Run</text>
+</svg></div></div></div></div><div id="rt-p-ClarifierProgram-DoseCalc-1" class="routine-view"><div class="pane-head"><div><span class="pane-title">ClarifierProgram.DoseCalc</span> <span class="badge">ST</span></div><span class="muted"></span></div><div class="pane-body"><div class="rung-card"><div class="rung-head"><span><strong>Structured Text</strong></span><span class="rung-head-actions"><span class="badge">ST</span><button type="button" class="btn btn-copy-code" data-i18n="copy">Copy</button><button type="button" class="btn btn-primary btn-dl-code" data-filename="ClarifierProgram_DoseCalc.st" data-mime="text/plain;charset=utf-8" data-i18n="downloadSt">Download .st</button></span></div><textarea class="raw-source hidden" aria-hidden="true">// Flow-paced coagulant dosing and high turbidity alarm
+IF Plant_Auto_Mode AND Dosing_Pump_Run THEN
+  Coagulant_Dose_mL := Clarifier_Inflow_GPM * Dose_Factor;
+ELSE
+  Coagulant_Dose_mL := 0.0;
+END_IF;
+High_Turbidity_Alarm := Clarifier_Turbidity_NTU &gt; Turbidity_Limit_NTU;</textarea><pre class="code-well"><span class="hl-cmt">// Flow-paced coagulant dosing and high turbidity alarm</span>
+<span class="hl-kw">IF</span> Plant_Auto_Mode <span class="hl-kw">AND</span> Dosing_Pump_Run <span class="hl-kw">THEN</span>
+  Coagulant_Dose_mL <span class="hl-op">:=</span> Clarifier_Inflow_GPM <span class="hl-op">*</span> Dose_Factor;
+<span class="hl-kw">ELSE</span>
+  Coagulant_Dose_mL <span class="hl-op">:=</span> <span class="hl-num">0.0</span>;
+<span class="hl-kw">END_IF</span>;
+High_Turbidity_Alarm <span class="hl-op">:=</span> Clarifier_Turbidity_NTU <span class="hl-op">&gt;</span> Turbidity_Limit_NTU;</pre></div></div></div><div id="rt-p-ClarifierProgram-LevelLoop-2" class="routine-view"><div class="pane-head"><div><span class="pane-title">ClarifierProgram.LevelLoop</span> <span class="badge">FBD</span></div><span class="muted"></span></div><div class="pane-body"><div class="rung-card"><div class="rung-head"><span><strong>Function Block Diagram</strong></span><span class="rung-head-actions"><span class="badge">FBD</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="720" height="174" viewBox="0 0 720 174" class="logic-svg fbd-svg" role="img" aria-label="LevelLoop">
+<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.rung-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.fbd-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;fill:none;}.fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1;}.ref-box{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.var-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.pin-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.inst-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-inst-lbl,#525D6B);}.empty-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}</style>
+<g class="svg-hdr">
+<rect class="svg-hdr-bg" x="0" y="0" width="720" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
+<line class="svg-hdr-line" x1="0" y1="44" x2="720" y2="44" stroke="var(--svg-hdr-border, #CBD5E1)" stroke-width="1"/>
+<text class="rung-title" x="14" y="26" fill="var(--svg-var-lbl, #1E242B)">LevelLoop</text>
+<rect x="662.0" y="11.0" width="44.0" height="22.0" rx="4" fill="#2563EB"/>
+<text class="fbd-pill-txt" x="684.0" y="26.0" text-anchor="middle" fill="#FFFFFF">FBD</text>
+</g>
+<rect class="canvas-bg" x="0" y="44" width="720" height="130" fill="var(--svg-bg, #FFFFFF)"/>
+<path class="wire" d="M 200.0 82.0 L 222.0 82.0 L 222.0 119.0 L 276.0 119.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="wire" d="M 166.7 134.0 L 213.3 134.0 L 213.3 137.0 L 276.0 137.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="wire" d="M 404.0 119.0 L 426.0 119.0 L 426.0 82.0 L 480.0 82.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<rect class="ref-box" x="28.0" y="68.0" width="172.0" height="28.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<text class="var-lbl" x="114.0" y="86.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">Clarifier_Inflow_GPM</text>
+<rect class="ref-box" x="61.3" y="120.0" width="105.4" height="28.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<text class="var-lbl" x="114.0" y="138.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">Dose_Factor</text>
+<text class="inst-lbl" x="340.0" y="79.0" text-anchor="middle" fill="var(--svg-inst-lbl, #525D6B)">MUL_Dose</text>
+<rect class="fn-box" x="276.0" y="84.0" width="128.0" height="66.0" rx="0" fill="var(--svg-box, #FFFFFF)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<rect class="fn-hdr" x="276.0" y="84.0" width="128.0" height="22.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1"/>
+<text class="fn-title" x="340.0" y="99.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">MUL</text>
+<text class="pin-lbl" x="282.0" y="122.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">SourceA</text>
+<text class="pin-lbl" x="282.0" y="140.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">SourceB</text>
+<text class="pin-lbl" x="398.0" y="122.5" text-anchor="end" fill="var(--svg-pin-lbl, #525D6B)">Dest</text>
+<rect class="ref-box" x="480.0" y="68.0" width="149.8" height="28.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<text class="var-lbl" x="554.9" y="86.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">Coagulant_Dose_mL</text>
+</svg></div></div><div class="card"><div class="sub-band">FBD Elements</div><div class="table-wrap"><table class="data-table"><thead><tr><th class="num">#</th><th>Type</th><th>Name / Operand</th><th>Details</th></tr></thead><tbody><tr><td class="num mono">0</td><td><span class="badge">SHEET</span></td><td class="mono">Elem_0</td><td class="muted">{&quot;kind&quot;: &quot;SHEET&quot;, &quot;number&quot;: &quot;1&quot;}</td></tr><tr><td class="num mono">1</td><td><span class="badge">IREF</span></td><td class="mono">Clarifier_Inflow_GPM</td><td class="muted">{&quot;id&quot;: &quot;0&quot;, &quot;kind&quot;: &quot;IREF&quot;, &quot;name&quot;: &quot;&quot;, &quot;operand&quot;: &quot;Clarifier_Inflow_GPM&quot;, &quot;sheet&quot;: &quot;1&quot;, &quot;x&quot;: 90.0, &quot;y&quot;: 110.0}</td></tr><tr><td class="num mono">2</td><td><span class="badge">IREF</span></td><td class="mono">Dose_Factor</td><td class="muted">{&quot;id&quot;: &quot;1&quot;, &quot;kind&quot;: &quot;IREF&quot;, &quot;name&quot;: &quot;&quot;, &quot;operand&quot;: &quot;Dose_Factor&quot;, &quot;sheet&quot;: &quot;1&quot;, &quot;x&quot;: 90.0, &quot;y&quot;: 180.0}</td></tr><tr><td class="num mono">3</td><td><span class="badge">MUL</span></td><td class="mono">MUL_Dose</td><td class="muted">{&quot;id&quot;: &quot;2&quot;, &quot;kind&quot;: &quot;BLOCK&quot;, &quot;operand&quot;: &quot;MUL_Dose&quot;, &quot;sheet&quot;: &quot;1&quot;, &quot;type&quot;: &quot;MUL&quot;, &quot;x&quot;: 270.0, &quot;y&quot;: 110.0}</td></tr><tr><td class="num mono">4</td><td><span class="badge">OREF</span></td><td class="mono">Coagulant_Dose_mL</td><td class="muted">{&quot;id&quot;: &quot;3&quot;, &quot;kind&quot;: &quot;OREF&quot;, &quot;name&quot;: &quot;&quot;, &quot;operand&quot;: &quot;Coagulant_Dose_mL&quot;, &quot;sheet&quot;: &quot;1&quot;, &quot;x&quot;: 470.0, &quot;y&quot;: 135.0}</td></tr><tr><td class="num mono">5</td><td><span class="badge">WIRE</span></td><td class="mono">Elem_5</td><td class="muted">{&quot;from_id&quot;: &quot;0&quot;, &quot;from_param&quot;: &quot;&quot;, &quot;kind&quot;: &quot;WIRE&quot;, &quot;sheet&quot;: &quot;1&quot;, &quot;to_id&quot;: &quot;2&quot;, &quot;to_param&quot;: &quot;SourceA&quot;}</td></tr><tr><td class="num mono">6</td><td><span class="badge">WIRE</span></td><td class="mono">Elem_6</td><td class="muted">{&quot;from_id&quot;: &quot;1&quot;, &quot;from_param&quot;: &quot;&quot;, &quot;kind&quot;: &quot;WIRE&quot;, &quot;sheet&quot;: &quot;1&quot;, &quot;to_id&quot;: &quot;2&quot;, &quot;to_param&quot;: &quot;SourceB&quot;}</td></tr><tr><td class="num mono">7</td><td><span class="badge">WIRE</span></td><td class="mono">Elem_7</td><td class="muted">{&quot;from_id&quot;: &quot;2&quot;, &quot;from_param&quot;: &quot;Dest&quot;, &quot;kind&quot;: &quot;WIRE&quot;, &quot;sheet&quot;: &quot;1&quot;, &quot;to_id&quot;: &quot;3&quot;, &quot;to_param&quot;: &quot;&quot;}</td></tr></tbody></table></div></div></div></div><div id="rt-h-0-Clarifier_Overview" class="routine-view"><div class="pane-head"><span class="pane-title">Clarifier_Overview</span><span class="muted">FactoryTalk Optix</span></div><div class="pane-body"><div class="rung-card"><div class="rung-head"><span><strong>Clarifier_Overview</strong><span class="rung-comment">1280x720 · 21 widget(s) · P&amp;ID</span></span><span class="rung-head-actions"><span class="badge">P&ID</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="1328" height="804" viewBox="0 0 1328 804" class="logic-svg hmi-svg" role="img" aria-label="Clarifier_Overview">
+<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.hmi-hdr-title{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.hmi-pill-txt{font-family:ui-monospace, "Cascadia Code", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.hmi-canvas-bg{fill:var(--svg-bg,#FFFFFF);}.hmi-frame{fill:var(--bg-surface,#F7F8FA);stroke:var(--border,#CFD5DE);stroke-width:1;}.hmi-pipe{fill:none;stroke:var(--svg-wire,#525D6B);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;}.hmi-vessel{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.6;}.hmi-valve{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-sym,#1E242B);stroke-width:1.5;}.hmi-btn{fill:var(--svg-box,#FFFFFF);stroke:var(--accent-active,#2563EB);stroke-width:1.5;}.hmi-io{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.4;}.hmi-other{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.2;}.hmi-frame-box{fill:none;stroke:var(--border,#94A3B8);stroke-width:1;stroke-dasharray:4 3;}.hmi-circle{fill:var(--svg-box,#FFFFFF);stroke:var(--accent-active,#2563EB);stroke-width:1.5;}.hmi-lbl{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.hmi-annot{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:11px;font-weight:600;fill:var(--svg-pin-lbl,#525D6B);}.hmi-tag{font-family:ui-monospace, "Cascadia Code", Consolas, monospace;font-size:9px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}</style>
+<defs><clipPath id="hmi-clip-1"><rect x="106.0" y="586.0" width="196.0" height="44.0"/></clipPath><clipPath id="hmi-clip-2"><rect x="346.0" y="586.0" width="196.0" height="44.0"/></clipPath><clipPath id="hmi-clip-3"><rect x="586.0" y="586.0" width="206.0" height="44.0"/></clipPath><clipPath id="hmi-clip-4"><rect x="836.0" y="586.0" width="196.0" height="44.0"/></clipPath><clipPath id="hmi-clip-5"><rect x="106.0" y="666.0" width="156.0" height="40.0"/></clipPath><clipPath id="hmi-clip-6"><rect x="306.0" y="666.0" width="166.0" height="40.0"/></clipPath><clipPath id="hmi-clip-7"><rect x="516.0" y="666.0" width="166.0" height="40.0"/></clipPath><clipPath id="hmi-clip-8"><rect x="726.0" y="666.0" width="306.0" height="40.0"/></clipPath></defs>
+<g class="svg-hdr">
+<rect class="svg-hdr-bg" x="0" y="0" width="1328" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
+<line class="svg-hdr-line" x1="0" y1="44" x2="1328" y2="44" stroke="var(--svg-hdr-border, #CBD5E1)" stroke-width="1"/>
+<text class="hmi-hdr-title" x="14" y="26" fill="var(--svg-var-lbl, #1E242B)">Clarifier_Overview (1280x720) — 21 widget(s)</text>
+<rect x="1264.0" y="11.0" width="50.0" height="22.0" rx="4" fill="#2563EB"/>
+<text class="hmi-pill-txt" x="1289.0" y="26.0" text-anchor="middle" fill="#FFFFFF">P&amp;ID</text>
+</g>
+<rect class="hmi-canvas-bg" x="0" y="44" width="1328" height="760" fill="var(--svg-bg, #FFFFFF)"/>
+<rect class="hmi-frame" x="24.0" y="64.0" width="1280.0" height="720.0" rx="2" fill="var(--bg-surface, #F7F8FA)" stroke="var(--border, #CFD5DE)"/>
+<g class="hmi-layer" data-layer="Layer_01_Piping">
+<g>
+<title>Pipe_Influent (Pipe)</title>
+<polyline class="hmi-pipe" points="104.0,324.0 304.0,324.0 304.0,324.0 464.0,324.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="3"/>
+</g>
+<g>
+<title>Pipe_Effluent (Pipe)</title>
+<polyline class="hmi-pipe" points="784.0,324.0 1184.0,324.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="3"/>
+</g>
+<g>
+<title>Pipe_Dosing (Pipe)</title>
+<polyline class="hmi-pipe" points="304.0,474.0 304.0,324.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="3"/>
+</g>
+</g>
+<g class="hmi-layer" data-layer="Layer_02_Vessels">
+<g>
+<title>"Clarifier Basin 1" — Basin_Clarifier (Vessel)</title>
+<rect class="hmi-vessel" x="464.0" y="224.0" width="320.0" height="220.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.6"/>
+<text class="hmi-lbl" x="624.0" y="242.0" text-anchor="middle" font-size="11.0" fill="var(--svg-var-lbl, #1E242B)">Clarifier Basin 1</text>
+</g>
+<g>
+<title>"Coagulant Tank" — Tank_Coagulant (Vessel)</title>
+<rect class="hmi-vessel" x="244.0" y="454.0" width="120.0" height="90.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.6"/>
+<text class="hmi-lbl" x="304.0" y="472.0" text-anchor="middle" font-size="11.0" fill="var(--svg-var-lbl, #1E242B)">Coagulant Tank</text>
+</g>
+</g>
+<g class="hmi-layer" data-layer="Layer_03_Instruments">
+<g>
+<title>"FV-101" — FV_101 (Valve) — Tags: Inlet_Valve_Open</title>
+<polygon class="hmi-valve" points="204.0,306.0 244.0,342.0 244.0,306.0 204.0,342.0" fill="var(--svg-box, #FFFFFF)" stroke="var(--svg-sym, #1E242B)" stroke-width="1.5"/>
+</g>
+<g>
+<title>"P-201" — P_201 (Pump) — Tags: Dosing_Pump_Run</title>
+<ellipse class="hmi-circle" cx="304.0" cy="404.0" rx="22.0" ry="22.0" fill="var(--svg-box, #FFFFFF)" stroke="var(--accent-active, #2563EB)" stroke-width="1.5"/>
+<text class="hmi-lbl" x="304.0" y="407.5" text-anchor="middle" font-size="11.0" fill="var(--svg-var-lbl, #1E242B)">P-201</text>
+</g>
+<g>
+<title>"AT-301" — AT_301 (Instrument) — Tags: Clarifier_Turbidity_NTU</title>
+<ellipse class="hmi-circle" cx="984.0" cy="274.0" rx="22.0" ry="22.0" fill="var(--svg-box, #FFFFFF)" stroke="var(--accent-active, #2563EB)" stroke-width="1.5"/>
+<text class="hmi-lbl" x="984.0" y="277.5" text-anchor="middle" font-size="11.0" fill="var(--svg-var-lbl, #1E242B)">AT-301</text>
+</g>
+</g>
+<g class="hmi-layer" data-layer="Layer_04_Annotations">
+<g>
+<title>"RAW INFLUENT" — Lbl_Influent (Annotation)</title>
+<text class="hmi-annot" x="104.0" y="296.0" fill="var(--svg-pin-lbl, #525D6B)">RAW INFLUENT</text>
+</g>
+<g>
+<title>"CLEAN EFFLUENT" — Lbl_Effluent (Annotation)</title>
+<text class="hmi-annot" x="1044.0" y="296.0" fill="var(--svg-pin-lbl, #525D6B)">CLEAN EFFLUENT</text>
+</g>
+<g>
+<title>"FV-101" — Lbl_Valve (Annotation)</title>
+<text class="hmi-annot" x="204.0" y="290.0" fill="var(--svg-pin-lbl, #525D6B)">FV-101</text>
+</g>
+<g>
+<title>"P-201" — Lbl_Pump (Annotation)</title>
+<text class="hmi-annot" x="336.0" y="408.0" fill="var(--svg-pin-lbl, #525D6B)">P-201</text>
+</g>
+<g>
+<title>"AT-301" — Lbl_Analyzer (Annotation)</title>
+<text class="hmi-annot" x="960.0" y="240.0" fill="var(--svg-pin-lbl, #525D6B)">AT-301</text>
+</g>
+</g>
+<g class="hmi-layer" data-layer="Layer_04_Controls">
+<g>
+<title>"Inflow (GPM)" — InflowReadout (NumericDisplay) — Tags: Clarifier_Inflow_GPM</title>
+<rect class="hmi-io" x="104.0" y="584.0" width="200.0" height="48.0" rx="2"/>
+<text class="hmi-lbl" x="204.0" y="611.9" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-1)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="204.0" dy="0.0">Inflow (GPM)</tspan></text>
+</g>
+<g>
+<title>"Basin Level (%)" — LevelReadout (LinearGauge) — Tags: Clarifier_Level_Pct</title>
+<rect class="hmi-io" x="344.0" y="584.0" width="200.0" height="48.0" rx="2"/>
+<text class="hmi-lbl" x="444.0" y="611.9" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-2)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="444.0" dy="0.0">Basin Level (%)</tspan></text>
+</g>
+<g>
+<title>"Turbidity (NTU)" — TurbidityReadout (NumericDisplay) — Tags: Clarifier_Turbidity_NTU</title>
+<rect class="hmi-io" x="584.0" y="584.0" width="210.0" height="48.0" rx="2"/>
+<text class="hmi-lbl" x="689.0" y="611.9" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-3)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="689.0" dy="0.0">Turbidity (NTU)</tspan></text>
+</g>
+<g>
+<title>"Coagulant (mL/m)" — DoseReadout (NumericDisplay) — Tags: Coagulant_Dose_mL</title>
+<rect class="hmi-io" x="834.0" y="584.0" width="200.0" height="48.0" rx="2"/>
+<text class="hmi-lbl" x="934.0" y="611.9" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-4)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="934.0" dy="0.0">Coagulant (mL/m)</tspan></text>
+</g>
+<g>
+<title>"Auto Mode" — AutoModeBtn (Button) — Tags: Plant_Auto_Mode</title>
+<rect class="hmi-btn" x="104.0" y="664.0" width="160.0" height="44.0" rx="4"/>
+<text class="hmi-lbl" x="184.0" y="689.9" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-5)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="184.0" dy="0.0">Auto Mode</tspan></text>
+</g>
+<g>
+<title>"Inlet Valve" — InletValveBtn (Button) — Tags: Inlet_Valve_Cmd</title>
+<rect class="hmi-btn" x="304.0" y="664.0" width="170.0" height="44.0" rx="4"/>
+<text class="hmi-lbl" x="389.0" y="689.9" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-6)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="389.0" dy="0.0">Inlet Valve</tspan></text>
+</g>
+<g>
+<title>"Dosing Pump" — PumpStatusBtn (Button) — Tags: Dosing_Pump_Run</title>
+<rect class="hmi-btn" x="514.0" y="664.0" width="170.0" height="44.0" rx="4"/>
+<text class="hmi-lbl" x="599.0" y="689.9" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-7)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="599.0" dy="0.0">Dosing Pump</tspan></text>
+</g>
+<g>
+<title>"High Turbidity Alarm" — HighTurbAlarm (AlarmBanner) — Tags: High_Turbidity_Alarm</title>
+<rect class="hmi-io" x="724.0" y="664.0" width="310.0" height="44.0" rx="2"/>
+<text class="hmi-lbl" x="879.0" y="689.9" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-8)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="879.0" dy="0.0">High Turbidity Alarm</tspan></text>
+</g>
+</g>
+</svg></div></div></div></div></div>
+      </div>
+    </section>
+
+    <section id="tab-tags" class="tab-panel">
+      <div class="card">
+        <div class="table-toolbar"><strong>Tags &amp; Symbols</strong><span class="muted">12 total</span></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Name</th><th>Type</th><th>Scope</th><th>Address / Alias</th><th>Description</th></tr></thead>
+            <tbody><tr data-search="Plant_Auto_Mode BOOL Controller  Clarifier automatic sequence enable"><td class="mono">Plant_Auto_Mode</td><td class="mono">BOOL</td><td>Controller</td><td class="mono">-</td><td>Clarifier automatic sequence enable</td></tr><tr data-search="Inlet_Valve_Cmd BOOL Controller  Inlet gate valve open command"><td class="mono">Inlet_Valve_Cmd</td><td class="mono">BOOL</td><td>Controller</td><td class="mono">-</td><td>Inlet gate valve open command</td></tr><tr data-search="Inlet_Valve_Open BOOL Controller  Inlet gate valve open feedback"><td class="mono">Inlet_Valve_Open</td><td class="mono">BOOL</td><td>Controller</td><td class="mono">-</td><td>Inlet gate valve open feedback</td></tr><tr data-search="Dosing_Pump_Run BOOL Controller  Coagulant metering pump run output"><td class="mono">Dosing_Pump_Run</td><td class="mono">BOOL</td><td>Controller</td><td class="mono">-</td><td>Coagulant metering pump run output</td></tr><tr data-search="Sludge_Scraper_Run BOOL Controller  Clarifier rake bridge drive run"><td class="mono">Sludge_Scraper_Run</td><td class="mono">BOOL</td><td>Controller</td><td class="mono">-</td><td>Clarifier rake bridge drive run</td></tr><tr data-search="High_Turbidity_Alarm BOOL Controller  Effluent turbidity high alarm"><td class="mono">High_Turbidity_Alarm</td><td class="mono">BOOL</td><td>Controller</td><td class="mono">-</td><td>Effluent turbidity high alarm</td></tr><tr data-search="Clarifier_Inflow_GPM REAL Controller  Raw influent flow rate (GPM)"><td class="mono">Clarifier_Inflow_GPM</td><td class="mono">REAL</td><td>Controller</td><td class="mono">-</td><td>Raw influent flow rate (GPM)</td></tr><tr data-search="Clarifier_Level_Pct REAL Controller  Clarifier basin level (%)"><td class="mono">Clarifier_Level_Pct</td><td class="mono">REAL</td><td>Controller</td><td class="mono">-</td><td>Clarifier basin level (%)</td></tr><tr data-search="Clarifier_Turbidity_NTU REAL Controller  Effluent turbidity reading (NTU)"><td class="mono">Clarifier_Turbidity_NTU</td><td class="mono">REAL</td><td>Controller</td><td class="mono">-</td><td>Effluent turbidity reading (NTU)</td></tr><tr data-search="Coagulant_Dose_mL REAL Controller  Computed coagulant dose rate (mL/min)"><td class="mono">Coagulant_Dose_mL</td><td class="mono">REAL</td><td>Controller</td><td class="mono">-</td><td>Computed coagulant dose rate (mL/min)</td></tr><tr data-search="Turbidity_Limit_NTU REAL Controller  High turbidity trip threshold (NTU)"><td class="mono">Turbidity_Limit_NTU</td><td class="mono">REAL</td><td>Controller</td><td class="mono">-</td><td>High turbidity trip threshold (NTU)</td></tr><tr data-search="Dose_Factor REAL Controller  Flow-proportional dosing factor"><td class="mono">Dose_Factor</td><td class="mono">REAL</td><td>Controller</td><td class="mono">-</td><td>Flow-proportional dosing factor</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-xref" class="tab-panel">
+      <div class="card">
+        <div class="table-toolbar"><strong>Cross-Reference</strong><span class="muted">31 references</span></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Tag</th><th>Location</th><th>Access</th><th>Instruction</th><th>Source</th></tr></thead>
+            <tbody><tr data-search="Plant_Auto_Mode ClarifierProgram.ClarifierControl:Rung 0 READ XIC RLL"><td class="mono">Plant_Auto_Mode</td><td class="mono">ClarifierProgram.ClarifierControl:Rung 0</td><td><span class="badge">READ</span></td><td class="mono">XIC</td><td>RLL</td></tr><tr data-search="High_Turbidity_Alarm ClarifierProgram.ClarifierControl:Rung 0 READ XIO RLL"><td class="mono">High_Turbidity_Alarm</td><td class="mono">ClarifierProgram.ClarifierControl:Rung 0</td><td><span class="badge">READ</span></td><td class="mono">XIO</td><td>RLL</td></tr><tr data-search="Inlet_Valve_Cmd ClarifierProgram.ClarifierControl:Rung 0 WRITE OTE RLL"><td class="mono">Inlet_Valve_Cmd</td><td class="mono">ClarifierProgram.ClarifierControl:Rung 0</td><td><span class="badge">WRITE</span></td><td class="mono">OTE</td><td>RLL</td></tr><tr data-search="Sludge_Scraper_Run ClarifierProgram.ClarifierControl:Rung 0 WRITE OTE RLL"><td class="mono">Sludge_Scraper_Run</td><td class="mono">ClarifierProgram.ClarifierControl:Rung 0</td><td><span class="badge">WRITE</span></td><td class="mono">OTE</td><td>RLL</td></tr><tr data-search="Plant_Auto_Mode ClarifierProgram.ClarifierControl:Rung 1 READ XIC RLL"><td class="mono">Plant_Auto_Mode</td><td class="mono">ClarifierProgram.ClarifierControl:Rung 1</td><td><span class="badge">READ</span></td><td class="mono">XIC</td><td>RLL</td></tr><tr data-search="Inlet_Valve_Open ClarifierProgram.ClarifierControl:Rung 1 READ XIC RLL"><td class="mono">Inlet_Valve_Open</td><td class="mono">ClarifierProgram.ClarifierControl:Rung 1</td><td><span class="badge">READ</span></td><td class="mono">XIC</td><td>RLL</td></tr><tr data-search="Dosing_Pump_Run ClarifierProgram.ClarifierControl:Rung 1 WRITE OTE RLL"><td class="mono">Dosing_Pump_Run</td><td class="mono">ClarifierProgram.ClarifierControl:Rung 1</td><td><span class="badge">WRITE</span></td><td class="mono">OTE</td><td>RLL</td></tr><tr data-search="Plant_Auto_Mode ClarifierProgram.DoseCalc:Line 2 READ ST ST"><td class="mono">Plant_Auto_Mode</td><td class="mono">ClarifierProgram.DoseCalc:Line 2</td><td><span class="badge">READ</span></td><td class="mono">ST</td><td>ST</td></tr><tr data-search="Dosing_Pump_Run ClarifierProgram.DoseCalc:Line 2 READ ST ST"><td class="mono">Dosing_Pump_Run</td><td class="mono">ClarifierProgram.DoseCalc:Line 2</td><td><span class="badge">READ</span></td><td class="mono">ST</td><td>ST</td></tr><tr data-search="Coagulant_Dose_mL ClarifierProgram.DoseCalc:Line 3 WRITE := ST"><td class="mono">Coagulant_Dose_mL</td><td class="mono">ClarifierProgram.DoseCalc:Line 3</td><td><span class="badge">WRITE</span></td><td class="mono">:=</td><td>ST</td></tr><tr data-search="Clarifier_Inflow_GPM ClarifierProgram.DoseCalc:Line 3 READ ST ST"><td class="mono">Clarifier_Inflow_GPM</td><td class="mono">ClarifierProgram.DoseCalc:Line 3</td><td><span class="badge">READ</span></td><td class="mono">ST</td><td>ST</td></tr><tr data-search="Dose_Factor ClarifierProgram.DoseCalc:Line 3 READ ST ST"><td class="mono">Dose_Factor</td><td class="mono">ClarifierProgram.DoseCalc:Line 3</td><td><span class="badge">READ</span></td><td class="mono">ST</td><td>ST</td></tr><tr data-search="Coagulant_Dose_mL ClarifierProgram.DoseCalc:Line 5 WRITE := ST"><td class="mono">Coagulant_Dose_mL</td><td class="mono">ClarifierProgram.DoseCalc:Line 5</td><td><span class="badge">WRITE</span></td><td class="mono">:=</td><td>ST</td></tr><tr data-search="High_Turbidity_Alarm ClarifierProgram.DoseCalc:Line 7 WRITE := ST"><td class="mono">High_Turbidity_Alarm</td><td class="mono">ClarifierProgram.DoseCalc:Line 7</td><td><span class="badge">WRITE</span></td><td class="mono">:=</td><td>ST</td></tr><tr data-search="Clarifier_Turbidity_NTU ClarifierProgram.DoseCalc:Line 7 READ ST ST"><td class="mono">Clarifier_Turbidity_NTU</td><td class="mono">ClarifierProgram.DoseCalc:Line 7</td><td><span class="badge">READ</span></td><td class="mono">ST</td><td>ST</td></tr><tr data-search="Turbidity_Limit_NTU ClarifierProgram.DoseCalc:Line 7 READ ST ST"><td class="mono">Turbidity_Limit_NTU</td><td class="mono">ClarifierProgram.DoseCalc:Line 7</td><td><span class="badge">READ</span></td><td class="mono">ST</td><td>ST</td></tr><tr data-search="Clarifier_Inflow_GPM ClarifierProgram.LevelLoop:FBD#1 READ IREF FBD"><td class="mono">Clarifier_Inflow_GPM</td><td class="mono">ClarifierProgram.LevelLoop:FBD#1</td><td><span class="badge">READ</span></td><td class="mono">IREF</td><td>FBD</td></tr><tr data-search="Dose_Factor ClarifierProgram.LevelLoop:FBD#2 READ IREF FBD"><td class="mono">Dose_Factor</td><td class="mono">ClarifierProgram.LevelLoop:FBD#2</td><td><span class="badge">READ</span></td><td class="mono">IREF</td><td>FBD</td></tr><tr data-search="MUL_Dose ClarifierProgram.LevelLoop:FBD#3 CALL MUL FBD"><td class="mono">MUL_Dose</td><td class="mono">ClarifierProgram.LevelLoop:FBD#3</td><td><span class="badge">CALL</span></td><td class="mono">MUL</td><td>FBD</td></tr><tr data-search="Coagulant_Dose_mL ClarifierProgram.LevelLoop:FBD#4 WRITE OREF FBD"><td class="mono">Coagulant_Dose_mL</td><td class="mono">ClarifierProgram.LevelLoop:FBD#4</td><td><span class="badge">WRITE</span></td><td class="mono">OREF</td><td>FBD</td></tr><tr data-search="Inlet_Valve_Open HMI:Clarifier_Overview:FV_101 READ Valve HMI"><td class="mono">Inlet_Valve_Open</td><td class="mono">HMI:Clarifier_Overview:FV_101</td><td><span class="badge">READ</span></td><td class="mono">Valve</td><td>HMI</td></tr><tr data-search="Dosing_Pump_Run HMI:Clarifier_Overview:P_201 READ Pump HMI"><td class="mono">Dosing_Pump_Run</td><td class="mono">HMI:Clarifier_Overview:P_201</td><td><span class="badge">READ</span></td><td class="mono">Pump</td><td>HMI</td></tr><tr data-search="Clarifier_Turbidity_NTU HMI:Clarifier_Overview:AT_301 READ Instrument HMI"><td class="mono">Clarifier_Turbidity_NTU</td><td class="mono">HMI:Clarifier_Overview:AT_301</td><td><span class="badge">READ</span></td><td class="mono">Instrument</td><td>HMI</td></tr><tr data-search="Clarifier_Inflow_GPM HMI:Clarifier_Overview:InflowReadout READ NumericDisplay HMI"><td class="mono">Clarifier_Inflow_GPM</td><td class="mono">HMI:Clarifier_Overview:InflowReadout</td><td><span class="badge">READ</span></td><td class="mono">NumericDisplay</td><td>HMI</td></tr><tr data-search="Clarifier_Level_Pct HMI:Clarifier_Overview:LevelReadout READ LinearGauge HMI"><td class="mono">Clarifier_Level_Pct</td><td class="mono">HMI:Clarifier_Overview:LevelReadout</td><td><span class="badge">READ</span></td><td class="mono">LinearGauge</td><td>HMI</td></tr><tr data-search="Clarifier_Turbidity_NTU HMI:Clarifier_Overview:TurbidityReadout READ NumericDisplay HMI"><td class="mono">Clarifier_Turbidity_NTU</td><td class="mono">HMI:Clarifier_Overview:TurbidityReadout</td><td><span class="badge">READ</span></td><td class="mono">NumericDisplay</td><td>HMI</td></tr><tr data-search="Coagulant_Dose_mL HMI:Clarifier_Overview:DoseReadout READ NumericDisplay HMI"><td class="mono">Coagulant_Dose_mL</td><td class="mono">HMI:Clarifier_Overview:DoseReadout</td><td><span class="badge">READ</span></td><td class="mono">NumericDisplay</td><td>HMI</td></tr><tr data-search="Plant_Auto_Mode HMI:Clarifier_Overview:AutoModeBtn READ Button HMI"><td class="mono">Plant_Auto_Mode</td><td class="mono">HMI:Clarifier_Overview:AutoModeBtn</td><td><span class="badge">READ</span></td><td class="mono">Button</td><td>HMI</td></tr><tr data-search="Inlet_Valve_Cmd HMI:Clarifier_Overview:InletValveBtn READ Button HMI"><td class="mono">Inlet_Valve_Cmd</td><td class="mono">HMI:Clarifier_Overview:InletValveBtn</td><td><span class="badge">READ</span></td><td class="mono">Button</td><td>HMI</td></tr><tr data-search="Dosing_Pump_Run HMI:Clarifier_Overview:PumpStatusBtn READ Button HMI"><td class="mono">Dosing_Pump_Run</td><td class="mono">HMI:Clarifier_Overview:PumpStatusBtn</td><td><span class="badge">READ</span></td><td class="mono">Button</td><td>HMI</td></tr><tr data-search="High_Turbidity_Alarm HMI:Clarifier_Overview:HighTurbAlarm READ AlarmBanner HMI"><td class="mono">High_Turbidity_Alarm</td><td class="mono">HMI:Clarifier_Overview:HighTurbAlarm</td><td><span class="badge">READ</span></td><td class="mono">AlarmBanner</td><td>HMI</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-lint" class="tab-panel">
+      <div class="card">
+        <div class="table-toolbar"><strong>Static Diagnostics (OA001–OA006)</strong><span class="muted">0 findings</span></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Code</th><th>Severity</th><th>Tag</th><th>Location</th><th>Message</th></tr></thead>
+            <tbody><tr><td colspan="5" class="muted">No lint diagnostics.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-hardware" class="tab-panel">
+      <div class="card">
+        <div class="table-toolbar"><strong>Hardware, Motion &amp; Drive Inventory</strong><span class="muted">0 safety module(s)</span></div>
+        <div class="sub-band">Devices &amp; Modules</div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Name / Station</th><th>Model / Catalog</th><th>Category</th><th class="num">Rack / Slot / Addr</th><th>Firmware / Details</th></tr></thead>
+            <tbody><tr data-search="Local 1769-L33ER CPU 0 "><td class="mono">Local</td><td class="mono">1769-L33ER</td><td><span class="badge">CPU</span></td><td class="mono num">0</td><td>34.11 </td></tr><tr data-search="AI_Clarifier 1769-IF8 I/O 1 "><td class="mono">AI_Clarifier</td><td class="mono">1769-IF8</td><td><span class="badge">I/O</span></td><td class="mono num">1</td><td>2.1 </td></tr><tr data-search="DO_Valves 1769-OW16 I/O 2 "><td class="mono">DO_Valves</td><td class="mono">1769-OW16</td><td><span class="badge">I/O</span></td><td class="mono num">2</td><td>2.1 </td></tr><tr data-search="WaterPlant_HMI OptixPanel HMI - FactoryTalk Optix (1 screen(s), 8 binding(s))"><td class="mono">WaterPlant_HMI</td><td class="mono">OptixPanel</td><td><span class="badge">HMI</span></td><td class="mono num">-</td><td> FactoryTalk Optix (1 screen(s), 8 binding(s))</td></tr><tr data-search="WaterPlant_Station RAEtherNetIPStation CP 192.168.20.10 Driver: RAEtherNetIPDriver1"><td class="mono">WaterPlant_Station</td><td class="mono">RAEtherNetIPStation</td><td><span class="badge">CP</span></td><td class="mono num">192.168.20.10</td><td> Driver: RAEtherNetIPDriver1</td></tr></tbody>
+          </table>
+        </div>
+        <div class="sub-band spaced">HMI Inventory</div><div class="table-wrap"><table class="data-table"><thead><tr><th>Name / Screen</th><th>Type</th><th class="num">Size</th><th class="num">Widgets</th><th>Tag Refs</th></tr></thead><tbody><tr data-search="Clarifier_Overview FactoryTalk Optix Clarifier_Inflow_GPM, Clarifier_Level_Pct, Clarifier_Turbidity_NTU, Coagulant_Dose_mL, Plant_Auto_Mode, Inlet_Valve_Cmd, Dosing_Pump_Run, High_Turbidity_Alarm 4-hop Optix screen (8 PLC binding(s))"><td class="mono">Clarifier_Overview</td><td><span class="badge">FactoryTalk Optix</span></td><td class="mono num">1280x720</td><td class="num">21</td><td class="mono">Clarifier_Inflow_GPM, Clarifier_Level_Pct, Clarifier_Turbidity_NTU, Coagulant_Dose_mL, Plant_Auto_Mode, Inlet_Valve_Cmd, Dosing_Pump_Run, High_Turbidity_Alarm</td></tr></tbody></table></div>
+      </div>
+    </section>
+
+    <section id="tab-hmi" class="tab-panel">
+      <div class="card">
+        <div class="table-toolbar"><strong>HMI Screens &amp; Tag Links</strong><span class="muted">1 screen(s)</span></div>
+        <div class="hmi-grid"><div class="rung-card"><div class="rung-head"><span><strong>Clarifier_Overview</strong><span class="rung-comment">1280x720 · 21 widget(s) · P&amp;ID</span></span><span class="rung-head-actions"><span class="badge">P&ID</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="1328" height="804" viewBox="0 0 1328 804" class="logic-svg hmi-svg" role="img" aria-label="Clarifier_Overview">
+<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.hmi-hdr-title{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.hmi-pill-txt{font-family:ui-monospace, "Cascadia Code", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.hmi-canvas-bg{fill:var(--svg-bg,#FFFFFF);}.hmi-frame{fill:var(--bg-surface,#F7F8FA);stroke:var(--border,#CFD5DE);stroke-width:1;}.hmi-pipe{fill:none;stroke:var(--svg-wire,#525D6B);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;}.hmi-vessel{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.6;}.hmi-valve{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-sym,#1E242B);stroke-width:1.5;}.hmi-btn{fill:var(--svg-box,#FFFFFF);stroke:var(--accent-active,#2563EB);stroke-width:1.5;}.hmi-io{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.4;}.hmi-other{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.2;}.hmi-frame-box{fill:none;stroke:var(--border,#94A3B8);stroke-width:1;stroke-dasharray:4 3;}.hmi-circle{fill:var(--svg-box,#FFFFFF);stroke:var(--accent-active,#2563EB);stroke-width:1.5;}.hmi-lbl{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.hmi-annot{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:11px;font-weight:600;fill:var(--svg-pin-lbl,#525D6B);}.hmi-tag{font-family:ui-monospace, "Cascadia Code", Consolas, monospace;font-size:9px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}</style>
+<defs><clipPath id="hmi-clip-1"><rect x="106.0" y="586.0" width="196.0" height="44.0"/></clipPath><clipPath id="hmi-clip-2"><rect x="346.0" y="586.0" width="196.0" height="44.0"/></clipPath><clipPath id="hmi-clip-3"><rect x="586.0" y="586.0" width="206.0" height="44.0"/></clipPath><clipPath id="hmi-clip-4"><rect x="836.0" y="586.0" width="196.0" height="44.0"/></clipPath><clipPath id="hmi-clip-5"><rect x="106.0" y="666.0" width="156.0" height="40.0"/></clipPath><clipPath id="hmi-clip-6"><rect x="306.0" y="666.0" width="166.0" height="40.0"/></clipPath><clipPath id="hmi-clip-7"><rect x="516.0" y="666.0" width="166.0" height="40.0"/></clipPath><clipPath id="hmi-clip-8"><rect x="726.0" y="666.0" width="306.0" height="40.0"/></clipPath></defs>
+<g class="svg-hdr">
+<rect class="svg-hdr-bg" x="0" y="0" width="1328" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
+<line class="svg-hdr-line" x1="0" y1="44" x2="1328" y2="44" stroke="var(--svg-hdr-border, #CBD5E1)" stroke-width="1"/>
+<text class="hmi-hdr-title" x="14" y="26" fill="var(--svg-var-lbl, #1E242B)">Clarifier_Overview (1280x720) — 21 widget(s)</text>
+<rect x="1264.0" y="11.0" width="50.0" height="22.0" rx="4" fill="#2563EB"/>
+<text class="hmi-pill-txt" x="1289.0" y="26.0" text-anchor="middle" fill="#FFFFFF">P&amp;ID</text>
+</g>
+<rect class="hmi-canvas-bg" x="0" y="44" width="1328" height="760" fill="var(--svg-bg, #FFFFFF)"/>
+<rect class="hmi-frame" x="24.0" y="64.0" width="1280.0" height="720.0" rx="2" fill="var(--bg-surface, #F7F8FA)" stroke="var(--border, #CFD5DE)"/>
+<g class="hmi-layer" data-layer="Layer_01_Piping">
+<g>
+<title>Pipe_Influent (Pipe)</title>
+<polyline class="hmi-pipe" points="104.0,324.0 304.0,324.0 304.0,324.0 464.0,324.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="3"/>
+</g>
+<g>
+<title>Pipe_Effluent (Pipe)</title>
+<polyline class="hmi-pipe" points="784.0,324.0 1184.0,324.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="3"/>
+</g>
+<g>
+<title>Pipe_Dosing (Pipe)</title>
+<polyline class="hmi-pipe" points="304.0,474.0 304.0,324.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="3"/>
+</g>
+</g>
+<g class="hmi-layer" data-layer="Layer_02_Vessels">
+<g>
+<title>"Clarifier Basin 1" — Basin_Clarifier (Vessel)</title>
+<rect class="hmi-vessel" x="464.0" y="224.0" width="320.0" height="220.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.6"/>
+<text class="hmi-lbl" x="624.0" y="242.0" text-anchor="middle" font-size="11.0" fill="var(--svg-var-lbl, #1E242B)">Clarifier Basin 1</text>
+</g>
+<g>
+<title>"Coagulant Tank" — Tank_Coagulant (Vessel)</title>
+<rect class="hmi-vessel" x="244.0" y="454.0" width="120.0" height="90.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.6"/>
+<text class="hmi-lbl" x="304.0" y="472.0" text-anchor="middle" font-size="11.0" fill="var(--svg-var-lbl, #1E242B)">Coagulant Tank</text>
+</g>
+</g>
+<g class="hmi-layer" data-layer="Layer_03_Instruments">
+<g>
+<title>"FV-101" — FV_101 (Valve) — Tags: Inlet_Valve_Open</title>
+<polygon class="hmi-valve" points="204.0,306.0 244.0,342.0 244.0,306.0 204.0,342.0" fill="var(--svg-box, #FFFFFF)" stroke="var(--svg-sym, #1E242B)" stroke-width="1.5"/>
+</g>
+<g>
+<title>"P-201" — P_201 (Pump) — Tags: Dosing_Pump_Run</title>
+<ellipse class="hmi-circle" cx="304.0" cy="404.0" rx="22.0" ry="22.0" fill="var(--svg-box, #FFFFFF)" stroke="var(--accent-active, #2563EB)" stroke-width="1.5"/>
+<text class="hmi-lbl" x="304.0" y="407.5" text-anchor="middle" font-size="11.0" fill="var(--svg-var-lbl, #1E242B)">P-201</text>
+</g>
+<g>
+<title>"AT-301" — AT_301 (Instrument) — Tags: Clarifier_Turbidity_NTU</title>
+<ellipse class="hmi-circle" cx="984.0" cy="274.0" rx="22.0" ry="22.0" fill="var(--svg-box, #FFFFFF)" stroke="var(--accent-active, #2563EB)" stroke-width="1.5"/>
+<text class="hmi-lbl" x="984.0" y="277.5" text-anchor="middle" font-size="11.0" fill="var(--svg-var-lbl, #1E242B)">AT-301</text>
+</g>
+</g>
+<g class="hmi-layer" data-layer="Layer_04_Annotations">
+<g>
+<title>"RAW INFLUENT" — Lbl_Influent (Annotation)</title>
+<text class="hmi-annot" x="104.0" y="296.0" fill="var(--svg-pin-lbl, #525D6B)">RAW INFLUENT</text>
+</g>
+<g>
+<title>"CLEAN EFFLUENT" — Lbl_Effluent (Annotation)</title>
+<text class="hmi-annot" x="1044.0" y="296.0" fill="var(--svg-pin-lbl, #525D6B)">CLEAN EFFLUENT</text>
+</g>
+<g>
+<title>"FV-101" — Lbl_Valve (Annotation)</title>
+<text class="hmi-annot" x="204.0" y="290.0" fill="var(--svg-pin-lbl, #525D6B)">FV-101</text>
+</g>
+<g>
+<title>"P-201" — Lbl_Pump (Annotation)</title>
+<text class="hmi-annot" x="336.0" y="408.0" fill="var(--svg-pin-lbl, #525D6B)">P-201</text>
+</g>
+<g>
+<title>"AT-301" — Lbl_Analyzer (Annotation)</title>
+<text class="hmi-annot" x="960.0" y="240.0" fill="var(--svg-pin-lbl, #525D6B)">AT-301</text>
+</g>
+</g>
+<g class="hmi-layer" data-layer="Layer_04_Controls">
+<g>
+<title>"Inflow (GPM)" — InflowReadout (NumericDisplay) — Tags: Clarifier_Inflow_GPM</title>
+<rect class="hmi-io" x="104.0" y="584.0" width="200.0" height="48.0" rx="2"/>
+<text class="hmi-lbl" x="204.0" y="611.9" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-1)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="204.0" dy="0.0">Inflow (GPM)</tspan></text>
+</g>
+<g>
+<title>"Basin Level (%)" — LevelReadout (LinearGauge) — Tags: Clarifier_Level_Pct</title>
+<rect class="hmi-io" x="344.0" y="584.0" width="200.0" height="48.0" rx="2"/>
+<text class="hmi-lbl" x="444.0" y="611.9" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-2)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="444.0" dy="0.0">Basin Level (%)</tspan></text>
+</g>
+<g>
+<title>"Turbidity (NTU)" — TurbidityReadout (NumericDisplay) — Tags: Clarifier_Turbidity_NTU</title>
+<rect class="hmi-io" x="584.0" y="584.0" width="210.0" height="48.0" rx="2"/>
+<text class="hmi-lbl" x="689.0" y="611.9" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-3)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="689.0" dy="0.0">Turbidity (NTU)</tspan></text>
+</g>
+<g>
+<title>"Coagulant (mL/m)" — DoseReadout (NumericDisplay) — Tags: Coagulant_Dose_mL</title>
+<rect class="hmi-io" x="834.0" y="584.0" width="200.0" height="48.0" rx="2"/>
+<text class="hmi-lbl" x="934.0" y="611.9" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-4)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="934.0" dy="0.0">Coagulant (mL/m)</tspan></text>
+</g>
+<g>
+<title>"Auto Mode" — AutoModeBtn (Button) — Tags: Plant_Auto_Mode</title>
+<rect class="hmi-btn" x="104.0" y="664.0" width="160.0" height="44.0" rx="4"/>
+<text class="hmi-lbl" x="184.0" y="689.9" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-5)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="184.0" dy="0.0">Auto Mode</tspan></text>
+</g>
+<g>
+<title>"Inlet Valve" — InletValveBtn (Button) — Tags: Inlet_Valve_Cmd</title>
+<rect class="hmi-btn" x="304.0" y="664.0" width="170.0" height="44.0" rx="4"/>
+<text class="hmi-lbl" x="389.0" y="689.9" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-6)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="389.0" dy="0.0">Inlet Valve</tspan></text>
+</g>
+<g>
+<title>"Dosing Pump" — PumpStatusBtn (Button) — Tags: Dosing_Pump_Run</title>
+<rect class="hmi-btn" x="514.0" y="664.0" width="170.0" height="44.0" rx="4"/>
+<text class="hmi-lbl" x="599.0" y="689.9" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-7)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="599.0" dy="0.0">Dosing Pump</tspan></text>
+</g>
+<g>
+<title>"High Turbidity Alarm" — HighTurbAlarm (AlarmBanner) — Tags: High_Turbidity_Alarm</title>
+<rect class="hmi-io" x="724.0" y="664.0" width="310.0" height="44.0" rx="2"/>
+<text class="hmi-lbl" x="879.0" y="689.9" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-8)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="879.0" dy="0.0">High Turbidity Alarm</tspan></text>
+</g>
+</g>
+</svg></div></div></div>
+        <div class="sub-band">HMI Summary Table</div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Screen</th><th>Family</th><th class="num">Dimensions</th><th class="num">Widgets</th><th>Tag References</th></tr></thead>
+            <tbody><tr data-search="Clarifier_Overview FactoryTalk Optix Clarifier_Inflow_GPM, Clarifier_Level_Pct, Clarifier_Turbidity_NTU, Coagulant_Dose_mL, Plant_Auto_Mode, Inlet_Valve_Cmd, Dosing_Pump_Run, High_Turbidity_Alarm 4-hop Optix screen (8 PLC binding(s))"><td class="mono">Clarifier_Overview</td><td><span class="badge">FactoryTalk Optix</span></td><td class="mono num">1280x720</td><td class="num">21</td><td class="mono">Clarifier_Inflow_GPM, Clarifier_Level_Pct, Clarifier_Turbidity_NTU, Coagulant_Dose_mL, Plant_Auto_Mode, Inlet_Valve_Cmd, Dosing_Pump_Run, High_Turbidity_Alarm</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-plcopen" class="tab-panel">
+      <div class="card">
+        <div class="table-toolbar">
+          <span style="display:flex;align-items:center;gap:8px">
+            <strong class="mono">plcopen.xml</strong>
+            <span class="badge">TC6 XML (tc6_0201)</span>
+          </span>
+          <span style="display:flex;gap:6px">
+            <button type="button" class="btn btn-copy-code" data-i18n="copy">Copy</button>
+            <button type="button" class="btn btn-primary btn-dl-code" data-filename="plcopen.xml" data-mime="application/xml;charset=utf-8" data-i18n="downloadXml">Download</button>
+          </span>
+        </div>
+        <textarea class="raw-source hidden" aria-hidden="true">&lt;?xml version=&#x27;1.0&#x27; encoding=&#x27;utf-8&#x27;?&gt;
+&lt;project xmlns=&quot;http://www.plcopen.org/xml/tc6_0201&quot; xmlns:xhtml=&quot;http://www.w3.org/1999/xhtml&quot;&gt;
+  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.3.0&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
+  &lt;contentHeader name=&quot;WaterPlant_PLC&quot;&gt;
+    &lt;coordinateInfo&gt;
+      &lt;fbd&gt;
+        &lt;scaling x=&quot;1&quot; y=&quot;1&quot; /&gt;
+      &lt;/fbd&gt;
+      &lt;ld&gt;
+        &lt;scaling x=&quot;1&quot; y=&quot;1&quot; /&gt;
+      &lt;/ld&gt;
+      &lt;sfc&gt;
+        &lt;scaling x=&quot;1&quot; y=&quot;1&quot; /&gt;
+      &lt;/sfc&gt;
+    &lt;/coordinateInfo&gt;
+  &lt;/contentHeader&gt;
+  &lt;types&gt;
+    &lt;dataTypes /&gt;
+    &lt;pous&gt;
+      &lt;pou name=&quot;ClarifierProgram_ClarifierControl&quot; pouType=&quot;program&quot;&gt;
+        &lt;interface /&gt;
+        &lt;body&gt;
+          &lt;LD&gt;
+            &lt;leftPowerRail localId=&quot;1&quot;&gt;
+              &lt;position x=&quot;0&quot; y=&quot;0&quot; /&gt;
+              &lt;connectionPointOut formalParameter=&quot;none&quot; /&gt;
+            &lt;/leftPowerRail&gt;
+            &lt;contact localId=&quot;2&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;60&quot; y=&quot;40&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;1&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;Plant_Auto_Mode&lt;/variable&gt;
+            &lt;/contact&gt;
+            &lt;contact localId=&quot;3&quot; negated=&quot;true&quot;&gt;
+              &lt;position x=&quot;180&quot; y=&quot;40&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;2&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;High_Turbidity_Alarm&lt;/variable&gt;
+            &lt;/contact&gt;
+            &lt;coil localId=&quot;4&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;300&quot; y=&quot;40&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;3&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;Inlet_Valve_Cmd&lt;/variable&gt;
+            &lt;/coil&gt;
+            &lt;coil localId=&quot;5&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;420&quot; y=&quot;40&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;4&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;Sludge_Scraper_Run&lt;/variable&gt;
+            &lt;/coil&gt;
+            &lt;contact localId=&quot;6&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;60&quot; y=&quot;100&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;1&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;Plant_Auto_Mode&lt;/variable&gt;
+            &lt;/contact&gt;
+            &lt;contact localId=&quot;7&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;180&quot; y=&quot;100&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;6&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;Inlet_Valve_Open&lt;/variable&gt;
+            &lt;/contact&gt;
+            &lt;coil localId=&quot;8&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;300&quot; y=&quot;100&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;7&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;Dosing_Pump_Run&lt;/variable&gt;
+            &lt;/coil&gt;
+            &lt;rightPowerRail localId=&quot;9&quot;&gt;
+              &lt;position x=&quot;1000&quot; y=&quot;0&quot; /&gt;
+              &lt;connectionPointIn /&gt;
+            &lt;/rightPowerRail&gt;
+          &lt;/LD&gt;
+        &lt;/body&gt;
+      &lt;/pou&gt;
+      &lt;pou name=&quot;ClarifierProgram_DoseCalc&quot; pouType=&quot;program&quot;&gt;
+        &lt;interface /&gt;
+        &lt;body&gt;
+          &lt;ST&gt;
+            &lt;xhtml:p&gt;// Flow-paced coagulant dosing and high turbidity alarm
+IF Plant_Auto_Mode AND Dosing_Pump_Run THEN
+  Coagulant_Dose_mL := Clarifier_Inflow_GPM * Dose_Factor;
+ELSE
+  Coagulant_Dose_mL := 0.0;
+END_IF;
+High_Turbidity_Alarm := Clarifier_Turbidity_NTU &amp;gt; Turbidity_Limit_NTU;&lt;/xhtml:p&gt;
+          &lt;/ST&gt;
+        &lt;/body&gt;
+      &lt;/pou&gt;
+      &lt;pou name=&quot;ClarifierProgram_LevelLoop&quot; pouType=&quot;program&quot;&gt;
+        &lt;interface /&gt;
+        &lt;body&gt;
+          &lt;FBD&gt;
+            &lt;inVariable localId=&quot;1&quot;&gt;
+              &lt;position x=&quot;90&quot; y=&quot;110&quot; /&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;expression&gt;Clarifier_Inflow_GPM&lt;/expression&gt;
+            &lt;/inVariable&gt;
+            &lt;inVariable localId=&quot;2&quot;&gt;
+              &lt;position x=&quot;90&quot; y=&quot;180&quot; /&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;expression&gt;Dose_Factor&lt;/expression&gt;
+            &lt;/inVariable&gt;
+            &lt;block localId=&quot;3&quot; typeName=&quot;MUL&quot;&gt;
+              &lt;position x=&quot;270&quot; y=&quot;110&quot; /&gt;
+              &lt;inputVariables /&gt;
+              &lt;outputVariables /&gt;
+            &lt;/block&gt;
+            &lt;outVariable localId=&quot;4&quot;&gt;
+              &lt;position x=&quot;470&quot; y=&quot;135&quot; /&gt;
+              &lt;connectionPointIn /&gt;
+              &lt;expression&gt;Coagulant_Dose_mL&lt;/expression&gt;
+            &lt;/outVariable&gt;
+          &lt;/FBD&gt;
+        &lt;/body&gt;
+      &lt;/pou&gt;
+    &lt;/pous&gt;
+  &lt;/types&gt;
+  &lt;instances&gt;
+    &lt;configurations&gt;
+      &lt;configuration name=&quot;Config1&quot;&gt;
+        &lt;resource name=&quot;WaterPlant_PLC&quot;&gt;
+          &lt;task name=&quot;MainTask&quot; priority=&quot;10&quot;&gt;
+            &lt;pouInstance name=&quot;ClarifierProgram&quot; typeName=&quot;ClarifierProgram&quot; /&gt;
+          &lt;/task&gt;
+          &lt;globalVars&gt;
+            &lt;variable name=&quot;Plant_Auto_Mode&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Clarifier automatic sequence enable&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Inlet_Valve_Cmd&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Inlet gate valve open command&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Inlet_Valve_Open&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Inlet gate valve open feedback&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Dosing_Pump_Run&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Coagulant metering pump run output&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Sludge_Scraper_Run&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Clarifier rake bridge drive run&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;High_Turbidity_Alarm&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Effluent turbidity high alarm&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Clarifier_Inflow_GPM&quot;&gt;
+              &lt;type&gt;
+                &lt;REAL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Raw influent flow rate (GPM)&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Clarifier_Level_Pct&quot;&gt;
+              &lt;type&gt;
+                &lt;REAL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Clarifier basin level (%)&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Clarifier_Turbidity_NTU&quot;&gt;
+              &lt;type&gt;
+                &lt;REAL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Effluent turbidity reading (NTU)&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Coagulant_Dose_mL&quot;&gt;
+              &lt;type&gt;
+                &lt;REAL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Computed coagulant dose rate (mL/min)&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Turbidity_Limit_NTU&quot;&gt;
+              &lt;type&gt;
+                &lt;REAL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;High turbidity trip threshold (NTU)&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Dose_Factor&quot;&gt;
+              &lt;type&gt;
+                &lt;REAL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Flow-proportional dosing factor&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+          &lt;/globalVars&gt;
+        &lt;/resource&gt;
+      &lt;/configuration&gt;
+    &lt;/configurations&gt;
+  &lt;/instances&gt;
+&lt;/project&gt;
+</textarea>
+        <pre class="code-well">&lt;?xml version=&#x27;1.0&#x27; encoding=&#x27;utf-8&#x27;?&gt;
+&lt;project xmlns=&quot;http://www.plcopen.org/xml/tc6_0201&quot; xmlns:xhtml=&quot;http://www.w3.org/1999/xhtml&quot;&gt;
+  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.3.0&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
+  &lt;contentHeader name=&quot;WaterPlant_PLC&quot;&gt;
+    &lt;coordinateInfo&gt;
+      &lt;fbd&gt;
+        &lt;scaling x=&quot;1&quot; y=&quot;1&quot; /&gt;
+      &lt;/fbd&gt;
+      &lt;ld&gt;
+        &lt;scaling x=&quot;1&quot; y=&quot;1&quot; /&gt;
+      &lt;/ld&gt;
+      &lt;sfc&gt;
+        &lt;scaling x=&quot;1&quot; y=&quot;1&quot; /&gt;
+      &lt;/sfc&gt;
+    &lt;/coordinateInfo&gt;
+  &lt;/contentHeader&gt;
+  &lt;types&gt;
+    &lt;dataTypes /&gt;
+    &lt;pous&gt;
+      &lt;pou name=&quot;ClarifierProgram_ClarifierControl&quot; pouType=&quot;program&quot;&gt;
+        &lt;interface /&gt;
+        &lt;body&gt;
+          &lt;LD&gt;
+            &lt;leftPowerRail localId=&quot;1&quot;&gt;
+              &lt;position x=&quot;0&quot; y=&quot;0&quot; /&gt;
+              &lt;connectionPointOut formalParameter=&quot;none&quot; /&gt;
+            &lt;/leftPowerRail&gt;
+            &lt;contact localId=&quot;2&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;60&quot; y=&quot;40&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;1&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;Plant_Auto_Mode&lt;/variable&gt;
+            &lt;/contact&gt;
+            &lt;contact localId=&quot;3&quot; negated=&quot;true&quot;&gt;
+              &lt;position x=&quot;180&quot; y=&quot;40&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;2&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;High_Turbidity_Alarm&lt;/variable&gt;
+            &lt;/contact&gt;
+            &lt;coil localId=&quot;4&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;300&quot; y=&quot;40&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;3&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;Inlet_Valve_Cmd&lt;/variable&gt;
+            &lt;/coil&gt;
+            &lt;coil localId=&quot;5&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;420&quot; y=&quot;40&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;4&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;Sludge_Scraper_Run&lt;/variable&gt;
+            &lt;/coil&gt;
+            &lt;contact localId=&quot;6&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;60&quot; y=&quot;100&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;1&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;Plant_Auto_Mode&lt;/variable&gt;
+            &lt;/contact&gt;
+            &lt;contact localId=&quot;7&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;180&quot; y=&quot;100&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;6&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;Inlet_Valve_Open&lt;/variable&gt;
+            &lt;/contact&gt;
+            &lt;coil localId=&quot;8&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;300&quot; y=&quot;100&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;7&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;Dosing_Pump_Run&lt;/variable&gt;
+            &lt;/coil&gt;
+            &lt;rightPowerRail localId=&quot;9&quot;&gt;
+              &lt;position x=&quot;1000&quot; y=&quot;0&quot; /&gt;
+              &lt;connectionPointIn /&gt;
+            &lt;/rightPowerRail&gt;
+          &lt;/LD&gt;
+        &lt;/body&gt;
+      &lt;/pou&gt;
+      &lt;pou name=&quot;ClarifierProgram_DoseCalc&quot; pouType=&quot;program&quot;&gt;
+        &lt;interface /&gt;
+        &lt;body&gt;
+          &lt;ST&gt;
+            &lt;xhtml:p&gt;// Flow-paced coagulant dosing and high turbidity alarm
+IF Plant_Auto_Mode AND Dosing_Pump_Run THEN
+  Coagulant_Dose_mL := Clarifier_Inflow_GPM * Dose_Factor;
+ELSE
+  Coagulant_Dose_mL := 0.0;
+END_IF;
+High_Turbidity_Alarm := Clarifier_Turbidity_NTU &amp;gt; Turbidity_Limit_NTU;&lt;/xhtml:p&gt;
+          &lt;/ST&gt;
+        &lt;/body&gt;
+      &lt;/pou&gt;
+      &lt;pou name=&quot;ClarifierProgram_LevelLoop&quot; pouType=&quot;program&quot;&gt;
+        &lt;interface /&gt;
+        &lt;body&gt;
+          &lt;FBD&gt;
+            &lt;inVariable localId=&quot;1&quot;&gt;
+              &lt;position x=&quot;90&quot; y=&quot;110&quot; /&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;expression&gt;Clarifier_Inflow_GPM&lt;/expression&gt;
+            &lt;/inVariable&gt;
+            &lt;inVariable localId=&quot;2&quot;&gt;
+              &lt;position x=&quot;90&quot; y=&quot;180&quot; /&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;expression&gt;Dose_Factor&lt;/expression&gt;
+            &lt;/inVariable&gt;
+            &lt;block localId=&quot;3&quot; typeName=&quot;MUL&quot;&gt;
+              &lt;position x=&quot;270&quot; y=&quot;110&quot; /&gt;
+              &lt;inputVariables /&gt;
+              &lt;outputVariables /&gt;
+            &lt;/block&gt;
+            &lt;outVariable localId=&quot;4&quot;&gt;
+              &lt;position x=&quot;470&quot; y=&quot;135&quot; /&gt;
+              &lt;connectionPointIn /&gt;
+              &lt;expression&gt;Coagulant_Dose_mL&lt;/expression&gt;
+            &lt;/outVariable&gt;
+          &lt;/FBD&gt;
+        &lt;/body&gt;
+      &lt;/pou&gt;
+    &lt;/pous&gt;
+  &lt;/types&gt;
+  &lt;instances&gt;
+    &lt;configurations&gt;
+      &lt;configuration name=&quot;Config1&quot;&gt;
+        &lt;resource name=&quot;WaterPlant_PLC&quot;&gt;
+          &lt;task name=&quot;MainTask&quot; priority=&quot;10&quot;&gt;
+            &lt;pouInstance name=&quot;ClarifierProgram&quot; typeName=&quot;ClarifierProgram&quot; /&gt;
+          &lt;/task&gt;
+          &lt;globalVars&gt;
+            &lt;variable name=&quot;Plant_Auto_Mode&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Clarifier automatic sequence enable&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Inlet_Valve_Cmd&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Inlet gate valve open command&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Inlet_Valve_Open&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Inlet gate valve open feedback&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Dosing_Pump_Run&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Coagulant metering pump run output&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Sludge_Scraper_Run&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Clarifier rake bridge drive run&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;High_Turbidity_Alarm&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Effluent turbidity high alarm&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Clarifier_Inflow_GPM&quot;&gt;
+              &lt;type&gt;
+                &lt;REAL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Raw influent flow rate (GPM)&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Clarifier_Level_Pct&quot;&gt;
+              &lt;type&gt;
+                &lt;REAL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Clarifier basin level (%)&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Clarifier_Turbidity_NTU&quot;&gt;
+              &lt;type&gt;
+                &lt;REAL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Effluent turbidity reading (NTU)&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Coagulant_Dose_mL&quot;&gt;
+              &lt;type&gt;
+                &lt;REAL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Computed coagulant dose rate (mL/min)&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Turbidity_Limit_NTU&quot;&gt;
+              &lt;type&gt;
+                &lt;REAL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;High turbidity trip threshold (NTU)&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Dose_Factor&quot;&gt;
+              &lt;type&gt;
+                &lt;REAL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Flow-proportional dosing factor&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+          &lt;/globalVars&gt;
+        &lt;/resource&gt;
+      &lt;/configuration&gt;
+    &lt;/configurations&gt;
+  &lt;/instances&gt;
+&lt;/project&gt;
+</pre>
+      </div>
+    </section>
+  </main>
+
+  <div class="compact-shell">
+    <aside class="compact-sidebar">
+      <div>
+        <div class="compact-brand-title">WaterPlant_PLC</div>
+        <div class="compact-brand-sub">l5x · 1769-L33ER · 34.00</div>
+      </div>
+      <nav class="compact-nav">
+        <a href="#c-overview" data-i18n="overview">Overview</a>
+        <a href="#c-logic" data-i18n="tabLogic">Logic</a>
+        <a href="#c-hmi" data-i18n="tabHmi">HMI</a>
+        <a href="#c-hardware" data-i18n="tabHardware">Hardware &amp; Motion</a>
+        <a href="#c-tags" data-i18n="tabTags">Tags</a>
+        <a href="#c-lint" data-i18n="tabLint">Lint</a>
+        <a href="#c-plcopen" data-i18n="tabPlcopen">PLCopen XML</a>
+      </nav>
+      <button id="compact-theme-toggle" class="btn" type="button" data-i18n="toggleTheme">Toggle Theme</button>
+    </aside>
+    <div class="compact-main">
+      <section id="c-overview">
+        <div class="compact-overview-head">
+          <h1>WaterPlant_PLC</h1>
+          <span class="muted">l5x · 1769-L33ER · 34.00</span>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-card-label">Tasks</div><div class="kpi-card-value">1</div></div>
+          <div class="kpi-card"><div class="kpi-card-label">Routines</div><div class="kpi-card-value">3</div></div>
+          <div class="kpi-card"><div class="kpi-card-label">Tags</div><div class="kpi-card-value">12</div></div>
+          <div class="kpi-card"><div class="kpi-card-label">Drives / Axes</div><div class="kpi-card-value">0 / 0</div></div>
+          <div class="kpi-card"><div class="kpi-card-label">HMI Screens</div><div class="kpi-card-value">1</div></div>
+          <div class="kpi-card"><div class="kpi-card-label">Lint Findings</div><div class="kpi-card-value">0</div></div>
+        </div>
+      </section>
+      <section id="c-logic" class="compact-section">
+        <div class="compact-section-head">Logic (3)</div>
+        <div class="compact-section-body"><div class="card"><div class="pane-head"><div><span class="pane-title">ClarifierProgram.ClarifierControl</span> <span class="badge">RLL</span></div><span class="muted"></span></div><div class="pane-body"><div class="rung-card"><div class="rung-head"><span><strong>Rung 0</strong><span class="rung-comment">Open inlet valve and run scraper in auto mode</span></span><span class="rung-head-actions"><span class="badge">RLL</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="202" viewBox="0 0 960 202" class="logic-svg lad-svg" role="img" aria-label="Rung 0">
+<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.rung-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.lad-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.rail{stroke:var(--svg-rail,#1E242B);stroke-width:2.5;stroke-linecap:square;}.wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;}.sym{stroke:var(--svg-sym,#1E242B);stroke-width:2;fill:none;stroke-linecap:round;}.sym-accent{stroke:var(--svg-sym-accent,#2563EB);stroke-width:2;fill:none;stroke-linecap:round;}.sym-mod{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-sym-accent,#2563EB);}.var-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1;}.fn-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.pin-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.inst-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-inst-lbl,#525D6B);}.param-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-var-lbl,#1E242B);}</style>
+<g class="svg-hdr">
+<rect class="svg-hdr-bg" x="0" y="0" width="960" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
+<line class="svg-hdr-line" x1="0" y1="44" x2="960" y2="44" stroke="var(--svg-hdr-border, #CBD5E1)" stroke-width="1"/>
+<text class="rung-title" x="14" y="26" fill="var(--svg-var-lbl, #1E242B)">Rung 0 — Open inlet valve and run scraper in auto mode</text>
+<rect x="902.0" y="11.0" width="44.0" height="22.0" rx="4" fill="#2563EB"/>
+<text class="lad-pill-txt" x="924.0" y="26.0" text-anchor="middle" fill="#FFFFFF">LAD</text>
+</g>
+<rect class="canvas-bg" x="0" y="44" width="960" height="158" fill="var(--svg-bg, #FFFFFF)"/>
+<line class="rail" x1="24.0" y1="54.0" x2="24.0" y2="192.0" stroke="var(--svg-rail, #1E242B)" stroke-width="2.5"/>
+<line class="rail" x1="936.0" y1="54.0" x2="936.0" y2="192.0" stroke="var(--svg-rail, #1E242B)" stroke-width="2.5"/>
+<line class="wire" x1="24.0" y1="96.0" x2="42.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="918.0" y1="96.0" x2="936.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="42.0" y1="96.0" x2="102.5" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="116.5" y1="96.0" x2="177.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="sym" x1="102.5" y1="84.0" x2="102.5" y2="108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<line class="sym" x1="116.5" y1="84.0" x2="116.5" y2="108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<text class="var-lbl" x="109.5" y="78.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">Plant_Auto_Mode</text>
+<line class="wire" x1="193.0" y1="96.0" x2="272.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="286.0" y1="96.0" x2="365.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="sym" x1="272.0" y1="84.0" x2="272.0" y2="108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<line class="sym" x1="286.0" y1="84.0" x2="286.0" y2="108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<line class="sym-accent" x1="274.0" y1="106.0" x2="284.0" y2="86.0" stroke="var(--svg-sym-accent, #2563EB)" stroke-width="2"/>
+<text class="var-lbl" x="279.0" y="78.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">High_Turbidity_Alarm</text>
+<line class="wire" x1="177.0" y1="96.0" x2="193.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="365.0" y1="96.0" x2="728.8" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="728.8" y1="96.0" x2="744.8" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="902.0" y1="96.0" x2="918.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="744.8" y1="96.0" x2="744.8" y2="164.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="902.0" y1="96.0" x2="902.0" y2="164.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="744.8" y1="96.0" x2="767.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="767.0" y1="96.0" x2="823.5" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="845.5" y1="96.0" x2="902.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="sym" d="M 829.5 84.0 Q 817.5 96.0 829.5 108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2" fill="none"/>
+<path class="sym" d="M 839.5 84.0 Q 851.5 96.0 839.5 108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2" fill="none"/>
+<text class="var-lbl" x="834.5" y="78.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">Inlet_Valve_Cmd</text>
+<line class="wire" x1="744.8" y1="164.0" x2="812.4" y2="164.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="834.4" y1="164.0" x2="902.0" y2="164.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="sym" d="M 818.4 152.0 Q 806.4 164.0 818.4 176.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2" fill="none"/>
+<path class="sym" d="M 828.4 152.0 Q 840.4 164.0 828.4 176.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2" fill="none"/>
+<text class="var-lbl" x="823.4" y="146.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">Sludge_Scraper_Run</text>
+</svg></div></div><div class="rung-card"><div class="rung-head"><span><strong>Rung 1</strong><span class="rung-comment">Start coagulant dosing pump when inlet valve confirms open</span></span><span class="rung-head-actions"><span class="badge">RLL</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="134" viewBox="0 0 960 134" class="logic-svg lad-svg" role="img" aria-label="Rung 1">
+<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.rung-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.lad-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.rail{stroke:var(--svg-rail,#1E242B);stroke-width:2.5;stroke-linecap:square;}.wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;}.sym{stroke:var(--svg-sym,#1E242B);stroke-width:2;fill:none;stroke-linecap:round;}.sym-accent{stroke:var(--svg-sym-accent,#2563EB);stroke-width:2;fill:none;stroke-linecap:round;}.sym-mod{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-sym-accent,#2563EB);}.var-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1;}.fn-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.pin-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.inst-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-inst-lbl,#525D6B);}.param-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-var-lbl,#1E242B);}</style>
+<g class="svg-hdr">
+<rect class="svg-hdr-bg" x="0" y="0" width="960" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
+<line class="svg-hdr-line" x1="0" y1="44" x2="960" y2="44" stroke="var(--svg-hdr-border, #CBD5E1)" stroke-width="1"/>
+<text class="rung-title" x="14" y="26" fill="var(--svg-var-lbl, #1E242B)">Rung 1 — Start coagulant dosing pump when inlet valve confirms open</text>
+<rect x="902.0" y="11.0" width="44.0" height="22.0" rx="4" fill="#2563EB"/>
+<text class="lad-pill-txt" x="924.0" y="26.0" text-anchor="middle" fill="#FFFFFF">LAD</text>
+</g>
+<rect class="canvas-bg" x="0" y="44" width="960" height="90" fill="var(--svg-bg, #FFFFFF)"/>
+<line class="rail" x1="24.0" y1="54.0" x2="24.0" y2="124.0" stroke="var(--svg-rail, #1E242B)" stroke-width="2.5"/>
+<line class="rail" x1="936.0" y1="54.0" x2="936.0" y2="124.0" stroke="var(--svg-rail, #1E242B)" stroke-width="2.5"/>
+<line class="wire" x1="24.0" y1="96.0" x2="42.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="918.0" y1="96.0" x2="936.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="42.0" y1="96.0" x2="102.5" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="116.5" y1="96.0" x2="177.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="sym" x1="102.5" y1="84.0" x2="102.5" y2="108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<line class="sym" x1="116.5" y1="84.0" x2="116.5" y2="108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<text class="var-lbl" x="109.5" y="78.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">Plant_Auto_Mode</text>
+<line class="wire" x1="193.0" y1="96.0" x2="257.2" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="271.2" y1="96.0" x2="335.4" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="sym" x1="257.2" y1="84.0" x2="257.2" y2="108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<line class="sym" x1="271.2" y1="84.0" x2="271.2" y2="108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<text class="var-lbl" x="264.2" y="78.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">Inlet_Valve_Open</text>
+<line class="wire" x1="177.0" y1="96.0" x2="193.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="335.4" y1="96.0" x2="783.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="783.0" y1="96.0" x2="839.5" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="861.5" y1="96.0" x2="918.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="sym" d="M 845.5 84.0 Q 833.5 96.0 845.5 108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2" fill="none"/>
+<path class="sym" d="M 855.5 84.0 Q 867.5 96.0 855.5 108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2" fill="none"/>
+<text class="var-lbl" x="850.5" y="78.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">Dosing_Pump_Run</text>
+</svg></div></div></div></div><div class="card"><div class="pane-head"><div><span class="pane-title">ClarifierProgram.DoseCalc</span> <span class="badge">ST</span></div><span class="muted"></span></div><div class="pane-body"><div class="rung-card"><div class="rung-head"><span><strong>Structured Text</strong></span><span class="rung-head-actions"><span class="badge">ST</span><button type="button" class="btn btn-copy-code" data-i18n="copy">Copy</button><button type="button" class="btn btn-primary btn-dl-code" data-filename="ClarifierProgram_DoseCalc.st" data-mime="text/plain;charset=utf-8" data-i18n="downloadSt">Download .st</button></span></div><textarea class="raw-source hidden" aria-hidden="true">// Flow-paced coagulant dosing and high turbidity alarm
+IF Plant_Auto_Mode AND Dosing_Pump_Run THEN
+  Coagulant_Dose_mL := Clarifier_Inflow_GPM * Dose_Factor;
+ELSE
+  Coagulant_Dose_mL := 0.0;
+END_IF;
+High_Turbidity_Alarm := Clarifier_Turbidity_NTU &gt; Turbidity_Limit_NTU;</textarea><pre class="code-well"><span class="hl-cmt">// Flow-paced coagulant dosing and high turbidity alarm</span>
+<span class="hl-kw">IF</span> Plant_Auto_Mode <span class="hl-kw">AND</span> Dosing_Pump_Run <span class="hl-kw">THEN</span>
+  Coagulant_Dose_mL <span class="hl-op">:=</span> Clarifier_Inflow_GPM <span class="hl-op">*</span> Dose_Factor;
+<span class="hl-kw">ELSE</span>
+  Coagulant_Dose_mL <span class="hl-op">:=</span> <span class="hl-num">0.0</span>;
+<span class="hl-kw">END_IF</span>;
+High_Turbidity_Alarm <span class="hl-op">:=</span> Clarifier_Turbidity_NTU <span class="hl-op">&gt;</span> Turbidity_Limit_NTU;</pre></div></div></div><div class="card"><div class="pane-head"><div><span class="pane-title">ClarifierProgram.LevelLoop</span> <span class="badge">FBD</span></div><span class="muted"></span></div><div class="pane-body"><div class="rung-card"><div class="rung-head"><span><strong>Function Block Diagram</strong></span><span class="rung-head-actions"><span class="badge">FBD</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="720" height="174" viewBox="0 0 720 174" class="logic-svg fbd-svg" role="img" aria-label="LevelLoop">
+<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.rung-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.fbd-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;fill:none;}.fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1;}.ref-box{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.var-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.pin-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.inst-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-inst-lbl,#525D6B);}.empty-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}</style>
+<g class="svg-hdr">
+<rect class="svg-hdr-bg" x="0" y="0" width="720" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
+<line class="svg-hdr-line" x1="0" y1="44" x2="720" y2="44" stroke="var(--svg-hdr-border, #CBD5E1)" stroke-width="1"/>
+<text class="rung-title" x="14" y="26" fill="var(--svg-var-lbl, #1E242B)">LevelLoop</text>
+<rect x="662.0" y="11.0" width="44.0" height="22.0" rx="4" fill="#2563EB"/>
+<text class="fbd-pill-txt" x="684.0" y="26.0" text-anchor="middle" fill="#FFFFFF">FBD</text>
+</g>
+<rect class="canvas-bg" x="0" y="44" width="720" height="130" fill="var(--svg-bg, #FFFFFF)"/>
+<path class="wire" d="M 200.0 82.0 L 222.0 82.0 L 222.0 119.0 L 276.0 119.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="wire" d="M 166.7 134.0 L 213.3 134.0 L 213.3 137.0 L 276.0 137.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="wire" d="M 404.0 119.0 L 426.0 119.0 L 426.0 82.0 L 480.0 82.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<rect class="ref-box" x="28.0" y="68.0" width="172.0" height="28.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<text class="var-lbl" x="114.0" y="86.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">Clarifier_Inflow_GPM</text>
+<rect class="ref-box" x="61.3" y="120.0" width="105.4" height="28.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<text class="var-lbl" x="114.0" y="138.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">Dose_Factor</text>
+<text class="inst-lbl" x="340.0" y="79.0" text-anchor="middle" fill="var(--svg-inst-lbl, #525D6B)">MUL_Dose</text>
+<rect class="fn-box" x="276.0" y="84.0" width="128.0" height="66.0" rx="0" fill="var(--svg-box, #FFFFFF)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<rect class="fn-hdr" x="276.0" y="84.0" width="128.0" height="22.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1"/>
+<text class="fn-title" x="340.0" y="99.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">MUL</text>
+<text class="pin-lbl" x="282.0" y="122.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">SourceA</text>
+<text class="pin-lbl" x="282.0" y="140.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">SourceB</text>
+<text class="pin-lbl" x="398.0" y="122.5" text-anchor="end" fill="var(--svg-pin-lbl, #525D6B)">Dest</text>
+<rect class="ref-box" x="480.0" y="68.0" width="149.8" height="28.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<text class="var-lbl" x="554.9" y="86.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">Coagulant_Dose_mL</text>
+</svg></div></div><div class="card"><div class="sub-band">FBD Elements</div><div class="table-wrap"><table class="data-table"><thead><tr><th class="num">#</th><th>Type</th><th>Name / Operand</th><th>Details</th></tr></thead><tbody><tr><td class="num mono">0</td><td><span class="badge">SHEET</span></td><td class="mono">Elem_0</td><td class="muted">{&quot;kind&quot;: &quot;SHEET&quot;, &quot;number&quot;: &quot;1&quot;}</td></tr><tr><td class="num mono">1</td><td><span class="badge">IREF</span></td><td class="mono">Clarifier_Inflow_GPM</td><td class="muted">{&quot;id&quot;: &quot;0&quot;, &quot;kind&quot;: &quot;IREF&quot;, &quot;name&quot;: &quot;&quot;, &quot;operand&quot;: &quot;Clarifier_Inflow_GPM&quot;, &quot;sheet&quot;: &quot;1&quot;, &quot;x&quot;: 90.0, &quot;y&quot;: 110.0}</td></tr><tr><td class="num mono">2</td><td><span class="badge">IREF</span></td><td class="mono">Dose_Factor</td><td class="muted">{&quot;id&quot;: &quot;1&quot;, &quot;kind&quot;: &quot;IREF&quot;, &quot;name&quot;: &quot;&quot;, &quot;operand&quot;: &quot;Dose_Factor&quot;, &quot;sheet&quot;: &quot;1&quot;, &quot;x&quot;: 90.0, &quot;y&quot;: 180.0}</td></tr><tr><td class="num mono">3</td><td><span class="badge">MUL</span></td><td class="mono">MUL_Dose</td><td class="muted">{&quot;id&quot;: &quot;2&quot;, &quot;kind&quot;: &quot;BLOCK&quot;, &quot;operand&quot;: &quot;MUL_Dose&quot;, &quot;sheet&quot;: &quot;1&quot;, &quot;type&quot;: &quot;MUL&quot;, &quot;x&quot;: 270.0, &quot;y&quot;: 110.0}</td></tr><tr><td class="num mono">4</td><td><span class="badge">OREF</span></td><td class="mono">Coagulant_Dose_mL</td><td class="muted">{&quot;id&quot;: &quot;3&quot;, &quot;kind&quot;: &quot;OREF&quot;, &quot;name&quot;: &quot;&quot;, &quot;operand&quot;: &quot;Coagulant_Dose_mL&quot;, &quot;sheet&quot;: &quot;1&quot;, &quot;x&quot;: 470.0, &quot;y&quot;: 135.0}</td></tr><tr><td class="num mono">5</td><td><span class="badge">WIRE</span></td><td class="mono">Elem_5</td><td class="muted">{&quot;from_id&quot;: &quot;0&quot;, &quot;from_param&quot;: &quot;&quot;, &quot;kind&quot;: &quot;WIRE&quot;, &quot;sheet&quot;: &quot;1&quot;, &quot;to_id&quot;: &quot;2&quot;, &quot;to_param&quot;: &quot;SourceA&quot;}</td></tr><tr><td class="num mono">6</td><td><span class="badge">WIRE</span></td><td class="mono">Elem_6</td><td class="muted">{&quot;from_id&quot;: &quot;1&quot;, &quot;from_param&quot;: &quot;&quot;, &quot;kind&quot;: &quot;WIRE&quot;, &quot;sheet&quot;: &quot;1&quot;, &quot;to_id&quot;: &quot;2&quot;, &quot;to_param&quot;: &quot;SourceB&quot;}</td></tr><tr><td class="num mono">7</td><td><span class="badge">WIRE</span></td><td class="mono">Elem_7</td><td class="muted">{&quot;from_id&quot;: &quot;2&quot;, &quot;from_param&quot;: &quot;Dest&quot;, &quot;kind&quot;: &quot;WIRE&quot;, &quot;sheet&quot;: &quot;1&quot;, &quot;to_id&quot;: &quot;3&quot;, &quot;to_param&quot;: &quot;&quot;}</td></tr></tbody></table></div></div></div></div></div>
+      </section>
+      <section id="c-hmi" class="compact-section"><div class="compact-section-head">HMI (1)</div><div class="compact-section-body"><div class="rung-card"><div class="rung-head"><span><strong>Clarifier_Overview</strong><span class="rung-comment">1280x720 · 21 widget(s) · P&amp;ID</span></span><span class="rung-head-actions"><span class="badge">P&ID</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="1328" height="804" viewBox="0 0 1328 804" class="logic-svg hmi-svg" role="img" aria-label="Clarifier_Overview">
+<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.hmi-hdr-title{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.hmi-pill-txt{font-family:ui-monospace, "Cascadia Code", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.hmi-canvas-bg{fill:var(--svg-bg,#FFFFFF);}.hmi-frame{fill:var(--bg-surface,#F7F8FA);stroke:var(--border,#CFD5DE);stroke-width:1;}.hmi-pipe{fill:none;stroke:var(--svg-wire,#525D6B);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;}.hmi-vessel{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.6;}.hmi-valve{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-sym,#1E242B);stroke-width:1.5;}.hmi-btn{fill:var(--svg-box,#FFFFFF);stroke:var(--accent-active,#2563EB);stroke-width:1.5;}.hmi-io{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.4;}.hmi-other{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.2;}.hmi-frame-box{fill:none;stroke:var(--border,#94A3B8);stroke-width:1;stroke-dasharray:4 3;}.hmi-circle{fill:var(--svg-box,#FFFFFF);stroke:var(--accent-active,#2563EB);stroke-width:1.5;}.hmi-lbl{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.hmi-annot{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:11px;font-weight:600;fill:var(--svg-pin-lbl,#525D6B);}.hmi-tag{font-family:ui-monospace, "Cascadia Code", Consolas, monospace;font-size:9px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}</style>
+<defs><clipPath id="hmi-clip-1"><rect x="106.0" y="586.0" width="196.0" height="44.0"/></clipPath><clipPath id="hmi-clip-2"><rect x="346.0" y="586.0" width="196.0" height="44.0"/></clipPath><clipPath id="hmi-clip-3"><rect x="586.0" y="586.0" width="206.0" height="44.0"/></clipPath><clipPath id="hmi-clip-4"><rect x="836.0" y="586.0" width="196.0" height="44.0"/></clipPath><clipPath id="hmi-clip-5"><rect x="106.0" y="666.0" width="156.0" height="40.0"/></clipPath><clipPath id="hmi-clip-6"><rect x="306.0" y="666.0" width="166.0" height="40.0"/></clipPath><clipPath id="hmi-clip-7"><rect x="516.0" y="666.0" width="166.0" height="40.0"/></clipPath><clipPath id="hmi-clip-8"><rect x="726.0" y="666.0" width="306.0" height="40.0"/></clipPath></defs>
+<g class="svg-hdr">
+<rect class="svg-hdr-bg" x="0" y="0" width="1328" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
+<line class="svg-hdr-line" x1="0" y1="44" x2="1328" y2="44" stroke="var(--svg-hdr-border, #CBD5E1)" stroke-width="1"/>
+<text class="hmi-hdr-title" x="14" y="26" fill="var(--svg-var-lbl, #1E242B)">Clarifier_Overview (1280x720) — 21 widget(s)</text>
+<rect x="1264.0" y="11.0" width="50.0" height="22.0" rx="4" fill="#2563EB"/>
+<text class="hmi-pill-txt" x="1289.0" y="26.0" text-anchor="middle" fill="#FFFFFF">P&amp;ID</text>
+</g>
+<rect class="hmi-canvas-bg" x="0" y="44" width="1328" height="760" fill="var(--svg-bg, #FFFFFF)"/>
+<rect class="hmi-frame" x="24.0" y="64.0" width="1280.0" height="720.0" rx="2" fill="var(--bg-surface, #F7F8FA)" stroke="var(--border, #CFD5DE)"/>
+<g class="hmi-layer" data-layer="Layer_01_Piping">
+<g>
+<title>Pipe_Influent (Pipe)</title>
+<polyline class="hmi-pipe" points="104.0,324.0 304.0,324.0 304.0,324.0 464.0,324.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="3"/>
+</g>
+<g>
+<title>Pipe_Effluent (Pipe)</title>
+<polyline class="hmi-pipe" points="784.0,324.0 1184.0,324.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="3"/>
+</g>
+<g>
+<title>Pipe_Dosing (Pipe)</title>
+<polyline class="hmi-pipe" points="304.0,474.0 304.0,324.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="3"/>
+</g>
+</g>
+<g class="hmi-layer" data-layer="Layer_02_Vessels">
+<g>
+<title>"Clarifier Basin 1" — Basin_Clarifier (Vessel)</title>
+<rect class="hmi-vessel" x="464.0" y="224.0" width="320.0" height="220.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.6"/>
+<text class="hmi-lbl" x="624.0" y="242.0" text-anchor="middle" font-size="11.0" fill="var(--svg-var-lbl, #1E242B)">Clarifier Basin 1</text>
+</g>
+<g>
+<title>"Coagulant Tank" — Tank_Coagulant (Vessel)</title>
+<rect class="hmi-vessel" x="244.0" y="454.0" width="120.0" height="90.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.6"/>
+<text class="hmi-lbl" x="304.0" y="472.0" text-anchor="middle" font-size="11.0" fill="var(--svg-var-lbl, #1E242B)">Coagulant Tank</text>
+</g>
+</g>
+<g class="hmi-layer" data-layer="Layer_03_Instruments">
+<g>
+<title>"FV-101" — FV_101 (Valve) — Tags: Inlet_Valve_Open</title>
+<polygon class="hmi-valve" points="204.0,306.0 244.0,342.0 244.0,306.0 204.0,342.0" fill="var(--svg-box, #FFFFFF)" stroke="var(--svg-sym, #1E242B)" stroke-width="1.5"/>
+</g>
+<g>
+<title>"P-201" — P_201 (Pump) — Tags: Dosing_Pump_Run</title>
+<ellipse class="hmi-circle" cx="304.0" cy="404.0" rx="22.0" ry="22.0" fill="var(--svg-box, #FFFFFF)" stroke="var(--accent-active, #2563EB)" stroke-width="1.5"/>
+<text class="hmi-lbl" x="304.0" y="407.5" text-anchor="middle" font-size="11.0" fill="var(--svg-var-lbl, #1E242B)">P-201</text>
+</g>
+<g>
+<title>"AT-301" — AT_301 (Instrument) — Tags: Clarifier_Turbidity_NTU</title>
+<ellipse class="hmi-circle" cx="984.0" cy="274.0" rx="22.0" ry="22.0" fill="var(--svg-box, #FFFFFF)" stroke="var(--accent-active, #2563EB)" stroke-width="1.5"/>
+<text class="hmi-lbl" x="984.0" y="277.5" text-anchor="middle" font-size="11.0" fill="var(--svg-var-lbl, #1E242B)">AT-301</text>
+</g>
+</g>
+<g class="hmi-layer" data-layer="Layer_04_Annotations">
+<g>
+<title>"RAW INFLUENT" — Lbl_Influent (Annotation)</title>
+<text class="hmi-annot" x="104.0" y="296.0" fill="var(--svg-pin-lbl, #525D6B)">RAW INFLUENT</text>
+</g>
+<g>
+<title>"CLEAN EFFLUENT" — Lbl_Effluent (Annotation)</title>
+<text class="hmi-annot" x="1044.0" y="296.0" fill="var(--svg-pin-lbl, #525D6B)">CLEAN EFFLUENT</text>
+</g>
+<g>
+<title>"FV-101" — Lbl_Valve (Annotation)</title>
+<text class="hmi-annot" x="204.0" y="290.0" fill="var(--svg-pin-lbl, #525D6B)">FV-101</text>
+</g>
+<g>
+<title>"P-201" — Lbl_Pump (Annotation)</title>
+<text class="hmi-annot" x="336.0" y="408.0" fill="var(--svg-pin-lbl, #525D6B)">P-201</text>
+</g>
+<g>
+<title>"AT-301" — Lbl_Analyzer (Annotation)</title>
+<text class="hmi-annot" x="960.0" y="240.0" fill="var(--svg-pin-lbl, #525D6B)">AT-301</text>
+</g>
+</g>
+<g class="hmi-layer" data-layer="Layer_04_Controls">
+<g>
+<title>"Inflow (GPM)" — InflowReadout (NumericDisplay) — Tags: Clarifier_Inflow_GPM</title>
+<rect class="hmi-io" x="104.0" y="584.0" width="200.0" height="48.0" rx="2"/>
+<text class="hmi-lbl" x="204.0" y="611.9" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-1)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="204.0" dy="0.0">Inflow (GPM)</tspan></text>
+</g>
+<g>
+<title>"Basin Level (%)" — LevelReadout (LinearGauge) — Tags: Clarifier_Level_Pct</title>
+<rect class="hmi-io" x="344.0" y="584.0" width="200.0" height="48.0" rx="2"/>
+<text class="hmi-lbl" x="444.0" y="611.9" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-2)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="444.0" dy="0.0">Basin Level (%)</tspan></text>
+</g>
+<g>
+<title>"Turbidity (NTU)" — TurbidityReadout (NumericDisplay) — Tags: Clarifier_Turbidity_NTU</title>
+<rect class="hmi-io" x="584.0" y="584.0" width="210.0" height="48.0" rx="2"/>
+<text class="hmi-lbl" x="689.0" y="611.9" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-3)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="689.0" dy="0.0">Turbidity (NTU)</tspan></text>
+</g>
+<g>
+<title>"Coagulant (mL/m)" — DoseReadout (NumericDisplay) — Tags: Coagulant_Dose_mL</title>
+<rect class="hmi-io" x="834.0" y="584.0" width="200.0" height="48.0" rx="2"/>
+<text class="hmi-lbl" x="934.0" y="611.9" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-4)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="934.0" dy="0.0">Coagulant (mL/m)</tspan></text>
+</g>
+<g>
+<title>"Auto Mode" — AutoModeBtn (Button) — Tags: Plant_Auto_Mode</title>
+<rect class="hmi-btn" x="104.0" y="664.0" width="160.0" height="44.0" rx="4"/>
+<text class="hmi-lbl" x="184.0" y="689.9" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-5)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="184.0" dy="0.0">Auto Mode</tspan></text>
+</g>
+<g>
+<title>"Inlet Valve" — InletValveBtn (Button) — Tags: Inlet_Valve_Cmd</title>
+<rect class="hmi-btn" x="304.0" y="664.0" width="170.0" height="44.0" rx="4"/>
+<text class="hmi-lbl" x="389.0" y="689.9" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-6)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="389.0" dy="0.0">Inlet Valve</tspan></text>
+</g>
+<g>
+<title>"Dosing Pump" — PumpStatusBtn (Button) — Tags: Dosing_Pump_Run</title>
+<rect class="hmi-btn" x="514.0" y="664.0" width="170.0" height="44.0" rx="4"/>
+<text class="hmi-lbl" x="599.0" y="689.9" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-7)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="599.0" dy="0.0">Dosing Pump</tspan></text>
+</g>
+<g>
+<title>"High Turbidity Alarm" — HighTurbAlarm (AlarmBanner) — Tags: High_Turbidity_Alarm</title>
+<rect class="hmi-io" x="724.0" y="664.0" width="310.0" height="44.0" rx="2"/>
+<text class="hmi-lbl" x="879.0" y="689.9" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-8)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="879.0" dy="0.0">High Turbidity Alarm</tspan></text>
+</g>
+</g>
+</svg></div></div></div></section>
+      <section id="c-hardware" class="compact-section">
+        <div class="compact-section-head">Hardware &amp; Motion (5)</div>
+        <div class="table-wrap"><table class="data-table">
+          <thead><tr><th>Name</th><th>Model</th><th>Category</th><th class="num">Addr</th><th>Details</th></tr></thead>
+          <tbody><tr data-search="Local 1769-L33ER CPU 0 "><td class="mono">Local</td><td class="mono">1769-L33ER</td><td><span class="badge">CPU</span></td><td class="mono num">0</td><td>34.11 </td></tr><tr data-search="AI_Clarifier 1769-IF8 I/O 1 "><td class="mono">AI_Clarifier</td><td class="mono">1769-IF8</td><td><span class="badge">I/O</span></td><td class="mono num">1</td><td>2.1 </td></tr><tr data-search="DO_Valves 1769-OW16 I/O 2 "><td class="mono">DO_Valves</td><td class="mono">1769-OW16</td><td><span class="badge">I/O</span></td><td class="mono num">2</td><td>2.1 </td></tr><tr data-search="WaterPlant_HMI OptixPanel HMI - FactoryTalk Optix (1 screen(s), 8 binding(s))"><td class="mono">WaterPlant_HMI</td><td class="mono">OptixPanel</td><td><span class="badge">HMI</span></td><td class="mono num">-</td><td> FactoryTalk Optix (1 screen(s), 8 binding(s))</td></tr><tr data-search="WaterPlant_Station RAEtherNetIPStation CP 192.168.20.10 Driver: RAEtherNetIPDriver1"><td class="mono">WaterPlant_Station</td><td class="mono">RAEtherNetIPStation</td><td><span class="badge">CP</span></td><td class="mono num">192.168.20.10</td><td> Driver: RAEtherNetIPDriver1</td></tr></tbody>
+        </table></div>
+      </section>
+      <section id="c-tags" class="compact-section">
+        <div class="compact-section-head">Tags (12)</div>
+        <div class="table-wrap"><table class="data-table">
+          <thead><tr><th>Name</th><th>Type</th><th>Scope</th><th>Address</th><th>Description</th></tr></thead>
+          <tbody><tr data-search="Plant_Auto_Mode BOOL Controller  Clarifier automatic sequence enable"><td class="mono">Plant_Auto_Mode</td><td class="mono">BOOL</td><td>Controller</td><td class="mono">-</td><td>Clarifier automatic sequence enable</td></tr><tr data-search="Inlet_Valve_Cmd BOOL Controller  Inlet gate valve open command"><td class="mono">Inlet_Valve_Cmd</td><td class="mono">BOOL</td><td>Controller</td><td class="mono">-</td><td>Inlet gate valve open command</td></tr><tr data-search="Inlet_Valve_Open BOOL Controller  Inlet gate valve open feedback"><td class="mono">Inlet_Valve_Open</td><td class="mono">BOOL</td><td>Controller</td><td class="mono">-</td><td>Inlet gate valve open feedback</td></tr><tr data-search="Dosing_Pump_Run BOOL Controller  Coagulant metering pump run output"><td class="mono">Dosing_Pump_Run</td><td class="mono">BOOL</td><td>Controller</td><td class="mono">-</td><td>Coagulant metering pump run output</td></tr><tr data-search="Sludge_Scraper_Run BOOL Controller  Clarifier rake bridge drive run"><td class="mono">Sludge_Scraper_Run</td><td class="mono">BOOL</td><td>Controller</td><td class="mono">-</td><td>Clarifier rake bridge drive run</td></tr><tr data-search="High_Turbidity_Alarm BOOL Controller  Effluent turbidity high alarm"><td class="mono">High_Turbidity_Alarm</td><td class="mono">BOOL</td><td>Controller</td><td class="mono">-</td><td>Effluent turbidity high alarm</td></tr><tr data-search="Clarifier_Inflow_GPM REAL Controller  Raw influent flow rate (GPM)"><td class="mono">Clarifier_Inflow_GPM</td><td class="mono">REAL</td><td>Controller</td><td class="mono">-</td><td>Raw influent flow rate (GPM)</td></tr><tr data-search="Clarifier_Level_Pct REAL Controller  Clarifier basin level (%)"><td class="mono">Clarifier_Level_Pct</td><td class="mono">REAL</td><td>Controller</td><td class="mono">-</td><td>Clarifier basin level (%)</td></tr><tr data-search="Clarifier_Turbidity_NTU REAL Controller  Effluent turbidity reading (NTU)"><td class="mono">Clarifier_Turbidity_NTU</td><td class="mono">REAL</td><td>Controller</td><td class="mono">-</td><td>Effluent turbidity reading (NTU)</td></tr><tr data-search="Coagulant_Dose_mL REAL Controller  Computed coagulant dose rate (mL/min)"><td class="mono">Coagulant_Dose_mL</td><td class="mono">REAL</td><td>Controller</td><td class="mono">-</td><td>Computed coagulant dose rate (mL/min)</td></tr><tr data-search="Turbidity_Limit_NTU REAL Controller  High turbidity trip threshold (NTU)"><td class="mono">Turbidity_Limit_NTU</td><td class="mono">REAL</td><td>Controller</td><td class="mono">-</td><td>High turbidity trip threshold (NTU)</td></tr><tr data-search="Dose_Factor REAL Controller  Flow-proportional dosing factor"><td class="mono">Dose_Factor</td><td class="mono">REAL</td><td>Controller</td><td class="mono">-</td><td>Flow-proportional dosing factor</td></tr></tbody>
+        </table></div>
+      </section>
+      <section id="c-lint" class="compact-section">
+        <div class="compact-section-head">Lint (0)</div>
+        <div class="table-wrap"><table class="data-table">
+          <thead><tr><th>Code</th><th>Severity</th><th>Tag</th><th>Location</th><th>Message</th></tr></thead>
+          <tbody><tr><td colspan="5" class="muted">No lint diagnostics.</td></tr></tbody>
+        </table></div>
+      </section>
+      <section id="c-plcopen" class="compact-section">
+        <div class="compact-section-head">PLCopen XML</div>
+        <pre class="code-well">&lt;?xml version=&#x27;1.0&#x27; encoding=&#x27;utf-8&#x27;?&gt;
+&lt;project xmlns=&quot;http://www.plcopen.org/xml/tc6_0201&quot; xmlns:xhtml=&quot;http://www.w3.org/1999/xhtml&quot;&gt;
+  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.3.0&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
+  &lt;contentHeader name=&quot;WaterPlant_PLC&quot;&gt;
+    &lt;coordinateInfo&gt;
+      &lt;fbd&gt;
+        &lt;scaling x=&quot;1&quot; y=&quot;1&quot; /&gt;
+      &lt;/fbd&gt;
+      &lt;ld&gt;
+        &lt;scaling x=&quot;1&quot; y=&quot;1&quot; /&gt;
+      &lt;/ld&gt;
+      &lt;sfc&gt;
+        &lt;scaling x=&quot;1&quot; y=&quot;1&quot; /&gt;
+      &lt;/sfc&gt;
+    &lt;/coordinateInfo&gt;
+  &lt;/contentHeader&gt;
+  &lt;types&gt;
+    &lt;dataTypes /&gt;
+    &lt;pous&gt;
+      &lt;pou name=&quot;ClarifierProgram_ClarifierControl&quot; pouType=&quot;program&quot;&gt;
+        &lt;interface /&gt;
+        &lt;body&gt;
+          &lt;LD&gt;
+            &lt;leftPowerRail localId=&quot;1&quot;&gt;
+              &lt;position x=&quot;0&quot; y=&quot;0&quot; /&gt;
+              &lt;connectionPointOut formalParameter=&quot;none&quot; /&gt;
+            &lt;/leftPowerRail&gt;
+            &lt;contact localId=&quot;2&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;60&quot; y=&quot;40&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;1&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;Plant_Auto_Mode&lt;/variable&gt;
+            &lt;/contact&gt;
+            &lt;contact localId=&quot;3&quot; negated=&quot;true&quot;&gt;
+              &lt;position x=&quot;180&quot; y=&quot;40&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;2&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;High_Turbidity_Alarm&lt;/variable&gt;
+            &lt;/contact&gt;
+            &lt;coil localId=&quot;4&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;300&quot; y=&quot;40&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;3&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;Inlet_Valve_Cmd&lt;/variable&gt;
+            &lt;/coil&gt;
+            &lt;coil localId=&quot;5&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;420&quot; y=&quot;40&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;4&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;Sludge_Scraper_Run&lt;/variable&gt;
+            &lt;/coil&gt;
+            &lt;contact localId=&quot;6&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;60&quot; y=&quot;100&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;1&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;Plant_Auto_Mode&lt;/variable&gt;
+            &lt;/contact&gt;
+            &lt;contact localId=&quot;7&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;180&quot; y=&quot;100&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;6&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;Inlet_Valve_Open&lt;/variable&gt;
+            &lt;/contact&gt;
+            &lt;coil localId=&quot;8&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;300&quot; y=&quot;100&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;7&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;Dosing_Pump_Run&lt;/variable&gt;
+            &lt;/coil&gt;
+            &lt;rightPowerRail localId=&quot;9&quot;&gt;
+              &lt;position x=&quot;1000&quot; y=&quot;0&quot; /&gt;
+              &lt;connectionPointIn /&gt;
+            &lt;/rightPowerRail&gt;
+          &lt;/LD&gt;
+        &lt;/body&gt;
+      &lt;/pou&gt;
+      &lt;pou name=&quot;ClarifierProgram_DoseCalc&quot; pouType=&quot;program&quot;&gt;
+        &lt;interface /&gt;
+        &lt;body&gt;
+          &lt;ST&gt;
+            &lt;xhtml:p&gt;// Flow-paced coagulant dosing and high turbidity alarm
+IF Plant_Auto_Mode AND Dosing_Pump_Run THEN
+  Coagulant_Dose_mL := Clarifier_Inflow_GPM * Dose_Factor;
+ELSE
+  Coagulant_Dose_mL := 0.0;
+END_IF;
+High_Turbidity_Alarm := Clarifier_Turbidity_NTU &amp;gt; Turbidity_Limit_NTU;&lt;/xhtml:p&gt;
+          &lt;/ST&gt;
+        &lt;/body&gt;
+      &lt;/pou&gt;
+      &lt;pou name=&quot;ClarifierProgram_LevelLoop&quot; pouType=&quot;program&quot;&gt;
+        &lt;interface /&gt;
+        &lt;body&gt;
+          &lt;FBD&gt;
+            &lt;inVariable localId=&quot;1&quot;&gt;
+              &lt;position x=&quot;90&quot; y=&quot;110&quot; /&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;expression&gt;Clarifier_Inflow_GPM&lt;/expression&gt;
+            &lt;/inVariable&gt;
+            &lt;inVariable localId=&quot;2&quot;&gt;
+              &lt;position x=&quot;90&quot; y=&quot;180&quot; /&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;expression&gt;Dose_Factor&lt;/expression&gt;
+            &lt;/inVariable&gt;
+            &lt;block localId=&quot;3&quot; typeName=&quot;MUL&quot;&gt;
+              &lt;position x=&quot;270&quot; y=&quot;110&quot; /&gt;
+              &lt;inputVariables /&gt;
+              &lt;outputVariables /&gt;
+            &lt;/block&gt;
+            &lt;outVariable localId=&quot;4&quot;&gt;
+              &lt;position x=&quot;470&quot; y=&quot;135&quot; /&gt;
+              &lt;connectionPointIn /&gt;
+              &lt;expression&gt;Coagulant_Dose_mL&lt;/expression&gt;
+            &lt;/outVariable&gt;
+          &lt;/FBD&gt;
+        &lt;/body&gt;
+      &lt;/pou&gt;
+    &lt;/pous&gt;
+  &lt;/types&gt;
+  &lt;instances&gt;
+    &lt;configurations&gt;
+      &lt;configuration name=&quot;Config1&quot;&gt;
+        &lt;resource name=&quot;WaterPlant_PLC&quot;&gt;
+          &lt;task name=&quot;MainTask&quot; priority=&quot;10&quot;&gt;
+            &lt;pouInstance name=&quot;ClarifierProgram&quot; typeName=&quot;ClarifierProgram&quot; /&gt;
+          &lt;/task&gt;
+          &lt;globalVars&gt;
+            &lt;variable name=&quot;Plant_Auto_Mode&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Clarifier automatic sequence enable&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Inlet_Valve_Cmd&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Inlet gate valve open command&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Inlet_Valve_Open&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Inlet gate valve open feedback&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Dosing_Pump_Run&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Coagulant metering pump run output&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Sludge_Scraper_Run&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Clarifier rake bridge drive run&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;High_Turbidity_Alarm&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Effluent turbidity high alarm&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Clarifier_Inflow_GPM&quot;&gt;
+              &lt;type&gt;
+                &lt;REAL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Raw influent flow rate (GPM)&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Clarifier_Level_Pct&quot;&gt;
+              &lt;type&gt;
+                &lt;REAL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Clarifier basin level (%)&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Clarifier_Turbidity_NTU&quot;&gt;
+              &lt;type&gt;
+                &lt;REAL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Effluent turbidity reading (NTU)&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Coagulant_Dose_mL&quot;&gt;
+              &lt;type&gt;
+                &lt;REAL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Computed coagulant dose rate (mL/min)&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Turbidity_Limit_NTU&quot;&gt;
+              &lt;type&gt;
+                &lt;REAL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;High turbidity trip threshold (NTU)&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Dose_Factor&quot;&gt;
+              &lt;type&gt;
+                &lt;REAL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Flow-proportional dosing factor&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+          &lt;/globalVars&gt;
+        &lt;/resource&gt;
+      &lt;/configuration&gt;
+    &lt;/configurations&gt;
+  &lt;/instances&gt;
+&lt;/project&gt;
+</pre>
+      </section>
+    </div>
+  </div>
+
+  <footer class="footer">
+    Generated offline by <strong>open-ab 0.3.0</strong> (clean-room MIT). Not affiliated with Rockwell Automation or Allen-Bradley.
+  </footer>
+  <script>
+(function() {
+  var I18N = {
+    en: {
+      tabLogic: "Logic",
+      tabTags: "Tags",
+      tabXref: "Cross-Reference",
+      tabLint: "Lint",
+      tabHardware: "Hardware & Motion",
+      tabHmi: "HMI",
+      tabPlcopen: "PLCopen XML",
+      explorerTitle: "Block Explorer",
+      filterPh: "Filter tags, xref, lint, hardware...",
+      copyPng: "Copy PNG",
+      copied: "Copied",
+      copy: "Copy",
+      downloadSt: "Download .st",
+      downloadXml: "Download",
+      toggleTheme: "Toggle Theme",
+      overview: "Overview",
+      tasks: "Tasks",
+      routines: "Routines",
+      axes: "Axes"
+    },
+    es: {
+      tabLogic: "Lógica",
+      tabTags: "Etiquetas",
+      tabXref: "Referencias Cruzadas",
+      tabLint: "Diagnósticos",
+      tabHardware: "Hardware y Movimiento",
+      tabHmi: "HMI",
+      tabPlcopen: "PLCopen XML",
+      explorerTitle: "Explorador de Bloques",
+      filterPh: "Filtrar etiquetas, xref, lint, hardware...",
+      copyPng: "Copiar PNG",
+      copied: "Copiado",
+      copy: "Copiar",
+      downloadSt: "Descargar .st",
+      downloadXml: "Descargar",
+      toggleTheme: "Cambiar Tema",
+      overview: "Resumen",
+      tasks: "Tareas",
+      routines: "Rutinas",
+      axes: "Ejes"
+    }
+  };
+
+  var curLang = "en";
+  try {
+    var sl = localStorage.getItem("open-ab-lang");
+    if (sl === "es" || sl === "en") curLang = sl;
+    var st = localStorage.getItem("open-ab-theme");
+    if (st === "dark" || st === "light") document.documentElement.setAttribute("data-theme", st);
+    var ly = localStorage.getItem("open-ab-layout");
+    if (ly === "compact" || ly === "classic") document.documentElement.setAttribute("data-layout", ly);
+  } catch (e) {}
+
+  function cropInlineSvgHeaders() {
+    document.querySelectorAll(".rung-svg-wrap svg").forEach(function(svg) {
+      if (svg.dataset.hdrCropped === "1") return;
+      var hdr = svg.querySelector("g.svg-hdr");
+      if (!hdr) return;
+      var vb = svg.getAttribute("viewBox");
+      if (!vb) return;
+      var parts = vb.trim().split(/[\s,]+/).map(Number);
+      if (parts.length !== 4 || parts[3] <= 44) return;
+      svg.dataset.origViewbox = vb;
+      svg.dataset.origHeight = svg.getAttribute("height") || String(parts[3]);
+      var newH = parts[3] - 44;
+      svg.setAttribute("viewBox", parts[0] + " 44 " + parts[2] + " " + newH);
+      svg.setAttribute("height", String(newH));
+      hdr.style.display = "none";
+      svg.dataset.hdrCropped = "1";
+    });
+  }
+
+  function applyLang(lang) {
+    curLang = lang === "es" ? "es" : "en";
+    document.documentElement.lang = curLang;
+    var d = I18N[curLang];
+    document.querySelectorAll("[data-i18n]").forEach(function(el) {
+      var k = el.getAttribute("data-i18n");
+      var suffix = el.getAttribute("data-count") || "";
+      if (d[k]) el.textContent = d[k] + suffix;
+    });
+    var fi = document.getElementById("global-filter");
+    if (fi) fi.placeholder = d.filterPh;
+    document.querySelectorAll(".btn-copy-png").forEach(function(b) {
+      if (!b.dataset.busy) b.textContent = d.copyPng;
+    });
+  }
+
+  function inlineSvgVars(svgEl, isDark) {
+    var clone = svgEl.cloneNode(true);
+    var origVb = svgEl.dataset.origViewbox;
+    var origH = svgEl.dataset.origHeight;
+    if (origVb) clone.setAttribute("viewBox", origVb);
+    if (origH) clone.setAttribute("height", origH);
+    var hdr = clone.querySelector("g.svg-hdr");
+    if (hdr) hdr.style.display = "";
+
+    var map = isDark ? {
+      "--svg-bg": "#2D3540", "--svg-hdr-bg": "#252B33", "--svg-hdr-border": "#38414D",
+      "--svg-box": "#252B33", "--svg-box-hdr": "#333C48", "--svg-box-stroke": "#98A2B3",
+      "--svg-rail": "#CBD5E1", "--svg-wire": "#98A2B3", "--svg-sym": "#E2E6EC",
+      "--svg-sym-accent": "#60A5FA", "--svg-var-lbl": "#E2E6EC", "--svg-pin-lbl": "#98A2B3",
+      "--svg-inst-lbl": "#93C5FD", "--bg-surface": "#252B33", "--border": "#38414D",
+      "--accent-active": "#2563EB"
+    } : {
+      "--svg-bg": "#FFFFFF", "--svg-hdr-bg": "#E8EDF3", "--svg-hdr-border": "#CBD5E1",
+      "--svg-box": "#FFFFFF", "--svg-box-hdr": "#E2E8F0", "--svg-box-stroke": "#525D6B",
+      "--svg-rail": "#1E242B", "--svg-wire": "#525D6B", "--svg-sym": "#1E242B",
+      "--svg-sym-accent": "#2563EB", "--svg-var-lbl": "#1E242B", "--svg-pin-lbl": "#525D6B",
+      "--svg-inst-lbl": "#525D6B", "--bg-surface": "#F7F8FA", "--border": "#CFD5DE",
+      "--accent-active": "#2563EB"
+    };
+    var txt = new XMLSerializer().serializeToString(clone);
+    Object.keys(map).forEach(function(k) {
+      var re = new RegExp("var\\(" + k + "(?:\\s*,[^)]*)?\\)", "g");
+      txt = txt.replace(re, map[k]);
+    });
+    return txt;
+  }
+
+  function copySvgAsPng(btn) {
+    var card = btn.closest(".rung-card");
+    var svg = card ? card.querySelector("svg") : null;
+    if (!svg) return;
+    var isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    var origVb = (svg.dataset.origViewbox || svg.getAttribute("viewBox") || "0 0 800 400").split(/[\s,]+/).map(Number);
+    var w = Math.max(100, origVb[2] || 800);
+    var h = Math.max(60, origVb[3] || 400);
+    var svgText = inlineSvgVars(svg, isDark);
+    var blob = new Blob([svgText], { type: "image/svg+xml;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var img = new Image();
+    img.onload = function() {
+      var scale = 2;
+      var canvas = document.createElement("canvas");
+      canvas.width = Math.round(w * scale);
+      canvas.height = Math.round(h * scale);
+      var ctx = canvas.getContext("2d");
+      ctx.fillStyle = isDark ? "#2D3540" : "#FFFFFF";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.scale(scale, scale);
+      ctx.drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      canvas.toBlob(function(pngBlob) {
+        if (pngBlob && navigator.clipboard && window.ClipboardItem) {
+          navigator.clipboard.write([new ClipboardItem({ "image/png": pngBlob })]).catch(function() {});
+        }
+        btn.dataset.busy = "1";
+        btn.textContent = I18N[curLang].copied;
+        setTimeout(function() {
+          delete btn.dataset.busy;
+          btn.textContent = I18N[curLang].copyPng;
+        }, 1200);
+      }, "image/png");
+    };
+    img.onerror = function() { URL.revokeObjectURL(url); };
+    img.src = url;
+  }
+
+  function downloadText(filename, content, mime) {
+    var blob = new Blob([content], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function switchTab(target) {
+    document.querySelectorAll(".tab-btn").forEach(function(b) {
+      b.classList.toggle("active", b.getAttribute("data-tab") === target);
+    });
+    document.querySelectorAll(".tab-panel").forEach(function(p) {
+      p.classList.toggle("active", p.id === "tab-" + target);
+    });
+  }
+
+  document.querySelectorAll(".tab-btn").forEach(function(btn) {
+    btn.addEventListener("click", function() { switchTab(btn.getAttribute("data-tab")); });
+  });
+  document.querySelectorAll(".explorer-item").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      var target = btn.getAttribute("data-routine");
+      if (!target) return;
+      document.querySelectorAll(".explorer-item").forEach(function(b) { b.classList.remove("active"); });
+      document.querySelectorAll(".routine-view").forEach(function(v) { v.classList.remove("active"); });
+      btn.classList.add("active");
+      var view = document.getElementById(target);
+      if (view) view.classList.add("active");
+    });
+  });
+
+  document.querySelectorAll(".btn-copy-png").forEach(function(btn) {
+    btn.addEventListener("click", function() { copySvgAsPng(btn); });
+  });
+  document.querySelectorAll(".btn-copy-code").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      var ta = btn.closest(".rung-card, .card").querySelector("textarea.raw-source");
+      if (!ta) return;
+      navigator.clipboard && navigator.clipboard.writeText(ta.value).catch(function() {});
+      btn.textContent = I18N[curLang].copied;
+      setTimeout(function() { btn.textContent = I18N[curLang].copy; }, 1200);
+    });
+  });
+  document.querySelectorAll(".btn-dl-code").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      var ta = btn.closest(".rung-card, .card").querySelector("textarea.raw-source");
+      if (!ta) return;
+      downloadText(
+        btn.getAttribute("data-filename") || "source.txt",
+        ta.value,
+        btn.getAttribute("data-mime") || "text/plain;charset=utf-8"
+      );
+    });
+  });
+
+  function toggleTheme() {
+    var cur = document.documentElement.getAttribute("data-theme") || "light";
+    var next = cur === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem("open-ab-theme", next); } catch (e) {}
+  }
+  var tBtn = document.getElementById("theme-toggle");
+  if (tBtn) tBtn.addEventListener("click", toggleTheme);
+  var ctBtn = document.getElementById("compact-theme-toggle");
+  if (ctBtn) ctBtn.addEventListener("click", toggleTheme);
+
+  var filterInput = document.getElementById("global-filter");
+  if (filterInput) {
+    filterInput.addEventListener("input", function() {
+      var q = filterInput.value.trim().toLowerCase();
+      document.querySelectorAll("table.data-table tbody tr[data-search]").forEach(function(tr) {
+        var hay = (tr.getAttribute("data-search") || "").toLowerCase();
+        tr.style.display = (!q || hay.indexOf(q) !== -1) ? "" : "none";
+      });
+    });
+  }
+
+  window.addEventListener("message", function(ev) {
+    var msg = ev.data;
+    if (!msg || typeof msg !== "object") return;
+    if (msg.theme === "dark" || msg.theme === "light") {
+      document.documentElement.setAttribute("data-theme", msg.theme);
+    }
+    if (msg.layout === "compact" || msg.layout === "classic") {
+      document.documentElement.setAttribute("data-layout", msg.layout);
+    }
+    if (msg.lang === "en" || msg.lang === "es") {
+      applyLang(msg.lang);
+    }
+    if (typeof msg.switchTab === "string" && msg.switchTab) {
+      switchTab(msg.switchTab);
+    }
+  });
+
+  cropInlineSvgHeaders();
+  applyLang(curLang);
+  if (window.self !== window.top) {
+    window.parent.postMessage({ type: "open-ab-ready" }, "*");
+  }
+})();
+</script>
+</body>
+</html>

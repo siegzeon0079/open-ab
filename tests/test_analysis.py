@@ -217,3 +217,7 @@ def test_hardware_inventory_and_exporters(tmp_path: Path) -> None:
     assert "Devices &amp; Modules" in doc
     assert "VFD Changed-From-Default Parameter Diffs" in doc
     assert "fbd-svg" in doc
+    assert "hmi-svg" in doc
+    assert "tab-plcopen" in doc
+    assert "Copy PNG" in doc
+    assert "compact-shell" in doc

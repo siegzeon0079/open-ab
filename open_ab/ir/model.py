@@ -138,6 +138,9 @@ class HmiWidgetInfo:
     height: float = 0.0
     caption: str = ""
     tag_refs: list[str] = field(default_factory=list)
+    layer: str = ""
+    points: list[tuple[float, float]] = field(default_factory=list)
+    style_hint: str = ""
 
 
 @dataclass
@@ -149,6 +152,10 @@ class HmiScreenInfo:
     widgets: list[HmiWidgetInfo] = field(default_factory=list)
     tag_refs: list[str] = field(default_factory=list)
     details: str = ""
+    display_number: int | None = None
+    display_mode: str = ""
+    update_rate_ms: int | None = None
+    background_rgb: str = ""
 
 
 @dataclass

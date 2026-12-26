@@ -1,0 +1,391 @@
+"""PanelBuilder32 (.PBA OLE2 / .PVA runtime) and PanelView 800 (.cha guard) parser."""
+
+from __future__ import annotations
+
+import re
+import struct
+from pathlib import Path
+from typing import Any
+
+from open_ab.containers.ole2 import Ole2File, write_ole2_bytes
+from open_ab.ir.model import (
+    ControllerInfo,
+    HardwareNode,
+    HmiScreenInfo,
+    HmiWidgetInfo,
+    LintDiagnostic,
+    ProjectIR,
+    TagInfo,
+)
+
+_SLC_ADDR_RE = re.compile(r"\b(?:[NBFTRCISO]\d*:\d+(?:/\d+)?(?:\.\w+)?|S:\d+(?:/\d+)?)\b")
+_PV800_HEADER_LEN = 80
+
+
+def _decode_kv_lines(data: bytes, encoding: str = "utf-8-sig") -> dict[str, str]:
+    out: dict[str, str] = {}
+    for line in data.decode(encoding, errors="replace").splitlines():
+        clean = line.strip()
+        if not clean or clean.startswith(("#", ";")) or "=" not in clean:
+            continue
+        k, v = clean.split("=", 1)
+        out[k.strip()] = v.strip()
+    return out
+
+
+def parse_pb32_pba(data: bytes, source_name: str = "") -> ProjectIR:
+    """Parse an uncompressed PanelBuilder32 ``.PBA`` OLE2 archive into :class:`ProjectIR`."""
+    ole = Ole2File(data)
+    app_name = Path(source_name).stem if source_name else "PB32_Panel"
+    catalog = "2711-T10C20"
+    protocol = "DH+"
+
+    if ole.has_stream("SUMMARY"):
+        summary = _decode_kv_lines(ole.read_stream("SUMMARY"))
+        app_name = summary.get("AppName", app_name) or app_name
+        catalog = summary.get("Catalog", catalog) or catalog
+        protocol = summary.get("Protocol", protocol) or protocol
+
+    # Tag table: "TagName,Address,DataType,Description"
+    tags: list[TagInfo] = []
+    tag_addr_map: dict[str, str] = {}
+    if ole.has_stream("TAGS_AND_DEVICES"):
+        text = ole.read_stream("TAGS_AND_DEVICES").decode("cp850", errors="replace")
+        for line in text.splitlines():
+            clean = line.strip()
+            if not clean or clean.startswith("#"):
+                continue
+            parts = [p.strip() for p in clean.split(",")]
+            if len(parts) < 2 or parts[0].lower() == "tag":
+                continue
+            tname, addr = parts[0], parts[1]
+            dtype = parts[2] if len(parts) >= 3 else ""
+            desc = parts[3] if len(parts) >= 4 else ""
+            tag_addr_map[tname] = addr
+            tags.append(
+                TagInfo(
+                    name=tname,
+                    data_type=dtype,
+                    scope="HMI_TagDB",
+                    address=addr,
+                    description=desc,
+                )
+            )
+
+    # Message table: "msg_id|caption" or "msg_id=caption"
+    msg_map: dict[str, str] = {}
+    if ole.has_stream("MSGTXT"):
+        text = ole.read_stream("MSGTXT").decode("cp850", errors="replace")
+        for line in text.splitlines():
+            clean = line.strip()
+            if not clean:
+                continue
+            sep = "|" if "|" in clean else ("=" if "=" in clean else "")
+            if sep:
+                mid, caption = clean.split(sep, 1)
+                msg_map[mid.strip()] = caption.strip()
+
+    # Screen definitions: "screen_id,name,width,height"
+    screens_by_id: dict[str, HmiScreenInfo] = {}
+    if ole.has_stream("SCREENVIEWS"):
+        text = ole.read_stream("SCREENVIEWS").decode("cp850", errors="replace")
+        for line in text.splitlines():
+            clean = line.strip()
+            if not clean or clean.startswith("#"):
+                continue
+            parts = [p.strip() for p in clean.split(",")]
+            if len(parts) < 2 or parts[0].lower() == "id":
+                continue
+            sid, sname = parts[0], parts[1]
+            sw = int(parts[2]) if len(parts) >= 3 and parts[2].isdigit() else 640
+            sh = int(parts[3]) if len(parts) >= 4 and parts[3].isdigit() else 480
+            screens_by_id[sid] = HmiScreenInfo(
+                name=sname,
+                hmi_family="PanelBuilder32",
+                width=sw,
+                height=sh,
+                details=f"PB32 {catalog} ({protocol})",
+            )
+
+    # Object definitions: "screen_id,name,type,x,y,w,h,msg_id,tag_name"
+    if ole.has_stream("OBJECTS"):
+        text = ole.read_stream("OBJECTS").decode("cp850", errors="replace")
+        for line in text.splitlines():
+            clean = line.strip()
+            if not clean or clean.startswith("#"):
+                continue
+            parts = [p.strip() for p in clean.split(",")]
+            if len(parts) < 7 or parts[0].lower() == "screen_id":
+                continue
+            sid, wname, wtype = parts[0], parts[1], parts[2]
+            try:
+                x, y, w, h = float(parts[3]), float(parts[4]), float(parts[5]), float(parts[6])
+            except ValueError:
+                x, y, w, h = 0.0, 0.0, 120.0, 36.0
+            msg_id = parts[7] if len(parts) >= 8 else ""
+            raw_tag = parts[8] if len(parts) >= 9 else ""
+            caption = msg_map.get(msg_id, msg_id)
+            resolved_refs: list[str] = []
+            if raw_tag:
+                addr = tag_addr_map.get(raw_tag, raw_tag)
+                resolved_refs.append(addr)
+
+            screen = screens_by_id.setdefault(
+                sid,
+                HmiScreenInfo(
+                    name=f"Screen_{sid}",
+                    hmi_family="PanelBuilder32",
+                    width=640,
+                    height=480,
+                ),
+            )
+            screen.widgets.append(
+                HmiWidgetInfo(
+                    name=wname,
+                    widget_type=wtype,
+                    x=x,
+                    y=y,
+                    width=w,
+                    height=h,
+                    caption=caption,
+                    tag_refs=resolved_refs,
+                )
+            )
+            for ref in resolved_refs:
+                if ref not in screen.tag_refs:
+                    screen.tag_refs.append(ref)
+
+    screens = list(screens_by_id.values())
+    hardware = [
+        HardwareNode(
+            name=app_name,
+            catalog_number=catalog,
+            category="HMI",
+            vendor="Rockwell Automation",
+            details=f"PanelBuilder32 .PBA ({protocol}, {len(screens)} screen(s))",
+        )
+    ]
+    return ProjectIR(
+        source_name=source_name,
+        format_id="pba",
+        controller=ControllerInfo(
+            name=app_name,
+            processor_type=catalog,
+            family="PanelBuilder32",
+            target_type="HMI",
+        ),
+        tags=tags,
+        hardware=hardware,
+        hmi_screens=screens,
+    )
+
+
+def parse_pb32_pba_project(data: bytes, source_name: str = "") -> ProjectIR:
+    """Alias for :func:`parse_pb32_pba`."""
+    return parse_pb32_pba(data, source_name=source_name)
+
+
+def parse_pb32_pva(data: bytes, source_name: str = "") -> ProjectIR:
+    """Parse a PanelBuilder32 ``.PVA`` runtime file (``HWCFG`` + CP850 strings/I/O)."""
+    app_name = Path(source_name).stem if source_name else "PB32_Runtime"
+    catalog = "2711-B6C2"
+    width, height = 320, 240
+    widgets: list[HmiWidgetInfo] = []
+    tags: list[TagInfo] = []
+    tag_refs: list[str] = []
+
+    text = data.decode("cp850", errors="replace")
+    hw_idx = data.find(b"HWCFG")
+    if hw_idx >= 0:
+        hw_chunk = data[hw_idx : hw_idx + 256].decode("cp850", errors="replace")
+        m_cat = re.search(r"(2711-[A-Z0-9]+)", hw_chunk)
+        if m_cat:
+            catalog = m_cat.group(1)
+        m_dim = re.search(r"(\d{3,4})\s*[xX]\s*(\d{3,4})", hw_chunk)
+        if m_dim:
+            width = int(m_dim.group(1))
+            height = int(m_dim.group(2))
+
+    # Extract SLC/PLC-5 addresses referenced inside CP850 runtime tables
+    seen_addrs: set[str] = set()
+    for match in _SLC_ADDR_RE.finditer(text):
+        addr = match.group(0)
+        if addr not in seen_addrs:
+            seen_addrs.add(addr)
+            tag_refs.append(addr)
+            tags.append(
+                TagInfo(
+                    name=addr,
+                    scope="HMI_TagDB",
+                    address=addr,
+                    description="Referenced in .PVA runtime",
+                )
+            )
+
+    # Extract structured CP850 alarm / text entries if present
+    for idx, line in enumerate(text.splitlines()):
+        clean = "".join(ch for ch in line if 32 <= ord(ch) <= 126 or ord(ch) >= 160).strip()
+        if clean.startswith(("ALM:", "MSG:", "TXT:")):
+            caption = clean.split(":", 1)[1].strip()
+            wrefs = list(dict.fromkeys(_SLC_ADDR_RE.findall(caption)))
+            widgets.append(
+                HmiWidgetInfo(
+                    name=f"RuntimeText_{idx}",
+                    widget_type="AlarmText" if clean.startswith("ALM:") else "Text",
+                    x=24.0,
+                    y=24.0 + len(widgets) * 32.0,
+                    width=260.0,
+                    height=24.0,
+                    caption=caption,
+                    tag_refs=wrefs,
+                )
+            )
+
+    screen = HmiScreenInfo(
+        name=app_name,
+        hmi_family="PanelBuilder32",
+        width=width,
+        height=height,
+        widgets=widgets,
+        tag_refs=tag_refs,
+        details=f"PB32 .PVA runtime ({catalog}, {len(tag_refs)} I/O ref(s))",
+    )
+    return ProjectIR(
+        source_name=source_name,
+        format_id="pva",
+        controller=ControllerInfo(
+            name=app_name,
+            processor_type=catalog,
+            family="PanelBuilder32",
+            target_type="HMI",
+        ),
+        tags=tags,
+        hardware=[
+            HardwareNode(
+                name=app_name,
+                catalog_number=catalog,
+                category="HMI",
+                vendor="Rockwell Automation",
+                details="PanelBuilder32 .PVA runtime",
+            )
+        ],
+        hmi_screens=[screen],
+    )
+
+
+def parse_pb32_pva_project(data: bytes, source_name: str = "") -> ProjectIR:
+    """Alias for :func:`parse_pb32_pva`."""
+    return parse_pb32_pva(data, source_name=source_name)
+
+
+def parse_pv800_cha(data: bytes, source_name: str = "") -> tuple[HmiScreenInfo, LintDiagnostic]:
+    """Read ONLY the 80-byte plaintext header of a PanelView 800 ``.cha`` file.
+
+    Never reads or decrypts bytes past offset 80; emits ``OA004`` cleanly.
+    """
+    hdr = data[:_PV800_HEADER_LEN]
+    hdr_text = hdr.decode("latin-1", errors="ignore")
+    clean_hdr = "".join(ch if 32 <= ord(ch) < 127 else " " for ch in hdr_text).strip()
+    m_model = re.search(r"(2711R-[A-Z0-9]+)", clean_hdr, re.IGNORECASE)
+    model = m_model.group(1).upper() if m_model else "PanelView 800"
+    name = Path(source_name).stem if source_name else "PV800_App"
+
+    screen = HmiScreenInfo(
+        name=name,
+        hmi_family="PanelView 800",
+        details=f"80-byte plaintext header read ({model}); encrypted payload skipped",
+    )
+    diag = LintDiagnostic(
+        code="OA004",
+        severity="INFO",
+        message=(
+            f"PanelView 800 .cha file '{source_name or name}' stopped at 80-byte plaintext "
+            f"header ({len(hdr)} B read; encrypted payload skipped)."
+        ),
+        location=source_name or name,
+    )
+    return screen, diag
+
+
+def parse_pv800_cha_project(data: bytes, source_name: str = "") -> ProjectIR:
+    """Parse a standalone ``.cha`` file using the 80-byte header-only guard."""
+    screen, diag = parse_pv800_cha(data, source_name=source_name)
+    return ProjectIR(
+        source_name=source_name,
+        format_id="cha",
+        controller=ControllerInfo(
+            name=screen.name,
+            processor_type="PanelView 800",
+            family="PanelView 800",
+            target_type="HMI",
+        ),
+        hardware=[
+            HardwareNode(
+                name=screen.name,
+                catalog_number="PanelView 800",
+                category="HMI",
+                vendor="Rockwell Automation",
+                details=screen.details,
+            )
+        ],
+        hmi_screens=[screen],
+        diagnostics=[diag],
+    )
+
+
+def build_pb32_pba_bytes(
+    app_name: str,
+    catalog: str,
+    tags: list[tuple[str, str, str, str]],
+    messages: dict[str, str],
+    screens: list[tuple[str, str, int, int]],
+    objects: list[dict[str, Any]],
+    *,
+    protocol: str = "DF1",
+) -> bytes:
+    """Build a synthetic PanelBuilder32 ``.PBA`` OLE2 file for unit tests."""
+    summary_lines = [
+        f"AppName={app_name}",
+        f"Catalog={catalog}",
+        f"Protocol={protocol}",
+    ]
+    tag_lines = ["tag,address,data_type,description"]
+    for tname, addr, dtype, desc in tags:
+        tag_lines.append(f"{tname},{addr},{dtype},{desc}")
+
+    msg_lines = [f"{mid}|{txt}" for mid, txt in messages.items()]
+    scr_lines = ["id,name,width,height"]
+    for sid, sname, sw, sh in screens:
+        scr_lines.append(f"{sid},{sname},{sw},{sh}")
+
+    obj_lines = ["screen_id,name,type,x,y,w,h,msg_id,tag_name"]
+    for obj in objects:
+        obj_lines.append(
+            ",".join(
+                str(obj.get(k, ""))
+                for k in ("screen_id", "name", "type", "x", "y", "w", "h", "msg_id", "tag_name")
+            )
+        )
+
+    return write_ole2_bytes(
+        {
+            "SUMMARY": ("\n".join(summary_lines) + "\n").encode("utf-8"),
+            "TAGS_AND_DEVICES": ("\n".join(tag_lines) + "\n").encode("cp850"),
+            "MSGTXT": ("\n".join(msg_lines) + "\n").encode("cp850"),
+            "SCREENVIEWS": ("\n".join(scr_lines) + "\n").encode("cp850"),
+            "OBJECTS": ("\n".join(obj_lines) + "\n").encode("cp850"),
+        }
+    )
+
+
+def build_pb32_pva_bytes(
+    catalog: str,
+    width: int,
+    height: int,
+    alarm_texts: list[str],
+) -> bytes:
+    """Build a synthetic PanelBuilder32 ``.PVA`` runtime binary for unit tests."""
+    header = struct.pack("<II", 0x50564131, len(alarm_texts))
+    hwcfg = f"HWCFG {catalog} {width}x{height}\n".encode("cp850")
+    body = "".join(f"ALM:{txt}\n" for txt in alarm_texts).encode("cp850")
+    return header + hwcfg + body

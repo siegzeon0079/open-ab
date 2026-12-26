@@ -1,13 +1,12 @@
-"""Tests for clean-room synthetic Phase 1 demo generation and parsing."""
+"""Tests for all 5 clean-room synthetic demos (01 through 05)."""
 
 from __future__ import annotations
 
 import zipfile
 from pathlib import Path
 
-import pytest
-
 from open_ab.demos.generator import (
+    generate_all_demos,
     generate_demo_1,
     generate_demo_2,
     generate_demo_3,
@@ -33,6 +32,24 @@ def test_demo_1_bottling_line_logix(tmp_path: Path) -> None:
     assert {"RLL", "ST", "FBD"}.issubset(langs)
 
 
+def test_demo_2_water_treatment_optix(tmp_path: Path) -> None:
+    path = generate_demo_2(tmp_path)
+    assert path.name == "02_water_treatment_optix.zip"
+    ir = parse_file(path)
+    assert ir.controller.processor_type == "1769-L33ER"
+    assert ir.hmi_screens
+    scr = ir.hmi_screens[0]
+    assert scr.name == "Clarifier_Overview"
+    assert scr.hmi_family == "FactoryTalk Optix"
+    assert scr.width == 1280 and scr.height == 720
+    assert "Clarifier_Inflow_GPM" in scr.tag_refs
+    assert "High_Turbidity_Alarm" in scr.tag_refs
+    layers = {w.layer for w in scr.widgets if w.layer}
+    assert {"Layer_01_Piping", "Layer_02_Vessels", "Layer_03_Instruments", "Layer_04_Annotations"}.issubset(layers)
+    # All HMI bindings in Demo 2 resolve to WaterPlant_PLC tags (0 OA006 warnings)
+    assert not any(d.code == "OA006" for d in ir.diagnostics)
+
+
 def test_demo_3_kiln_furnace_slc500(tmp_path: Path) -> None:
     path = generate_demo_3(tmp_path)
     assert path.name == "03_kiln_furnace_slc500.zip"
@@ -47,7 +64,10 @@ def test_demo_3_kiln_furnace_slc500(tmp_path: Path) -> None:
     for tok in ("TON", "TOF", "RTO", "SCP", "SQO", "CTU"):
         assert tok in joined
     assert ir.hmi_screens
-    hmi_tags = set(ir.hmi_screens[0].tag_refs)
+    scr = ir.hmi_screens[0]
+    assert scr.width == 800 and scr.height == 480
+    assert len(scr.widgets) == 3
+    hmi_tags = set(scr.tag_refs)
     assert {"N7:0", "B3:0/0", "C5:0"}.issubset(hmi_tags)
 
 
@@ -64,18 +84,45 @@ def test_demo_4_grain_silo_micro850(tmp_path: Path) -> None:
     assert any("2711R-T7T" in h.catalog_number or "2711R-T7T" in h.details for h in ir.hardware)
 
 
-def test_future_demo_stubs_and_phase_lists(tmp_path: Path) -> None:
-    for fn in (generate_demo_2, generate_demo_5):
-        with pytest.raises(NotImplementedError, match="v0.2.0/v0.3.0"):
-            fn(tmp_path)
-    paths_p1 = generate_phase1_demos(tmp_path)
+def test_demo_5_palletizer_hmi_cell(tmp_path: Path) -> None:
+    path = generate_demo_5(tmp_path)
+    assert path.name == "05_palletizer_hmi_cell.zip"
+    ir = parse_file(path)
+    assert len(ir.hmi_screens) == 2
+    by_name = {s.name: s for s in ir.hmi_screens}
+    assert {"Overview", "Faults"} == set(by_name)
+    ov = by_name["Overview"]
+    assert ov.display_mode == "Replace"
+    assert ov.update_rate_ms == 250
+    assert ov.display_number == 1
+    assert any(w.caption == "Infeed Start" for w in ov.widgets)
+    fl = by_name["Faults"]
+    assert fl.display_mode == "On-Top"
+    assert fl.update_rate_ms == 500
+    assert fl.display_number == 2
+    assert any(w.caption == "E-Stop Tripped" for w in fl.widgets)
+    assert len(ir.drives) == 1
+    assert ir.drives[0].name == "Infeed_VFD"
+    assert ir.drives[0].model == "PowerFlex 40P"
+
+
+def test_phase_lists_and_all_demos(tmp_path: Path) -> None:
+    paths_p1 = generate_phase1_demos(tmp_path / "p1")
     assert [p.name for p in paths_p1] == [
         "01_bottling_line_logix.L5X",
         "03_kiln_furnace_slc500.zip",
     ]
-    paths_p2 = generate_phase2_demos(tmp_path)
+    paths_p2 = generate_phase2_demos(tmp_path / "p2")
     assert [p.name for p in paths_p2] == [
         "01_bottling_line_logix.L5X",
         "03_kiln_furnace_slc500.zip",
         "04_grain_silo_micro850.ccwarc",
+    ]
+    paths_all = generate_all_demos(tmp_path / "all")
+    assert [p.name for p in paths_all] == [
+        "01_bottling_line_logix.L5X",
+        "02_water_treatment_optix.zip",
+        "03_kiln_furnace_slc500.zip",
+        "04_grain_silo_micro850.ccwarc",
+        "05_palletizer_hmi_cell.zip",
     ]

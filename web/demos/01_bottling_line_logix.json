@@ -1,0 +1,984 @@
+{
+  "source_name": "01_bottling_line_logix.L5X",
+  "format_id": "l5x",
+  "controller": {
+    "name": "BottlingLine_PLC",
+    "processor_type": "1756-L83E",
+    "family": "GuardLogix",
+    "software_version": "33.00",
+    "major_rev": "33",
+    "minor_rev": "11",
+    "target_type": "Controller",
+    "description": "Synthetic ControlLogix + GuardLogix + Kinetix bottling line demo"
+  },
+  "tasks": [
+    {
+      "name": "MainTask",
+      "task_type": "CONTINUOUS",
+      "rate_ms": null,
+      "priority": 10,
+      "watchdog_ms": 500.0,
+      "is_safety": false,
+      "scheduled_programs": [
+        "MainProgram"
+      ]
+    },
+    {
+      "name": "SafetyTask",
+      "task_type": "PERIODIC",
+      "rate_ms": 20.0,
+      "priority": 1,
+      "watchdog_ms": 20.0,
+      "is_safety": true,
+      "scheduled_programs": [
+        "SafetyProgram"
+      ]
+    }
+  ],
+  "programs": [
+    {
+      "name": "MainProgram",
+      "task": "MainTask",
+      "main_routine": "MainRoutine",
+      "description": "Bottling line standard coordination logic",
+      "is_safety": false,
+      "routines": [
+        {
+          "name": "MainRoutine",
+          "language": "RLL",
+          "program": "MainProgram",
+          "description": "",
+          "rungs": [
+            {
+              "number": 0,
+              "neutral_text": "[XIC(Start_PB),XIC(Line_Running)]XIO(Stop_PB)XIC(Safe_Zone_OK)OTE(Line_Running);",
+              "comment": "Line start/stop seal-in circuit with GuardLogix safety permissive",
+              "source": "01_bottling_line_logix.L5X",
+              "dialect": "logix"
+            },
+            {
+              "number": 1,
+              "neutral_text": "XIC(Line_Running)AOI_ValveInterlock(Filler_Valve_AOI,Infeed_Valve_Cmd,Filler_Ready,Filler_Fault,Infeed_Valve_Out);",
+              "comment": "Call AOI_ValveInterlock for the main filler infeed valve",
+              "source": "01_bottling_line_logix.L5X",
+              "dialect": "logix"
+            },
+            {
+              "number": 2,
+              "neutral_text": "XIC(Line_Running)[MSO(Axis_RotaryFiller,Filler_MSO_Ctrl),MAM(Axis_RotaryFiller,Filler_MAM_Ctrl,0,360.0,120.0,0,0,0,0,0,0,0,0,0,0,0,0,0),MAJ(Axis_RotaryFiller,Filler_MAJ_Ctrl,1,60.0,0,100.0,0,100.0,0,0,0,0,0,0,0,0)];",
+              "comment": "Enable and command Kinetix rotary filler servo axis",
+              "source": "01_bottling_line_logix.L5X",
+              "dialect": "logix"
+            }
+          ],
+          "st_lines": [],
+          "fbd_elements": []
+        },
+        {
+          "name": "SpeedCalc",
+          "language": "ST",
+          "program": "MainProgram",
+          "description": "",
+          "rungs": [],
+          "st_lines": [
+            "// Compute trimmed target speed for rotary filler",
+            "IF Line_Running AND Safe_Zone_OK THEN",
+            "  Actual_Speed_RPM := Target_Speed_RPM + Speed_Trim;",
+            "ELSE",
+            "  Actual_Speed_RPM := 0.0;",
+            "END_IF;"
+          ],
+          "fbd_elements": []
+        },
+        {
+          "name": "FlowLoop",
+          "language": "FBD",
+          "program": "MainProgram",
+          "description": "",
+          "rungs": [],
+          "st_lines": [],
+          "fbd_elements": [
+            {
+              "kind": "SHEET",
+              "number": "1"
+            },
+            {
+              "kind": "IREF",
+              "sheet": "1",
+              "id": "0",
+              "operand": "Target_Speed_RPM",
+              "name": "",
+              "x": 100.0,
+              "y": 120.0
+            },
+            {
+              "kind": "IREF",
+              "sheet": "1",
+              "id": "1",
+              "operand": "Speed_Trim",
+              "name": "",
+              "x": 100.0,
+              "y": 180.0
+            },
+            {
+              "kind": "BLOCK",
+              "sheet": "1",
+              "id": "2",
+              "type": "ADD",
+              "operand": "ADD_01",
+              "x": 280.0,
+              "y": 120.0
+            },
+            {
+              "kind": "OREF",
+              "sheet": "1",
+              "id": "3",
+              "operand": "Actual_Speed_RPM",
+              "name": "",
+              "x": 460.0,
+              "y": 140.0
+            },
+            {
+              "kind": "WIRE",
+              "sheet": "1",
+              "from_id": "0",
+              "from_param": "",
+              "to_id": "2",
+              "to_param": "SourceA"
+            },
+            {
+              "kind": "WIRE",
+              "sheet": "1",
+              "from_id": "1",
+              "from_param": "",
+              "to_id": "2",
+              "to_param": "SourceB"
+            },
+            {
+              "kind": "WIRE",
+              "sheet": "1",
+              "from_id": "2",
+              "from_param": "Dest",
+              "to_id": "3",
+              "to_param": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SafetyProgram",
+      "task": "SafetyTask",
+      "main_routine": "SafetyMain",
+      "description": "GuardLogix CAT4 E-Stop and light curtain monitoring",
+      "is_safety": true,
+      "routines": [
+        {
+          "name": "SafetyMain",
+          "language": "RLL",
+          "program": "SafetyProgram",
+          "description": "",
+          "rungs": [
+            {
+              "number": 0,
+              "neutral_text": "XIC(EStop_Ch1)XIC(EStop_Ch2)XIC(LightCurtain_CAT4)OTE(Safe_Zone_OK);",
+              "comment": "Evaluate dual-channel E-Stop and CAT4 light curtain",
+              "source": "01_bottling_line_logix.L5X",
+              "dialect": "logix"
+            },
+            {
+              "number": 1,
+              "neutral_text": "XIC(Safety_Reset_PB)XIO(Filler_Fault)OTE(Filler_Ready);",
+              "comment": "Require safety reset when zone drops out",
+              "source": "01_bottling_line_logix.L5X",
+              "dialect": "logix"
+            }
+          ],
+          "st_lines": [],
+          "fbd_elements": []
+        }
+      ]
+    }
+  ],
+  "aois": [
+    {
+      "name": "AOI_ValveInterlock",
+      "revision": "1.2",
+      "vendor": "open-ab Synthetic",
+      "description": "Reusable valve interlock checking open request, permissive, and fault",
+      "parameters": [
+        {
+          "name": "EnableIn",
+          "data_type": "BOOL",
+          "scope": "AOI_ValveInterlock",
+          "description": "",
+          "alias_for": "",
+          "address": "",
+          "value": "",
+          "dimensions": "",
+          "is_safety": false,
+          "external_access": ""
+        },
+        {
+          "name": "EnableOut",
+          "data_type": "BOOL",
+          "scope": "AOI_ValveInterlock",
+          "description": "",
+          "alias_for": "",
+          "address": "",
+          "value": "",
+          "dimensions": "",
+          "is_safety": false,
+          "external_access": ""
+        },
+        {
+          "name": "CmdOpen",
+          "data_type": "BOOL",
+          "scope": "AOI_ValveInterlock",
+          "description": "",
+          "alias_for": "",
+          "address": "",
+          "value": "",
+          "dimensions": "",
+          "is_safety": false,
+          "external_access": ""
+        },
+        {
+          "name": "Permissive",
+          "data_type": "BOOL",
+          "scope": "AOI_ValveInterlock",
+          "description": "",
+          "alias_for": "",
+          "address": "",
+          "value": "",
+          "dimensions": "",
+          "is_safety": false,
+          "external_access": ""
+        },
+        {
+          "name": "FaultIn",
+          "data_type": "BOOL",
+          "scope": "AOI_ValveInterlock",
+          "description": "",
+          "alias_for": "",
+          "address": "",
+          "value": "",
+          "dimensions": "",
+          "is_safety": false,
+          "external_access": ""
+        },
+        {
+          "name": "ValveOut",
+          "data_type": "BOOL",
+          "scope": "AOI_ValveInterlock",
+          "description": "",
+          "alias_for": "",
+          "address": "",
+          "value": "",
+          "dimensions": "",
+          "is_safety": false,
+          "external_access": ""
+        }
+      ],
+      "local_tags": [
+        {
+          "name": "InterlockOK",
+          "data_type": "BOOL",
+          "scope": "AOI_ValveInterlock",
+          "description": "",
+          "alias_for": "",
+          "address": "",
+          "value": "",
+          "dimensions": "",
+          "is_safety": false,
+          "external_access": ""
+        }
+      ],
+      "routines": [
+        {
+          "name": "Logic",
+          "language": "RLL",
+          "program": "AOI_ValveInterlock",
+          "description": "",
+          "rungs": [
+            {
+              "number": 0,
+              "neutral_text": "XIC(Permissive)XIO(FaultIn)OTE(InterlockOK);",
+              "comment": "Evaluate valve permissive and fault state",
+              "source": "01_bottling_line_logix.L5X",
+              "dialect": "logix"
+            },
+            {
+              "number": 1,
+              "neutral_text": "XIC(CmdOpen)XIC(InterlockOK)OTE(ValveOut);",
+              "comment": "Drive valve output when commanded and interlocked",
+              "source": "01_bottling_line_logix.L5X",
+              "dialect": "logix"
+            }
+          ],
+          "st_lines": [],
+          "fbd_elements": []
+        }
+      ]
+    }
+  ],
+  "tags": [
+    {
+      "name": "MG_Bottling",
+      "data_type": "MOTION_GROUP",
+      "scope": "Controller",
+      "description": "",
+      "alias_for": "",
+      "address": "",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Axis_RotaryFiller",
+      "data_type": "AXIS_CIP_DRIVE",
+      "scope": "Controller",
+      "description": "Primary rotary filler indexing servo axis",
+      "alias_for": "",
+      "address": "",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Start_PB",
+      "data_type": "BOOL",
+      "scope": "Controller",
+      "description": "Operator start pushbutton",
+      "alias_for": "",
+      "address": "",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Stop_PB",
+      "data_type": "BOOL",
+      "scope": "Controller",
+      "description": "Operator stop pushbutton",
+      "alias_for": "",
+      "address": "",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Line_Running",
+      "data_type": "BOOL",
+      "scope": "Controller",
+      "description": "Bottling line run seal-in bit",
+      "alias_for": "",
+      "address": "",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Filler_Ready",
+      "data_type": "BOOL",
+      "scope": "Controller",
+      "description": "",
+      "alias_for": "",
+      "address": "",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Filler_Fault",
+      "data_type": "BOOL",
+      "scope": "Controller",
+      "description": "",
+      "alias_for": "",
+      "address": "",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Infeed_Valve_Cmd",
+      "data_type": "BOOL",
+      "scope": "Controller",
+      "description": "",
+      "alias_for": "",
+      "address": "",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Infeed_Valve_Out",
+      "data_type": "BOOL",
+      "scope": "Controller",
+      "description": "",
+      "alias_for": "",
+      "address": "",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Bottle_Count",
+      "data_type": "DINT",
+      "scope": "Controller",
+      "description": "",
+      "alias_for": "",
+      "address": "",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Target_Speed_RPM",
+      "data_type": "REAL",
+      "scope": "Controller",
+      "description": "",
+      "alias_for": "",
+      "address": "",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Actual_Speed_RPM",
+      "data_type": "REAL",
+      "scope": "Controller",
+      "description": "",
+      "alias_for": "",
+      "address": "",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Speed_Trim",
+      "data_type": "REAL",
+      "scope": "Controller",
+      "description": "",
+      "alias_for": "",
+      "address": "",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Filler_MSO_Ctrl",
+      "data_type": "MOTION_INSTRUCTION",
+      "scope": "Controller",
+      "description": "",
+      "alias_for": "",
+      "address": "",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Filler_MAM_Ctrl",
+      "data_type": "MOTION_INSTRUCTION",
+      "scope": "Controller",
+      "description": "",
+      "alias_for": "",
+      "address": "",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Filler_MAJ_Ctrl",
+      "data_type": "MOTION_INSTRUCTION",
+      "scope": "Controller",
+      "description": "",
+      "alias_for": "",
+      "address": "",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "EStop_Ch1",
+      "data_type": "BOOL",
+      "scope": "Controller",
+      "description": "GuardLogix dual-channel E-Stop channel 1",
+      "alias_for": "",
+      "address": "",
+      "value": "",
+      "dimensions": "",
+      "is_safety": true,
+      "external_access": ""
+    },
+    {
+      "name": "EStop_Ch2",
+      "data_type": "BOOL",
+      "scope": "Controller",
+      "description": "GuardLogix dual-channel E-Stop channel 2",
+      "alias_for": "",
+      "address": "",
+      "value": "",
+      "dimensions": "",
+      "is_safety": true,
+      "external_access": ""
+    },
+    {
+      "name": "LightCurtain_CAT4",
+      "data_type": "BOOL",
+      "scope": "Controller",
+      "description": "CAT4 optical light curtain OSSD OK signal",
+      "alias_for": "",
+      "address": "",
+      "value": "",
+      "dimensions": "",
+      "is_safety": true,
+      "external_access": ""
+    },
+    {
+      "name": "Safety_Reset_PB",
+      "data_type": "BOOL",
+      "scope": "Controller",
+      "description": "",
+      "alias_for": "",
+      "address": "",
+      "value": "",
+      "dimensions": "",
+      "is_safety": true,
+      "external_access": ""
+    },
+    {
+      "name": "Safe_Zone_OK",
+      "data_type": "BOOL",
+      "scope": "Controller",
+      "description": "",
+      "alias_for": "",
+      "address": "",
+      "value": "",
+      "dimensions": "",
+      "is_safety": true,
+      "external_access": ""
+    },
+    {
+      "name": "Filler_Valve_AOI",
+      "data_type": "AOI_ValveInterlock",
+      "scope": "Controller",
+      "description": "",
+      "alias_for": "",
+      "address": "",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Spare_Diagnostic_Tag",
+      "data_type": "DINT",
+      "scope": "Controller",
+      "description": "Intentionally unused tag to demonstrate OA003 lint",
+      "alias_for": "",
+      "address": "",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    }
+  ],
+  "hardware": [
+    {
+      "name": "Local",
+      "catalog_number": "1756-L83E",
+      "category": "CPU",
+      "vendor": "1",
+      "parent": "Local",
+      "rack_slot_addr": "0",
+      "firmware": "33.11",
+      "is_safety": false,
+      "details": ""
+    },
+    {
+      "name": "ENet_Plant",
+      "catalog_number": "1756-EN2T",
+      "category": "CP",
+      "vendor": "1",
+      "parent": "Local",
+      "rack_slot_addr": "1",
+      "firmware": "11.3",
+      "is_safety": false,
+      "details": ""
+    },
+    {
+      "name": "Kinetix_Filler",
+      "catalog_number": "2198-H015-ERS",
+      "category": "DRIVE",
+      "vendor": "1",
+      "parent": "ENet_Plant",
+      "rack_slot_addr": "192.168.10.41",
+      "firmware": "12.1",
+      "is_safety": false,
+      "details": ""
+    },
+    {
+      "name": "GuardIO_Zone1",
+      "catalog_number": "1791DS-IB8XOBV4",
+      "category": "SAFETY",
+      "vendor": "1",
+      "parent": "ENet_Plant",
+      "rack_slot_addr": "192.168.10.52",
+      "firmware": "2.4",
+      "is_safety": true,
+      "details": "CAT4 Safety I/O block for E-Stop and Light Curtain"
+    }
+  ],
+  "motion_axes": [
+    {
+      "name": "Axis_RotaryFiller",
+      "axis_type": "AXIS_CIP_DRIVE",
+      "motion_group": "MG_Bottling",
+      "module": "",
+      "instructions": [
+        "MSO",
+        "MAM",
+        "MAJ"
+      ],
+      "details": "Primary rotary filler indexing servo axis"
+    }
+  ],
+  "drives": [],
+  "hmi_screens": [],
+  "xref": [
+    {
+      "tag": "Start_PB",
+      "location": "MainProgram.MainRoutine:Rung 0",
+      "access": "READ",
+      "instruction": "XIC",
+      "source": "RLL"
+    },
+    {
+      "tag": "Line_Running",
+      "location": "MainProgram.MainRoutine:Rung 0",
+      "access": "READ",
+      "instruction": "XIC",
+      "source": "RLL"
+    },
+    {
+      "tag": "Stop_PB",
+      "location": "MainProgram.MainRoutine:Rung 0",
+      "access": "READ",
+      "instruction": "XIO",
+      "source": "RLL"
+    },
+    {
+      "tag": "Safe_Zone_OK",
+      "location": "MainProgram.MainRoutine:Rung 0",
+      "access": "READ",
+      "instruction": "XIC",
+      "source": "RLL"
+    },
+    {
+      "tag": "Line_Running",
+      "location": "MainProgram.MainRoutine:Rung 0",
+      "access": "WRITE",
+      "instruction": "OTE",
+      "source": "RLL"
+    },
+    {
+      "tag": "Line_Running",
+      "location": "MainProgram.MainRoutine:Rung 1",
+      "access": "READ",
+      "instruction": "XIC",
+      "source": "RLL"
+    },
+    {
+      "tag": "Filler_Valve_AOI",
+      "location": "MainProgram.MainRoutine:Rung 1",
+      "access": "CALL",
+      "instruction": "AOI_ValveInterlock",
+      "source": "RLL"
+    },
+    {
+      "tag": "Infeed_Valve_Cmd",
+      "location": "MainProgram.MainRoutine:Rung 1",
+      "access": "CALL",
+      "instruction": "AOI_ValveInterlock",
+      "source": "RLL"
+    },
+    {
+      "tag": "Filler_Ready",
+      "location": "MainProgram.MainRoutine:Rung 1",
+      "access": "CALL",
+      "instruction": "AOI_ValveInterlock",
+      "source": "RLL"
+    },
+    {
+      "tag": "Filler_Fault",
+      "location": "MainProgram.MainRoutine:Rung 1",
+      "access": "CALL",
+      "instruction": "AOI_ValveInterlock",
+      "source": "RLL"
+    },
+    {
+      "tag": "Infeed_Valve_Out",
+      "location": "MainProgram.MainRoutine:Rung 1",
+      "access": "CALL",
+      "instruction": "AOI_ValveInterlock",
+      "source": "RLL"
+    },
+    {
+      "tag": "Line_Running",
+      "location": "MainProgram.MainRoutine:Rung 2",
+      "access": "READ",
+      "instruction": "XIC",
+      "source": "RLL"
+    },
+    {
+      "tag": "Axis_RotaryFiller",
+      "location": "MainProgram.MainRoutine:Rung 2",
+      "access": "WRITE",
+      "instruction": "MSO",
+      "source": "RLL"
+    },
+    {
+      "tag": "Filler_MSO_Ctrl",
+      "location": "MainProgram.MainRoutine:Rung 2",
+      "access": "READ",
+      "instruction": "MSO",
+      "source": "RLL"
+    },
+    {
+      "tag": "Axis_RotaryFiller",
+      "location": "MainProgram.MainRoutine:Rung 2",
+      "access": "WRITE",
+      "instruction": "MAM",
+      "source": "RLL"
+    },
+    {
+      "tag": "Filler_MAM_Ctrl",
+      "location": "MainProgram.MainRoutine:Rung 2",
+      "access": "READ",
+      "instruction": "MAM",
+      "source": "RLL"
+    },
+    {
+      "tag": "Axis_RotaryFiller",
+      "location": "MainProgram.MainRoutine:Rung 2",
+      "access": "WRITE",
+      "instruction": "MAJ",
+      "source": "RLL"
+    },
+    {
+      "tag": "Filler_MAJ_Ctrl",
+      "location": "MainProgram.MainRoutine:Rung 2",
+      "access": "READ",
+      "instruction": "MAJ",
+      "source": "RLL"
+    },
+    {
+      "tag": "Line_Running",
+      "location": "MainProgram.SpeedCalc:Line 2",
+      "access": "READ",
+      "instruction": "ST",
+      "source": "ST"
+    },
+    {
+      "tag": "Safe_Zone_OK",
+      "location": "MainProgram.SpeedCalc:Line 2",
+      "access": "READ",
+      "instruction": "ST",
+      "source": "ST"
+    },
+    {
+      "tag": "Actual_Speed_RPM",
+      "location": "MainProgram.SpeedCalc:Line 3",
+      "access": "WRITE",
+      "instruction": ":=",
+      "source": "ST"
+    },
+    {
+      "tag": "Target_Speed_RPM",
+      "location": "MainProgram.SpeedCalc:Line 3",
+      "access": "READ",
+      "instruction": "ST",
+      "source": "ST"
+    },
+    {
+      "tag": "Speed_Trim",
+      "location": "MainProgram.SpeedCalc:Line 3",
+      "access": "READ",
+      "instruction": "ST",
+      "source": "ST"
+    },
+    {
+      "tag": "Actual_Speed_RPM",
+      "location": "MainProgram.SpeedCalc:Line 5",
+      "access": "WRITE",
+      "instruction": ":=",
+      "source": "ST"
+    },
+    {
+      "tag": "Target_Speed_RPM",
+      "location": "MainProgram.FlowLoop:FBD#1",
+      "access": "READ",
+      "instruction": "IREF",
+      "source": "FBD"
+    },
+    {
+      "tag": "Speed_Trim",
+      "location": "MainProgram.FlowLoop:FBD#2",
+      "access": "READ",
+      "instruction": "IREF",
+      "source": "FBD"
+    },
+    {
+      "tag": "ADD_01",
+      "location": "MainProgram.FlowLoop:FBD#3",
+      "access": "CALL",
+      "instruction": "ADD",
+      "source": "FBD"
+    },
+    {
+      "tag": "Actual_Speed_RPM",
+      "location": "MainProgram.FlowLoop:FBD#4",
+      "access": "WRITE",
+      "instruction": "OREF",
+      "source": "FBD"
+    },
+    {
+      "tag": "EStop_Ch1",
+      "location": "SafetyProgram.SafetyMain:Rung 0",
+      "access": "READ",
+      "instruction": "XIC",
+      "source": "RLL"
+    },
+    {
+      "tag": "EStop_Ch2",
+      "location": "SafetyProgram.SafetyMain:Rung 0",
+      "access": "READ",
+      "instruction": "XIC",
+      "source": "RLL"
+    },
+    {
+      "tag": "LightCurtain_CAT4",
+      "location": "SafetyProgram.SafetyMain:Rung 0",
+      "access": "READ",
+      "instruction": "XIC",
+      "source": "RLL"
+    },
+    {
+      "tag": "Safe_Zone_OK",
+      "location": "SafetyProgram.SafetyMain:Rung 0",
+      "access": "WRITE",
+      "instruction": "OTE",
+      "source": "RLL"
+    },
+    {
+      "tag": "Safety_Reset_PB",
+      "location": "SafetyProgram.SafetyMain:Rung 1",
+      "access": "READ",
+      "instruction": "XIC",
+      "source": "RLL"
+    },
+    {
+      "tag": "Filler_Fault",
+      "location": "SafetyProgram.SafetyMain:Rung 1",
+      "access": "READ",
+      "instruction": "XIO",
+      "source": "RLL"
+    },
+    {
+      "tag": "Filler_Ready",
+      "location": "SafetyProgram.SafetyMain:Rung 1",
+      "access": "WRITE",
+      "instruction": "OTE",
+      "source": "RLL"
+    },
+    {
+      "tag": "Permissive",
+      "location": "AOI:AOI_ValveInterlock.Logic:Rung 0",
+      "access": "READ",
+      "instruction": "XIC",
+      "source": "RLL"
+    },
+    {
+      "tag": "FaultIn",
+      "location": "AOI:AOI_ValveInterlock.Logic:Rung 0",
+      "access": "READ",
+      "instruction": "XIO",
+      "source": "RLL"
+    },
+    {
+      "tag": "InterlockOK",
+      "location": "AOI:AOI_ValveInterlock.Logic:Rung 0",
+      "access": "WRITE",
+      "instruction": "OTE",
+      "source": "RLL"
+    },
+    {
+      "tag": "CmdOpen",
+      "location": "AOI:AOI_ValveInterlock.Logic:Rung 1",
+      "access": "READ",
+      "instruction": "XIC",
+      "source": "RLL"
+    },
+    {
+      "tag": "InterlockOK",
+      "location": "AOI:AOI_ValveInterlock.Logic:Rung 1",
+      "access": "READ",
+      "instruction": "XIC",
+      "source": "RLL"
+    },
+    {
+      "tag": "ValveOut",
+      "location": "AOI:AOI_ValveInterlock.Logic:Rung 1",
+      "access": "WRITE",
+      "instruction": "OTE",
+      "source": "RLL"
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "OA003",
+      "severity": "INFO",
+      "message": "Tag 'MG_Bottling' is declared in Controller scope but unused.",
+      "location": "Controller",
+      "tag": "MG_Bottling"
+    },
+    {
+      "code": "OA003",
+      "severity": "INFO",
+      "message": "Tag 'Bottle_Count' is declared in Controller scope but unused.",
+      "location": "Controller",
+      "tag": "Bottle_Count"
+    },
+    {
+      "code": "OA003",
+      "severity": "INFO",
+      "message": "Tag 'Spare_Diagnostic_Tag' is declared in Controller scope but unused.",
+      "location": "Controller",
+      "tag": "Spare_Diagnostic_Tag"
+    }
+  ],
+  "metadata": {
+    "target_type": "Controller",
+    "motion_groups": [
+      "MG_Bottling"
+    ],
+    "software_revision": "33.00"
+  }
+}

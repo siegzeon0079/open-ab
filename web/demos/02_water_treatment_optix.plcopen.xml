@@ -1,0 +1,243 @@
+<?xml version='1.0' encoding='utf-8'?>
+<project xmlns="http://www.plcopen.org/xml/tc6_0201" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <fileHeader companyName="open-ab" productName="open-ab" productVersion="0.3.0" creationDateTime="2026-01-15T00:00:00" />
+  <contentHeader name="WaterPlant_PLC">
+    <coordinateInfo>
+      <fbd>
+        <scaling x="1" y="1" />
+      </fbd>
+      <ld>
+        <scaling x="1" y="1" />
+      </ld>
+      <sfc>
+        <scaling x="1" y="1" />
+      </sfc>
+    </coordinateInfo>
+  </contentHeader>
+  <types>
+    <dataTypes />
+    <pous>
+      <pou name="ClarifierProgram_ClarifierControl" pouType="program">
+        <interface />
+        <body>
+          <LD>
+            <leftPowerRail localId="1">
+              <position x="0" y="0" />
+              <connectionPointOut formalParameter="none" />
+            </leftPowerRail>
+            <contact localId="2" negated="false">
+              <position x="60" y="40" />
+              <connectionPointIn>
+                <connection refLocalId="1" />
+              </connectionPointIn>
+              <connectionPointOut />
+              <variable>Plant_Auto_Mode</variable>
+            </contact>
+            <contact localId="3" negated="true">
+              <position x="180" y="40" />
+              <connectionPointIn>
+                <connection refLocalId="2" />
+              </connectionPointIn>
+              <connectionPointOut />
+              <variable>High_Turbidity_Alarm</variable>
+            </contact>
+            <coil localId="4" negated="false">
+              <position x="300" y="40" />
+              <connectionPointIn>
+                <connection refLocalId="3" />
+              </connectionPointIn>
+              <connectionPointOut />
+              <variable>Inlet_Valve_Cmd</variable>
+            </coil>
+            <coil localId="5" negated="false">
+              <position x="420" y="40" />
+              <connectionPointIn>
+                <connection refLocalId="4" />
+              </connectionPointIn>
+              <connectionPointOut />
+              <variable>Sludge_Scraper_Run</variable>
+            </coil>
+            <contact localId="6" negated="false">
+              <position x="60" y="100" />
+              <connectionPointIn>
+                <connection refLocalId="1" />
+              </connectionPointIn>
+              <connectionPointOut />
+              <variable>Plant_Auto_Mode</variable>
+            </contact>
+            <contact localId="7" negated="false">
+              <position x="180" y="100" />
+              <connectionPointIn>
+                <connection refLocalId="6" />
+              </connectionPointIn>
+              <connectionPointOut />
+              <variable>Inlet_Valve_Open</variable>
+            </contact>
+            <coil localId="8" negated="false">
+              <position x="300" y="100" />
+              <connectionPointIn>
+                <connection refLocalId="7" />
+              </connectionPointIn>
+              <connectionPointOut />
+              <variable>Dosing_Pump_Run</variable>
+            </coil>
+            <rightPowerRail localId="9">
+              <position x="1000" y="0" />
+              <connectionPointIn />
+            </rightPowerRail>
+          </LD>
+        </body>
+      </pou>
+      <pou name="ClarifierProgram_DoseCalc" pouType="program">
+        <interface />
+        <body>
+          <ST>
+            <xhtml:p>// Flow-paced coagulant dosing and high turbidity alarm
+IF Plant_Auto_Mode AND Dosing_Pump_Run THEN
+  Coagulant_Dose_mL := Clarifier_Inflow_GPM * Dose_Factor;
+ELSE
+  Coagulant_Dose_mL := 0.0;
+END_IF;
+High_Turbidity_Alarm := Clarifier_Turbidity_NTU &gt; Turbidity_Limit_NTU;</xhtml:p>
+          </ST>
+        </body>
+      </pou>
+      <pou name="ClarifierProgram_LevelLoop" pouType="program">
+        <interface />
+        <body>
+          <FBD>
+            <inVariable localId="1">
+              <position x="90" y="110" />
+              <connectionPointOut />
+              <expression>Clarifier_Inflow_GPM</expression>
+            </inVariable>
+            <inVariable localId="2">
+              <position x="90" y="180" />
+              <connectionPointOut />
+              <expression>Dose_Factor</expression>
+            </inVariable>
+            <block localId="3" typeName="MUL">
+              <position x="270" y="110" />
+              <inputVariables />
+              <outputVariables />
+            </block>
+            <outVariable localId="4">
+              <position x="470" y="135" />
+              <connectionPointIn />
+              <expression>Coagulant_Dose_mL</expression>
+            </outVariable>
+          </FBD>
+        </body>
+      </pou>
+    </pous>
+  </types>
+  <instances>
+    <configurations>
+      <configuration name="Config1">
+        <resource name="WaterPlant_PLC">
+          <task name="MainTask" priority="10">
+            <pouInstance name="ClarifierProgram" typeName="ClarifierProgram" />
+          </task>
+          <globalVars>
+            <variable name="Plant_Auto_Mode">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml:p>Clarifier automatic sequence enable</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="Inlet_Valve_Cmd">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml:p>Inlet gate valve open command</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="Inlet_Valve_Open">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml:p>Inlet gate valve open feedback</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="Dosing_Pump_Run">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml:p>Coagulant metering pump run output</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="Sludge_Scraper_Run">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml:p>Clarifier rake bridge drive run</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="High_Turbidity_Alarm">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml:p>Effluent turbidity high alarm</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="Clarifier_Inflow_GPM">
+              <type>
+                <REAL />
+              </type>
+              <documentation>
+                <xhtml:p>Raw influent flow rate (GPM)</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="Clarifier_Level_Pct">
+              <type>
+                <REAL />
+              </type>
+              <documentation>
+                <xhtml:p>Clarifier basin level (%)</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="Clarifier_Turbidity_NTU">
+              <type>
+                <REAL />
+              </type>
+              <documentation>
+                <xhtml:p>Effluent turbidity reading (NTU)</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="Coagulant_Dose_mL">
+              <type>
+                <REAL />
+              </type>
+              <documentation>
+                <xhtml:p>Computed coagulant dose rate (mL/min)</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="Turbidity_Limit_NTU">
+              <type>
+                <REAL />
+              </type>
+              <documentation>
+                <xhtml:p>High turbidity trip threshold (NTU)</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="Dose_Factor">
+              <type>
+                <REAL />
+              </type>
+              <documentation>
+                <xhtml:p>Flow-proportional dosing factor</xhtml:p>
+              </documentation>
+            </variable>
+          </globalVars>
+        </resource>
+      </configuration>
+    </configurations>
+  </instances>
+</project>

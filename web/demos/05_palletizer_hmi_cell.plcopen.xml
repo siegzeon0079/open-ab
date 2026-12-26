@@ -1,0 +1,135 @@
+<?xml version='1.0' encoding='utf-8'?>
+<project xmlns="http://www.plcopen.org/xml/tc6_0201" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <fileHeader companyName="open-ab" productName="open-ab" productVersion="0.3.0" creationDateTime="2026-01-15T00:00:00" />
+  <contentHeader name="Palletizer_HMI">
+    <coordinateInfo>
+      <fbd>
+        <scaling x="1" y="1" />
+      </fbd>
+      <ld>
+        <scaling x="1" y="1" />
+      </ld>
+      <sfc>
+        <scaling x="1" y="1" />
+      </sfc>
+    </coordinateInfo>
+  </contentHeader>
+  <types>
+    <dataTypes />
+    <pous />
+  </types>
+  <instances>
+    <configurations>
+      <configuration name="Config1">
+        <resource name="Palletizer_HMI">
+          <globalVars>
+            <variable name="Infeed_Start_Cmd">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml:p>Operator infeed start command</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="Infeed_Stop_Cmd">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml:p>Operator infeed stop command</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="Pallet_Layer_Count">
+              <type>
+                <INT />
+              </type>
+              <documentation>
+                <xhtml:p>Current pallet layer count</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="Infeed_Speed_FPM">
+              <type>
+                <REAL />
+              </type>
+              <documentation>
+                <xhtml:p>Infeed conveyor line speed</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="Cycle_Active">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml:p>Palletizer cycle active status</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="Auto_Mode_Active">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml:p>Automatic mode selected</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="Palletizer_Ready">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml:p>Ready to index next layer</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="Safety_Chain_OK">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml:p>Guard safety circuit healthy</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="Fault_Reset_Cmd">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml:p>Reset latched palletizer faults</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="Alarm_EStop_Tripped">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml:p>E-Stop circuit open</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="Alarm_Infeed_Jam">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml:p>Infeed photoeye jam fault</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="Alarm_Lift_Overload">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml:p>Hoist motor thermal overload</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="Alarm_Drive_Fault">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml:p>PowerFlex 40P drive fault</xhtml:p>
+              </documentation>
+            </variable>
+          </globalVars>
+        </resource>
+      </configuration>
+    </configurations>
+  </instances>
+</project>

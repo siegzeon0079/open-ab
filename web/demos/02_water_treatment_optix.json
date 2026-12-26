@@ -1,0 +1,1033 @@
+{
+  "source_name": "WaterPlant_PLC.L5X",
+  "format_id": "l5x",
+  "controller": {
+    "name": "WaterPlant_PLC",
+    "processor_type": "1769-L33ER",
+    "family": "CompactLogix",
+    "software_version": "34.00",
+    "major_rev": "34",
+    "minor_rev": "11",
+    "target_type": "Controller",
+    "description": "Synthetic water treatment clarifier CompactLogix + Optix demo"
+  },
+  "tasks": [
+    {
+      "name": "MainTask",
+      "task_type": "CONTINUOUS",
+      "rate_ms": null,
+      "priority": 10,
+      "watchdog_ms": 500.0,
+      "is_safety": false,
+      "scheduled_programs": [
+        "ClarifierProgram"
+      ]
+    }
+  ],
+  "programs": [
+    {
+      "name": "ClarifierProgram",
+      "task": "MainTask",
+      "main_routine": "ClarifierControl",
+      "description": "Clarifier basin sequencing and chemical dosing",
+      "is_safety": false,
+      "routines": [
+        {
+          "name": "ClarifierControl",
+          "language": "RLL",
+          "program": "ClarifierProgram",
+          "description": "",
+          "rungs": [
+            {
+              "number": 0,
+              "neutral_text": "XIC(Plant_Auto_Mode)XIO(High_Turbidity_Alarm)[OTE(Inlet_Valve_Cmd),OTE(Sludge_Scraper_Run)];",
+              "comment": "Open inlet valve and run scraper in auto mode",
+              "source": "WaterPlant_PLC.L5X",
+              "dialect": "logix"
+            },
+            {
+              "number": 1,
+              "neutral_text": "XIC(Plant_Auto_Mode)XIC(Inlet_Valve_Open)OTE(Dosing_Pump_Run);",
+              "comment": "Start coagulant dosing pump when inlet valve confirms open",
+              "source": "WaterPlant_PLC.L5X",
+              "dialect": "logix"
+            }
+          ],
+          "st_lines": [],
+          "fbd_elements": []
+        },
+        {
+          "name": "DoseCalc",
+          "language": "ST",
+          "program": "ClarifierProgram",
+          "description": "",
+          "rungs": [],
+          "st_lines": [
+            "// Flow-paced coagulant dosing and high turbidity alarm",
+            "IF Plant_Auto_Mode AND Dosing_Pump_Run THEN",
+            "  Coagulant_Dose_mL := Clarifier_Inflow_GPM * Dose_Factor;",
+            "ELSE",
+            "  Coagulant_Dose_mL := 0.0;",
+            "END_IF;",
+            "High_Turbidity_Alarm := Clarifier_Turbidity_NTU > Turbidity_Limit_NTU;"
+          ],
+          "fbd_elements": []
+        },
+        {
+          "name": "LevelLoop",
+          "language": "FBD",
+          "program": "ClarifierProgram",
+          "description": "",
+          "rungs": [],
+          "st_lines": [],
+          "fbd_elements": [
+            {
+              "kind": "SHEET",
+              "number": "1"
+            },
+            {
+              "kind": "IREF",
+              "sheet": "1",
+              "id": "0",
+              "operand": "Clarifier_Inflow_GPM",
+              "name": "",
+              "x": 90.0,
+              "y": 110.0
+            },
+            {
+              "kind": "IREF",
+              "sheet": "1",
+              "id": "1",
+              "operand": "Dose_Factor",
+              "name": "",
+              "x": 90.0,
+              "y": 180.0
+            },
+            {
+              "kind": "BLOCK",
+              "sheet": "1",
+              "id": "2",
+              "type": "MUL",
+              "operand": "MUL_Dose",
+              "x": 270.0,
+              "y": 110.0
+            },
+            {
+              "kind": "OREF",
+              "sheet": "1",
+              "id": "3",
+              "operand": "Coagulant_Dose_mL",
+              "name": "",
+              "x": 470.0,
+              "y": 135.0
+            },
+            {
+              "kind": "WIRE",
+              "sheet": "1",
+              "from_id": "0",
+              "from_param": "",
+              "to_id": "2",
+              "to_param": "SourceA"
+            },
+            {
+              "kind": "WIRE",
+              "sheet": "1",
+              "from_id": "1",
+              "from_param": "",
+              "to_id": "2",
+              "to_param": "SourceB"
+            },
+            {
+              "kind": "WIRE",
+              "sheet": "1",
+              "from_id": "2",
+              "from_param": "Dest",
+              "to_id": "3",
+              "to_param": ""
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "aois": [],
+  "tags": [
+    {
+      "name": "Plant_Auto_Mode",
+      "data_type": "BOOL",
+      "scope": "Controller",
+      "description": "Clarifier automatic sequence enable",
+      "alias_for": "",
+      "address": "",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Inlet_Valve_Cmd",
+      "data_type": "BOOL",
+      "scope": "Controller",
+      "description": "Inlet gate valve open command",
+      "alias_for": "",
+      "address": "",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Inlet_Valve_Open",
+      "data_type": "BOOL",
+      "scope": "Controller",
+      "description": "Inlet gate valve open feedback",
+      "alias_for": "",
+      "address": "",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Dosing_Pump_Run",
+      "data_type": "BOOL",
+      "scope": "Controller",
+      "description": "Coagulant metering pump run output",
+      "alias_for": "",
+      "address": "",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Sludge_Scraper_Run",
+      "data_type": "BOOL",
+      "scope": "Controller",
+      "description": "Clarifier rake bridge drive run",
+      "alias_for": "",
+      "address": "",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "High_Turbidity_Alarm",
+      "data_type": "BOOL",
+      "scope": "Controller",
+      "description": "Effluent turbidity high alarm",
+      "alias_for": "",
+      "address": "",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Clarifier_Inflow_GPM",
+      "data_type": "REAL",
+      "scope": "Controller",
+      "description": "Raw influent flow rate (GPM)",
+      "alias_for": "",
+      "address": "",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Clarifier_Level_Pct",
+      "data_type": "REAL",
+      "scope": "Controller",
+      "description": "Clarifier basin level (%)",
+      "alias_for": "",
+      "address": "",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Clarifier_Turbidity_NTU",
+      "data_type": "REAL",
+      "scope": "Controller",
+      "description": "Effluent turbidity reading (NTU)",
+      "alias_for": "",
+      "address": "",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Coagulant_Dose_mL",
+      "data_type": "REAL",
+      "scope": "Controller",
+      "description": "Computed coagulant dose rate (mL/min)",
+      "alias_for": "",
+      "address": "",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Turbidity_Limit_NTU",
+      "data_type": "REAL",
+      "scope": "Controller",
+      "description": "High turbidity trip threshold (NTU)",
+      "alias_for": "",
+      "address": "",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Dose_Factor",
+      "data_type": "REAL",
+      "scope": "Controller",
+      "description": "Flow-proportional dosing factor",
+      "alias_for": "",
+      "address": "",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    }
+  ],
+  "hardware": [
+    {
+      "name": "Local",
+      "catalog_number": "1769-L33ER",
+      "category": "CPU",
+      "vendor": "1",
+      "parent": "Local",
+      "rack_slot_addr": "0",
+      "firmware": "34.11",
+      "is_safety": false,
+      "details": ""
+    },
+    {
+      "name": "AI_Clarifier",
+      "catalog_number": "1769-IF8",
+      "category": "I/O",
+      "vendor": "1",
+      "parent": "Local",
+      "rack_slot_addr": "1",
+      "firmware": "2.1",
+      "is_safety": false,
+      "details": ""
+    },
+    {
+      "name": "DO_Valves",
+      "catalog_number": "1769-OW16",
+      "category": "I/O",
+      "vendor": "1",
+      "parent": "Local",
+      "rack_slot_addr": "2",
+      "firmware": "2.1",
+      "is_safety": false,
+      "details": ""
+    },
+    {
+      "name": "WaterPlant_HMI",
+      "catalog_number": "OptixPanel",
+      "category": "HMI",
+      "vendor": "Rockwell Automation",
+      "parent": "",
+      "rack_slot_addr": "-",
+      "firmware": "",
+      "is_safety": false,
+      "details": "FactoryTalk Optix (1 screen(s), 8 binding(s))"
+    },
+    {
+      "name": "WaterPlant_Station",
+      "catalog_number": "RAEtherNetIPStation",
+      "category": "CP",
+      "vendor": "Rockwell Automation",
+      "parent": "",
+      "rack_slot_addr": "192.168.20.10",
+      "firmware": "",
+      "is_safety": false,
+      "details": "Driver: RAEtherNetIPDriver1"
+    }
+  ],
+  "motion_axes": [],
+  "drives": [],
+  "hmi_screens": [
+    {
+      "name": "Clarifier_Overview",
+      "hmi_family": "FactoryTalk Optix",
+      "width": 1280,
+      "height": 720,
+      "widgets": [
+        {
+          "name": "Pipe_Influent",
+          "widget_type": "Pipe",
+          "x": 80.0,
+          "y": 260.0,
+          "width": 360.0,
+          "height": 0.0,
+          "caption": "",
+          "tag_refs": [],
+          "layer": "Layer_01_Piping",
+          "points": [
+            [
+              80.0,
+              260.0
+            ],
+            [
+              280.0,
+              260.0
+            ],
+            [
+              280.0,
+              260.0
+            ],
+            [
+              440.0,
+              260.0
+            ]
+          ],
+          "style_hint": ""
+        },
+        {
+          "name": "Pipe_Effluent",
+          "widget_type": "Pipe",
+          "x": 760.0,
+          "y": 260.0,
+          "width": 400.0,
+          "height": 0.0,
+          "caption": "",
+          "tag_refs": [],
+          "layer": "Layer_01_Piping",
+          "points": [
+            [
+              760.0,
+              260.0
+            ],
+            [
+              1160.0,
+              260.0
+            ]
+          ],
+          "style_hint": ""
+        },
+        {
+          "name": "Pipe_Dosing",
+          "widget_type": "Pipe",
+          "x": 280.0,
+          "y": 260.0,
+          "width": 0.0,
+          "height": 150.0,
+          "caption": "",
+          "tag_refs": [],
+          "layer": "Layer_01_Piping",
+          "points": [
+            [
+              280.0,
+              410.0
+            ],
+            [
+              280.0,
+              260.0
+            ]
+          ],
+          "style_hint": ""
+        },
+        {
+          "name": "Basin_Clarifier",
+          "widget_type": "Vessel",
+          "x": 440.0,
+          "y": 160.0,
+          "width": 320.0,
+          "height": 220.0,
+          "caption": "Clarifier Basin 1",
+          "tag_refs": [],
+          "layer": "Layer_02_Vessels",
+          "points": [],
+          "style_hint": ""
+        },
+        {
+          "name": "Tank_Coagulant",
+          "widget_type": "Vessel",
+          "x": 220.0,
+          "y": 390.0,
+          "width": 120.0,
+          "height": 90.0,
+          "caption": "Coagulant Tank",
+          "tag_refs": [],
+          "layer": "Layer_02_Vessels",
+          "points": [],
+          "style_hint": ""
+        },
+        {
+          "name": "FV_101",
+          "widget_type": "Valve",
+          "x": 180.0,
+          "y": 242.0,
+          "width": 40.0,
+          "height": 36.0,
+          "caption": "FV-101",
+          "tag_refs": [
+            "Inlet_Valve_Open"
+          ],
+          "layer": "Layer_03_Instruments",
+          "points": [
+            [
+              180.0,
+              242.0
+            ],
+            [
+              220.0,
+              278.0
+            ],
+            [
+              220.0,
+              242.0
+            ],
+            [
+              180.0,
+              278.0
+            ]
+          ],
+          "style_hint": ""
+        },
+        {
+          "name": "P_201",
+          "widget_type": "Pump",
+          "x": 258.0,
+          "y": 318.0,
+          "width": 44.0,
+          "height": 44.0,
+          "caption": "P-201",
+          "tag_refs": [
+            "Dosing_Pump_Run"
+          ],
+          "layer": "Layer_03_Instruments",
+          "points": [],
+          "style_hint": ""
+        },
+        {
+          "name": "AT_301",
+          "widget_type": "Instrument",
+          "x": 938.0,
+          "y": 188.0,
+          "width": 44.0,
+          "height": 44.0,
+          "caption": "AT-301",
+          "tag_refs": [
+            "Clarifier_Turbidity_NTU"
+          ],
+          "layer": "Layer_03_Instruments",
+          "points": [],
+          "style_hint": ""
+        },
+        {
+          "name": "Lbl_Influent",
+          "widget_type": "Annotation",
+          "x": 80.0,
+          "y": 220.0,
+          "width": 81.6,
+          "height": 16.0,
+          "caption": "RAW INFLUENT",
+          "tag_refs": [],
+          "layer": "Layer_04_Annotations",
+          "points": [],
+          "style_hint": ""
+        },
+        {
+          "name": "Lbl_Effluent",
+          "widget_type": "Annotation",
+          "x": 1020.0,
+          "y": 220.0,
+          "width": 95.2,
+          "height": 16.0,
+          "caption": "CLEAN EFFLUENT",
+          "tag_refs": [],
+          "layer": "Layer_04_Annotations",
+          "points": [],
+          "style_hint": ""
+        },
+        {
+          "name": "Lbl_Valve",
+          "widget_type": "Annotation",
+          "x": 180.0,
+          "y": 214.0,
+          "width": 40.8,
+          "height": 16.0,
+          "caption": "FV-101",
+          "tag_refs": [],
+          "layer": "Layer_04_Annotations",
+          "points": [],
+          "style_hint": ""
+        },
+        {
+          "name": "Lbl_Pump",
+          "widget_type": "Annotation",
+          "x": 312.0,
+          "y": 332.0,
+          "width": 34.0,
+          "height": 16.0,
+          "caption": "P-201",
+          "tag_refs": [],
+          "layer": "Layer_04_Annotations",
+          "points": [],
+          "style_hint": ""
+        },
+        {
+          "name": "Lbl_Analyzer",
+          "widget_type": "Annotation",
+          "x": 936.0,
+          "y": 164.0,
+          "width": 40.8,
+          "height": 16.0,
+          "caption": "AT-301",
+          "tag_refs": [],
+          "layer": "Layer_04_Annotations",
+          "points": [],
+          "style_hint": ""
+        },
+        {
+          "name": "InflowReadout",
+          "widget_type": "NumericDisplay",
+          "x": 80.0,
+          "y": 520.0,
+          "width": 200.0,
+          "height": 48.0,
+          "caption": "Inflow (GPM)",
+          "tag_refs": [
+            "Clarifier_Inflow_GPM"
+          ],
+          "layer": "Layer_04_Controls",
+          "points": [],
+          "style_hint": ""
+        },
+        {
+          "name": "LevelReadout",
+          "widget_type": "LinearGauge",
+          "x": 320.0,
+          "y": 520.0,
+          "width": 200.0,
+          "height": 48.0,
+          "caption": "Basin Level (%)",
+          "tag_refs": [
+            "Clarifier_Level_Pct"
+          ],
+          "layer": "Layer_04_Controls",
+          "points": [],
+          "style_hint": ""
+        },
+        {
+          "name": "TurbidityReadout",
+          "widget_type": "NumericDisplay",
+          "x": 560.0,
+          "y": 520.0,
+          "width": 210.0,
+          "height": 48.0,
+          "caption": "Turbidity (NTU)",
+          "tag_refs": [
+            "Clarifier_Turbidity_NTU"
+          ],
+          "layer": "Layer_04_Controls",
+          "points": [],
+          "style_hint": ""
+        },
+        {
+          "name": "DoseReadout",
+          "widget_type": "NumericDisplay",
+          "x": 810.0,
+          "y": 520.0,
+          "width": 200.0,
+          "height": 48.0,
+          "caption": "Coagulant (mL/m)",
+          "tag_refs": [
+            "Coagulant_Dose_mL"
+          ],
+          "layer": "Layer_04_Controls",
+          "points": [],
+          "style_hint": ""
+        },
+        {
+          "name": "AutoModeBtn",
+          "widget_type": "Button",
+          "x": 80.0,
+          "y": 600.0,
+          "width": 160.0,
+          "height": 44.0,
+          "caption": "Auto Mode",
+          "tag_refs": [
+            "Plant_Auto_Mode"
+          ],
+          "layer": "Layer_04_Controls",
+          "points": [],
+          "style_hint": ""
+        },
+        {
+          "name": "InletValveBtn",
+          "widget_type": "Button",
+          "x": 280.0,
+          "y": 600.0,
+          "width": 170.0,
+          "height": 44.0,
+          "caption": "Inlet Valve",
+          "tag_refs": [
+            "Inlet_Valve_Cmd"
+          ],
+          "layer": "Layer_04_Controls",
+          "points": [],
+          "style_hint": ""
+        },
+        {
+          "name": "PumpStatusBtn",
+          "widget_type": "Button",
+          "x": 490.0,
+          "y": 600.0,
+          "width": 170.0,
+          "height": 44.0,
+          "caption": "Dosing Pump",
+          "tag_refs": [
+            "Dosing_Pump_Run"
+          ],
+          "layer": "Layer_04_Controls",
+          "points": [],
+          "style_hint": ""
+        },
+        {
+          "name": "HighTurbAlarm",
+          "widget_type": "AlarmBanner",
+          "x": 700.0,
+          "y": 600.0,
+          "width": 310.0,
+          "height": 44.0,
+          "caption": "High Turbidity Alarm",
+          "tag_refs": [
+            "High_Turbidity_Alarm"
+          ],
+          "layer": "Layer_04_Controls",
+          "points": [],
+          "style_hint": ""
+        }
+      ],
+      "tag_refs": [
+        "Clarifier_Inflow_GPM",
+        "Clarifier_Level_Pct",
+        "Clarifier_Turbidity_NTU",
+        "Coagulant_Dose_mL",
+        "Plant_Auto_Mode",
+        "Inlet_Valve_Cmd",
+        "Dosing_Pump_Run",
+        "High_Turbidity_Alarm"
+      ],
+      "details": "4-hop Optix screen (8 PLC binding(s))",
+      "display_number": null,
+      "display_mode": "P&ID",
+      "update_rate_ms": null,
+      "background_rgb": ""
+    }
+  ],
+  "xref": [
+    {
+      "tag": "Plant_Auto_Mode",
+      "location": "ClarifierProgram.ClarifierControl:Rung 0",
+      "access": "READ",
+      "instruction": "XIC",
+      "source": "RLL"
+    },
+    {
+      "tag": "High_Turbidity_Alarm",
+      "location": "ClarifierProgram.ClarifierControl:Rung 0",
+      "access": "READ",
+      "instruction": "XIO",
+      "source": "RLL"
+    },
+    {
+      "tag": "Inlet_Valve_Cmd",
+      "location": "ClarifierProgram.ClarifierControl:Rung 0",
+      "access": "WRITE",
+      "instruction": "OTE",
+      "source": "RLL"
+    },
+    {
+      "tag": "Sludge_Scraper_Run",
+      "location": "ClarifierProgram.ClarifierControl:Rung 0",
+      "access": "WRITE",
+      "instruction": "OTE",
+      "source": "RLL"
+    },
+    {
+      "tag": "Plant_Auto_Mode",
+      "location": "ClarifierProgram.ClarifierControl:Rung 1",
+      "access": "READ",
+      "instruction": "XIC",
+      "source": "RLL"
+    },
+    {
+      "tag": "Inlet_Valve_Open",
+      "location": "ClarifierProgram.ClarifierControl:Rung 1",
+      "access": "READ",
+      "instruction": "XIC",
+      "source": "RLL"
+    },
+    {
+      "tag": "Dosing_Pump_Run",
+      "location": "ClarifierProgram.ClarifierControl:Rung 1",
+      "access": "WRITE",
+      "instruction": "OTE",
+      "source": "RLL"
+    },
+    {
+      "tag": "Plant_Auto_Mode",
+      "location": "ClarifierProgram.DoseCalc:Line 2",
+      "access": "READ",
+      "instruction": "ST",
+      "source": "ST"
+    },
+    {
+      "tag": "Dosing_Pump_Run",
+      "location": "ClarifierProgram.DoseCalc:Line 2",
+      "access": "READ",
+      "instruction": "ST",
+      "source": "ST"
+    },
+    {
+      "tag": "Coagulant_Dose_mL",
+      "location": "ClarifierProgram.DoseCalc:Line 3",
+      "access": "WRITE",
+      "instruction": ":=",
+      "source": "ST"
+    },
+    {
+      "tag": "Clarifier_Inflow_GPM",
+      "location": "ClarifierProgram.DoseCalc:Line 3",
+      "access": "READ",
+      "instruction": "ST",
+      "source": "ST"
+    },
+    {
+      "tag": "Dose_Factor",
+      "location": "ClarifierProgram.DoseCalc:Line 3",
+      "access": "READ",
+      "instruction": "ST",
+      "source": "ST"
+    },
+    {
+      "tag": "Coagulant_Dose_mL",
+      "location": "ClarifierProgram.DoseCalc:Line 5",
+      "access": "WRITE",
+      "instruction": ":=",
+      "source": "ST"
+    },
+    {
+      "tag": "High_Turbidity_Alarm",
+      "location": "ClarifierProgram.DoseCalc:Line 7",
+      "access": "WRITE",
+      "instruction": ":=",
+      "source": "ST"
+    },
+    {
+      "tag": "Clarifier_Turbidity_NTU",
+      "location": "ClarifierProgram.DoseCalc:Line 7",
+      "access": "READ",
+      "instruction": "ST",
+      "source": "ST"
+    },
+    {
+      "tag": "Turbidity_Limit_NTU",
+      "location": "ClarifierProgram.DoseCalc:Line 7",
+      "access": "READ",
+      "instruction": "ST",
+      "source": "ST"
+    },
+    {
+      "tag": "Clarifier_Inflow_GPM",
+      "location": "ClarifierProgram.LevelLoop:FBD#1",
+      "access": "READ",
+      "instruction": "IREF",
+      "source": "FBD"
+    },
+    {
+      "tag": "Dose_Factor",
+      "location": "ClarifierProgram.LevelLoop:FBD#2",
+      "access": "READ",
+      "instruction": "IREF",
+      "source": "FBD"
+    },
+    {
+      "tag": "MUL_Dose",
+      "location": "ClarifierProgram.LevelLoop:FBD#3",
+      "access": "CALL",
+      "instruction": "MUL",
+      "source": "FBD"
+    },
+    {
+      "tag": "Coagulant_Dose_mL",
+      "location": "ClarifierProgram.LevelLoop:FBD#4",
+      "access": "WRITE",
+      "instruction": "OREF",
+      "source": "FBD"
+    },
+    {
+      "tag": "Inlet_Valve_Open",
+      "location": "HMI:Clarifier_Overview:FV_101",
+      "access": "READ",
+      "instruction": "Valve",
+      "source": "HMI"
+    },
+    {
+      "tag": "Dosing_Pump_Run",
+      "location": "HMI:Clarifier_Overview:P_201",
+      "access": "READ",
+      "instruction": "Pump",
+      "source": "HMI"
+    },
+    {
+      "tag": "Clarifier_Turbidity_NTU",
+      "location": "HMI:Clarifier_Overview:AT_301",
+      "access": "READ",
+      "instruction": "Instrument",
+      "source": "HMI"
+    },
+    {
+      "tag": "Clarifier_Inflow_GPM",
+      "location": "HMI:Clarifier_Overview:InflowReadout",
+      "access": "READ",
+      "instruction": "NumericDisplay",
+      "source": "HMI"
+    },
+    {
+      "tag": "Clarifier_Level_Pct",
+      "location": "HMI:Clarifier_Overview:LevelReadout",
+      "access": "READ",
+      "instruction": "LinearGauge",
+      "source": "HMI"
+    },
+    {
+      "tag": "Clarifier_Turbidity_NTU",
+      "location": "HMI:Clarifier_Overview:TurbidityReadout",
+      "access": "READ",
+      "instruction": "NumericDisplay",
+      "source": "HMI"
+    },
+    {
+      "tag": "Coagulant_Dose_mL",
+      "location": "HMI:Clarifier_Overview:DoseReadout",
+      "access": "READ",
+      "instruction": "NumericDisplay",
+      "source": "HMI"
+    },
+    {
+      "tag": "Plant_Auto_Mode",
+      "location": "HMI:Clarifier_Overview:AutoModeBtn",
+      "access": "READ",
+      "instruction": "Button",
+      "source": "HMI"
+    },
+    {
+      "tag": "Inlet_Valve_Cmd",
+      "location": "HMI:Clarifier_Overview:InletValveBtn",
+      "access": "READ",
+      "instruction": "Button",
+      "source": "HMI"
+    },
+    {
+      "tag": "Dosing_Pump_Run",
+      "location": "HMI:Clarifier_Overview:PumpStatusBtn",
+      "access": "READ",
+      "instruction": "Button",
+      "source": "HMI"
+    },
+    {
+      "tag": "High_Turbidity_Alarm",
+      "location": "HMI:Clarifier_Overview:HighTurbAlarm",
+      "access": "READ",
+      "instruction": "AlarmBanner",
+      "source": "HMI"
+    }
+  ],
+  "diagnostics": [],
+  "metadata": {
+    "target_type": "Controller",
+    "motion_groups": [],
+    "software_revision": "34.00",
+    "optix_project": "WaterPlant_HMI",
+    "optix_bindings": [
+      {
+        "screen": "Clarifier_Overview",
+        "widget": "InflowReadout",
+        "plc_tag": "Clarifier_Inflow_GPM",
+        "optix_tag": "Clarifier_Inflow_GPM",
+        "station": "WaterPlant_Station",
+        "driver": "RAEtherNetIPDriver1",
+        "ip": "192.168.20.10"
+      },
+      {
+        "screen": "Clarifier_Overview",
+        "widget": "LevelReadout",
+        "plc_tag": "Clarifier_Level_Pct",
+        "optix_tag": "Clarifier_Level_Pct",
+        "station": "WaterPlant_Station",
+        "driver": "RAEtherNetIPDriver1",
+        "ip": "192.168.20.10"
+      },
+      {
+        "screen": "Clarifier_Overview",
+        "widget": "TurbidityReadout",
+        "plc_tag": "Clarifier_Turbidity_NTU",
+        "optix_tag": "Clarifier_Turbidity_NTU",
+        "station": "WaterPlant_Station",
+        "driver": "RAEtherNetIPDriver1",
+        "ip": "192.168.20.10"
+      },
+      {
+        "screen": "Clarifier_Overview",
+        "widget": "DoseReadout",
+        "plc_tag": "Coagulant_Dose_mL",
+        "optix_tag": "Coagulant_Dose_mL",
+        "station": "WaterPlant_Station",
+        "driver": "RAEtherNetIPDriver1",
+        "ip": "192.168.20.10"
+      },
+      {
+        "screen": "Clarifier_Overview",
+        "widget": "AutoModeBtn",
+        "plc_tag": "Plant_Auto_Mode",
+        "optix_tag": "Plant_Auto_Mode",
+        "station": "WaterPlant_Station",
+        "driver": "RAEtherNetIPDriver1",
+        "ip": "192.168.20.10"
+      },
+      {
+        "screen": "Clarifier_Overview",
+        "widget": "InletValveBtn",
+        "plc_tag": "Inlet_Valve_Cmd",
+        "optix_tag": "Inlet_Valve_Cmd",
+        "station": "WaterPlant_Station",
+        "driver": "RAEtherNetIPDriver1",
+        "ip": "192.168.20.10"
+      },
+      {
+        "screen": "Clarifier_Overview",
+        "widget": "PumpStatusBtn",
+        "plc_tag": "Dosing_Pump_Run",
+        "optix_tag": "Dosing_Pump_Run",
+        "station": "WaterPlant_Station",
+        "driver": "RAEtherNetIPDriver1",
+        "ip": "192.168.20.10"
+      },
+      {
+        "screen": "Clarifier_Overview",
+        "widget": "HighTurbAlarm",
+        "plc_tag": "High_Turbidity_Alarm",
+        "optix_tag": "High_Turbidity_Alarm",
+        "station": "WaterPlant_Station",
+        "driver": "RAEtherNetIPDriver1",
+        "ip": "192.168.20.10"
+      }
+    ],
+    "optix_tag_count": 10,
+    "bundle_source": "02_water_treatment_optix.zip"
+  }
+}

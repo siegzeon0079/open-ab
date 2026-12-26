@@ -39,3 +39,13 @@ build/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Local real-archive test samples (never commit)
+samples/
+local_samples/
+Samples/
+
+# Track deterministic synthetic web demos
+!web/
+!web/demos/
+!web/demos/**

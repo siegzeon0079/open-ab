@@ -1,0 +1,2414 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-layout="classic">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KILN_FURNACE_SLC505 — open-ab Dossier</title>
+  <style>
+:root, [data-theme="light"] {
+  --bg-canvas: #ECEEF2;
+  --bg-surface: #F7F8FA;
+  --bg-elevated: #FFFFFF;
+  --ink-primary: #1E242B;
+  --ink-secondary: #525D6B;
+  --border: #CFD5DE;
+  --accent-active: #2563EB;
+  --accent-active-bg: #DBEAFE;
+  --accent-active-ink: #1D4ED8;
+  --accent-error: #DC2626;
+  --accent-error-bg: #FEE2E2;
+  --accent-error-ink: #B91C1C;
+  --accent-warn: #D97706;
+  --accent-warn-bg: #FEF3C7;
+  --accent-warn-ink: #B45309;
+  --accent-info: #0369A1;
+  --accent-info-bg: #E0F2FE;
+  --accent-info-ink: #0369A1;
+  --code-bg: #F1F3F6;
+  --hover-bg: #F7F8FA;
+  --font-ui: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+  --svg-bg: #FFFFFF;
+  --svg-hdr-bg: #E8EDF3;
+  --svg-hdr-border: #CBD5E1;
+  --svg-box: #FFFFFF;
+  --svg-box-hdr: #E2E8F0;
+  --svg-box-stroke: #525D6B;
+  --svg-rail: #1E242B;
+  --svg-wire: #525D6B;
+  --svg-sym: #1E242B;
+  --svg-sym-accent: #2563EB;
+  --svg-var-lbl: #1E242B;
+  --svg-pin-lbl: #525D6B;
+  --svg-inst-lbl: #525D6B;
+  --hl-kw: #0550AE;
+  --hl-cmt: #6B7280;
+  --hl-num: #9A3412;
+  --hl-str: #116329;
+  --hl-op: #953800;
+}
+
+[data-theme="dark"] {
+  --bg-canvas: #1C2026;
+  --bg-surface: #252B33;
+  --bg-elevated: #2D3540;
+  --ink-primary: #E2E6EC;
+  --ink-secondary: #98A2B3;
+  --border: #38414D;
+  --accent-active: #2563EB;
+  --accent-active-bg: rgba(37, 99, 235, 0.24);
+  --accent-active-ink: #93C5FD;
+  --accent-error: #EF4444;
+  --accent-error-bg: rgba(220, 38, 38, 0.22);
+  --accent-error-ink: #FCA5A5;
+  --accent-warn: #F59E0B;
+  --accent-warn-bg: rgba(217, 119, 6, 0.22);
+  --accent-warn-ink: #FCD34D;
+  --accent-info: #38BDF8;
+  --accent-info-bg: rgba(3, 105, 161, 0.24);
+  --accent-info-ink: #93C5FD;
+  --code-bg: #161A20;
+  --hover-bg: #333C48;
+  --svg-bg: #2D3540;
+  --svg-hdr-bg: #252B33;
+  --svg-hdr-border: #38414D;
+  --svg-box: #252B33;
+  --svg-box-hdr: #333C48;
+  --svg-box-stroke: #98A2B3;
+  --svg-rail: #CBD5E1;
+  --svg-wire: #98A2B3;
+  --svg-sym: #E2E6EC;
+  --svg-sym-accent: #60A5FA;
+  --svg-var-lbl: #E2E6EC;
+  --svg-pin-lbl: #98A2B3;
+  --svg-inst-lbl: #93C5FD;
+  --hl-kw: #79C0FF;
+  --hl-cmt: #8B949E;
+  --hl-num: #FDBA74;
+  --hl-str: #7EE787;
+  --hl-op: #FFA657;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; overflow-x: hidden; }
+body {
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.5;
+  background: var(--bg-canvas);
+  color: var(--ink-primary);
+}
+.mono { font-family: var(--font-mono); }
+.num { font-variant-numeric: tabular-nums; text-align: right; }
+.hidden { display: none !important; }
+
+.dossier-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 8px 18px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+}
+.header-left h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.header-meta {
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+.kpi-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.kpi-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 10px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--ink-primary);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.kpi-err { background: var(--accent-error-bg); border-color: var(--accent-error); color: var(--accent-error-ink); }
+.kpi-warn { background: var(--accent-warn-bg); border-color: var(--accent-warn); color: var(--accent-warn-ink); }
+.kpi-info { background: var(--accent-info-bg); border-color: var(--accent-info); color: var(--accent-info-ink); }
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.filter-input {
+  height: 28px;
+  min-width: 220px;
+  padding: 0 10px;
+  font-family: inherit;
+  font-size: 12px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--ink-primary);
+}
+.btn {
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  padding: 5px 10px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--ink-primary);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn:hover { border-color: var(--accent-active); }
+.btn-primary,
+[data-theme="dark"] .btn-primary {
+  background: #2563EB;
+  border-color: #2563EB;
+  color: #FFFFFF;
+}
+
+.tab-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 14px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+}
+.tab-btn {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  padding: 8px 12px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.tab-btn:hover { color: var(--ink-primary); }
+.tab-btn.active {
+  color: var(--accent-active-ink);
+  border-bottom-color: var(--accent-active);
+}
+
+.tab-panel { display: none; padding: 12px; }
+.tab-panel.active { display: block; }
+
+.explorer-grid {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .explorer-grid { grid-template-columns: 1fr; }
+}
+
+.card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  min-width: 0;
+}
+.explorer-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 8px 12px;
+  background: var(--bg-surface);
+  color: var(--ink-secondary);
+  border-bottom: 1px solid var(--border);
+}
+.explorer-group {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  padding: 8px 10px 3px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.explorer-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border: 0;
+  border-left: 3px solid transparent;
+  background: transparent;
+  color: var(--ink-primary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  text-align: left;
+  cursor: pointer;
+}
+.explorer-item:hover { background: var(--hover-bg); }
+.explorer-item.active {
+  border-left-color: var(--accent-active);
+  background: var(--accent-active-bg);
+  color: var(--accent-active-ink);
+  font-weight: 600;
+}
+[data-theme="dark"] .explorer-item.active { color: var(--ink-primary); }
+.lang-badge {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--ink-secondary);
+  flex-shrink: 0;
+}
+
+.pane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 14px;
+  min-height: 44px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+}
+.pane-title { font-size: 14px; font-weight: 700; }
+.pane-body { padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; }
+
+.routine-view { display: none; }
+.routine-view.active { display: block; }
+
+.rung-card {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--bg-elevated);
+}
+.rung-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+  font-size: 13px;
+  line-height: 1.3;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+}
+.rung-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.rung-comment { color: var(--ink-secondary); font-weight: 400; margin-left: 6px; }
+.rung-svg-wrap { padding: 8px 10px; overflow-x: auto; background: var(--bg-elevated); }
+.rung-svg-wrap svg.lad-svg { width: 100%; height: auto; display: block; }
+.rung-svg-wrap svg.wide-svg { width: auto; min-width: 100%; max-width: none; height: auto; display: block; }
+.rung-svg-wrap svg.fbd-svg,
+.rung-svg-wrap svg.hmi-svg { max-width: 100%; height: auto; display: block; }
+
+pre.code-well {
+  margin: 0;
+  padding: 12px 14px;
+  background: var(--code-bg);
+  color: var(--ink-primary);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-x: auto;
+}
+.hl-kw { color: var(--hl-kw); font-weight: 600; }
+.hl-cmt { color: var(--hl-cmt); font-style: italic; }
+.hl-num { color: var(--hl-num); }
+.hl-str { color: var(--hl-str); }
+.hl-op { color: var(--hl-op); }
+
+.table-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 14px;
+  min-height: 44px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+}
+.sub-band {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 8px 12px;
+  background: var(--bg-surface);
+  color: var(--ink-secondary);
+  border-bottom: 1px solid var(--border);
+}
+.sub-band.spaced { border-top: 1px solid var(--border); }
+
+.table-wrap { overflow-x: auto; }
+table.data-table { width: 100%; border-collapse: collapse; }
+table.data-table th {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  text-align: left;
+  padding: 7px 10px;
+  background: var(--bg-surface);
+  color: var(--ink-secondary);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+table.data-table td {
+  font-size: 13px;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+table.data-table tbody tr:hover td { background: var(--hover-bg); }
+table.data-table th.num, table.data-table td.num { text-align: right; }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  padding: 2px 7px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+.badge-error, .badge-safety {
+  background: var(--accent-error-bg);
+  border-color: var(--accent-error);
+  color: var(--accent-error-ink);
+}
+.badge-warn {
+  background: var(--accent-warn-bg);
+  border-color: var(--accent-warn);
+  color: var(--accent-warn-ink);
+}
+.badge-info {
+  background: var(--accent-info-bg);
+  border-color: var(--accent-info);
+  color: var(--accent-info-ink);
+}
+
+.hmi-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+}
+
+.muted { color: var(--ink-secondary); font-size: 13px; }
+.footer {
+  padding: 8px 18px;
+  font-size: 11px;
+  color: var(--ink-secondary);
+  border-top: 1px solid var(--border);
+  background: var(--bg-surface);
+  margin-top: 12px;
+}
+html.embedded .footer,
+html.embedded #theme-toggle,
+html.embedded #compact-theme-toggle {
+  display: none !important;
+}
+
+/* Compact Sidebar Layout Mode (docs/design_guidelines.md Section 2) */
+.compact-shell { display: none; }
+[data-layout="compact"] header.dossier-header,
+[data-layout="compact"] nav.tab-bar,
+[data-layout="compact"] body > main { display: none !important; }
+[data-layout="compact"] .compact-shell {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  min-height: 100vh;
+  width: 100%;
+  background: var(--bg-canvas);
+}
+.compact-sidebar {
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border);
+  padding: 16px 14px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.compact-brand-title { font-weight: 700; font-size: 16px; color: var(--ink-primary); }
+.compact-brand-sub { font-size: 12px; color: var(--ink-secondary); }
+.compact-nav { display: flex; flex-direction: column; gap: 2px; }
+.compact-nav a {
+  color: var(--ink-primary);
+  text-decoration: none;
+  padding: 6px 10px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.compact-nav a:hover { background: var(--bg-canvas); color: var(--accent-active); }
+.compact-main {
+  padding: 20px 24px 40px;
+  max-width: none;
+  width: 100%;
+  min-width: 0;
+}
+.compact-overview-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.compact-overview-head h1 { margin: 0; font-size: 20px; }
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.kpi-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 10px 12px;
+}
+.kpi-card-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-secondary);
+}
+.kpi-card-value {
+  font-size: 15px;
+  font-weight: 700;
+  margin-top: 3px;
+  color: var(--ink-primary);
+  font-variant-numeric: tabular-nums;
+}
+.compact-section {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+.compact-section-head {
+  font-size: 16px;
+  font-weight: 700;
+  padding: 12px 16px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+}
+.compact-section-body {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+</style>
+</head>
+<body>
+  <script>
+    try { if (window.self !== window.top) { document.documentElement.classList.add("embedded"); } } catch (e) { document.documentElement.classList.add("embedded"); }
+    try {
+      var pl = (window.parent && window.parent !== window) ? window.parent.document.documentElement.getAttribute("data-layout") : null;
+      if (pl === "compact" || pl === "classic") document.documentElement.setAttribute("data-layout", pl);
+      var pt = (window.parent && window.parent !== window) ? window.parent.document.documentElement.getAttribute("data-theme") : null;
+      if (pt === "dark" || pt === "light") document.documentElement.setAttribute("data-theme", pt);
+    } catch (e) {}
+  </script>
+
+  <header class="dossier-header">
+    <div class="header-left">
+      <h1>KILN_FURNACE_SLC505</h1>
+      <div class="header-meta">slc · 1747-L552</div>
+    </div>
+    <div class="kpi-strip">
+      <span class="kpi-pill">0 Tasks</span>
+      <span class="kpi-pill">1 Routines</span>
+      <span class="kpi-pill">11 Tags</span>
+      <span class="kpi-pill">0 Axes</span>
+      <span class="kpi-pill">1 HMI</span>
+      
+    </div>
+    <div class="header-actions">
+      <input id="global-filter" class="filter-input" type="search" placeholder="Filter tags, xref, lint, hardware...">
+      <button id="theme-toggle" class="btn" type="button" data-i18n="toggleTheme">Toggle Theme</button>
+    </div>
+  </header>
+
+  <nav class="tab-bar" role="tablist">
+    <button class="tab-btn active" type="button" data-tab="logic" data-i18n="tabLogic">Logic</button>
+    <button class="tab-btn" type="button" data-tab="tags" data-i18n="tabTags" data-count=" (11)">Tags (11)</button>
+    <button class="tab-btn" type="button" data-tab="xref" data-i18n="tabXref" data-count=" (17)">Cross-Reference (17)</button>
+    <button class="tab-btn" type="button" data-tab="lint" data-i18n="tabLint" data-count=" (0)">Lint (0)</button>
+    <button class="tab-btn" type="button" data-tab="hardware" data-i18n="tabHardware" data-count=" (1)">Hardware &amp; Motion (1)</button>
+    <button class="tab-btn" type="button" data-tab="hmi" data-i18n="tabHmi" data-count=" (1)">HMI (1)</button>
+    <button class="tab-btn" type="button" data-tab="plcopen" data-i18n="tabPlcopen">PLCopen XML</button>
+  </nav>
+
+  <main>
+    <section id="tab-logic" class="tab-panel active">
+      <div class="explorer-grid">
+        <aside class="card"><div class="explorer-title" data-i18n="explorerTitle">Block Explorer</div><div class="explorer-group"><span>LAD 2</span></div><button type="button" class="explorer-item active" data-routine="rt-p-LAD_2-MAIN-0"><span>MAIN</span><span class="lang-badge">RLL</span></button><div class="explorer-group"><span>HMI Screens</span><span class="badge">HMI</span></div><button type="button" class="explorer-item" data-routine="rt-h-0-Kiln_Overview"><span>Kiln_Overview</span><span class="lang-badge">HMI</span></button></aside>
+        <div class="card"><div id="rt-p-LAD_2-MAIN-0" class="routine-view active"><div class="pane-head"><div><span class="pane-title">LAD 2.MAIN</span> <span class="badge">RLL</span></div><span class="muted"></span></div><div class="pane-body"><div class="rung-card"><div class="rung-head"><span><strong>Rung 0</strong></span><span class="rung-head-actions"><span class="badge">RLL</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="202" viewBox="0 0 960 202" class="logic-svg lad-svg" role="img" aria-label="Rung 0">
+<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.rung-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.lad-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.rail{stroke:var(--svg-rail,#1E242B);stroke-width:2.5;stroke-linecap:square;}.wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;}.sym{stroke:var(--svg-sym,#1E242B);stroke-width:2;fill:none;stroke-linecap:round;}.sym-accent{stroke:var(--svg-sym-accent,#2563EB);stroke-width:2;fill:none;stroke-linecap:round;}.sym-mod{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-sym-accent,#2563EB);}.var-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1;}.fn-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.pin-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.inst-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-inst-lbl,#525D6B);}.param-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-var-lbl,#1E242B);}</style>
+<g class="svg-hdr">
+<rect class="svg-hdr-bg" x="0" y="0" width="960" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
+<line class="svg-hdr-line" x1="0" y1="44" x2="960" y2="44" stroke="var(--svg-hdr-border, #CBD5E1)" stroke-width="1"/>
+<text class="rung-title" x="14" y="26" fill="var(--svg-var-lbl, #1E242B)">Rung 0</text>
+<rect x="902.0" y="11.0" width="44.0" height="22.0" rx="4" fill="#2563EB"/>
+<text class="lad-pill-txt" x="924.0" y="26.0" text-anchor="middle" fill="#FFFFFF">LAD</text>
+</g>
+<rect class="canvas-bg" x="0" y="44" width="960" height="158" fill="var(--svg-bg, #FFFFFF)"/>
+<line class="rail" x1="24.0" y1="54.0" x2="24.0" y2="192.0" stroke="var(--svg-rail, #1E242B)" stroke-width="2.5"/>
+<line class="rail" x1="936.0" y1="54.0" x2="936.0" y2="192.0" stroke="var(--svg-rail, #1E242B)" stroke-width="2.5"/>
+<line class="wire" x1="24.0" y1="96.0" x2="42.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="918.0" y1="96.0" x2="936.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="42.0" y1="96.0" x2="83.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="97.0" y1="96.0" x2="138.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="sym" x1="83.0" y1="84.0" x2="83.0" y2="108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<line class="sym" x1="97.0" y1="84.0" x2="97.0" y2="108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<text class="var-lbl" x="90.0" y="78.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">I:0/0</text>
+<line class="wire" x1="154.0" y1="96.0" x2="170.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="266.0" y1="96.0" x2="282.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="170.0" y1="96.0" x2="170.0" y2="164.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="266.0" y1="96.0" x2="266.0" y2="164.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="170.0" y1="96.0" x2="211.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="225.0" y1="96.0" x2="266.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="sym" x1="211.0" y1="84.0" x2="211.0" y2="108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<line class="sym" x1="225.0" y1="84.0" x2="225.0" y2="108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<text class="var-lbl" x="218.0" y="78.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">B3:0/0</text>
+<line class="wire" x1="170.0" y1="164.0" x2="211.0" y2="164.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="225.0" y1="164.0" x2="266.0" y2="164.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="sym" x1="211.0" y1="152.0" x2="211.0" y2="176.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<line class="sym" x1="225.0" y1="152.0" x2="225.0" y2="176.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<text class="var-lbl" x="218.0" y="146.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">B3:0/1</text>
+<line class="wire" x1="138.0" y1="96.0" x2="154.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="298.0" y1="96.0" x2="339.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="353.0" y1="96.0" x2="394.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="sym" x1="339.0" y1="84.0" x2="339.0" y2="108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<line class="sym" x1="353.0" y1="84.0" x2="353.0" y2="108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<line class="sym-accent" x1="341.0" y1="106.0" x2="351.0" y2="86.0" stroke="var(--svg-sym-accent, #2563EB)" stroke-width="2"/>
+<text class="var-lbl" x="346.0" y="78.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">I:0/1</text>
+<line class="wire" x1="282.0" y1="96.0" x2="298.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="394.0" y1="96.0" x2="822.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="822.0" y1="96.0" x2="859.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="881.0" y1="96.0" x2="918.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="sym" d="M 865.0 84.0 Q 853.0 96.0 865.0 108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2" fill="none"/>
+<path class="sym" d="M 875.0 84.0 Q 887.0 96.0 875.0 108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2" fill="none"/>
+<text class="var-lbl" x="870.0" y="78.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">B3:0/0</text>
+</svg></div></div><div class="rung-card"><div class="rung-head"><span><strong>Rung 1</strong></span><span class="rung-head-actions"><span class="badge">RLL</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="198" viewBox="0 0 960 198" class="logic-svg lad-svg" role="img" aria-label="Rung 1">
+<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.rung-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.lad-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.rail{stroke:var(--svg-rail,#1E242B);stroke-width:2.5;stroke-linecap:square;}.wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;}.sym{stroke:var(--svg-sym,#1E242B);stroke-width:2;fill:none;stroke-linecap:round;}.sym-accent{stroke:var(--svg-sym-accent,#2563EB);stroke-width:2;fill:none;stroke-linecap:round;}.sym-mod{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-sym-accent,#2563EB);}.var-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1;}.fn-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.pin-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.inst-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-inst-lbl,#525D6B);}.param-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-var-lbl,#1E242B);}</style>
+<g class="svg-hdr">
+<rect class="svg-hdr-bg" x="0" y="0" width="960" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
+<line class="svg-hdr-line" x1="0" y1="44" x2="960" y2="44" stroke="var(--svg-hdr-border, #CBD5E1)" stroke-width="1"/>
+<text class="rung-title" x="14" y="26" fill="var(--svg-var-lbl, #1E242B)">Rung 1</text>
+<rect x="902.0" y="11.0" width="44.0" height="22.0" rx="4" fill="#2563EB"/>
+<text class="lad-pill-txt" x="924.0" y="26.0" text-anchor="middle" fill="#FFFFFF">LAD</text>
+</g>
+<rect class="canvas-bg" x="0" y="44" width="960" height="154" fill="var(--svg-bg, #FFFFFF)"/>
+<line class="rail" x1="24.0" y1="54.0" x2="24.0" y2="188.0" stroke="var(--svg-rail, #1E242B)" stroke-width="2.5"/>
+<line class="rail" x1="936.0" y1="54.0" x2="936.0" y2="188.0" stroke="var(--svg-rail, #1E242B)" stroke-width="2.5"/>
+<line class="wire" x1="24.0" y1="112.0" x2="42.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="918.0" y1="112.0" x2="936.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="42.0" y1="112.0" x2="83.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="97.0" y1="112.0" x2="138.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="sym" x1="83.0" y1="100.0" x2="83.0" y2="124.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<line class="sym" x1="97.0" y1="100.0" x2="97.0" y2="124.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<text class="var-lbl" x="90.0" y="94.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">B3:0/0</text>
+<line class="wire" x1="154.0" y1="112.0" x2="162.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="274.0" y1="112.0" x2="282.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<text class="inst-lbl" x="218.0" y="75.0" text-anchor="middle" fill="var(--svg-inst-lbl, #525D6B)">T4:0</text>
+<rect class="fn-box" x="162.0" y="80.0" width="112.0" height="96.0" rx="0" fill="var(--svg-box, #FFFFFF)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<rect class="fn-hdr" x="162.0" y="80.0" width="112.0" height="22.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1"/>
+<text class="fn-title" x="218.0" y="95.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">TON</text>
+<text class="pin-lbl" x="168.0" y="115.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">EN</text>
+<text class="pin-lbl" x="268.0" y="115.5" text-anchor="end" fill="var(--svg-pin-lbl, #525D6B)">ENO</text>
+<text class="param-lbl" x="218.0" y="134.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">0.01</text>
+<text class="param-lbl" x="218.0" y="150.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">1200</text>
+<text class="param-lbl" x="218.0" y="166.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">0</text>
+<line class="wire" x1="138.0" y1="112.0" x2="154.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="282.0" y1="112.0" x2="918.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+</svg></div></div><div class="rung-card"><div class="rung-head"><span><strong>Rung 2</strong></span><span class="rung-head-actions"><span class="badge">RLL</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="330" viewBox="0 0 960 330" class="logic-svg lad-svg" role="img" aria-label="Rung 2">
+<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.rung-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.lad-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.rail{stroke:var(--svg-rail,#1E242B);stroke-width:2.5;stroke-linecap:square;}.wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;}.sym{stroke:var(--svg-sym,#1E242B);stroke-width:2;fill:none;stroke-linecap:round;}.sym-accent{stroke:var(--svg-sym-accent,#2563EB);stroke-width:2;fill:none;stroke-linecap:round;}.sym-mod{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-sym-accent,#2563EB);}.var-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1;}.fn-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.pin-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.inst-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-inst-lbl,#525D6B);}.param-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-var-lbl,#1E242B);}</style>
+<g class="svg-hdr">
+<rect class="svg-hdr-bg" x="0" y="0" width="960" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
+<line class="svg-hdr-line" x1="0" y1="44" x2="960" y2="44" stroke="var(--svg-hdr-border, #CBD5E1)" stroke-width="1"/>
+<text class="rung-title" x="14" y="26" fill="var(--svg-var-lbl, #1E242B)">Rung 2</text>
+<rect x="902.0" y="11.0" width="44.0" height="22.0" rx="4" fill="#2563EB"/>
+<text class="lad-pill-txt" x="924.0" y="26.0" text-anchor="middle" fill="#FFFFFF">LAD</text>
+</g>
+<rect class="canvas-bg" x="0" y="44" width="960" height="286" fill="var(--svg-bg, #FFFFFF)"/>
+<line class="rail" x1="24.0" y1="54.0" x2="24.0" y2="320.0" stroke="var(--svg-rail, #1E242B)" stroke-width="2.5"/>
+<line class="rail" x1="936.0" y1="54.0" x2="936.0" y2="320.0" stroke="var(--svg-rail, #1E242B)" stroke-width="2.5"/>
+<line class="wire" x1="24.0" y1="112.0" x2="42.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="918.0" y1="112.0" x2="936.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="42.0" y1="112.0" x2="83.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="97.0" y1="112.0" x2="138.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="sym" x1="83.0" y1="100.0" x2="83.0" y2="124.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<line class="sym" x1="97.0" y1="100.0" x2="97.0" y2="124.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<text class="var-lbl" x="90.0" y="94.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">T4:0/DN</text>
+<line class="wire" x1="154.0" y1="112.0" x2="170.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="298.0" y1="112.0" x2="314.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="170.0" y1="112.0" x2="170.0" y2="244.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="298.0" y1="112.0" x2="298.0" y2="244.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="170.0" y1="112.0" x2="178.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="290.0" y1="112.0" x2="298.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<text class="inst-lbl" x="234.0" y="75.0" text-anchor="middle" fill="var(--svg-inst-lbl, #525D6B)">T4:1</text>
+<rect class="fn-box" x="178.0" y="80.0" width="112.0" height="96.0" rx="0" fill="var(--svg-box, #FFFFFF)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<rect class="fn-hdr" x="178.0" y="80.0" width="112.0" height="22.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1"/>
+<text class="fn-title" x="234.0" y="95.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">TOF</text>
+<text class="pin-lbl" x="184.0" y="115.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">EN</text>
+<text class="pin-lbl" x="284.0" y="115.5" text-anchor="end" fill="var(--svg-pin-lbl, #525D6B)">ENO</text>
+<text class="param-lbl" x="234.0" y="134.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">1.0</text>
+<text class="param-lbl" x="234.0" y="150.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">60</text>
+<text class="param-lbl" x="234.0" y="166.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">0</text>
+<line class="wire" x1="170.0" y1="244.0" x2="178.0" y2="244.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="290.0" y1="244.0" x2="298.0" y2="244.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<text class="inst-lbl" x="234.0" y="207.0" text-anchor="middle" fill="var(--svg-inst-lbl, #525D6B)">T4:2</text>
+<rect class="fn-box" x="178.0" y="212.0" width="112.0" height="96.0" rx="0" fill="var(--svg-box, #FFFFFF)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<rect class="fn-hdr" x="178.0" y="212.0" width="112.0" height="22.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1"/>
+<text class="fn-title" x="234.0" y="227.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">RTO</text>
+<text class="pin-lbl" x="184.0" y="247.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">EN</text>
+<text class="pin-lbl" x="284.0" y="247.5" text-anchor="end" fill="var(--svg-pin-lbl, #525D6B)">ENO</text>
+<text class="param-lbl" x="234.0" y="266.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">0.01</text>
+<text class="param-lbl" x="234.0" y="282.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">3000</text>
+<text class="param-lbl" x="234.0" y="298.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">0</text>
+<line class="wire" x1="138.0" y1="112.0" x2="154.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="314.0" y1="112.0" x2="918.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+</svg></div></div><div class="rung-card"><div class="rung-head"><span><strong>Rung 3</strong></span><span class="rung-head-actions"><span class="badge">RLL</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="398" viewBox="0 0 960 398" class="logic-svg lad-svg" role="img" aria-label="Rung 3">
+<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.rung-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.lad-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.rail{stroke:var(--svg-rail,#1E242B);stroke-width:2.5;stroke-linecap:square;}.wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;}.sym{stroke:var(--svg-sym,#1E242B);stroke-width:2;fill:none;stroke-linecap:round;}.sym-accent{stroke:var(--svg-sym-accent,#2563EB);stroke-width:2;fill:none;stroke-linecap:round;}.sym-mod{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-sym-accent,#2563EB);}.var-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1;}.fn-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.pin-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.inst-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-inst-lbl,#525D6B);}.param-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-var-lbl,#1E242B);}</style>
+<g class="svg-hdr">
+<rect class="svg-hdr-bg" x="0" y="0" width="960" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
+<line class="svg-hdr-line" x1="0" y1="44" x2="960" y2="44" stroke="var(--svg-hdr-border, #CBD5E1)" stroke-width="1"/>
+<text class="rung-title" x="14" y="26" fill="var(--svg-var-lbl, #1E242B)">Rung 3</text>
+<rect x="902.0" y="11.0" width="44.0" height="22.0" rx="4" fill="#2563EB"/>
+<text class="lad-pill-txt" x="924.0" y="26.0" text-anchor="middle" fill="#FFFFFF">LAD</text>
+</g>
+<rect class="canvas-bg" x="0" y="44" width="960" height="354" fill="var(--svg-bg, #FFFFFF)"/>
+<line class="rail" x1="24.0" y1="54.0" x2="24.0" y2="388.0" stroke="var(--svg-rail, #1E242B)" stroke-width="2.5"/>
+<line class="rail" x1="936.0" y1="54.0" x2="936.0" y2="388.0" stroke="var(--svg-rail, #1E242B)" stroke-width="2.5"/>
+<line class="wire" x1="24.0" y1="98.0" x2="42.0" y2="98.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="918.0" y1="98.0" x2="936.0" y2="98.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="42.0" y1="98.0" x2="83.0" y2="98.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="97.0" y1="98.0" x2="138.0" y2="98.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="sym" x1="83.0" y1="86.0" x2="83.0" y2="110.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<line class="sym" x1="97.0" y1="86.0" x2="97.0" y2="110.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<text class="var-lbl" x="90.0" y="80.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">T4:0/DN</text>
+<line class="wire" x1="154.0" y1="98.0" x2="170.0" y2="98.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="298.0" y1="98.0" x2="314.0" y2="98.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="170.0" y1="98.0" x2="170.0" y2="264.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="298.0" y1="98.0" x2="298.0" y2="264.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="170.0" y1="98.0" x2="178.0" y2="98.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="290.0" y1="98.0" x2="298.0" y2="98.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<rect class="fn-box" x="178.0" y="66.0" width="112.0" height="144.0" rx="0" fill="var(--svg-box, #FFFFFF)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<rect class="fn-hdr" x="178.0" y="66.0" width="112.0" height="22.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1"/>
+<text class="fn-title" x="234.0" y="81.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">SCP</text>
+<text class="pin-lbl" x="184.0" y="101.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">EN</text>
+<text class="pin-lbl" x="284.0" y="101.5" text-anchor="end" fill="var(--svg-pin-lbl, #525D6B)">ENO</text>
+<text class="param-lbl" x="234.0" y="120.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">I:1.0</text>
+<text class="param-lbl" x="234.0" y="136.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">0</text>
+<text class="param-lbl" x="234.0" y="152.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">32767</text>
+<text class="param-lbl" x="234.0" y="168.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">0</text>
+<text class="param-lbl" x="234.0" y="184.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">1200</text>
+<text class="param-lbl" x="234.0" y="200.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">N7:0</text>
+<line class="wire" x1="170.0" y1="264.0" x2="178.0" y2="264.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="290.0" y1="264.0" x2="298.0" y2="264.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<rect class="fn-box" x="178.0" y="232.0" width="112.0" height="144.0" rx="0" fill="var(--svg-box, #FFFFFF)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<rect class="fn-hdr" x="178.0" y="232.0" width="112.0" height="22.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1"/>
+<text class="fn-title" x="234.0" y="247.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">SQO</text>
+<text class="pin-lbl" x="184.0" y="267.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">EN</text>
+<text class="pin-lbl" x="284.0" y="267.5" text-anchor="end" fill="var(--svg-pin-lbl, #525D6B)">ENO</text>
+<text class="param-lbl" x="234.0" y="286.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">#B3:10</text>
+<text class="param-lbl" x="234.0" y="302.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">00FF</text>
+<text class="param-lbl" x="234.0" y="318.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">O:2.0</text>
+<text class="param-lbl" x="234.0" y="334.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">R6:0</text>
+<text class="param-lbl" x="234.0" y="350.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">4</text>
+<text class="param-lbl" x="234.0" y="366.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">0</text>
+<line class="wire" x1="138.0" y1="98.0" x2="154.0" y2="98.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="314.0" y1="98.0" x2="918.0" y2="98.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+</svg></div></div><div class="rung-card"><div class="rung-head"><span><strong>Rung 4</strong></span><span class="rung-head-actions"><span class="badge">RLL</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="182" viewBox="0 0 960 182" class="logic-svg lad-svg" role="img" aria-label="Rung 4">
+<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.rung-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.lad-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.rail{stroke:var(--svg-rail,#1E242B);stroke-width:2.5;stroke-linecap:square;}.wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;}.sym{stroke:var(--svg-sym,#1E242B);stroke-width:2;fill:none;stroke-linecap:round;}.sym-accent{stroke:var(--svg-sym-accent,#2563EB);stroke-width:2;fill:none;stroke-linecap:round;}.sym-mod{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-sym-accent,#2563EB);}.var-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1;}.fn-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.pin-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.inst-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-inst-lbl,#525D6B);}.param-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-var-lbl,#1E242B);}</style>
+<g class="svg-hdr">
+<rect class="svg-hdr-bg" x="0" y="0" width="960" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
+<line class="svg-hdr-line" x1="0" y1="44" x2="960" y2="44" stroke="var(--svg-hdr-border, #CBD5E1)" stroke-width="1"/>
+<text class="rung-title" x="14" y="26" fill="var(--svg-var-lbl, #1E242B)">Rung 4</text>
+<rect x="902.0" y="11.0" width="44.0" height="22.0" rx="4" fill="#2563EB"/>
+<text class="lad-pill-txt" x="924.0" y="26.0" text-anchor="middle" fill="#FFFFFF">LAD</text>
+</g>
+<rect class="canvas-bg" x="0" y="44" width="960" height="138" fill="var(--svg-bg, #FFFFFF)"/>
+<line class="rail" x1="24.0" y1="54.0" x2="24.0" y2="172.0" stroke="var(--svg-rail, #1E242B)" stroke-width="2.5"/>
+<line class="rail" x1="936.0" y1="54.0" x2="936.0" y2="172.0" stroke="var(--svg-rail, #1E242B)" stroke-width="2.5"/>
+<line class="wire" x1="24.0" y1="112.0" x2="42.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="918.0" y1="112.0" x2="936.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="42.0" y1="112.0" x2="83.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="97.0" y1="112.0" x2="138.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="sym" x1="83.0" y1="100.0" x2="83.0" y2="124.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<line class="sym" x1="97.0" y1="100.0" x2="97.0" y2="124.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<text class="var-lbl" x="90.0" y="94.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">T4:0/DN</text>
+<line class="wire" x1="154.0" y1="112.0" x2="162.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="274.0" y1="112.0" x2="282.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<text class="inst-lbl" x="218.0" y="75.0" text-anchor="middle" fill="var(--svg-inst-lbl, #525D6B)">C5:0</text>
+<rect class="fn-box" x="162.0" y="80.0" width="112.0" height="80.0" rx="0" fill="var(--svg-box, #FFFFFF)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<rect class="fn-hdr" x="162.0" y="80.0" width="112.0" height="22.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1"/>
+<text class="fn-title" x="218.0" y="95.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">CTU</text>
+<text class="pin-lbl" x="168.0" y="115.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">EN</text>
+<text class="pin-lbl" x="268.0" y="115.5" text-anchor="end" fill="var(--svg-pin-lbl, #525D6B)">ENO</text>
+<text class="param-lbl" x="218.0" y="134.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">100</text>
+<text class="param-lbl" x="218.0" y="150.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">0</text>
+<line class="wire" x1="138.0" y1="112.0" x2="154.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="282.0" y1="112.0" x2="918.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+</svg></div></div></div></div><div id="rt-h-0-Kiln_Overview" class="routine-view"><div class="pane-head"><span class="pane-title">Kiln_Overview</span><span class="muted">Crimson 3.0</span></div><div class="pane-body"><div class="rung-card"><div class="rung-head"><span><strong>Kiln_Overview</strong><span class="rung-comment">800x480 · 3 widget(s)</span></span><span class="rung-head-actions"><span class="badge">HMI</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="848" height="564" viewBox="0 0 848 564" class="logic-svg hmi-svg" role="img" aria-label="Kiln_Overview">
+<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.hmi-hdr-title{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.hmi-pill-txt{font-family:ui-monospace, "Cascadia Code", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.hmi-canvas-bg{fill:var(--svg-bg,#FFFFFF);}.hmi-frame{fill:var(--bg-surface,#F7F8FA);stroke:var(--border,#CFD5DE);stroke-width:1;}.hmi-pipe{fill:none;stroke:var(--svg-wire,#525D6B);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;}.hmi-vessel{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.6;}.hmi-valve{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-sym,#1E242B);stroke-width:1.5;}.hmi-btn{fill:var(--svg-box,#FFFFFF);stroke:var(--accent-active,#2563EB);stroke-width:1.5;}.hmi-io{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.4;}.hmi-other{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.2;}.hmi-frame-box{fill:none;stroke:var(--border,#94A3B8);stroke-width:1;stroke-dasharray:4 3;}.hmi-circle{fill:var(--svg-box,#FFFFFF);stroke:var(--accent-active,#2563EB);stroke-width:1.5;}.hmi-lbl{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.hmi-annot{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:11px;font-weight:600;fill:var(--svg-pin-lbl,#525D6B);}.hmi-tag{font-family:ui-monospace, "Cascadia Code", Consolas, monospace;font-size:9px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}</style>
+<defs><clipPath id="hmi-clip-1"><rect x="146.0" y="156.0" width="176.0" height="44.0"/></clipPath><clipPath id="hmi-clip-2"><rect x="546.0" y="156.0" width="156.0" height="44.0"/></clipPath></defs>
+<g class="svg-hdr">
+<rect class="svg-hdr-bg" x="0" y="0" width="848" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
+<line class="svg-hdr-line" x1="0" y1="44" x2="848" y2="44" stroke="var(--svg-hdr-border, #CBD5E1)" stroke-width="1"/>
+<text class="hmi-hdr-title" x="14" y="26" fill="var(--svg-var-lbl, #1E242B)">Kiln_Overview (800x480) — 3 widget(s)</text>
+<rect x="784.0" y="11.0" width="50.0" height="22.0" rx="4" fill="#2563EB"/>
+<text class="hmi-pill-txt" x="809.0" y="26.0" text-anchor="middle" fill="#FFFFFF">HMI</text>
+</g>
+<rect class="hmi-canvas-bg" x="0" y="44" width="848" height="520" fill="var(--svg-bg, #FFFFFF)"/>
+<rect class="hmi-frame" x="24.0" y="64.0" width="800.0" height="480.0" rx="2" fill="var(--bg-surface, #F7F8FA)" stroke="var(--border, #CFD5DE)"/>
+<g class="hmi-layer" data-layer="Layer_Main">
+<g>
+<title>"Kiln Temp (C)" — TempGauge (NumericDisplay) — Tags: N7:0</title>
+<rect class="hmi-io" x="144.0" y="154.0" width="180.0" height="48.0" rx="2"/>
+<text class="hmi-lbl" x="234.0" y="181.8" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-1)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="234.0" dy="0.0">Kiln Temp (C)</tspan></text>
+</g>
+<g>
+<title>"Kiln Running" — RunIndicator (Indicator) — Tags: B3:0/0</title>
+<ellipse class="hmi-circle" cx="434.0" cy="178.0" rx="70.0" ry="24.0" fill="var(--svg-box, #FFFFFF)" stroke="var(--accent-active, #2563EB)" stroke-width="1.5"/>
+<text class="hmi-lbl" x="434.0" y="181.5" text-anchor="middle" font-size="11.0" fill="var(--svg-var-lbl, #1E242B)">Kiln Ru…</text>
+</g>
+<g>
+<title>"Batch Count" — BatchDisplay (NumericDisplay) — Tags: C5:0</title>
+<rect class="hmi-io" x="544.0" y="154.0" width="160.0" height="48.0" rx="2"/>
+<text class="hmi-lbl" x="624.0" y="181.8" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-2)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="624.0" dy="0.0">Batch Count</tspan></text>
+</g>
+</g>
+</svg></div></div></div></div></div>
+      </div>
+    </section>
+
+    <section id="tab-tags" class="tab-panel">
+      <div class="card">
+        <div class="table-toolbar"><strong>Tags &amp; Symbols</strong><span class="muted">11 total</span></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Name</th><th>Type</th><th>Scope</th><th>Address / Alias</th><th>Description</th></tr></thead>
+            <tbody><tr data-search="Start_PB  Controller I:0/0 Kiln operator start button"><td class="mono">Start_PB</td><td class="mono"></td><td>Controller</td><td class="mono">I:0/0</td><td>Kiln operator start button</td></tr><tr data-search="Stop_PB  Controller I:0/1 Kiln operator stop button"><td class="mono">Stop_PB</td><td class="mono"></td><td>Controller</td><td class="mono">I:0/1</td><td>Kiln operator stop button</td></tr><tr data-search="Kiln_Running  Controller B3:0/0 Kiln active run latch"><td class="mono">Kiln_Running</td><td class="mono"></td><td>Controller</td><td class="mono">B3:0/0</td><td>Kiln active run latch</td></tr><tr data-search="Kiln_AutoPermissive  Controller B3:0/1 Auto mode permissive bit"><td class="mono">Kiln_AutoPermissive</td><td class="mono"></td><td>Controller</td><td class="mono">B3:0/1</td><td>Auto mode permissive bit</td></tr><tr data-search="Preheat_TON  Controller T4:0 0.01s preheat timer"><td class="mono">Preheat_TON</td><td class="mono"></td><td>Controller</td><td class="mono">T4:0</td><td>0.01s preheat timer</td></tr><tr data-search="Purge_TOF  Controller T4:1 1.0s post-purge cooldown timer"><td class="mono">Purge_TOF</td><td class="mono"></td><td>Controller</td><td class="mono">T4:1</td><td>1.0s post-purge cooldown timer</td></tr><tr data-search="Burner_RTO  Controller T4:2 0.01s retentive burner runtime timer"><td class="mono">Burner_RTO</td><td class="mono"></td><td>Controller</td><td class="mono">T4:2</td><td>0.01s retentive burner runtime timer</td></tr><tr data-search="Kiln_Temp_C  Controller N7:0 Scaled kiln temperature in degrees C"><td class="mono">Kiln_Temp_C</td><td class="mono"></td><td>Controller</td><td class="mono">N7:0</td><td>Scaled kiln temperature in degrees C</td></tr><tr data-search="Batch_Counter  Controller C5:0 Completed kiln firing batch counter"><td class="mono">Batch_Counter</td><td class="mono"></td><td>Controller</td><td class="mono">C5:0</td><td>Completed kiln firing batch counter</td></tr><tr data-search="Seq_Control  Controller R6:0 Kiln zone sequencer control"><td class="mono">Seq_Control</td><td class="mono"></td><td>Controller</td><td class="mono">R6:0</td><td>Kiln zone sequencer control</td></tr><tr data-search="Heater_Bank_Out  Controller O:2.0 Zone heater output word"><td class="mono">Heater_Bank_Out</td><td class="mono"></td><td>Controller</td><td class="mono">O:2.0</td><td>Zone heater output word</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-xref" class="tab-panel">
+      <div class="card">
+        <div class="table-toolbar"><strong>Cross-Reference</strong><span class="muted">17 references</span></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Tag</th><th>Location</th><th>Access</th><th>Instruction</th><th>Source</th></tr></thead>
+            <tbody><tr data-search="I:0/0 LAD 2.MAIN:Rung 0 READ XIC RLL"><td class="mono">I:0/0</td><td class="mono">LAD 2.MAIN:Rung 0</td><td><span class="badge">READ</span></td><td class="mono">XIC</td><td>RLL</td></tr><tr data-search="B3:0/0 LAD 2.MAIN:Rung 0 READ XIC RLL"><td class="mono">B3:0/0</td><td class="mono">LAD 2.MAIN:Rung 0</td><td><span class="badge">READ</span></td><td class="mono">XIC</td><td>RLL</td></tr><tr data-search="B3:0/1 LAD 2.MAIN:Rung 0 READ XIC RLL"><td class="mono">B3:0/1</td><td class="mono">LAD 2.MAIN:Rung 0</td><td><span class="badge">READ</span></td><td class="mono">XIC</td><td>RLL</td></tr><tr data-search="I:0/1 LAD 2.MAIN:Rung 0 READ XIO RLL"><td class="mono">I:0/1</td><td class="mono">LAD 2.MAIN:Rung 0</td><td><span class="badge">READ</span></td><td class="mono">XIO</td><td>RLL</td></tr><tr data-search="B3:0/0 LAD 2.MAIN:Rung 0 WRITE OTE RLL"><td class="mono">B3:0/0</td><td class="mono">LAD 2.MAIN:Rung 0</td><td><span class="badge">WRITE</span></td><td class="mono">OTE</td><td>RLL</td></tr><tr data-search="B3:0/0 LAD 2.MAIN:Rung 1 READ XIC RLL"><td class="mono">B3:0/0</td><td class="mono">LAD 2.MAIN:Rung 1</td><td><span class="badge">READ</span></td><td class="mono">XIC</td><td>RLL</td></tr><tr data-search="T4:0 LAD 2.MAIN:Rung 1 WRITE TON RLL"><td class="mono">T4:0</td><td class="mono">LAD 2.MAIN:Rung 1</td><td><span class="badge">WRITE</span></td><td class="mono">TON</td><td>RLL</td></tr><tr data-search="T4:1 LAD 2.MAIN:Rung 2 WRITE TOF RLL"><td class="mono">T4:1</td><td class="mono">LAD 2.MAIN:Rung 2</td><td><span class="badge">WRITE</span></td><td class="mono">TOF</td><td>RLL</td></tr><tr data-search="T4:2 LAD 2.MAIN:Rung 2 WRITE RTO RLL"><td class="mono">T4:2</td><td class="mono">LAD 2.MAIN:Rung 2</td><td><span class="badge">WRITE</span></td><td class="mono">RTO</td><td>RLL</td></tr><tr data-search="I:1.0 LAD 2.MAIN:Rung 3 READ SCP RLL"><td class="mono">I:1.0</td><td class="mono">LAD 2.MAIN:Rung 3</td><td><span class="badge">READ</span></td><td class="mono">SCP</td><td>RLL</td></tr><tr data-search="N7:0 LAD 2.MAIN:Rung 3 WRITE SCP RLL"><td class="mono">N7:0</td><td class="mono">LAD 2.MAIN:Rung 3</td><td><span class="badge">WRITE</span></td><td class="mono">SCP</td><td>RLL</td></tr><tr data-search="O:2.0 LAD 2.MAIN:Rung 3 READ SQO RLL"><td class="mono">O:2.0</td><td class="mono">LAD 2.MAIN:Rung 3</td><td><span class="badge">READ</span></td><td class="mono">SQO</td><td>RLL</td></tr><tr data-search="R6:0 LAD 2.MAIN:Rung 3 READ SQO RLL"><td class="mono">R6:0</td><td class="mono">LAD 2.MAIN:Rung 3</td><td><span class="badge">READ</span></td><td class="mono">SQO</td><td>RLL</td></tr><tr data-search="C5:0 LAD 2.MAIN:Rung 4 WRITE CTU RLL"><td class="mono">C5:0</td><td class="mono">LAD 2.MAIN:Rung 4</td><td><span class="badge">WRITE</span></td><td class="mono">CTU</td><td>RLL</td></tr><tr data-search="N7:0 HMI:Kiln_Overview:TempGauge READ NumericDisplay HMI"><td class="mono">N7:0</td><td class="mono">HMI:Kiln_Overview:TempGauge</td><td><span class="badge">READ</span></td><td class="mono">NumericDisplay</td><td>HMI</td></tr><tr data-search="B3:0/0 HMI:Kiln_Overview:RunIndicator READ Indicator HMI"><td class="mono">B3:0/0</td><td class="mono">HMI:Kiln_Overview:RunIndicator</td><td><span class="badge">READ</span></td><td class="mono">Indicator</td><td>HMI</td></tr><tr data-search="C5:0 HMI:Kiln_Overview:BatchDisplay READ NumericDisplay HMI"><td class="mono">C5:0</td><td class="mono">HMI:Kiln_Overview:BatchDisplay</td><td><span class="badge">READ</span></td><td class="mono">NumericDisplay</td><td>HMI</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-lint" class="tab-panel">
+      <div class="card">
+        <div class="table-toolbar"><strong>Static Diagnostics (OA001–OA006)</strong><span class="muted">0 findings</span></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Code</th><th>Severity</th><th>Tag</th><th>Location</th><th>Message</th></tr></thead>
+            <tbody><tr><td colspan="5" class="muted">No lint diagnostics.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-hardware" class="tab-panel">
+      <div class="card">
+        <div class="table-toolbar"><strong>Hardware, Motion &amp; Drive Inventory</strong><span class="muted">0 safety module(s)</span></div>
+        <div class="sub-band">Devices &amp; Modules</div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Name / Station</th><th>Model / Catalog</th><th>Category</th><th class="num">Rack / Slot / Addr</th><th>Firmware / Details</th></tr></thead>
+            <tbody><tr data-search="KILN_FURNACE_SLC505 1747-L552 CPU 0 "><td class="mono">KILN_FURNACE_SLC505</td><td class="mono">1747-L552</td><td><span class="badge">CPU</span></td><td class="mono num">0</td><td> </td></tr></tbody>
+          </table>
+        </div>
+        <div class="sub-band spaced">HMI Inventory</div><div class="table-wrap"><table class="data-table"><thead><tr><th>Name / Screen</th><th>Type</th><th class="num">Size</th><th class="num">Widgets</th><th>Tag Refs</th></tr></thead><tbody><tr data-search="Kiln_Overview Crimson 3.0 N7:0, B3:0/0, C5:0 G307K2 · Decompressed 755 bytes via LZF"><td class="mono">Kiln_Overview</td><td><span class="badge">Crimson 3.0</span></td><td class="mono num">800x480</td><td class="num">3</td><td class="mono">N7:0, B3:0/0, C5:0</td></tr></tbody></table></div>
+      </div>
+    </section>
+
+    <section id="tab-hmi" class="tab-panel">
+      <div class="card">
+        <div class="table-toolbar"><strong>HMI Screens &amp; Tag Links</strong><span class="muted">1 screen(s)</span></div>
+        <div class="hmi-grid"><div class="rung-card"><div class="rung-head"><span><strong>Kiln_Overview</strong><span class="rung-comment">800x480 · 3 widget(s)</span></span><span class="rung-head-actions"><span class="badge">HMI</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="848" height="564" viewBox="0 0 848 564" class="logic-svg hmi-svg" role="img" aria-label="Kiln_Overview">
+<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.hmi-hdr-title{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.hmi-pill-txt{font-family:ui-monospace, "Cascadia Code", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.hmi-canvas-bg{fill:var(--svg-bg,#FFFFFF);}.hmi-frame{fill:var(--bg-surface,#F7F8FA);stroke:var(--border,#CFD5DE);stroke-width:1;}.hmi-pipe{fill:none;stroke:var(--svg-wire,#525D6B);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;}.hmi-vessel{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.6;}.hmi-valve{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-sym,#1E242B);stroke-width:1.5;}.hmi-btn{fill:var(--svg-box,#FFFFFF);stroke:var(--accent-active,#2563EB);stroke-width:1.5;}.hmi-io{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.4;}.hmi-other{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.2;}.hmi-frame-box{fill:none;stroke:var(--border,#94A3B8);stroke-width:1;stroke-dasharray:4 3;}.hmi-circle{fill:var(--svg-box,#FFFFFF);stroke:var(--accent-active,#2563EB);stroke-width:1.5;}.hmi-lbl{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.hmi-annot{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:11px;font-weight:600;fill:var(--svg-pin-lbl,#525D6B);}.hmi-tag{font-family:ui-monospace, "Cascadia Code", Consolas, monospace;font-size:9px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}</style>
+<defs><clipPath id="hmi-clip-1"><rect x="146.0" y="156.0" width="176.0" height="44.0"/></clipPath><clipPath id="hmi-clip-2"><rect x="546.0" y="156.0" width="156.0" height="44.0"/></clipPath></defs>
+<g class="svg-hdr">
+<rect class="svg-hdr-bg" x="0" y="0" width="848" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
+<line class="svg-hdr-line" x1="0" y1="44" x2="848" y2="44" stroke="var(--svg-hdr-border, #CBD5E1)" stroke-width="1"/>
+<text class="hmi-hdr-title" x="14" y="26" fill="var(--svg-var-lbl, #1E242B)">Kiln_Overview (800x480) — 3 widget(s)</text>
+<rect x="784.0" y="11.0" width="50.0" height="22.0" rx="4" fill="#2563EB"/>
+<text class="hmi-pill-txt" x="809.0" y="26.0" text-anchor="middle" fill="#FFFFFF">HMI</text>
+</g>
+<rect class="hmi-canvas-bg" x="0" y="44" width="848" height="520" fill="var(--svg-bg, #FFFFFF)"/>
+<rect class="hmi-frame" x="24.0" y="64.0" width="800.0" height="480.0" rx="2" fill="var(--bg-surface, #F7F8FA)" stroke="var(--border, #CFD5DE)"/>
+<g class="hmi-layer" data-layer="Layer_Main">
+<g>
+<title>"Kiln Temp (C)" — TempGauge (NumericDisplay) — Tags: N7:0</title>
+<rect class="hmi-io" x="144.0" y="154.0" width="180.0" height="48.0" rx="2"/>
+<text class="hmi-lbl" x="234.0" y="181.8" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-1)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="234.0" dy="0.0">Kiln Temp (C)</tspan></text>
+</g>
+<g>
+<title>"Kiln Running" — RunIndicator (Indicator) — Tags: B3:0/0</title>
+<ellipse class="hmi-circle" cx="434.0" cy="178.0" rx="70.0" ry="24.0" fill="var(--svg-box, #FFFFFF)" stroke="var(--accent-active, #2563EB)" stroke-width="1.5"/>
+<text class="hmi-lbl" x="434.0" y="181.5" text-anchor="middle" font-size="11.0" fill="var(--svg-var-lbl, #1E242B)">Kiln Ru…</text>
+</g>
+<g>
+<title>"Batch Count" — BatchDisplay (NumericDisplay) — Tags: C5:0</title>
+<rect class="hmi-io" x="544.0" y="154.0" width="160.0" height="48.0" rx="2"/>
+<text class="hmi-lbl" x="624.0" y="181.8" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-2)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="624.0" dy="0.0">Batch Count</tspan></text>
+</g>
+</g>
+</svg></div></div></div>
+        <div class="sub-band">HMI Summary Table</div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Screen</th><th>Family</th><th class="num">Dimensions</th><th class="num">Widgets</th><th>Tag References</th></tr></thead>
+            <tbody><tr data-search="Kiln_Overview Crimson 3.0 N7:0, B3:0/0, C5:0 G307K2 · Decompressed 755 bytes via LZF"><td class="mono">Kiln_Overview</td><td><span class="badge">Crimson 3.0</span></td><td class="mono num">800x480</td><td class="num">3</td><td class="mono">N7:0, B3:0/0, C5:0</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-plcopen" class="tab-panel">
+      <div class="card">
+        <div class="table-toolbar">
+          <span style="display:flex;align-items:center;gap:8px">
+            <strong class="mono">plcopen.xml</strong>
+            <span class="badge">TC6 XML (tc6_0201)</span>
+          </span>
+          <span style="display:flex;gap:6px">
+            <button type="button" class="btn btn-copy-code" data-i18n="copy">Copy</button>
+            <button type="button" class="btn btn-primary btn-dl-code" data-filename="plcopen.xml" data-mime="application/xml;charset=utf-8" data-i18n="downloadXml">Download</button>
+          </span>
+        </div>
+        <textarea class="raw-source hidden" aria-hidden="true">&lt;?xml version=&#x27;1.0&#x27; encoding=&#x27;utf-8&#x27;?&gt;
+&lt;project xmlns=&quot;http://www.plcopen.org/xml/tc6_0201&quot; xmlns:xhtml=&quot;http://www.w3.org/1999/xhtml&quot;&gt;
+  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.3.0&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
+  &lt;contentHeader name=&quot;KILN_FURNACE_SLC505&quot;&gt;
+    &lt;coordinateInfo&gt;
+      &lt;fbd&gt;
+        &lt;scaling x=&quot;1&quot; y=&quot;1&quot; /&gt;
+      &lt;/fbd&gt;
+      &lt;ld&gt;
+        &lt;scaling x=&quot;1&quot; y=&quot;1&quot; /&gt;
+      &lt;/ld&gt;
+      &lt;sfc&gt;
+        &lt;scaling x=&quot;1&quot; y=&quot;1&quot; /&gt;
+      &lt;/sfc&gt;
+    &lt;/coordinateInfo&gt;
+  &lt;/contentHeader&gt;
+  &lt;types&gt;
+    &lt;dataTypes /&gt;
+    &lt;pous&gt;
+      &lt;pou name=&quot;LAD_2_MAIN&quot; pouType=&quot;program&quot;&gt;
+        &lt;interface /&gt;
+        &lt;body&gt;
+          &lt;LD&gt;
+            &lt;leftPowerRail localId=&quot;1&quot;&gt;
+              &lt;position x=&quot;0&quot; y=&quot;0&quot; /&gt;
+              &lt;connectionPointOut formalParameter=&quot;none&quot; /&gt;
+            &lt;/leftPowerRail&gt;
+            &lt;contact localId=&quot;2&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;60&quot; y=&quot;40&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;1&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;I:0/0&lt;/variable&gt;
+            &lt;/contact&gt;
+            &lt;contact localId=&quot;3&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;180&quot; y=&quot;40&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;2&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;B3:0/0&lt;/variable&gt;
+            &lt;/contact&gt;
+            &lt;contact localId=&quot;4&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;300&quot; y=&quot;40&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;3&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;B3:0/1&lt;/variable&gt;
+            &lt;/contact&gt;
+            &lt;contact localId=&quot;5&quot; negated=&quot;true&quot;&gt;
+              &lt;position x=&quot;420&quot; y=&quot;40&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;4&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;I:0/1&lt;/variable&gt;
+            &lt;/contact&gt;
+            &lt;coil localId=&quot;6&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;540&quot; y=&quot;40&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;5&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;B3:0/0&lt;/variable&gt;
+            &lt;/coil&gt;
+            &lt;contact localId=&quot;7&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;60&quot; y=&quot;100&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;1&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;B3:0/0&lt;/variable&gt;
+            &lt;/contact&gt;
+            &lt;block localId=&quot;8&quot; typeName=&quot;TON&quot;&gt;
+              &lt;position x=&quot;180&quot; y=&quot;100&quot; /&gt;
+              &lt;inputVariables&gt;
+                &lt;variable formalParameter=&quot;EN&quot;&gt;
+                  &lt;connectionPointIn&gt;
+                    &lt;connection refLocalId=&quot;7&quot; /&gt;
+                  &lt;/connectionPointIn&gt;
+                &lt;/variable&gt;
+              &lt;/inputVariables&gt;
+              &lt;outputVariables&gt;
+                &lt;variable formalParameter=&quot;ENO&quot;&gt;
+                  &lt;connectionPointOut /&gt;
+                &lt;/variable&gt;
+              &lt;/outputVariables&gt;
+            &lt;/block&gt;
+            &lt;contact localId=&quot;9&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;60&quot; y=&quot;160&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;1&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;T4:0/DN&lt;/variable&gt;
+            &lt;/contact&gt;
+            &lt;block localId=&quot;10&quot; typeName=&quot;TOF&quot;&gt;
+              &lt;position x=&quot;180&quot; y=&quot;160&quot; /&gt;
+              &lt;inputVariables&gt;
+                &lt;variable formalParameter=&quot;EN&quot;&gt;
+                  &lt;connectionPointIn&gt;
+                    &lt;connection refLocalId=&quot;9&quot; /&gt;
+                  &lt;/connectionPointIn&gt;
+                &lt;/variable&gt;
+              &lt;/inputVariables&gt;
+              &lt;outputVariables&gt;
+                &lt;variable formalParameter=&quot;ENO&quot;&gt;
+                  &lt;connectionPointOut /&gt;
+                &lt;/variable&gt;
+              &lt;/outputVariables&gt;
+            &lt;/block&gt;
+            &lt;block localId=&quot;11&quot; typeName=&quot;RTO&quot;&gt;
+              &lt;position x=&quot;300&quot; y=&quot;160&quot; /&gt;
+              &lt;inputVariables&gt;
+                &lt;variable formalParameter=&quot;EN&quot;&gt;
+                  &lt;connectionPointIn&gt;
+                    &lt;connection refLocalId=&quot;10&quot; /&gt;
+                  &lt;/connectionPointIn&gt;
+                &lt;/variable&gt;
+              &lt;/inputVariables&gt;
+              &lt;outputVariables&gt;
+                &lt;variable formalParameter=&quot;ENO&quot;&gt;
+                  &lt;connectionPointOut /&gt;
+                &lt;/variable&gt;
+              &lt;/outputVariables&gt;
+            &lt;/block&gt;
+            &lt;contact localId=&quot;12&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;60&quot; y=&quot;220&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;1&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;T4:0/DN&lt;/variable&gt;
+            &lt;/contact&gt;
+            &lt;block localId=&quot;13&quot; typeName=&quot;SCP&quot;&gt;
+              &lt;position x=&quot;180&quot; y=&quot;220&quot; /&gt;
+              &lt;inputVariables&gt;
+                &lt;variable formalParameter=&quot;EN&quot;&gt;
+                  &lt;connectionPointIn&gt;
+                    &lt;connection refLocalId=&quot;12&quot; /&gt;
+                  &lt;/connectionPointIn&gt;
+                &lt;/variable&gt;
+              &lt;/inputVariables&gt;
+              &lt;outputVariables&gt;
+                &lt;variable formalParameter=&quot;ENO&quot;&gt;
+                  &lt;connectionPointOut /&gt;
+                &lt;/variable&gt;
+              &lt;/outputVariables&gt;
+            &lt;/block&gt;
+            &lt;block localId=&quot;14&quot; typeName=&quot;SQO&quot;&gt;
+              &lt;position x=&quot;300&quot; y=&quot;220&quot; /&gt;
+              &lt;inputVariables&gt;
+                &lt;variable formalParameter=&quot;EN&quot;&gt;
+                  &lt;connectionPointIn&gt;
+                    &lt;connection refLocalId=&quot;13&quot; /&gt;
+                  &lt;/connectionPointIn&gt;
+                &lt;/variable&gt;
+              &lt;/inputVariables&gt;
+              &lt;outputVariables&gt;
+                &lt;variable formalParameter=&quot;ENO&quot;&gt;
+                  &lt;connectionPointOut /&gt;
+                &lt;/variable&gt;
+              &lt;/outputVariables&gt;
+            &lt;/block&gt;
+            &lt;contact localId=&quot;15&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;60&quot; y=&quot;280&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;1&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;T4:0/DN&lt;/variable&gt;
+            &lt;/contact&gt;
+            &lt;block localId=&quot;16&quot; typeName=&quot;CTU&quot;&gt;
+              &lt;position x=&quot;180&quot; y=&quot;280&quot; /&gt;
+              &lt;inputVariables&gt;
+                &lt;variable formalParameter=&quot;EN&quot;&gt;
+                  &lt;connectionPointIn&gt;
+                    &lt;connection refLocalId=&quot;15&quot; /&gt;
+                  &lt;/connectionPointIn&gt;
+                &lt;/variable&gt;
+              &lt;/inputVariables&gt;
+              &lt;outputVariables&gt;
+                &lt;variable formalParameter=&quot;ENO&quot;&gt;
+                  &lt;connectionPointOut /&gt;
+                &lt;/variable&gt;
+              &lt;/outputVariables&gt;
+            &lt;/block&gt;
+            &lt;rightPowerRail localId=&quot;17&quot;&gt;
+              &lt;position x=&quot;1000&quot; y=&quot;0&quot; /&gt;
+              &lt;connectionPointIn /&gt;
+            &lt;/rightPowerRail&gt;
+          &lt;/LD&gt;
+        &lt;/body&gt;
+      &lt;/pou&gt;
+    &lt;/pous&gt;
+  &lt;/types&gt;
+  &lt;instances&gt;
+    &lt;configurations&gt;
+      &lt;configuration name=&quot;Config1&quot;&gt;
+        &lt;resource name=&quot;KILN_FURNACE_SLC505&quot;&gt;
+          &lt;globalVars&gt;
+            &lt;variable name=&quot;Start_PB&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Kiln operator start button&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Stop_PB&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Kiln operator stop button&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Kiln_Running&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Kiln active run latch&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Kiln_AutoPermissive&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Auto mode permissive bit&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Preheat_TON&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;0.01s preheat timer&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Purge_TOF&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;1.0s post-purge cooldown timer&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Burner_RTO&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;0.01s retentive burner runtime timer&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Kiln_Temp_C&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Scaled kiln temperature in degrees C&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Batch_Counter&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Completed kiln firing batch counter&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Seq_Control&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Kiln zone sequencer control&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Heater_Bank_Out&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Zone heater output word&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+          &lt;/globalVars&gt;
+        &lt;/resource&gt;
+      &lt;/configuration&gt;
+    &lt;/configurations&gt;
+  &lt;/instances&gt;
+&lt;/project&gt;
+</textarea>
+        <pre class="code-well">&lt;?xml version=&#x27;1.0&#x27; encoding=&#x27;utf-8&#x27;?&gt;
+&lt;project xmlns=&quot;http://www.plcopen.org/xml/tc6_0201&quot; xmlns:xhtml=&quot;http://www.w3.org/1999/xhtml&quot;&gt;
+  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.3.0&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
+  &lt;contentHeader name=&quot;KILN_FURNACE_SLC505&quot;&gt;
+    &lt;coordinateInfo&gt;
+      &lt;fbd&gt;
+        &lt;scaling x=&quot;1&quot; y=&quot;1&quot; /&gt;
+      &lt;/fbd&gt;
+      &lt;ld&gt;
+        &lt;scaling x=&quot;1&quot; y=&quot;1&quot; /&gt;
+      &lt;/ld&gt;
+      &lt;sfc&gt;
+        &lt;scaling x=&quot;1&quot; y=&quot;1&quot; /&gt;
+      &lt;/sfc&gt;
+    &lt;/coordinateInfo&gt;
+  &lt;/contentHeader&gt;
+  &lt;types&gt;
+    &lt;dataTypes /&gt;
+    &lt;pous&gt;
+      &lt;pou name=&quot;LAD_2_MAIN&quot; pouType=&quot;program&quot;&gt;
+        &lt;interface /&gt;
+        &lt;body&gt;
+          &lt;LD&gt;
+            &lt;leftPowerRail localId=&quot;1&quot;&gt;
+              &lt;position x=&quot;0&quot; y=&quot;0&quot; /&gt;
+              &lt;connectionPointOut formalParameter=&quot;none&quot; /&gt;
+            &lt;/leftPowerRail&gt;
+            &lt;contact localId=&quot;2&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;60&quot; y=&quot;40&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;1&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;I:0/0&lt;/variable&gt;
+            &lt;/contact&gt;
+            &lt;contact localId=&quot;3&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;180&quot; y=&quot;40&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;2&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;B3:0/0&lt;/variable&gt;
+            &lt;/contact&gt;
+            &lt;contact localId=&quot;4&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;300&quot; y=&quot;40&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;3&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;B3:0/1&lt;/variable&gt;
+            &lt;/contact&gt;
+            &lt;contact localId=&quot;5&quot; negated=&quot;true&quot;&gt;
+              &lt;position x=&quot;420&quot; y=&quot;40&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;4&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;I:0/1&lt;/variable&gt;
+            &lt;/contact&gt;
+            &lt;coil localId=&quot;6&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;540&quot; y=&quot;40&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;5&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;B3:0/0&lt;/variable&gt;
+            &lt;/coil&gt;
+            &lt;contact localId=&quot;7&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;60&quot; y=&quot;100&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;1&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;B3:0/0&lt;/variable&gt;
+            &lt;/contact&gt;
+            &lt;block localId=&quot;8&quot; typeName=&quot;TON&quot;&gt;
+              &lt;position x=&quot;180&quot; y=&quot;100&quot; /&gt;
+              &lt;inputVariables&gt;
+                &lt;variable formalParameter=&quot;EN&quot;&gt;
+                  &lt;connectionPointIn&gt;
+                    &lt;connection refLocalId=&quot;7&quot; /&gt;
+                  &lt;/connectionPointIn&gt;
+                &lt;/variable&gt;
+              &lt;/inputVariables&gt;
+              &lt;outputVariables&gt;
+                &lt;variable formalParameter=&quot;ENO&quot;&gt;
+                  &lt;connectionPointOut /&gt;
+                &lt;/variable&gt;
+              &lt;/outputVariables&gt;
+            &lt;/block&gt;
+            &lt;contact localId=&quot;9&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;60&quot; y=&quot;160&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;1&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;T4:0/DN&lt;/variable&gt;
+            &lt;/contact&gt;
+            &lt;block localId=&quot;10&quot; typeName=&quot;TOF&quot;&gt;
+              &lt;position x=&quot;180&quot; y=&quot;160&quot; /&gt;
+              &lt;inputVariables&gt;
+                &lt;variable formalParameter=&quot;EN&quot;&gt;
+                  &lt;connectionPointIn&gt;
+                    &lt;connection refLocalId=&quot;9&quot; /&gt;
+                  &lt;/connectionPointIn&gt;
+                &lt;/variable&gt;
+              &lt;/inputVariables&gt;
+              &lt;outputVariables&gt;
+                &lt;variable formalParameter=&quot;ENO&quot;&gt;
+                  &lt;connectionPointOut /&gt;
+                &lt;/variable&gt;
+              &lt;/outputVariables&gt;
+            &lt;/block&gt;
+            &lt;block localId=&quot;11&quot; typeName=&quot;RTO&quot;&gt;
+              &lt;position x=&quot;300&quot; y=&quot;160&quot; /&gt;
+              &lt;inputVariables&gt;
+                &lt;variable formalParameter=&quot;EN&quot;&gt;
+                  &lt;connectionPointIn&gt;
+                    &lt;connection refLocalId=&quot;10&quot; /&gt;
+                  &lt;/connectionPointIn&gt;
+                &lt;/variable&gt;
+              &lt;/inputVariables&gt;
+              &lt;outputVariables&gt;
+                &lt;variable formalParameter=&quot;ENO&quot;&gt;
+                  &lt;connectionPointOut /&gt;
+                &lt;/variable&gt;
+              &lt;/outputVariables&gt;
+            &lt;/block&gt;
+            &lt;contact localId=&quot;12&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;60&quot; y=&quot;220&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;1&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;T4:0/DN&lt;/variable&gt;
+            &lt;/contact&gt;
+            &lt;block localId=&quot;13&quot; typeName=&quot;SCP&quot;&gt;
+              &lt;position x=&quot;180&quot; y=&quot;220&quot; /&gt;
+              &lt;inputVariables&gt;
+                &lt;variable formalParameter=&quot;EN&quot;&gt;
+                  &lt;connectionPointIn&gt;
+                    &lt;connection refLocalId=&quot;12&quot; /&gt;
+                  &lt;/connectionPointIn&gt;
+                &lt;/variable&gt;
+              &lt;/inputVariables&gt;
+              &lt;outputVariables&gt;
+                &lt;variable formalParameter=&quot;ENO&quot;&gt;
+                  &lt;connectionPointOut /&gt;
+                &lt;/variable&gt;
+              &lt;/outputVariables&gt;
+            &lt;/block&gt;
+            &lt;block localId=&quot;14&quot; typeName=&quot;SQO&quot;&gt;
+              &lt;position x=&quot;300&quot; y=&quot;220&quot; /&gt;
+              &lt;inputVariables&gt;
+                &lt;variable formalParameter=&quot;EN&quot;&gt;
+                  &lt;connectionPointIn&gt;
+                    &lt;connection refLocalId=&quot;13&quot; /&gt;
+                  &lt;/connectionPointIn&gt;
+                &lt;/variable&gt;
+              &lt;/inputVariables&gt;
+              &lt;outputVariables&gt;
+                &lt;variable formalParameter=&quot;ENO&quot;&gt;
+                  &lt;connectionPointOut /&gt;
+                &lt;/variable&gt;
+              &lt;/outputVariables&gt;
+            &lt;/block&gt;
+            &lt;contact localId=&quot;15&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;60&quot; y=&quot;280&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;1&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;T4:0/DN&lt;/variable&gt;
+            &lt;/contact&gt;
+            &lt;block localId=&quot;16&quot; typeName=&quot;CTU&quot;&gt;
+              &lt;position x=&quot;180&quot; y=&quot;280&quot; /&gt;
+              &lt;inputVariables&gt;
+                &lt;variable formalParameter=&quot;EN&quot;&gt;
+                  &lt;connectionPointIn&gt;
+                    &lt;connection refLocalId=&quot;15&quot; /&gt;
+                  &lt;/connectionPointIn&gt;
+                &lt;/variable&gt;
+              &lt;/inputVariables&gt;
+              &lt;outputVariables&gt;
+                &lt;variable formalParameter=&quot;ENO&quot;&gt;
+                  &lt;connectionPointOut /&gt;
+                &lt;/variable&gt;
+              &lt;/outputVariables&gt;
+            &lt;/block&gt;
+            &lt;rightPowerRail localId=&quot;17&quot;&gt;
+              &lt;position x=&quot;1000&quot; y=&quot;0&quot; /&gt;
+              &lt;connectionPointIn /&gt;
+            &lt;/rightPowerRail&gt;
+          &lt;/LD&gt;
+        &lt;/body&gt;
+      &lt;/pou&gt;
+    &lt;/pous&gt;
+  &lt;/types&gt;
+  &lt;instances&gt;
+    &lt;configurations&gt;
+      &lt;configuration name=&quot;Config1&quot;&gt;
+        &lt;resource name=&quot;KILN_FURNACE_SLC505&quot;&gt;
+          &lt;globalVars&gt;
+            &lt;variable name=&quot;Start_PB&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Kiln operator start button&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Stop_PB&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Kiln operator stop button&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Kiln_Running&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Kiln active run latch&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Kiln_AutoPermissive&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Auto mode permissive bit&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Preheat_TON&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;0.01s preheat timer&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Purge_TOF&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;1.0s post-purge cooldown timer&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Burner_RTO&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;0.01s retentive burner runtime timer&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Kiln_Temp_C&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Scaled kiln temperature in degrees C&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Batch_Counter&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Completed kiln firing batch counter&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Seq_Control&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Kiln zone sequencer control&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Heater_Bank_Out&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Zone heater output word&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+          &lt;/globalVars&gt;
+        &lt;/resource&gt;
+      &lt;/configuration&gt;
+    &lt;/configurations&gt;
+  &lt;/instances&gt;
+&lt;/project&gt;
+</pre>
+      </div>
+    </section>
+  </main>
+
+  <div class="compact-shell">
+    <aside class="compact-sidebar">
+      <div>
+        <div class="compact-brand-title">KILN_FURNACE_SLC505</div>
+        <div class="compact-brand-sub">slc · 1747-L552</div>
+      </div>
+      <nav class="compact-nav">
+        <a href="#c-overview" data-i18n="overview">Overview</a>
+        <a href="#c-logic" data-i18n="tabLogic">Logic</a>
+        <a href="#c-hmi" data-i18n="tabHmi">HMI</a>
+        <a href="#c-hardware" data-i18n="tabHardware">Hardware &amp; Motion</a>
+        <a href="#c-tags" data-i18n="tabTags">Tags</a>
+        <a href="#c-lint" data-i18n="tabLint">Lint</a>
+        <a href="#c-plcopen" data-i18n="tabPlcopen">PLCopen XML</a>
+      </nav>
+      <button id="compact-theme-toggle" class="btn" type="button" data-i18n="toggleTheme">Toggle Theme</button>
+    </aside>
+    <div class="compact-main">
+      <section id="c-overview">
+        <div class="compact-overview-head">
+          <h1>KILN_FURNACE_SLC505</h1>
+          <span class="muted">slc · 1747-L552</span>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-card-label">Tasks</div><div class="kpi-card-value">0</div></div>
+          <div class="kpi-card"><div class="kpi-card-label">Routines</div><div class="kpi-card-value">1</div></div>
+          <div class="kpi-card"><div class="kpi-card-label">Tags</div><div class="kpi-card-value">11</div></div>
+          <div class="kpi-card"><div class="kpi-card-label">Drives / Axes</div><div class="kpi-card-value">0 / 0</div></div>
+          <div class="kpi-card"><div class="kpi-card-label">HMI Screens</div><div class="kpi-card-value">1</div></div>
+          <div class="kpi-card"><div class="kpi-card-label">Lint Findings</div><div class="kpi-card-value">0</div></div>
+        </div>
+      </section>
+      <section id="c-logic" class="compact-section">
+        <div class="compact-section-head">Logic (1)</div>
+        <div class="compact-section-body"><div class="card"><div class="pane-head"><div><span class="pane-title">LAD 2.MAIN</span> <span class="badge">RLL</span></div><span class="muted"></span></div><div class="pane-body"><div class="rung-card"><div class="rung-head"><span><strong>Rung 0</strong></span><span class="rung-head-actions"><span class="badge">RLL</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="202" viewBox="0 0 960 202" class="logic-svg lad-svg" role="img" aria-label="Rung 0">
+<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.rung-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.lad-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.rail{stroke:var(--svg-rail,#1E242B);stroke-width:2.5;stroke-linecap:square;}.wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;}.sym{stroke:var(--svg-sym,#1E242B);stroke-width:2;fill:none;stroke-linecap:round;}.sym-accent{stroke:var(--svg-sym-accent,#2563EB);stroke-width:2;fill:none;stroke-linecap:round;}.sym-mod{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-sym-accent,#2563EB);}.var-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1;}.fn-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.pin-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.inst-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-inst-lbl,#525D6B);}.param-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-var-lbl,#1E242B);}</style>
+<g class="svg-hdr">
+<rect class="svg-hdr-bg" x="0" y="0" width="960" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
+<line class="svg-hdr-line" x1="0" y1="44" x2="960" y2="44" stroke="var(--svg-hdr-border, #CBD5E1)" stroke-width="1"/>
+<text class="rung-title" x="14" y="26" fill="var(--svg-var-lbl, #1E242B)">Rung 0</text>
+<rect x="902.0" y="11.0" width="44.0" height="22.0" rx="4" fill="#2563EB"/>
+<text class="lad-pill-txt" x="924.0" y="26.0" text-anchor="middle" fill="#FFFFFF">LAD</text>
+</g>
+<rect class="canvas-bg" x="0" y="44" width="960" height="158" fill="var(--svg-bg, #FFFFFF)"/>
+<line class="rail" x1="24.0" y1="54.0" x2="24.0" y2="192.0" stroke="var(--svg-rail, #1E242B)" stroke-width="2.5"/>
+<line class="rail" x1="936.0" y1="54.0" x2="936.0" y2="192.0" stroke="var(--svg-rail, #1E242B)" stroke-width="2.5"/>
+<line class="wire" x1="24.0" y1="96.0" x2="42.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="918.0" y1="96.0" x2="936.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="42.0" y1="96.0" x2="83.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="97.0" y1="96.0" x2="138.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="sym" x1="83.0" y1="84.0" x2="83.0" y2="108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<line class="sym" x1="97.0" y1="84.0" x2="97.0" y2="108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<text class="var-lbl" x="90.0" y="78.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">I:0/0</text>
+<line class="wire" x1="154.0" y1="96.0" x2="170.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="266.0" y1="96.0" x2="282.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="170.0" y1="96.0" x2="170.0" y2="164.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="266.0" y1="96.0" x2="266.0" y2="164.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="170.0" y1="96.0" x2="211.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="225.0" y1="96.0" x2="266.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="sym" x1="211.0" y1="84.0" x2="211.0" y2="108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<line class="sym" x1="225.0" y1="84.0" x2="225.0" y2="108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<text class="var-lbl" x="218.0" y="78.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">B3:0/0</text>
+<line class="wire" x1="170.0" y1="164.0" x2="211.0" y2="164.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="225.0" y1="164.0" x2="266.0" y2="164.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="sym" x1="211.0" y1="152.0" x2="211.0" y2="176.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<line class="sym" x1="225.0" y1="152.0" x2="225.0" y2="176.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<text class="var-lbl" x="218.0" y="146.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">B3:0/1</text>
+<line class="wire" x1="138.0" y1="96.0" x2="154.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="298.0" y1="96.0" x2="339.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="353.0" y1="96.0" x2="394.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="sym" x1="339.0" y1="84.0" x2="339.0" y2="108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<line class="sym" x1="353.0" y1="84.0" x2="353.0" y2="108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<line class="sym-accent" x1="341.0" y1="106.0" x2="351.0" y2="86.0" stroke="var(--svg-sym-accent, #2563EB)" stroke-width="2"/>
+<text class="var-lbl" x="346.0" y="78.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">I:0/1</text>
+<line class="wire" x1="282.0" y1="96.0" x2="298.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="394.0" y1="96.0" x2="822.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="822.0" y1="96.0" x2="859.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="881.0" y1="96.0" x2="918.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="sym" d="M 865.0 84.0 Q 853.0 96.0 865.0 108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2" fill="none"/>
+<path class="sym" d="M 875.0 84.0 Q 887.0 96.0 875.0 108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2" fill="none"/>
+<text class="var-lbl" x="870.0" y="78.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">B3:0/0</text>
+</svg></div></div><div class="rung-card"><div class="rung-head"><span><strong>Rung 1</strong></span><span class="rung-head-actions"><span class="badge">RLL</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="198" viewBox="0 0 960 198" class="logic-svg lad-svg" role="img" aria-label="Rung 1">
+<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.rung-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.lad-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.rail{stroke:var(--svg-rail,#1E242B);stroke-width:2.5;stroke-linecap:square;}.wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;}.sym{stroke:var(--svg-sym,#1E242B);stroke-width:2;fill:none;stroke-linecap:round;}.sym-accent{stroke:var(--svg-sym-accent,#2563EB);stroke-width:2;fill:none;stroke-linecap:round;}.sym-mod{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-sym-accent,#2563EB);}.var-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1;}.fn-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.pin-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.inst-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-inst-lbl,#525D6B);}.param-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-var-lbl,#1E242B);}</style>
+<g class="svg-hdr">
+<rect class="svg-hdr-bg" x="0" y="0" width="960" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
+<line class="svg-hdr-line" x1="0" y1="44" x2="960" y2="44" stroke="var(--svg-hdr-border, #CBD5E1)" stroke-width="1"/>
+<text class="rung-title" x="14" y="26" fill="var(--svg-var-lbl, #1E242B)">Rung 1</text>
+<rect x="902.0" y="11.0" width="44.0" height="22.0" rx="4" fill="#2563EB"/>
+<text class="lad-pill-txt" x="924.0" y="26.0" text-anchor="middle" fill="#FFFFFF">LAD</text>
+</g>
+<rect class="canvas-bg" x="0" y="44" width="960" height="154" fill="var(--svg-bg, #FFFFFF)"/>
+<line class="rail" x1="24.0" y1="54.0" x2="24.0" y2="188.0" stroke="var(--svg-rail, #1E242B)" stroke-width="2.5"/>
+<line class="rail" x1="936.0" y1="54.0" x2="936.0" y2="188.0" stroke="var(--svg-rail, #1E242B)" stroke-width="2.5"/>
+<line class="wire" x1="24.0" y1="112.0" x2="42.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="918.0" y1="112.0" x2="936.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="42.0" y1="112.0" x2="83.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="97.0" y1="112.0" x2="138.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="sym" x1="83.0" y1="100.0" x2="83.0" y2="124.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<line class="sym" x1="97.0" y1="100.0" x2="97.0" y2="124.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<text class="var-lbl" x="90.0" y="94.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">B3:0/0</text>
+<line class="wire" x1="154.0" y1="112.0" x2="162.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="274.0" y1="112.0" x2="282.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<text class="inst-lbl" x="218.0" y="75.0" text-anchor="middle" fill="var(--svg-inst-lbl, #525D6B)">T4:0</text>
+<rect class="fn-box" x="162.0" y="80.0" width="112.0" height="96.0" rx="0" fill="var(--svg-box, #FFFFFF)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<rect class="fn-hdr" x="162.0" y="80.0" width="112.0" height="22.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1"/>
+<text class="fn-title" x="218.0" y="95.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">TON</text>
+<text class="pin-lbl" x="168.0" y="115.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">EN</text>
+<text class="pin-lbl" x="268.0" y="115.5" text-anchor="end" fill="var(--svg-pin-lbl, #525D6B)">ENO</text>
+<text class="param-lbl" x="218.0" y="134.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">0.01</text>
+<text class="param-lbl" x="218.0" y="150.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">1200</text>
+<text class="param-lbl" x="218.0" y="166.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">0</text>
+<line class="wire" x1="138.0" y1="112.0" x2="154.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="282.0" y1="112.0" x2="918.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+</svg></div></div><div class="rung-card"><div class="rung-head"><span><strong>Rung 2</strong></span><span class="rung-head-actions"><span class="badge">RLL</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="330" viewBox="0 0 960 330" class="logic-svg lad-svg" role="img" aria-label="Rung 2">
+<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.rung-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.lad-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.rail{stroke:var(--svg-rail,#1E242B);stroke-width:2.5;stroke-linecap:square;}.wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;}.sym{stroke:var(--svg-sym,#1E242B);stroke-width:2;fill:none;stroke-linecap:round;}.sym-accent{stroke:var(--svg-sym-accent,#2563EB);stroke-width:2;fill:none;stroke-linecap:round;}.sym-mod{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-sym-accent,#2563EB);}.var-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1;}.fn-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.pin-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.inst-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-inst-lbl,#525D6B);}.param-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-var-lbl,#1E242B);}</style>
+<g class="svg-hdr">
+<rect class="svg-hdr-bg" x="0" y="0" width="960" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
+<line class="svg-hdr-line" x1="0" y1="44" x2="960" y2="44" stroke="var(--svg-hdr-border, #CBD5E1)" stroke-width="1"/>
+<text class="rung-title" x="14" y="26" fill="var(--svg-var-lbl, #1E242B)">Rung 2</text>
+<rect x="902.0" y="11.0" width="44.0" height="22.0" rx="4" fill="#2563EB"/>
+<text class="lad-pill-txt" x="924.0" y="26.0" text-anchor="middle" fill="#FFFFFF">LAD</text>
+</g>
+<rect class="canvas-bg" x="0" y="44" width="960" height="286" fill="var(--svg-bg, #FFFFFF)"/>
+<line class="rail" x1="24.0" y1="54.0" x2="24.0" y2="320.0" stroke="var(--svg-rail, #1E242B)" stroke-width="2.5"/>
+<line class="rail" x1="936.0" y1="54.0" x2="936.0" y2="320.0" stroke="var(--svg-rail, #1E242B)" stroke-width="2.5"/>
+<line class="wire" x1="24.0" y1="112.0" x2="42.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="918.0" y1="112.0" x2="936.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="42.0" y1="112.0" x2="83.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="97.0" y1="112.0" x2="138.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="sym" x1="83.0" y1="100.0" x2="83.0" y2="124.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<line class="sym" x1="97.0" y1="100.0" x2="97.0" y2="124.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<text class="var-lbl" x="90.0" y="94.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">T4:0/DN</text>
+<line class="wire" x1="154.0" y1="112.0" x2="170.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="298.0" y1="112.0" x2="314.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="170.0" y1="112.0" x2="170.0" y2="244.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="298.0" y1="112.0" x2="298.0" y2="244.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="170.0" y1="112.0" x2="178.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="290.0" y1="112.0" x2="298.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<text class="inst-lbl" x="234.0" y="75.0" text-anchor="middle" fill="var(--svg-inst-lbl, #525D6B)">T4:1</text>
+<rect class="fn-box" x="178.0" y="80.0" width="112.0" height="96.0" rx="0" fill="var(--svg-box, #FFFFFF)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<rect class="fn-hdr" x="178.0" y="80.0" width="112.0" height="22.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1"/>
+<text class="fn-title" x="234.0" y="95.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">TOF</text>
+<text class="pin-lbl" x="184.0" y="115.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">EN</text>
+<text class="pin-lbl" x="284.0" y="115.5" text-anchor="end" fill="var(--svg-pin-lbl, #525D6B)">ENO</text>
+<text class="param-lbl" x="234.0" y="134.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">1.0</text>
+<text class="param-lbl" x="234.0" y="150.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">60</text>
+<text class="param-lbl" x="234.0" y="166.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">0</text>
+<line class="wire" x1="170.0" y1="244.0" x2="178.0" y2="244.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="290.0" y1="244.0" x2="298.0" y2="244.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<text class="inst-lbl" x="234.0" y="207.0" text-anchor="middle" fill="var(--svg-inst-lbl, #525D6B)">T4:2</text>
+<rect class="fn-box" x="178.0" y="212.0" width="112.0" height="96.0" rx="0" fill="var(--svg-box, #FFFFFF)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<rect class="fn-hdr" x="178.0" y="212.0" width="112.0" height="22.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1"/>
+<text class="fn-title" x="234.0" y="227.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">RTO</text>
+<text class="pin-lbl" x="184.0" y="247.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">EN</text>
+<text class="pin-lbl" x="284.0" y="247.5" text-anchor="end" fill="var(--svg-pin-lbl, #525D6B)">ENO</text>
+<text class="param-lbl" x="234.0" y="266.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">0.01</text>
+<text class="param-lbl" x="234.0" y="282.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">3000</text>
+<text class="param-lbl" x="234.0" y="298.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">0</text>
+<line class="wire" x1="138.0" y1="112.0" x2="154.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="314.0" y1="112.0" x2="918.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+</svg></div></div><div class="rung-card"><div class="rung-head"><span><strong>Rung 3</strong></span><span class="rung-head-actions"><span class="badge">RLL</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="398" viewBox="0 0 960 398" class="logic-svg lad-svg" role="img" aria-label="Rung 3">
+<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.rung-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.lad-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.rail{stroke:var(--svg-rail,#1E242B);stroke-width:2.5;stroke-linecap:square;}.wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;}.sym{stroke:var(--svg-sym,#1E242B);stroke-width:2;fill:none;stroke-linecap:round;}.sym-accent{stroke:var(--svg-sym-accent,#2563EB);stroke-width:2;fill:none;stroke-linecap:round;}.sym-mod{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-sym-accent,#2563EB);}.var-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1;}.fn-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.pin-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.inst-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-inst-lbl,#525D6B);}.param-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-var-lbl,#1E242B);}</style>
+<g class="svg-hdr">
+<rect class="svg-hdr-bg" x="0" y="0" width="960" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
+<line class="svg-hdr-line" x1="0" y1="44" x2="960" y2="44" stroke="var(--svg-hdr-border, #CBD5E1)" stroke-width="1"/>
+<text class="rung-title" x="14" y="26" fill="var(--svg-var-lbl, #1E242B)">Rung 3</text>
+<rect x="902.0" y="11.0" width="44.0" height="22.0" rx="4" fill="#2563EB"/>
+<text class="lad-pill-txt" x="924.0" y="26.0" text-anchor="middle" fill="#FFFFFF">LAD</text>
+</g>
+<rect class="canvas-bg" x="0" y="44" width="960" height="354" fill="var(--svg-bg, #FFFFFF)"/>
+<line class="rail" x1="24.0" y1="54.0" x2="24.0" y2="388.0" stroke="var(--svg-rail, #1E242B)" stroke-width="2.5"/>
+<line class="rail" x1="936.0" y1="54.0" x2="936.0" y2="388.0" stroke="var(--svg-rail, #1E242B)" stroke-width="2.5"/>
+<line class="wire" x1="24.0" y1="98.0" x2="42.0" y2="98.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="918.0" y1="98.0" x2="936.0" y2="98.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="42.0" y1="98.0" x2="83.0" y2="98.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="97.0" y1="98.0" x2="138.0" y2="98.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="sym" x1="83.0" y1="86.0" x2="83.0" y2="110.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<line class="sym" x1="97.0" y1="86.0" x2="97.0" y2="110.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<text class="var-lbl" x="90.0" y="80.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">T4:0/DN</text>
+<line class="wire" x1="154.0" y1="98.0" x2="170.0" y2="98.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="298.0" y1="98.0" x2="314.0" y2="98.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="170.0" y1="98.0" x2="170.0" y2="264.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="298.0" y1="98.0" x2="298.0" y2="264.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="170.0" y1="98.0" x2="178.0" y2="98.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="290.0" y1="98.0" x2="298.0" y2="98.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<rect class="fn-box" x="178.0" y="66.0" width="112.0" height="144.0" rx="0" fill="var(--svg-box, #FFFFFF)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<rect class="fn-hdr" x="178.0" y="66.0" width="112.0" height="22.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1"/>
+<text class="fn-title" x="234.0" y="81.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">SCP</text>
+<text class="pin-lbl" x="184.0" y="101.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">EN</text>
+<text class="pin-lbl" x="284.0" y="101.5" text-anchor="end" fill="var(--svg-pin-lbl, #525D6B)">ENO</text>
+<text class="param-lbl" x="234.0" y="120.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">I:1.0</text>
+<text class="param-lbl" x="234.0" y="136.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">0</text>
+<text class="param-lbl" x="234.0" y="152.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">32767</text>
+<text class="param-lbl" x="234.0" y="168.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">0</text>
+<text class="param-lbl" x="234.0" y="184.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">1200</text>
+<text class="param-lbl" x="234.0" y="200.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">N7:0</text>
+<line class="wire" x1="170.0" y1="264.0" x2="178.0" y2="264.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="290.0" y1="264.0" x2="298.0" y2="264.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<rect class="fn-box" x="178.0" y="232.0" width="112.0" height="144.0" rx="0" fill="var(--svg-box, #FFFFFF)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<rect class="fn-hdr" x="178.0" y="232.0" width="112.0" height="22.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1"/>
+<text class="fn-title" x="234.0" y="247.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">SQO</text>
+<text class="pin-lbl" x="184.0" y="267.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">EN</text>
+<text class="pin-lbl" x="284.0" y="267.5" text-anchor="end" fill="var(--svg-pin-lbl, #525D6B)">ENO</text>
+<text class="param-lbl" x="234.0" y="286.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">#B3:10</text>
+<text class="param-lbl" x="234.0" y="302.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">00FF</text>
+<text class="param-lbl" x="234.0" y="318.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">O:2.0</text>
+<text class="param-lbl" x="234.0" y="334.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">R6:0</text>
+<text class="param-lbl" x="234.0" y="350.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">4</text>
+<text class="param-lbl" x="234.0" y="366.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">0</text>
+<line class="wire" x1="138.0" y1="98.0" x2="154.0" y2="98.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="314.0" y1="98.0" x2="918.0" y2="98.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+</svg></div></div><div class="rung-card"><div class="rung-head"><span><strong>Rung 4</strong></span><span class="rung-head-actions"><span class="badge">RLL</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="182" viewBox="0 0 960 182" class="logic-svg lad-svg" role="img" aria-label="Rung 4">
+<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.rung-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.lad-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.rail{stroke:var(--svg-rail,#1E242B);stroke-width:2.5;stroke-linecap:square;}.wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;}.sym{stroke:var(--svg-sym,#1E242B);stroke-width:2;fill:none;stroke-linecap:round;}.sym-accent{stroke:var(--svg-sym-accent,#2563EB);stroke-width:2;fill:none;stroke-linecap:round;}.sym-mod{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-sym-accent,#2563EB);}.var-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1;}.fn-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.pin-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.inst-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-inst-lbl,#525D6B);}.param-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-var-lbl,#1E242B);}</style>
+<g class="svg-hdr">
+<rect class="svg-hdr-bg" x="0" y="0" width="960" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
+<line class="svg-hdr-line" x1="0" y1="44" x2="960" y2="44" stroke="var(--svg-hdr-border, #CBD5E1)" stroke-width="1"/>
+<text class="rung-title" x="14" y="26" fill="var(--svg-var-lbl, #1E242B)">Rung 4</text>
+<rect x="902.0" y="11.0" width="44.0" height="22.0" rx="4" fill="#2563EB"/>
+<text class="lad-pill-txt" x="924.0" y="26.0" text-anchor="middle" fill="#FFFFFF">LAD</text>
+</g>
+<rect class="canvas-bg" x="0" y="44" width="960" height="138" fill="var(--svg-bg, #FFFFFF)"/>
+<line class="rail" x1="24.0" y1="54.0" x2="24.0" y2="172.0" stroke="var(--svg-rail, #1E242B)" stroke-width="2.5"/>
+<line class="rail" x1="936.0" y1="54.0" x2="936.0" y2="172.0" stroke="var(--svg-rail, #1E242B)" stroke-width="2.5"/>
+<line class="wire" x1="24.0" y1="112.0" x2="42.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="918.0" y1="112.0" x2="936.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="42.0" y1="112.0" x2="83.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="97.0" y1="112.0" x2="138.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="sym" x1="83.0" y1="100.0" x2="83.0" y2="124.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<line class="sym" x1="97.0" y1="100.0" x2="97.0" y2="124.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<text class="var-lbl" x="90.0" y="94.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">T4:0/DN</text>
+<line class="wire" x1="154.0" y1="112.0" x2="162.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="274.0" y1="112.0" x2="282.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<text class="inst-lbl" x="218.0" y="75.0" text-anchor="middle" fill="var(--svg-inst-lbl, #525D6B)">C5:0</text>
+<rect class="fn-box" x="162.0" y="80.0" width="112.0" height="80.0" rx="0" fill="var(--svg-box, #FFFFFF)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<rect class="fn-hdr" x="162.0" y="80.0" width="112.0" height="22.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1"/>
+<text class="fn-title" x="218.0" y="95.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">CTU</text>
+<text class="pin-lbl" x="168.0" y="115.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">EN</text>
+<text class="pin-lbl" x="268.0" y="115.5" text-anchor="end" fill="var(--svg-pin-lbl, #525D6B)">ENO</text>
+<text class="param-lbl" x="218.0" y="134.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">100</text>
+<text class="param-lbl" x="218.0" y="150.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">0</text>
+<line class="wire" x1="138.0" y1="112.0" x2="154.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="282.0" y1="112.0" x2="918.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+</svg></div></div></div></div></div>
+      </section>
+      <section id="c-hmi" class="compact-section"><div class="compact-section-head">HMI (1)</div><div class="compact-section-body"><div class="rung-card"><div class="rung-head"><span><strong>Kiln_Overview</strong><span class="rung-comment">800x480 · 3 widget(s)</span></span><span class="rung-head-actions"><span class="badge">HMI</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="848" height="564" viewBox="0 0 848 564" class="logic-svg hmi-svg" role="img" aria-label="Kiln_Overview">
+<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.hmi-hdr-title{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.hmi-pill-txt{font-family:ui-monospace, "Cascadia Code", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.hmi-canvas-bg{fill:var(--svg-bg,#FFFFFF);}.hmi-frame{fill:var(--bg-surface,#F7F8FA);stroke:var(--border,#CFD5DE);stroke-width:1;}.hmi-pipe{fill:none;stroke:var(--svg-wire,#525D6B);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;}.hmi-vessel{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.6;}.hmi-valve{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-sym,#1E242B);stroke-width:1.5;}.hmi-btn{fill:var(--svg-box,#FFFFFF);stroke:var(--accent-active,#2563EB);stroke-width:1.5;}.hmi-io{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.4;}.hmi-other{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.2;}.hmi-frame-box{fill:none;stroke:var(--border,#94A3B8);stroke-width:1;stroke-dasharray:4 3;}.hmi-circle{fill:var(--svg-box,#FFFFFF);stroke:var(--accent-active,#2563EB);stroke-width:1.5;}.hmi-lbl{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.hmi-annot{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:11px;font-weight:600;fill:var(--svg-pin-lbl,#525D6B);}.hmi-tag{font-family:ui-monospace, "Cascadia Code", Consolas, monospace;font-size:9px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}</style>
+<defs><clipPath id="hmi-clip-1"><rect x="146.0" y="156.0" width="176.0" height="44.0"/></clipPath><clipPath id="hmi-clip-2"><rect x="546.0" y="156.0" width="156.0" height="44.0"/></clipPath></defs>
+<g class="svg-hdr">
+<rect class="svg-hdr-bg" x="0" y="0" width="848" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
+<line class="svg-hdr-line" x1="0" y1="44" x2="848" y2="44" stroke="var(--svg-hdr-border, #CBD5E1)" stroke-width="1"/>
+<text class="hmi-hdr-title" x="14" y="26" fill="var(--svg-var-lbl, #1E242B)">Kiln_Overview (800x480) — 3 widget(s)</text>
+<rect x="784.0" y="11.0" width="50.0" height="22.0" rx="4" fill="#2563EB"/>
+<text class="hmi-pill-txt" x="809.0" y="26.0" text-anchor="middle" fill="#FFFFFF">HMI</text>
+</g>
+<rect class="hmi-canvas-bg" x="0" y="44" width="848" height="520" fill="var(--svg-bg, #FFFFFF)"/>
+<rect class="hmi-frame" x="24.0" y="64.0" width="800.0" height="480.0" rx="2" fill="var(--bg-surface, #F7F8FA)" stroke="var(--border, #CFD5DE)"/>
+<g class="hmi-layer" data-layer="Layer_Main">
+<g>
+<title>"Kiln Temp (C)" — TempGauge (NumericDisplay) — Tags: N7:0</title>
+<rect class="hmi-io" x="144.0" y="154.0" width="180.0" height="48.0" rx="2"/>
+<text class="hmi-lbl" x="234.0" y="181.8" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-1)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="234.0" dy="0.0">Kiln Temp (C)</tspan></text>
+</g>
+<g>
+<title>"Kiln Running" — RunIndicator (Indicator) — Tags: B3:0/0</title>
+<ellipse class="hmi-circle" cx="434.0" cy="178.0" rx="70.0" ry="24.0" fill="var(--svg-box, #FFFFFF)" stroke="var(--accent-active, #2563EB)" stroke-width="1.5"/>
+<text class="hmi-lbl" x="434.0" y="181.5" text-anchor="middle" font-size="11.0" fill="var(--svg-var-lbl, #1E242B)">Kiln Ru…</text>
+</g>
+<g>
+<title>"Batch Count" — BatchDisplay (NumericDisplay) — Tags: C5:0</title>
+<rect class="hmi-io" x="544.0" y="154.0" width="160.0" height="48.0" rx="2"/>
+<text class="hmi-lbl" x="624.0" y="181.8" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-2)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="624.0" dy="0.0">Batch Count</tspan></text>
+</g>
+</g>
+</svg></div></div></div></section>
+      <section id="c-hardware" class="compact-section">
+        <div class="compact-section-head">Hardware &amp; Motion (1)</div>
+        <div class="table-wrap"><table class="data-table">
+          <thead><tr><th>Name</th><th>Model</th><th>Category</th><th class="num">Addr</th><th>Details</th></tr></thead>
+          <tbody><tr data-search="KILN_FURNACE_SLC505 1747-L552 CPU 0 "><td class="mono">KILN_FURNACE_SLC505</td><td class="mono">1747-L552</td><td><span class="badge">CPU</span></td><td class="mono num">0</td><td> </td></tr></tbody>
+        </table></div>
+      </section>
+      <section id="c-tags" class="compact-section">
+        <div class="compact-section-head">Tags (11)</div>
+        <div class="table-wrap"><table class="data-table">
+          <thead><tr><th>Name</th><th>Type</th><th>Scope</th><th>Address</th><th>Description</th></tr></thead>
+          <tbody><tr data-search="Start_PB  Controller I:0/0 Kiln operator start button"><td class="mono">Start_PB</td><td class="mono"></td><td>Controller</td><td class="mono">I:0/0</td><td>Kiln operator start button</td></tr><tr data-search="Stop_PB  Controller I:0/1 Kiln operator stop button"><td class="mono">Stop_PB</td><td class="mono"></td><td>Controller</td><td class="mono">I:0/1</td><td>Kiln operator stop button</td></tr><tr data-search="Kiln_Running  Controller B3:0/0 Kiln active run latch"><td class="mono">Kiln_Running</td><td class="mono"></td><td>Controller</td><td class="mono">B3:0/0</td><td>Kiln active run latch</td></tr><tr data-search="Kiln_AutoPermissive  Controller B3:0/1 Auto mode permissive bit"><td class="mono">Kiln_AutoPermissive</td><td class="mono"></td><td>Controller</td><td class="mono">B3:0/1</td><td>Auto mode permissive bit</td></tr><tr data-search="Preheat_TON  Controller T4:0 0.01s preheat timer"><td class="mono">Preheat_TON</td><td class="mono"></td><td>Controller</td><td class="mono">T4:0</td><td>0.01s preheat timer</td></tr><tr data-search="Purge_TOF  Controller T4:1 1.0s post-purge cooldown timer"><td class="mono">Purge_TOF</td><td class="mono"></td><td>Controller</td><td class="mono">T4:1</td><td>1.0s post-purge cooldown timer</td></tr><tr data-search="Burner_RTO  Controller T4:2 0.01s retentive burner runtime timer"><td class="mono">Burner_RTO</td><td class="mono"></td><td>Controller</td><td class="mono">T4:2</td><td>0.01s retentive burner runtime timer</td></tr><tr data-search="Kiln_Temp_C  Controller N7:0 Scaled kiln temperature in degrees C"><td class="mono">Kiln_Temp_C</td><td class="mono"></td><td>Controller</td><td class="mono">N7:0</td><td>Scaled kiln temperature in degrees C</td></tr><tr data-search="Batch_Counter  Controller C5:0 Completed kiln firing batch counter"><td class="mono">Batch_Counter</td><td class="mono"></td><td>Controller</td><td class="mono">C5:0</td><td>Completed kiln firing batch counter</td></tr><tr data-search="Seq_Control  Controller R6:0 Kiln zone sequencer control"><td class="mono">Seq_Control</td><td class="mono"></td><td>Controller</td><td class="mono">R6:0</td><td>Kiln zone sequencer control</td></tr><tr data-search="Heater_Bank_Out  Controller O:2.0 Zone heater output word"><td class="mono">Heater_Bank_Out</td><td class="mono"></td><td>Controller</td><td class="mono">O:2.0</td><td>Zone heater output word</td></tr></tbody>
+        </table></div>
+      </section>
+      <section id="c-lint" class="compact-section">
+        <div class="compact-section-head">Lint (0)</div>
+        <div class="table-wrap"><table class="data-table">
+          <thead><tr><th>Code</th><th>Severity</th><th>Tag</th><th>Location</th><th>Message</th></tr></thead>
+          <tbody><tr><td colspan="5" class="muted">No lint diagnostics.</td></tr></tbody>
+        </table></div>
+      </section>
+      <section id="c-plcopen" class="compact-section">
+        <div class="compact-section-head">PLCopen XML</div>
+        <pre class="code-well">&lt;?xml version=&#x27;1.0&#x27; encoding=&#x27;utf-8&#x27;?&gt;
+&lt;project xmlns=&quot;http://www.plcopen.org/xml/tc6_0201&quot; xmlns:xhtml=&quot;http://www.w3.org/1999/xhtml&quot;&gt;
+  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.3.0&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
+  &lt;contentHeader name=&quot;KILN_FURNACE_SLC505&quot;&gt;
+    &lt;coordinateInfo&gt;
+      &lt;fbd&gt;
+        &lt;scaling x=&quot;1&quot; y=&quot;1&quot; /&gt;
+      &lt;/fbd&gt;
+      &lt;ld&gt;
+        &lt;scaling x=&quot;1&quot; y=&quot;1&quot; /&gt;
+      &lt;/ld&gt;
+      &lt;sfc&gt;
+        &lt;scaling x=&quot;1&quot; y=&quot;1&quot; /&gt;
+      &lt;/sfc&gt;
+    &lt;/coordinateInfo&gt;
+  &lt;/contentHeader&gt;
+  &lt;types&gt;
+    &lt;dataTypes /&gt;
+    &lt;pous&gt;
+      &lt;pou name=&quot;LAD_2_MAIN&quot; pouType=&quot;program&quot;&gt;
+        &lt;interface /&gt;
+        &lt;body&gt;
+          &lt;LD&gt;
+            &lt;leftPowerRail localId=&quot;1&quot;&gt;
+              &lt;position x=&quot;0&quot; y=&quot;0&quot; /&gt;
+              &lt;connectionPointOut formalParameter=&quot;none&quot; /&gt;
+            &lt;/leftPowerRail&gt;
+            &lt;contact localId=&quot;2&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;60&quot; y=&quot;40&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;1&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;I:0/0&lt;/variable&gt;
+            &lt;/contact&gt;
+            &lt;contact localId=&quot;3&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;180&quot; y=&quot;40&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;2&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;B3:0/0&lt;/variable&gt;
+            &lt;/contact&gt;
+            &lt;contact localId=&quot;4&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;300&quot; y=&quot;40&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;3&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;B3:0/1&lt;/variable&gt;
+            &lt;/contact&gt;
+            &lt;contact localId=&quot;5&quot; negated=&quot;true&quot;&gt;
+              &lt;position x=&quot;420&quot; y=&quot;40&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;4&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;I:0/1&lt;/variable&gt;
+            &lt;/contact&gt;
+            &lt;coil localId=&quot;6&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;540&quot; y=&quot;40&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;5&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;B3:0/0&lt;/variable&gt;
+            &lt;/coil&gt;
+            &lt;contact localId=&quot;7&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;60&quot; y=&quot;100&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;1&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;B3:0/0&lt;/variable&gt;
+            &lt;/contact&gt;
+            &lt;block localId=&quot;8&quot; typeName=&quot;TON&quot;&gt;
+              &lt;position x=&quot;180&quot; y=&quot;100&quot; /&gt;
+              &lt;inputVariables&gt;
+                &lt;variable formalParameter=&quot;EN&quot;&gt;
+                  &lt;connectionPointIn&gt;
+                    &lt;connection refLocalId=&quot;7&quot; /&gt;
+                  &lt;/connectionPointIn&gt;
+                &lt;/variable&gt;
+              &lt;/inputVariables&gt;
+              &lt;outputVariables&gt;
+                &lt;variable formalParameter=&quot;ENO&quot;&gt;
+                  &lt;connectionPointOut /&gt;
+                &lt;/variable&gt;
+              &lt;/outputVariables&gt;
+            &lt;/block&gt;
+            &lt;contact localId=&quot;9&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;60&quot; y=&quot;160&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;1&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;T4:0/DN&lt;/variable&gt;
+            &lt;/contact&gt;
+            &lt;block localId=&quot;10&quot; typeName=&quot;TOF&quot;&gt;
+              &lt;position x=&quot;180&quot; y=&quot;160&quot; /&gt;
+              &lt;inputVariables&gt;
+                &lt;variable formalParameter=&quot;EN&quot;&gt;
+                  &lt;connectionPointIn&gt;
+                    &lt;connection refLocalId=&quot;9&quot; /&gt;
+                  &lt;/connectionPointIn&gt;
+                &lt;/variable&gt;
+              &lt;/inputVariables&gt;
+              &lt;outputVariables&gt;
+                &lt;variable formalParameter=&quot;ENO&quot;&gt;
+                  &lt;connectionPointOut /&gt;
+                &lt;/variable&gt;
+              &lt;/outputVariables&gt;
+            &lt;/block&gt;
+            &lt;block localId=&quot;11&quot; typeName=&quot;RTO&quot;&gt;
+              &lt;position x=&quot;300&quot; y=&quot;160&quot; /&gt;
+              &lt;inputVariables&gt;
+                &lt;variable formalParameter=&quot;EN&quot;&gt;
+                  &lt;connectionPointIn&gt;
+                    &lt;connection refLocalId=&quot;10&quot; /&gt;
+                  &lt;/connectionPointIn&gt;
+                &lt;/variable&gt;
+              &lt;/inputVariables&gt;
+              &lt;outputVariables&gt;
+                &lt;variable formalParameter=&quot;ENO&quot;&gt;
+                  &lt;connectionPointOut /&gt;
+                &lt;/variable&gt;
+              &lt;/outputVariables&gt;
+            &lt;/block&gt;
+            &lt;contact localId=&quot;12&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;60&quot; y=&quot;220&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;1&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;T4:0/DN&lt;/variable&gt;
+            &lt;/contact&gt;
+            &lt;block localId=&quot;13&quot; typeName=&quot;SCP&quot;&gt;
+              &lt;position x=&quot;180&quot; y=&quot;220&quot; /&gt;
+              &lt;inputVariables&gt;
+                &lt;variable formalParameter=&quot;EN&quot;&gt;
+                  &lt;connectionPointIn&gt;
+                    &lt;connection refLocalId=&quot;12&quot; /&gt;
+                  &lt;/connectionPointIn&gt;
+                &lt;/variable&gt;
+              &lt;/inputVariables&gt;
+              &lt;outputVariables&gt;
+                &lt;variable formalParameter=&quot;ENO&quot;&gt;
+                  &lt;connectionPointOut /&gt;
+                &lt;/variable&gt;
+              &lt;/outputVariables&gt;
+            &lt;/block&gt;
+            &lt;block localId=&quot;14&quot; typeName=&quot;SQO&quot;&gt;
+              &lt;position x=&quot;300&quot; y=&quot;220&quot; /&gt;
+              &lt;inputVariables&gt;
+                &lt;variable formalParameter=&quot;EN&quot;&gt;
+                  &lt;connectionPointIn&gt;
+                    &lt;connection refLocalId=&quot;13&quot; /&gt;
+                  &lt;/connectionPointIn&gt;
+                &lt;/variable&gt;
+              &lt;/inputVariables&gt;
+              &lt;outputVariables&gt;
+                &lt;variable formalParameter=&quot;ENO&quot;&gt;
+                  &lt;connectionPointOut /&gt;
+                &lt;/variable&gt;
+              &lt;/outputVariables&gt;
+            &lt;/block&gt;
+            &lt;contact localId=&quot;15&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;60&quot; y=&quot;280&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;1&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;T4:0/DN&lt;/variable&gt;
+            &lt;/contact&gt;
+            &lt;block localId=&quot;16&quot; typeName=&quot;CTU&quot;&gt;
+              &lt;position x=&quot;180&quot; y=&quot;280&quot; /&gt;
+              &lt;inputVariables&gt;
+                &lt;variable formalParameter=&quot;EN&quot;&gt;
+                  &lt;connectionPointIn&gt;
+                    &lt;connection refLocalId=&quot;15&quot; /&gt;
+                  &lt;/connectionPointIn&gt;
+                &lt;/variable&gt;
+              &lt;/inputVariables&gt;
+              &lt;outputVariables&gt;
+                &lt;variable formalParameter=&quot;ENO&quot;&gt;
+                  &lt;connectionPointOut /&gt;
+                &lt;/variable&gt;
+              &lt;/outputVariables&gt;
+            &lt;/block&gt;
+            &lt;rightPowerRail localId=&quot;17&quot;&gt;
+              &lt;position x=&quot;1000&quot; y=&quot;0&quot; /&gt;
+              &lt;connectionPointIn /&gt;
+            &lt;/rightPowerRail&gt;
+          &lt;/LD&gt;
+        &lt;/body&gt;
+      &lt;/pou&gt;
+    &lt;/pous&gt;
+  &lt;/types&gt;
+  &lt;instances&gt;
+    &lt;configurations&gt;
+      &lt;configuration name=&quot;Config1&quot;&gt;
+        &lt;resource name=&quot;KILN_FURNACE_SLC505&quot;&gt;
+          &lt;globalVars&gt;
+            &lt;variable name=&quot;Start_PB&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Kiln operator start button&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Stop_PB&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Kiln operator stop button&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Kiln_Running&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Kiln active run latch&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Kiln_AutoPermissive&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Auto mode permissive bit&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Preheat_TON&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;0.01s preheat timer&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Purge_TOF&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;1.0s post-purge cooldown timer&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Burner_RTO&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;0.01s retentive burner runtime timer&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Kiln_Temp_C&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Scaled kiln temperature in degrees C&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Batch_Counter&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Completed kiln firing batch counter&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Seq_Control&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Kiln zone sequencer control&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Heater_Bank_Out&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Zone heater output word&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+          &lt;/globalVars&gt;
+        &lt;/resource&gt;
+      &lt;/configuration&gt;
+    &lt;/configurations&gt;
+  &lt;/instances&gt;
+&lt;/project&gt;
+</pre>
+      </section>
+    </div>
+  </div>
+
+  <footer class="footer">
+    Generated offline by <strong>open-ab 0.3.0</strong> (clean-room MIT). Not affiliated with Rockwell Automation or Allen-Bradley.
+  </footer>
+  <script>
+(function() {
+  var I18N = {
+    en: {
+      tabLogic: "Logic",
+      tabTags: "Tags",
+      tabXref: "Cross-Reference",
+      tabLint: "Lint",
+      tabHardware: "Hardware & Motion",
+      tabHmi: "HMI",
+      tabPlcopen: "PLCopen XML",
+      explorerTitle: "Block Explorer",
+      filterPh: "Filter tags, xref, lint, hardware...",
+      copyPng: "Copy PNG",
+      copied: "Copied",
+      copy: "Copy",
+      downloadSt: "Download .st",
+      downloadXml: "Download",
+      toggleTheme: "Toggle Theme",
+      overview: "Overview",
+      tasks: "Tasks",
+      routines: "Routines",
+      axes: "Axes"
+    },
+    es: {
+      tabLogic: "Lógica",
+      tabTags: "Etiquetas",
+      tabXref: "Referencias Cruzadas",
+      tabLint: "Diagnósticos",
+      tabHardware: "Hardware y Movimiento",
+      tabHmi: "HMI",
+      tabPlcopen: "PLCopen XML",
+      explorerTitle: "Explorador de Bloques",
+      filterPh: "Filtrar etiquetas, xref, lint, hardware...",
+      copyPng: "Copiar PNG",
+      copied: "Copiado",
+      copy: "Copiar",
+      downloadSt: "Descargar .st",
+      downloadXml: "Descargar",
+      toggleTheme: "Cambiar Tema",
+      overview: "Resumen",
+      tasks: "Tareas",
+      routines: "Rutinas",
+      axes: "Ejes"
+    }
+  };
+
+  var curLang = "en";
+  try {
+    var sl = localStorage.getItem("open-ab-lang");
+    if (sl === "es" || sl === "en") curLang = sl;
+    var st = localStorage.getItem("open-ab-theme");
+    if (st === "dark" || st === "light") document.documentElement.setAttribute("data-theme", st);
+    var ly = localStorage.getItem("open-ab-layout");
+    if (ly === "compact" || ly === "classic") document.documentElement.setAttribute("data-layout", ly);
+  } catch (e) {}
+
+  function cropInlineSvgHeaders() {
+    document.querySelectorAll(".rung-svg-wrap svg").forEach(function(svg) {
+      if (svg.dataset.hdrCropped === "1") return;
+      var hdr = svg.querySelector("g.svg-hdr");
+      if (!hdr) return;
+      var vb = svg.getAttribute("viewBox");
+      if (!vb) return;
+      var parts = vb.trim().split(/[\s,]+/).map(Number);
+      if (parts.length !== 4 || parts[3] <= 44) return;
+      svg.dataset.origViewbox = vb;
+      svg.dataset.origHeight = svg.getAttribute("height") || String(parts[3]);
+      var newH = parts[3] - 44;
+      svg.setAttribute("viewBox", parts[0] + " 44 " + parts[2] + " " + newH);
+      svg.setAttribute("height", String(newH));
+      hdr.style.display = "none";
+      svg.dataset.hdrCropped = "1";
+    });
+  }
+
+  function applyLang(lang) {
+    curLang = lang === "es" ? "es" : "en";
+    document.documentElement.lang = curLang;
+    var d = I18N[curLang];
+    document.querySelectorAll("[data-i18n]").forEach(function(el) {
+      var k = el.getAttribute("data-i18n");
+      var suffix = el.getAttribute("data-count") || "";
+      if (d[k]) el.textContent = d[k] + suffix;
+    });
+    var fi = document.getElementById("global-filter");
+    if (fi) fi.placeholder = d.filterPh;
+    document.querySelectorAll(".btn-copy-png").forEach(function(b) {
+      if (!b.dataset.busy) b.textContent = d.copyPng;
+    });
+  }
+
+  function inlineSvgVars(svgEl, isDark) {
+    var clone = svgEl.cloneNode(true);
+    var origVb = svgEl.dataset.origViewbox;
+    var origH = svgEl.dataset.origHeight;
+    if (origVb) clone.setAttribute("viewBox", origVb);
+    if (origH) clone.setAttribute("height", origH);
+    var hdr = clone.querySelector("g.svg-hdr");
+    if (hdr) hdr.style.display = "";
+
+    var map = isDark ? {
+      "--svg-bg": "#2D3540", "--svg-hdr-bg": "#252B33", "--svg-hdr-border": "#38414D",
+      "--svg-box": "#252B33", "--svg-box-hdr": "#333C48", "--svg-box-stroke": "#98A2B3",
+      "--svg-rail": "#CBD5E1", "--svg-wire": "#98A2B3", "--svg-sym": "#E2E6EC",
+      "--svg-sym-accent": "#60A5FA", "--svg-var-lbl": "#E2E6EC", "--svg-pin-lbl": "#98A2B3",
+      "--svg-inst-lbl": "#93C5FD", "--bg-surface": "#252B33", "--border": "#38414D",
+      "--accent-active": "#2563EB"
+    } : {
+      "--svg-bg": "#FFFFFF", "--svg-hdr-bg": "#E8EDF3", "--svg-hdr-border": "#CBD5E1",
+      "--svg-box": "#FFFFFF", "--svg-box-hdr": "#E2E8F0", "--svg-box-stroke": "#525D6B",
+      "--svg-rail": "#1E242B", "--svg-wire": "#525D6B", "--svg-sym": "#1E242B",
+      "--svg-sym-accent": "#2563EB", "--svg-var-lbl": "#1E242B", "--svg-pin-lbl": "#525D6B",
+      "--svg-inst-lbl": "#525D6B", "--bg-surface": "#F7F8FA", "--border": "#CFD5DE",
+      "--accent-active": "#2563EB"
+    };
+    var txt = new XMLSerializer().serializeToString(clone);
+    Object.keys(map).forEach(function(k) {
+      var re = new RegExp("var\\(" + k + "(?:\\s*,[^)]*)?\\)", "g");
+      txt = txt.replace(re, map[k]);
+    });
+    return txt;
+  }
+
+  function copySvgAsPng(btn) {
+    var card = btn.closest(".rung-card");
+    var svg = card ? card.querySelector("svg") : null;
+    if (!svg) return;
+    var isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    var origVb = (svg.dataset.origViewbox || svg.getAttribute("viewBox") || "0 0 800 400").split(/[\s,]+/).map(Number);
+    var w = Math.max(100, origVb[2] || 800);
+    var h = Math.max(60, origVb[3] || 400);
+    var svgText = inlineSvgVars(svg, isDark);
+    var blob = new Blob([svgText], { type: "image/svg+xml;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var img = new Image();
+    img.onload = function() {
+      var scale = 2;
+      var canvas = document.createElement("canvas");
+      canvas.width = Math.round(w * scale);
+      canvas.height = Math.round(h * scale);
+      var ctx = canvas.getContext("2d");
+      ctx.fillStyle = isDark ? "#2D3540" : "#FFFFFF";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.scale(scale, scale);
+      ctx.drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      canvas.toBlob(function(pngBlob) {
+        if (pngBlob && navigator.clipboard && window.ClipboardItem) {
+          navigator.clipboard.write([new ClipboardItem({ "image/png": pngBlob })]).catch(function() {});
+        }
+        btn.dataset.busy = "1";
+        btn.textContent = I18N[curLang].copied;
+        setTimeout(function() {
+          delete btn.dataset.busy;
+          btn.textContent = I18N[curLang].copyPng;
+        }, 1200);
+      }, "image/png");
+    };
+    img.onerror = function() { URL.revokeObjectURL(url); };
+    img.src = url;
+  }
+
+  function downloadText(filename, content, mime) {
+    var blob = new Blob([content], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function switchTab(target) {
+    document.querySelectorAll(".tab-btn").forEach(function(b) {
+      b.classList.toggle("active", b.getAttribute("data-tab") === target);
+    });
+    document.querySelectorAll(".tab-panel").forEach(function(p) {
+      p.classList.toggle("active", p.id === "tab-" + target);
+    });
+  }
+
+  document.querySelectorAll(".tab-btn").forEach(function(btn) {
+    btn.addEventListener("click", function() { switchTab(btn.getAttribute("data-tab")); });
+  });
+  document.querySelectorAll(".explorer-item").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      var target = btn.getAttribute("data-routine");
+      if (!target) return;
+      document.querySelectorAll(".explorer-item").forEach(function(b) { b.classList.remove("active"); });
+      document.querySelectorAll(".routine-view").forEach(function(v) { v.classList.remove("active"); });
+      btn.classList.add("active");
+      var view = document.getElementById(target);
+      if (view) view.classList.add("active");
+    });
+  });
+
+  document.querySelectorAll(".btn-copy-png").forEach(function(btn) {
+    btn.addEventListener("click", function() { copySvgAsPng(btn); });
+  });
+  document.querySelectorAll(".btn-copy-code").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      var ta = btn.closest(".rung-card, .card").querySelector("textarea.raw-source");
+      if (!ta) return;
+      navigator.clipboard && navigator.clipboard.writeText(ta.value).catch(function() {});
+      btn.textContent = I18N[curLang].copied;
+      setTimeout(function() { btn.textContent = I18N[curLang].copy; }, 1200);
+    });
+  });
+  document.querySelectorAll(".btn-dl-code").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      var ta = btn.closest(".rung-card, .card").querySelector("textarea.raw-source");
+      if (!ta) return;
+      downloadText(
+        btn.getAttribute("data-filename") || "source.txt",
+        ta.value,
+        btn.getAttribute("data-mime") || "text/plain;charset=utf-8"
+      );
+    });
+  });
+
+  function toggleTheme() {
+    var cur = document.documentElement.getAttribute("data-theme") || "light";
+    var next = cur === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem("open-ab-theme", next); } catch (e) {}
+  }
+  var tBtn = document.getElementById("theme-toggle");
+  if (tBtn) tBtn.addEventListener("click", toggleTheme);
+  var ctBtn = document.getElementById("compact-theme-toggle");
+  if (ctBtn) ctBtn.addEventListener("click", toggleTheme);
+
+  var filterInput = document.getElementById("global-filter");
+  if (filterInput) {
+    filterInput.addEventListener("input", function() {
+      var q = filterInput.value.trim().toLowerCase();
+      document.querySelectorAll("table.data-table tbody tr[data-search]").forEach(function(tr) {
+        var hay = (tr.getAttribute("data-search") || "").toLowerCase();
+        tr.style.display = (!q || hay.indexOf(q) !== -1) ? "" : "none";
+      });
+    });
+  }
+
+  window.addEventListener("message", function(ev) {
+    var msg = ev.data;
+    if (!msg || typeof msg !== "object") return;
+    if (msg.theme === "dark" || msg.theme === "light") {
+      document.documentElement.setAttribute("data-theme", msg.theme);
+    }
+    if (msg.layout === "compact" || msg.layout === "classic") {
+      document.documentElement.setAttribute("data-layout", msg.layout);
+    }
+    if (msg.lang === "en" || msg.lang === "es") {
+      applyLang(msg.lang);
+    }
+    if (typeof msg.switchTab === "string" && msg.switchTab) {
+      switchTab(msg.switchTab);
+    }
+  });
+
+  cropInlineSvgHeaders();
+  applyLang(curLang);
+  if (window.self !== window.top) {
+    window.parent.postMessage({ type: "open-ab-ready" }, "*");
+  }
+})();
+</script>
+</body>
+</html>

@@ -14,7 +14,7 @@ def test_cli_version(capsys: pytest.CaptureFixture[str]) -> None:
     with pytest.raises(SystemExit) as exc:
         main(["--version"])
     assert exc.value.code == 0
-    assert capsys.readouterr().out.strip() == "open-ab 0.2.0"
+    assert capsys.readouterr().out.strip() == "open-ab 0.3.0"
 
 
 def test_cli_demos_inspect_export_lint(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -23,9 +23,13 @@ def test_cli_demos_inspect_export_lint(tmp_path: Path, capsys: pytest.CaptureFix
     capsys.readouterr()
 
     demo1 = demo_dir / "01_bottling_line_logix.L5X"
+    demo2 = demo_dir / "02_water_treatment_optix.zip"
     demo4 = demo_dir / "04_grain_silo_micro850.ccwarc"
+    demo5 = demo_dir / "05_palletizer_hmi_cell.zip"
     assert demo1.exists()
+    assert demo2.exists()
     assert demo4.exists()
+    assert demo5.exists()
 
     assert main(["inspect", str(demo1)]) == 0
     inspect_out = capsys.readouterr().out
@@ -48,6 +52,21 @@ def test_cli_demos_inspect_export_lint(tmp_path: Path, capsys: pytest.CaptureFix
     assert (csv_dir / "tags.csv").exists()
     assert (csv_dir / "hardware.csv").exists()
     assert (csv_dir / "xref.csv").exists()
+
+    plcopen_out = tmp_path / "project.plcopen.xml"
+    assert main(["export", str(demo1), "-o", str(plcopen_out), "--format", "plcopen"]) == 0
+    assert "http://www.plcopen.org/xml/tc6_0201" in plcopen_out.read_text(encoding="utf-8")
+
+    bundle_out = tmp_path / "export.zip"
+    assert main(["export", str(demo2), "-o", str(bundle_out), "--format", "zip"]) == 0
+    import zipfile
+
+    with zipfile.ZipFile(bundle_out) as zf:
+        names = set(zf.namelist())
+        assert {"dossier.html", "project.json", "plcopen.xml", "csv/tags.csv", "csv/hardware.csv", "csv/xref.csv"}.issubset(names)
+        assert any(n.startswith("svg/lad/") for n in names)
+        assert any(n.startswith("svg/fbd/") for n in names)
+        assert any(n.startswith("svg/hmi/") for n in names)
 
     capsys.readouterr()
     assert main(["lint", str(demo1), "--format", "json"]) == 0

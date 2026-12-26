@@ -11,10 +11,12 @@ from open_ab import __version__
 from open_ab.analysis.hardware import build_hardware_inventory
 from open_ab.analysis.lint import run_lint
 from open_ab.analysis.xref import build_xref
-from open_ab.demos.generator import generate_phase2_demos
+from open_ab.demos.generator import generate_all_demos
+from open_ab.exporters.bundle_export import export_zip_bundle
 from open_ab.exporters.csv_export import export_csv_bundle
 from open_ab.exporters.html_dossier import export_html_dossier
 from open_ab.exporters.json_export import export_json
+from open_ab.exporters.plcopen_xml import export_plcopen_xml
 from open_ab.parsers.detector import parse_file
 
 
@@ -69,6 +71,12 @@ def _cmd_export(args: argparse.Namespace) -> int:
         files = export_csv_bundle(ir, out)
         for path in files:
             print(f"Wrote CSV: {path}")
+    elif fmt == "plcopen":
+        export_plcopen_xml(ir, out)
+        print(f"Wrote PLCopen XML: {out}")
+    elif fmt == "zip":
+        export_zip_bundle(ir, out)
+        print(f"Wrote export bundle: {out}")
     else:
         print(f"Unsupported export format: {fmt}", file=sys.stderr)
         return 2
@@ -102,7 +110,7 @@ def _cmd_lint(args: argparse.Namespace) -> int:
 
 
 def _cmd_demos(args: argparse.Namespace) -> int:
-    paths = generate_phase2_demos(Path(args.out))
+    paths = generate_all_demos(Path(args.out))
     for path in paths:
         print(f"Generated demo: {path}")
     return 0
@@ -125,12 +133,12 @@ def _build_parser() -> argparse.ArgumentParser:
     p_inspect.add_argument("file", help="Path to .L5X, .ACD, .L5K, .RSS, .SLC, or .zip archive.")
     p_inspect.set_defaults(func=_cmd_inspect)
 
-    p_export = sub.add_parser("export", help="Export dossier HTML, JSON IR, or CSV bundle.")
+    p_export = sub.add_parser("export", help="Export dossier HTML, JSON IR, PLCopen XML, CSV, or zip bundle.")
     p_export.add_argument("file", help="Input archive path.")
     p_export.add_argument("-o", "--output", required=True, help="Output file or directory.")
     p_export.add_argument(
         "--format",
-        choices=["html", "json", "csv"],
+        choices=["html", "json", "csv", "plcopen", "zip"],
         default="html",
         help="Export format (default: html).",
     )
@@ -151,7 +159,7 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p_lint.set_defaults(func=_cmd_lint)
 
-    p_demos = sub.add_parser("demos", help="Generate clean-room synthetic demo archives (Demos 1, 3, and 4).")
+    p_demos = sub.add_parser("demos", help="Generate all 5 clean-room synthetic demo archives (Demos 1-5).")
     p_demos.add_argument("--out", required=True, help="Output directory for generated demos.")
     p_demos.set_defaults(func=_cmd_demos)
 

@@ -1,0 +1,411 @@
+{
+  "source_name": "03_kiln_furnace_slc500.zip",
+  "format_id": "slc",
+  "controller": {
+    "name": "KILN_FURNACE_SLC505",
+    "processor_type": "1747-L552",
+    "family": "SLC 500",
+    "software_version": "",
+    "major_rev": "",
+    "minor_rev": "",
+    "target_type": "Controller",
+    "description": ""
+  },
+  "tasks": [],
+  "programs": [
+    {
+      "name": "LAD 2",
+      "task": "",
+      "main_routine": "MAIN",
+      "description": "",
+      "is_safety": false,
+      "routines": [
+        {
+          "name": "MAIN",
+          "language": "RLL",
+          "program": "LAD 2",
+          "description": "",
+          "rungs": [
+            {
+              "number": 0,
+              "neutral_text": "SOR XIC I:0/0 BST XIC B3:0/0 NXB XIC B3:0/1 BND XIO I:0/1 OTE B3:0/0 EOR",
+              "comment": "",
+              "source": "03_kiln_furnace_slc500.zip",
+              "dialect": "slc"
+            },
+            {
+              "number": 1,
+              "neutral_text": "SOR XIC B3:0/0 TON T4:0 0.01 1200 0 EOR",
+              "comment": "",
+              "source": "03_kiln_furnace_slc500.zip",
+              "dialect": "slc"
+            },
+            {
+              "number": 2,
+              "neutral_text": "SOR XIC T4:0/DN BST TOF T4:1 1.0 60 0 NXB RTO T4:2 0.01 3000 0 BND EOR",
+              "comment": "",
+              "source": "03_kiln_furnace_slc500.zip",
+              "dialect": "slc"
+            },
+            {
+              "number": 3,
+              "neutral_text": "SOR XIC T4:0/DN BST SCP I:1.0 0 32767 0 1200 N7:0 NXB SQO #B3:10 00FF O:2.0 R6:0 4 0 BND EOR",
+              "comment": "",
+              "source": "03_kiln_furnace_slc500.zip",
+              "dialect": "slc"
+            },
+            {
+              "number": 4,
+              "neutral_text": "SOR XIC T4:0/DN CTU C5:0 100 0 EOR",
+              "comment": "",
+              "source": "03_kiln_furnace_slc500.zip",
+              "dialect": "slc"
+            }
+          ],
+          "st_lines": [],
+          "fbd_elements": []
+        }
+      ]
+    }
+  ],
+  "aois": [],
+  "tags": [
+    {
+      "name": "Start_PB",
+      "data_type": "",
+      "scope": "Controller",
+      "description": "Kiln operator start button",
+      "alias_for": "",
+      "address": "I:0/0",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Stop_PB",
+      "data_type": "",
+      "scope": "Controller",
+      "description": "Kiln operator stop button",
+      "alias_for": "",
+      "address": "I:0/1",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Kiln_Running",
+      "data_type": "",
+      "scope": "Controller",
+      "description": "Kiln active run latch",
+      "alias_for": "",
+      "address": "B3:0/0",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Kiln_AutoPermissive",
+      "data_type": "",
+      "scope": "Controller",
+      "description": "Auto mode permissive bit",
+      "alias_for": "",
+      "address": "B3:0/1",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Preheat_TON",
+      "data_type": "",
+      "scope": "Controller",
+      "description": "0.01s preheat timer",
+      "alias_for": "",
+      "address": "T4:0",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Purge_TOF",
+      "data_type": "",
+      "scope": "Controller",
+      "description": "1.0s post-purge cooldown timer",
+      "alias_for": "",
+      "address": "T4:1",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Burner_RTO",
+      "data_type": "",
+      "scope": "Controller",
+      "description": "0.01s retentive burner runtime timer",
+      "alias_for": "",
+      "address": "T4:2",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Kiln_Temp_C",
+      "data_type": "",
+      "scope": "Controller",
+      "description": "Scaled kiln temperature in degrees C",
+      "alias_for": "",
+      "address": "N7:0",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Batch_Counter",
+      "data_type": "",
+      "scope": "Controller",
+      "description": "Completed kiln firing batch counter",
+      "alias_for": "",
+      "address": "C5:0",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Seq_Control",
+      "data_type": "",
+      "scope": "Controller",
+      "description": "Kiln zone sequencer control",
+      "alias_for": "",
+      "address": "R6:0",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Heater_Bank_Out",
+      "data_type": "",
+      "scope": "Controller",
+      "description": "Zone heater output word",
+      "alias_for": "",
+      "address": "O:2.0",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    }
+  ],
+  "hardware": [
+    {
+      "name": "KILN_FURNACE_SLC505",
+      "catalog_number": "1747-L552",
+      "category": "CPU",
+      "vendor": "Rockwell Automation",
+      "parent": "",
+      "rack_slot_addr": "0",
+      "firmware": "",
+      "is_safety": false,
+      "details": ""
+    }
+  ],
+  "motion_axes": [],
+  "drives": [],
+  "hmi_screens": [
+    {
+      "name": "Kiln_Overview",
+      "hmi_family": "Crimson 3.0",
+      "width": 800,
+      "height": 480,
+      "widgets": [
+        {
+          "name": "TempGauge",
+          "widget_type": "NumericDisplay",
+          "x": 120.0,
+          "y": 90.0,
+          "width": 180.0,
+          "height": 48.0,
+          "caption": "Kiln Temp (C)",
+          "tag_refs": [
+            "N7:0"
+          ],
+          "layer": "",
+          "points": [],
+          "style_hint": ""
+        },
+        {
+          "name": "RunIndicator",
+          "widget_type": "Indicator",
+          "x": 340.0,
+          "y": 90.0,
+          "width": 140.0,
+          "height": 48.0,
+          "caption": "Kiln Running",
+          "tag_refs": [
+            "B3:0/0"
+          ],
+          "layer": "",
+          "points": [],
+          "style_hint": ""
+        },
+        {
+          "name": "BatchDisplay",
+          "widget_type": "NumericDisplay",
+          "x": 520.0,
+          "y": 90.0,
+          "width": 160.0,
+          "height": 48.0,
+          "caption": "Batch Count",
+          "tag_refs": [
+            "C5:0"
+          ],
+          "layer": "",
+          "points": [],
+          "style_hint": ""
+        }
+      ],
+      "tag_refs": [
+        "N7:0",
+        "B3:0/0",
+        "C5:0"
+      ],
+      "details": "G307K2 · Decompressed 755 bytes via LZF",
+      "display_number": null,
+      "display_mode": "",
+      "update_rate_ms": null,
+      "background_rgb": ""
+    }
+  ],
+  "xref": [
+    {
+      "tag": "I:0/0",
+      "location": "LAD 2.MAIN:Rung 0",
+      "access": "READ",
+      "instruction": "XIC",
+      "source": "RLL"
+    },
+    {
+      "tag": "B3:0/0",
+      "location": "LAD 2.MAIN:Rung 0",
+      "access": "READ",
+      "instruction": "XIC",
+      "source": "RLL"
+    },
+    {
+      "tag": "B3:0/1",
+      "location": "LAD 2.MAIN:Rung 0",
+      "access": "READ",
+      "instruction": "XIC",
+      "source": "RLL"
+    },
+    {
+      "tag": "I:0/1",
+      "location": "LAD 2.MAIN:Rung 0",
+      "access": "READ",
+      "instruction": "XIO",
+      "source": "RLL"
+    },
+    {
+      "tag": "B3:0/0",
+      "location": "LAD 2.MAIN:Rung 0",
+      "access": "WRITE",
+      "instruction": "OTE",
+      "source": "RLL"
+    },
+    {
+      "tag": "B3:0/0",
+      "location": "LAD 2.MAIN:Rung 1",
+      "access": "READ",
+      "instruction": "XIC",
+      "source": "RLL"
+    },
+    {
+      "tag": "T4:0",
+      "location": "LAD 2.MAIN:Rung 1",
+      "access": "WRITE",
+      "instruction": "TON",
+      "source": "RLL"
+    },
+    {
+      "tag": "T4:1",
+      "location": "LAD 2.MAIN:Rung 2",
+      "access": "WRITE",
+      "instruction": "TOF",
+      "source": "RLL"
+    },
+    {
+      "tag": "T4:2",
+      "location": "LAD 2.MAIN:Rung 2",
+      "access": "WRITE",
+      "instruction": "RTO",
+      "source": "RLL"
+    },
+    {
+      "tag": "I:1.0",
+      "location": "LAD 2.MAIN:Rung 3",
+      "access": "READ",
+      "instruction": "SCP",
+      "source": "RLL"
+    },
+    {
+      "tag": "N7:0",
+      "location": "LAD 2.MAIN:Rung 3",
+      "access": "WRITE",
+      "instruction": "SCP",
+      "source": "RLL"
+    },
+    {
+      "tag": "O:2.0",
+      "location": "LAD 2.MAIN:Rung 3",
+      "access": "READ",
+      "instruction": "SQO",
+      "source": "RLL"
+    },
+    {
+      "tag": "R6:0",
+      "location": "LAD 2.MAIN:Rung 3",
+      "access": "READ",
+      "instruction": "SQO",
+      "source": "RLL"
+    },
+    {
+      "tag": "C5:0",
+      "location": "LAD 2.MAIN:Rung 4",
+      "access": "WRITE",
+      "instruction": "CTU",
+      "source": "RLL"
+    },
+    {
+      "tag": "N7:0",
+      "location": "HMI:Kiln_Overview:TempGauge",
+      "access": "READ",
+      "instruction": "NumericDisplay",
+      "source": "HMI"
+    },
+    {
+      "tag": "B3:0/0",
+      "location": "HMI:Kiln_Overview:RunIndicator",
+      "access": "READ",
+      "instruction": "Indicator",
+      "source": "HMI"
+    },
+    {
+      "tag": "C5:0",
+      "location": "HMI:Kiln_Overview:BatchDisplay",
+      "access": "READ",
+      "instruction": "NumericDisplay",
+      "source": "HMI"
+    }
+  ],
+  "diagnostics": [],
+  "metadata": {
+    "bundle_source": "03_kiln_furnace_slc500.zip"
+  }
+}

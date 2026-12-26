@@ -1,0 +1,522 @@
+<?xml version='1.0' encoding='utf-8'?>
+<project xmlns="http://www.plcopen.org/xml/tc6_0201" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <fileHeader companyName="open-ab" productName="open-ab" productVersion="0.3.0" creationDateTime="2026-01-15T00:00:00" />
+  <contentHeader name="BottlingLine_PLC">
+    <coordinateInfo>
+      <fbd>
+        <scaling x="1" y="1" />
+      </fbd>
+      <ld>
+        <scaling x="1" y="1" />
+      </ld>
+      <sfc>
+        <scaling x="1" y="1" />
+      </sfc>
+    </coordinateInfo>
+  </contentHeader>
+  <types>
+    <dataTypes />
+    <pous>
+      <pou name="AOI_ValveInterlock" pouType="functionBlock">
+        <interface>
+          <inputVars>
+            <variable name="EnableIn">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="EnableOut">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="CmdOpen">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="Permissive">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="FaultIn">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="ValveOut">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+          </inputVars>
+          <localVars>
+            <variable name="InterlockOK">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+          </localVars>
+        </interface>
+        <body>
+          <LD>
+            <leftPowerRail localId="1">
+              <position x="0" y="0" />
+              <connectionPointOut formalParameter="none" />
+            </leftPowerRail>
+            <contact localId="2" negated="false">
+              <position x="60" y="40" />
+              <connectionPointIn>
+                <connection refLocalId="1" />
+              </connectionPointIn>
+              <connectionPointOut />
+              <variable>Permissive</variable>
+            </contact>
+            <contact localId="3" negated="true">
+              <position x="180" y="40" />
+              <connectionPointIn>
+                <connection refLocalId="2" />
+              </connectionPointIn>
+              <connectionPointOut />
+              <variable>FaultIn</variable>
+            </contact>
+            <coil localId="4" negated="false">
+              <position x="300" y="40" />
+              <connectionPointIn>
+                <connection refLocalId="3" />
+              </connectionPointIn>
+              <connectionPointOut />
+              <variable>InterlockOK</variable>
+            </coil>
+            <contact localId="5" negated="false">
+              <position x="60" y="100" />
+              <connectionPointIn>
+                <connection refLocalId="1" />
+              </connectionPointIn>
+              <connectionPointOut />
+              <variable>CmdOpen</variable>
+            </contact>
+            <contact localId="6" negated="false">
+              <position x="180" y="100" />
+              <connectionPointIn>
+                <connection refLocalId="5" />
+              </connectionPointIn>
+              <connectionPointOut />
+              <variable>InterlockOK</variable>
+            </contact>
+            <coil localId="7" negated="false">
+              <position x="300" y="100" />
+              <connectionPointIn>
+                <connection refLocalId="6" />
+              </connectionPointIn>
+              <connectionPointOut />
+              <variable>ValveOut</variable>
+            </coil>
+            <rightPowerRail localId="8">
+              <position x="1000" y="0" />
+              <connectionPointIn />
+            </rightPowerRail>
+          </LD>
+        </body>
+      </pou>
+      <pou name="MainProgram_MainRoutine" pouType="program">
+        <interface />
+        <body>
+          <LD>
+            <leftPowerRail localId="1">
+              <position x="0" y="0" />
+              <connectionPointOut formalParameter="none" />
+            </leftPowerRail>
+            <contact localId="2" negated="false">
+              <position x="60" y="40" />
+              <connectionPointIn>
+                <connection refLocalId="1" />
+              </connectionPointIn>
+              <connectionPointOut />
+              <variable>Start_PB</variable>
+            </contact>
+            <contact localId="3" negated="false">
+              <position x="180" y="40" />
+              <connectionPointIn>
+                <connection refLocalId="2" />
+              </connectionPointIn>
+              <connectionPointOut />
+              <variable>Line_Running</variable>
+            </contact>
+            <contact localId="4" negated="true">
+              <position x="300" y="40" />
+              <connectionPointIn>
+                <connection refLocalId="3" />
+              </connectionPointIn>
+              <connectionPointOut />
+              <variable>Stop_PB</variable>
+            </contact>
+            <contact localId="5" negated="false">
+              <position x="420" y="40" />
+              <connectionPointIn>
+                <connection refLocalId="4" />
+              </connectionPointIn>
+              <connectionPointOut />
+              <variable>Safe_Zone_OK</variable>
+            </contact>
+            <coil localId="6" negated="false">
+              <position x="540" y="40" />
+              <connectionPointIn>
+                <connection refLocalId="5" />
+              </connectionPointIn>
+              <connectionPointOut />
+              <variable>Line_Running</variable>
+            </coil>
+            <contact localId="7" negated="false">
+              <position x="60" y="100" />
+              <connectionPointIn>
+                <connection refLocalId="1" />
+              </connectionPointIn>
+              <connectionPointOut />
+              <variable>Line_Running</variable>
+            </contact>
+            <block localId="8" typeName="AOI_VALVEINTERLOCK">
+              <position x="180" y="100" />
+              <inputVariables>
+                <variable formalParameter="EN">
+                  <connectionPointIn>
+                    <connection refLocalId="7" />
+                  </connectionPointIn>
+                </variable>
+              </inputVariables>
+              <outputVariables>
+                <variable formalParameter="ENO">
+                  <connectionPointOut />
+                </variable>
+              </outputVariables>
+            </block>
+            <contact localId="9" negated="false">
+              <position x="60" y="160" />
+              <connectionPointIn>
+                <connection refLocalId="1" />
+              </connectionPointIn>
+              <connectionPointOut />
+              <variable>Line_Running</variable>
+            </contact>
+            <block localId="10" typeName="MSO">
+              <position x="180" y="160" />
+              <inputVariables>
+                <variable formalParameter="EN">
+                  <connectionPointIn>
+                    <connection refLocalId="9" />
+                  </connectionPointIn>
+                </variable>
+              </inputVariables>
+              <outputVariables>
+                <variable formalParameter="ENO">
+                  <connectionPointOut />
+                </variable>
+              </outputVariables>
+            </block>
+            <block localId="11" typeName="MAM">
+              <position x="300" y="160" />
+              <inputVariables>
+                <variable formalParameter="EN">
+                  <connectionPointIn>
+                    <connection refLocalId="10" />
+                  </connectionPointIn>
+                </variable>
+              </inputVariables>
+              <outputVariables>
+                <variable formalParameter="ENO">
+                  <connectionPointOut />
+                </variable>
+              </outputVariables>
+            </block>
+            <block localId="12" typeName="MAJ">
+              <position x="420" y="160" />
+              <inputVariables>
+                <variable formalParameter="EN">
+                  <connectionPointIn>
+                    <connection refLocalId="11" />
+                  </connectionPointIn>
+                </variable>
+              </inputVariables>
+              <outputVariables>
+                <variable formalParameter="ENO">
+                  <connectionPointOut />
+                </variable>
+              </outputVariables>
+            </block>
+            <rightPowerRail localId="13">
+              <position x="1000" y="0" />
+              <connectionPointIn />
+            </rightPowerRail>
+          </LD>
+        </body>
+      </pou>
+      <pou name="MainProgram_SpeedCalc" pouType="program">
+        <interface />
+        <body>
+          <ST>
+            <xhtml:p>// Compute trimmed target speed for rotary filler
+IF Line_Running AND Safe_Zone_OK THEN
+  Actual_Speed_RPM := Target_Speed_RPM + Speed_Trim;
+ELSE
+  Actual_Speed_RPM := 0.0;
+END_IF;</xhtml:p>
+          </ST>
+        </body>
+      </pou>
+      <pou name="MainProgram_FlowLoop" pouType="program">
+        <interface />
+        <body>
+          <FBD>
+            <inVariable localId="1">
+              <position x="100" y="120" />
+              <connectionPointOut />
+              <expression>Target_Speed_RPM</expression>
+            </inVariable>
+            <inVariable localId="2">
+              <position x="100" y="180" />
+              <connectionPointOut />
+              <expression>Speed_Trim</expression>
+            </inVariable>
+            <block localId="3" typeName="ADD">
+              <position x="280" y="120" />
+              <inputVariables />
+              <outputVariables />
+            </block>
+            <outVariable localId="4">
+              <position x="460" y="140" />
+              <connectionPointIn />
+              <expression>Actual_Speed_RPM</expression>
+            </outVariable>
+          </FBD>
+        </body>
+      </pou>
+      <pou name="SafetyProgram_SafetyMain" pouType="program">
+        <interface />
+        <body>
+          <LD>
+            <leftPowerRail localId="1">
+              <position x="0" y="0" />
+              <connectionPointOut formalParameter="none" />
+            </leftPowerRail>
+            <contact localId="2" negated="false">
+              <position x="60" y="40" />
+              <connectionPointIn>
+                <connection refLocalId="1" />
+              </connectionPointIn>
+              <connectionPointOut />
+              <variable>EStop_Ch1</variable>
+            </contact>
+            <contact localId="3" negated="false">
+              <position x="180" y="40" />
+              <connectionPointIn>
+                <connection refLocalId="2" />
+              </connectionPointIn>
+              <connectionPointOut />
+              <variable>EStop_Ch2</variable>
+            </contact>
+            <contact localId="4" negated="false">
+              <position x="300" y="40" />
+              <connectionPointIn>
+                <connection refLocalId="3" />
+              </connectionPointIn>
+              <connectionPointOut />
+              <variable>LightCurtain_CAT4</variable>
+            </contact>
+            <coil localId="5" negated="false">
+              <position x="420" y="40" />
+              <connectionPointIn>
+                <connection refLocalId="4" />
+              </connectionPointIn>
+              <connectionPointOut />
+              <variable>Safe_Zone_OK</variable>
+            </coil>
+            <contact localId="6" negated="false">
+              <position x="60" y="100" />
+              <connectionPointIn>
+                <connection refLocalId="1" />
+              </connectionPointIn>
+              <connectionPointOut />
+              <variable>Safety_Reset_PB</variable>
+            </contact>
+            <contact localId="7" negated="true">
+              <position x="180" y="100" />
+              <connectionPointIn>
+                <connection refLocalId="6" />
+              </connectionPointIn>
+              <connectionPointOut />
+              <variable>Filler_Fault</variable>
+            </contact>
+            <coil localId="8" negated="false">
+              <position x="300" y="100" />
+              <connectionPointIn>
+                <connection refLocalId="7" />
+              </connectionPointIn>
+              <connectionPointOut />
+              <variable>Filler_Ready</variable>
+            </coil>
+            <rightPowerRail localId="9">
+              <position x="1000" y="0" />
+              <connectionPointIn />
+            </rightPowerRail>
+          </LD>
+        </body>
+      </pou>
+    </pous>
+  </types>
+  <instances>
+    <configurations>
+      <configuration name="Config1">
+        <resource name="BottlingLine_PLC">
+          <task name="MainTask" priority="10">
+            <pouInstance name="MainProgram" typeName="MainProgram" />
+          </task>
+          <task name="SafetyTask" priority="1" interval="T#20ms">
+            <pouInstance name="SafetyProgram" typeName="SafetyProgram" />
+          </task>
+          <globalVars>
+            <variable name="MG_Bottling">
+              <type>
+                <derived name="MOTION_GROUP" />
+              </type>
+            </variable>
+            <variable name="Axis_RotaryFiller">
+              <type>
+                <derived name="AXIS_CIP_DRIVE" />
+              </type>
+              <documentation>
+                <xhtml:p>Primary rotary filler indexing servo axis</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="Start_PB">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml:p>Operator start pushbutton</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="Stop_PB">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml:p>Operator stop pushbutton</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="Line_Running">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml:p>Bottling line run seal-in bit</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="Filler_Ready">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="Filler_Fault">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="Infeed_Valve_Cmd">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="Infeed_Valve_Out">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="Bottle_Count">
+              <type>
+                <DINT />
+              </type>
+            </variable>
+            <variable name="Target_Speed_RPM">
+              <type>
+                <REAL />
+              </type>
+            </variable>
+            <variable name="Actual_Speed_RPM">
+              <type>
+                <REAL />
+              </type>
+            </variable>
+            <variable name="Speed_Trim">
+              <type>
+                <REAL />
+              </type>
+            </variable>
+            <variable name="Filler_MSO_Ctrl">
+              <type>
+                <derived name="MOTION_INSTRUCTION" />
+              </type>
+            </variable>
+            <variable name="Filler_MAM_Ctrl">
+              <type>
+                <derived name="MOTION_INSTRUCTION" />
+              </type>
+            </variable>
+            <variable name="Filler_MAJ_Ctrl">
+              <type>
+                <derived name="MOTION_INSTRUCTION" />
+              </type>
+            </variable>
+            <variable name="EStop_Ch1">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml:p>GuardLogix dual-channel E-Stop channel 1</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="EStop_Ch2">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml:p>GuardLogix dual-channel E-Stop channel 2</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="LightCurtain_CAT4">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml:p>CAT4 optical light curtain OSSD OK signal</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="Safety_Reset_PB">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="Safe_Zone_OK">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="Filler_Valve_AOI">
+              <type>
+                <derived name="AOI_ValveInterlock" />
+              </type>
+            </variable>
+            <variable name="Spare_Diagnostic_Tag">
+              <type>
+                <DINT />
+              </type>
+              <documentation>
+                <xhtml:p>Intentionally unused tag to demonstrate OA003 lint</xhtml:p>
+              </documentation>
+            </variable>
+          </globalVars>
+        </resource>
+      </configuration>
+    </configurations>
+  </instances>
+</project>

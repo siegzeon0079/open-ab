@@ -1,0 +1,693 @@
+{
+  "source_name": "Palletizer_HMI.apa",
+  "format_id": "apa",
+  "controller": {
+    "name": "Palletizer_HMI",
+    "processor_type": "2711P-T10C4D8",
+    "family": "PanelView Plus",
+    "software_version": "",
+    "major_rev": "",
+    "minor_rev": "",
+    "target_type": "HMI",
+    "description": ""
+  },
+  "tasks": [],
+  "programs": [],
+  "aois": [],
+  "tags": [
+    {
+      "name": "Infeed_Start_Cmd",
+      "data_type": "BOOL",
+      "scope": "HMI_TagDB",
+      "description": "Operator infeed start command",
+      "alias_for": "",
+      "address": "B3:0/0",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Infeed_Stop_Cmd",
+      "data_type": "BOOL",
+      "scope": "HMI_TagDB",
+      "description": "Operator infeed stop command",
+      "alias_for": "",
+      "address": "B3:0/1",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Pallet_Layer_Count",
+      "data_type": "INT",
+      "scope": "HMI_TagDB",
+      "description": "Current pallet layer count",
+      "alias_for": "",
+      "address": "N7:10",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Infeed_Speed_FPM",
+      "data_type": "REAL",
+      "scope": "HMI_TagDB",
+      "description": "Infeed conveyor line speed",
+      "alias_for": "",
+      "address": "F8:2",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Cycle_Active",
+      "data_type": "BOOL",
+      "scope": "HMI_TagDB",
+      "description": "Palletizer cycle active status",
+      "alias_for": "",
+      "address": "B3:0/2",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Auto_Mode_Active",
+      "data_type": "BOOL",
+      "scope": "HMI_TagDB",
+      "description": "Automatic mode selected",
+      "alias_for": "",
+      "address": "B3:0/3",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Palletizer_Ready",
+      "data_type": "BOOL",
+      "scope": "HMI_TagDB",
+      "description": "Ready to index next layer",
+      "alias_for": "",
+      "address": "B3:0/4",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Safety_Chain_OK",
+      "data_type": "BOOL",
+      "scope": "HMI_TagDB",
+      "description": "Guard safety circuit healthy",
+      "alias_for": "",
+      "address": "B3:0/5",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Fault_Reset_Cmd",
+      "data_type": "BOOL",
+      "scope": "HMI_TagDB",
+      "description": "Reset latched palletizer faults",
+      "alias_for": "",
+      "address": "B3:0/6",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Alarm_EStop_Tripped",
+      "data_type": "BOOL",
+      "scope": "HMI_TagDB",
+      "description": "E-Stop circuit open",
+      "alias_for": "",
+      "address": "B3:1/0",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Alarm_Infeed_Jam",
+      "data_type": "BOOL",
+      "scope": "HMI_TagDB",
+      "description": "Infeed photoeye jam fault",
+      "alias_for": "",
+      "address": "B3:1/1",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Alarm_Lift_Overload",
+      "data_type": "BOOL",
+      "scope": "HMI_TagDB",
+      "description": "Hoist motor thermal overload",
+      "alias_for": "",
+      "address": "B3:1/2",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    },
+    {
+      "name": "Alarm_Drive_Fault",
+      "data_type": "BOOL",
+      "scope": "HMI_TagDB",
+      "description": "PowerFlex 40P drive fault",
+      "alias_for": "",
+      "address": "B3:1/3",
+      "value": "",
+      "dimensions": "",
+      "is_safety": false,
+      "external_access": ""
+    }
+  ],
+  "hardware": [
+    {
+      "name": "Palletizer_HMI",
+      "catalog_number": "2711P-T10C4D8",
+      "category": "HMI",
+      "vendor": "Rockwell Automation",
+      "parent": "",
+      "rack_slot_addr": "-",
+      "firmware": "",
+      "is_safety": false,
+      "details": "PanelView Plus ME (2 screen(s))"
+    },
+    {
+      "name": "Infeed_VFD",
+      "catalog_number": "PowerFlex 40P",
+      "category": "DRIVE",
+      "vendor": "Rockwell Automation",
+      "parent": "",
+      "rack_slot_addr": "192.168.30.31",
+      "firmware": "4.02",
+      "is_safety": false,
+      "details": "480V 5.0HP"
+    }
+  ],
+  "motion_axes": [],
+  "drives": [
+    {
+      "name": "Infeed_VFD",
+      "model": "PowerFlex 40P",
+      "address": "192.168.30.31",
+      "firmware": "4.02",
+      "rating": "480V 5.0HP",
+      "diffs": [
+        {
+          "param_number": "P031",
+          "name": "Motor NP Volts",
+          "default_value": "460",
+          "actual_value": "480",
+          "category": "motor",
+          "group": "V",
+          "units": "Motor Control"
+        },
+        {
+          "param_number": "P036",
+          "name": "Start Source",
+          "default_value": "0",
+          "actual_value": "5",
+          "category": "comm",
+          "group": "",
+          "units": "Basic Program"
+        },
+        {
+          "param_number": "P038",
+          "name": "Speed Reference",
+          "default_value": "0",
+          "actual_value": "5",
+          "category": "comm",
+          "group": "",
+          "units": "Basic Program"
+        },
+        {
+          "param_number": "P039",
+          "name": "Accel Time 1",
+          "default_value": "10.0",
+          "actual_value": "4.5",
+          "category": "motor",
+          "group": "sec",
+          "units": "Basic Program"
+        },
+        {
+          "param_number": "P040",
+          "name": "Decel Time 1",
+          "default_value": "10.0",
+          "actual_value": "6.0",
+          "category": "motor",
+          "group": "sec",
+          "units": "Basic Program"
+        },
+        {
+          "param_number": "P035",
+          "name": "Maximum Freq",
+          "default_value": "60.0",
+          "actual_value": "65.0",
+          "category": "motor",
+          "group": "Hz",
+          "units": "Basic Program"
+        }
+      ]
+    }
+  ],
+  "hmi_screens": [
+    {
+      "name": "Faults",
+      "hmi_family": "PanelView Plus",
+      "width": 800,
+      "height": 600,
+      "widgets": [
+        {
+          "name": "Hdr_Faults",
+          "widget_type": "Text",
+          "x": 60.0,
+          "y": 60.0,
+          "width": 260.0,
+          "height": 44.0,
+          "caption": "Fault History",
+          "tag_refs": [],
+          "layer": "",
+          "points": [],
+          "style_hint": ""
+        },
+        {
+          "name": "Btn_Reset",
+          "widget_type": "Button",
+          "x": 500.0,
+          "y": 60.0,
+          "width": 180.0,
+          "height": 48.0,
+          "caption": "Reset Faults",
+          "tag_refs": [
+            "Fault_Reset_Cmd"
+          ],
+          "layer": "",
+          "points": [],
+          "style_hint": ""
+        },
+        {
+          "name": "Alm_EStop",
+          "widget_type": "AlarmBanner",
+          "x": 60.0,
+          "y": 140.0,
+          "width": 620.0,
+          "height": 48.0,
+          "caption": "E-Stop Tripped",
+          "tag_refs": [
+            "Alarm_EStop_Tripped"
+          ],
+          "layer": "",
+          "points": [],
+          "style_hint": ""
+        },
+        {
+          "name": "Alm_Jam",
+          "widget_type": "AlarmBanner",
+          "x": 60.0,
+          "y": 210.0,
+          "width": 620.0,
+          "height": 48.0,
+          "caption": "Infeed Jam",
+          "tag_refs": [
+            "Alarm_Infeed_Jam"
+          ],
+          "layer": "",
+          "points": [],
+          "style_hint": ""
+        },
+        {
+          "name": "Alm_Overload",
+          "widget_type": "AlarmBanner",
+          "x": 60.0,
+          "y": 280.0,
+          "width": 620.0,
+          "height": 48.0,
+          "caption": "Lift Overload",
+          "tag_refs": [
+            "Alarm_Lift_Overload"
+          ],
+          "layer": "",
+          "points": [],
+          "style_hint": ""
+        },
+        {
+          "name": "Alm_Drive",
+          "widget_type": "AlarmBanner",
+          "x": 60.0,
+          "y": 350.0,
+          "width": 620.0,
+          "height": 48.0,
+          "caption": "Drive Fault",
+          "tag_refs": [
+            "Alarm_Drive_Fault"
+          ],
+          "layer": "",
+          "points": [],
+          "style_hint": ""
+        }
+      ],
+      "tag_refs": [
+        "Fault_Reset_Cmd",
+        "Alarm_EStop_Tripped",
+        "Alarm_Infeed_Jam",
+        "Alarm_Lift_Overload",
+        "Alarm_Drive_Fault"
+      ],
+      "details": "Display #2 · On-Top · 500 ms",
+      "display_number": 2,
+      "display_mode": "On-Top",
+      "update_rate_ms": 500,
+      "background_rgb": "#ECEEF2"
+    },
+    {
+      "name": "Overview",
+      "hmi_family": "PanelView Plus",
+      "width": 800,
+      "height": 600,
+      "widgets": [
+        {
+          "name": "Btn_Start",
+          "widget_type": "Button",
+          "x": 60.0,
+          "y": 80.0,
+          "width": 160.0,
+          "height": 52.0,
+          "caption": "Infeed Start",
+          "tag_refs": [
+            "Infeed_Start_Cmd"
+          ],
+          "layer": "",
+          "points": [],
+          "style_hint": ""
+        },
+        {
+          "name": "Btn_Stop",
+          "widget_type": "Button",
+          "x": 260.0,
+          "y": 80.0,
+          "width": 160.0,
+          "height": 52.0,
+          "caption": "Infeed Stop",
+          "tag_refs": [
+            "Infeed_Stop_Cmd"
+          ],
+          "layer": "",
+          "points": [],
+          "style_hint": ""
+        },
+        {
+          "name": "Num_Layers",
+          "widget_type": "NumericDisplay",
+          "x": 60.0,
+          "y": 170.0,
+          "width": 190.0,
+          "height": 56.0,
+          "caption": "Layer Count",
+          "tag_refs": [
+            "Pallet_Layer_Count"
+          ],
+          "layer": "",
+          "points": [],
+          "style_hint": ""
+        },
+        {
+          "name": "Num_Speed",
+          "widget_type": "NumericDisplay",
+          "x": 290.0,
+          "y": 170.0,
+          "width": 190.0,
+          "height": 56.0,
+          "caption": "Line Speed (FPM)",
+          "tag_refs": [
+            "Infeed_Speed_FPM"
+          ],
+          "layer": "",
+          "points": [],
+          "style_hint": ""
+        },
+        {
+          "name": "Ind_Cycle",
+          "widget_type": "Indicator",
+          "x": 520.0,
+          "y": 80.0,
+          "width": 180.0,
+          "height": 52.0,
+          "caption": "Cycle Active",
+          "tag_refs": [
+            "Cycle_Active"
+          ],
+          "layer": "",
+          "points": [],
+          "style_hint": ""
+        },
+        {
+          "name": "Ind_Auto",
+          "widget_type": "Indicator",
+          "x": 520.0,
+          "y": 170.0,
+          "width": 180.0,
+          "height": 52.0,
+          "caption": "Auto Mode",
+          "tag_refs": [
+            "Auto_Mode_Active"
+          ],
+          "layer": "",
+          "points": [],
+          "style_hint": ""
+        },
+        {
+          "name": "Ind_Ready",
+          "widget_type": "Indicator",
+          "x": 60.0,
+          "y": 270.0,
+          "width": 200.0,
+          "height": 52.0,
+          "caption": "Palletizer Ready",
+          "tag_refs": [
+            "Palletizer_Ready"
+          ],
+          "layer": "",
+          "points": [],
+          "style_hint": ""
+        },
+        {
+          "name": "Ind_Safety",
+          "widget_type": "Indicator",
+          "x": 300.0,
+          "y": 270.0,
+          "width": 200.0,
+          "height": 52.0,
+          "caption": "Safety OK",
+          "tag_refs": [
+            "Safety_Chain_OK"
+          ],
+          "layer": "",
+          "points": [],
+          "style_hint": ""
+        }
+      ],
+      "tag_refs": [
+        "Infeed_Start_Cmd",
+        "Infeed_Stop_Cmd",
+        "Pallet_Layer_Count",
+        "Infeed_Speed_FPM",
+        "Cycle_Active",
+        "Auto_Mode_Active",
+        "Palletizer_Ready",
+        "Safety_Chain_OK"
+      ],
+      "details": "Display #1 · Replace · 250 ms",
+      "display_number": 1,
+      "display_mode": "Replace",
+      "update_rate_ms": 250,
+      "background_rgb": "#ECEEF2"
+    }
+  ],
+  "xref": [
+    {
+      "tag": "Fault_Reset_Cmd",
+      "location": "HMI:Faults:Btn_Reset",
+      "access": "READ",
+      "instruction": "Button",
+      "source": "HMI"
+    },
+    {
+      "tag": "Alarm_EStop_Tripped",
+      "location": "HMI:Faults:Alm_EStop",
+      "access": "READ",
+      "instruction": "AlarmBanner",
+      "source": "HMI"
+    },
+    {
+      "tag": "Alarm_Infeed_Jam",
+      "location": "HMI:Faults:Alm_Jam",
+      "access": "READ",
+      "instruction": "AlarmBanner",
+      "source": "HMI"
+    },
+    {
+      "tag": "Alarm_Lift_Overload",
+      "location": "HMI:Faults:Alm_Overload",
+      "access": "READ",
+      "instruction": "AlarmBanner",
+      "source": "HMI"
+    },
+    {
+      "tag": "Alarm_Drive_Fault",
+      "location": "HMI:Faults:Alm_Drive",
+      "access": "READ",
+      "instruction": "AlarmBanner",
+      "source": "HMI"
+    },
+    {
+      "tag": "Infeed_Start_Cmd",
+      "location": "HMI:Overview:Btn_Start",
+      "access": "READ",
+      "instruction": "Button",
+      "source": "HMI"
+    },
+    {
+      "tag": "Infeed_Stop_Cmd",
+      "location": "HMI:Overview:Btn_Stop",
+      "access": "READ",
+      "instruction": "Button",
+      "source": "HMI"
+    },
+    {
+      "tag": "Pallet_Layer_Count",
+      "location": "HMI:Overview:Num_Layers",
+      "access": "READ",
+      "instruction": "NumericDisplay",
+      "source": "HMI"
+    },
+    {
+      "tag": "Infeed_Speed_FPM",
+      "location": "HMI:Overview:Num_Speed",
+      "access": "READ",
+      "instruction": "NumericDisplay",
+      "source": "HMI"
+    },
+    {
+      "tag": "Cycle_Active",
+      "location": "HMI:Overview:Ind_Cycle",
+      "access": "READ",
+      "instruction": "Indicator",
+      "source": "HMI"
+    },
+    {
+      "tag": "Auto_Mode_Active",
+      "location": "HMI:Overview:Ind_Auto",
+      "access": "READ",
+      "instruction": "Indicator",
+      "source": "HMI"
+    },
+    {
+      "tag": "Palletizer_Ready",
+      "location": "HMI:Overview:Ind_Ready",
+      "access": "READ",
+      "instruction": "Indicator",
+      "source": "HMI"
+    },
+    {
+      "tag": "Safety_Chain_OK",
+      "location": "HMI:Overview:Ind_Safety",
+      "access": "READ",
+      "instruction": "Indicator",
+      "source": "HMI"
+    },
+    {
+      "tag": "Infeed_VFD.Motor NP Volts",
+      "location": "Drive:Infeed_VFD:P031",
+      "access": "WRITE",
+      "instruction": "VFD_PARAM",
+      "source": "DRIVE"
+    },
+    {
+      "tag": "Infeed_VFD.Start Source",
+      "location": "Drive:Infeed_VFD:P036",
+      "access": "WRITE",
+      "instruction": "VFD_PARAM",
+      "source": "DRIVE"
+    },
+    {
+      "tag": "Infeed_VFD.Speed Reference",
+      "location": "Drive:Infeed_VFD:P038",
+      "access": "WRITE",
+      "instruction": "VFD_PARAM",
+      "source": "DRIVE"
+    },
+    {
+      "tag": "Infeed_VFD.Accel Time 1",
+      "location": "Drive:Infeed_VFD:P039",
+      "access": "WRITE",
+      "instruction": "VFD_PARAM",
+      "source": "DRIVE"
+    },
+    {
+      "tag": "Infeed_VFD.Decel Time 1",
+      "location": "Drive:Infeed_VFD:P040",
+      "access": "WRITE",
+      "instruction": "VFD_PARAM",
+      "source": "DRIVE"
+    },
+    {
+      "tag": "Infeed_VFD.Maximum Freq",
+      "location": "Drive:Infeed_VFD:P035",
+      "access": "WRITE",
+      "instruction": "VFD_PARAM",
+      "source": "DRIVE"
+    },
+    {
+      "tag": "Infeed_Start_Cmd",
+      "location": "Drive:Infeed_VFD",
+      "access": "READ",
+      "instruction": "VFD_TAG",
+      "source": "DRIVE"
+    },
+    {
+      "tag": "Infeed_Stop_Cmd",
+      "location": "Drive:Infeed_VFD",
+      "access": "READ",
+      "instruction": "VFD_TAG",
+      "source": "DRIVE"
+    },
+    {
+      "tag": "Infeed_Speed_FPM",
+      "location": "Drive:Infeed_VFD",
+      "access": "READ",
+      "instruction": "VFD_TAG",
+      "source": "DRIVE"
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "OA005",
+      "severity": "WARNING",
+      "message": "Drive 'Infeed_VFD' parameter P036 (Start Source) overrides default '0' -> '5' [comm].",
+      "location": "Drive:Infeed_VFD:P036",
+      "tag": "Start Source"
+    },
+    {
+      "code": "OA005",
+      "severity": "WARNING",
+      "message": "Drive 'Infeed_VFD' parameter P038 (Speed Reference) overrides default '0' -> '5' [comm].",
+      "location": "Drive:Infeed_VFD:P038",
+      "tag": "Speed Reference"
+    }
+  ],
+  "metadata": {
+    "bundle_source": "05_palletizer_hmi_cell.zip"
+  }
+}

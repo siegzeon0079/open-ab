@@ -3,6 +3,22 @@
 All notable changes to `open-ab` are documented in this file.
 This project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-12-26
+
+### Added
+- All 5 HMI family parsers (`open_ab.parsers`):
+  - `hmi_pvplus.py`: PanelView Plus `.apa` / `.gfx` with chunked FactoryTalk View LZSS unpacking, `Settings` (`0x57`/`0x67`/`0x6f`), `Contents` screen dimensions (`*NI` `EOF-90` / `*KI` `EOF-66`), `<6f affine> + 01000000 01000000 + <4H RECT>` widget extraction, `ls00000409` UTF-16LE caption pool, and synthetic builders.
+  - `hmi_optix.py`: FactoryTalk Optix `.optix` / `Nodes/**/*.yaml` 4-hop `RAEtherNetIPTag` -> `Station` -> `CommDriver` -> PLC tag cross-linking and 4-layer SVG P&ID geometry extraction.
+  - `hmi_pb32.py`: PanelBuilder32 `.PBA` (OLE2 `SUMMARY`, `TAGS_AND_DEVICES`, `MSGTXT`, `SCREENVIEWS`, `OBJECTS`), `.PVA` (`HWCFG` + CP850 runtime strings/alarms), and PanelView 800 `.cha` 80-byte plaintext header guard (`OA004`).
+  - `hmi_crimson3.py`: Full Red Lion Crimson 3.0 `.cd3` LZF page, widget, dimension, and PLC tag extraction.
+- Chunked FTView LZSS helper (`decompress_ftview_lzss_chunked`) in `open_ab.containers.lzss_ftview`.
+- ISA-101.01 HMI & 4-layer P&ID SVG renderer (`open_ab.ladder.svg_hmi`) with `assert_no_hmi_overlaps` geometry checks.
+- IEC 61131-3 PLCopen TC6 XML v2.01 exporter (`open_ab.exporters.plcopen_xml`) and deterministic `export.zip` bundle exporter (`open_ab.exporters.bundle_export`), wired into CLI (`--format plcopen`, `--format zip`).
+- Upgraded cross-reference (`open_ab.analysis.xref`) with Rockwell `{[Shortcut]Tag}` normalization and Drive cross-references, plus refined `OA006` unresolved HMI tag checks.
+- Completed all 5 clean-room synthetic English demos (`01`–`05`): added Demo 2 (`02_water_treatment_optix.zip`) and Demo 5 (`05_palletizer_hmi_cell.zip`), and updated `open-ab demos` to emit all 5 demos.
+- Upgraded `html_dossier.py` with embedded HMI SVGs, `PLCopen XML` tab, `Copy PNG` (`2×` HiDPI canvas with inline `44px` header crop/restore), ST `Copy` + `Download .st`, Compact sidebar layout, bilingual `EN | ES`, and `postMessage` sync.
+- GitHub Pages Pyodide web shell (`web/index.html`, `web/styles.css`, `web/app.js`) with `v0.10.0` 3-part toolbar parity, `scripts/build_demos.py`, and pure-stdlib headless Chromium visual verification gate (`scripts/visual_verify.py`).
+
 ## [0.2.0] - 2026-12-26
 
 ### Added

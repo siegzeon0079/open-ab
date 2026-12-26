@@ -1,0 +1,57 @@
+{
+  "build_hash": "6885d314",
+  "pkg_hash": "60c4f58b",
+  "pkg_zip": "demos/open_ab.zip",
+  "demos": [
+    {
+      "id": "01_bottling_line_logix",
+      "label_en": "Bottling Line (ControlLogix + Safety + Motion)",
+      "label_es": "L\u00ednea de Embotellado (ControlLogix + Seguridad)",
+      "archive": "demos/01_bottling_line_logix.L5X",
+      "html": "demos/01_bottling_line_logix.html",
+      "json": "demos/01_bottling_line_logix.json",
+      "plcopen": "demos/01_bottling_line_logix.plcopen.xml",
+      "export_zip": "demos/01_bottling_line_logix_export.zip"
+    },
+    {
+      "id": "02_water_treatment_optix",
+      "label_en": "Water Treatment (CompactLogix + Optix P&ID)",
+      "label_es": "Planta de Agua (CompactLogix + Optix P&ID)",
+      "archive": "demos/02_water_treatment_optix.zip",
+      "html": "demos/02_water_treatment_optix.html",
+      "json": "demos/02_water_treatment_optix.json",
+      "plcopen": "demos/02_water_treatment_optix.plcopen.xml",
+      "export_zip": "demos/02_water_treatment_optix_export.zip"
+    },
+    {
+      "id": "03_kiln_furnace_slc500",
+      "label_en": "Kiln Furnace (SLC 500 + Crimson 3)",
+      "label_es": "Horno de Cocci\u00f3n (SLC 500 + Crimson 3)",
+      "archive": "demos/03_kiln_furnace_slc500.zip",
+      "html": "demos/03_kiln_furnace_slc500.html",
+      "json": "demos/03_kiln_furnace_slc500.json",
+      "plcopen": "demos/03_kiln_furnace_slc500.plcopen.xml",
+      "export_zip": "demos/03_kiln_furnace_slc500_export.zip"
+    },
+    {
+      "id": "04_grain_silo_micro850",
+      "label_en": "Grain Silo (Micro850 + PF525 + PV800)",
+      "label_es": "Silo de Grano (Micro850 + PF525 + PV800)",
+      "archive": "demos/04_grain_silo_micro850.ccwarc",
+      "html": "demos/04_grain_silo_micro850.html",
+      "json": "demos/04_grain_silo_micro850.json",
+      "plcopen": "demos/04_grain_silo_micro850.plcopen.xml",
+      "export_zip": "demos/04_grain_silo_micro850_export.zip"
+    },
+    {
+      "id": "05_palletizer_hmi_cell",
+      "label_en": "Palletizer Cell (PVPlus .apa + PF40P)",
+      "label_es": "Celda Paletizadora (PVPlus .apa + PF40P)",
+      "archive": "demos/05_palletizer_hmi_cell.zip",
+      "html": "demos/05_palletizer_hmi_cell.html",
+      "json": "demos/05_palletizer_hmi_cell.json",
+      "plcopen": "demos/05_palletizer_hmi_cell.plcopen.xml",
+      "export_zip": "demos/05_palletizer_hmi_cell_export.zip"
+    }
+  ]
+}

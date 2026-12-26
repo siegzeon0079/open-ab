@@ -1,0 +1,1728 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-layout="classic">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GrainSilo_M850 — open-ab Dossier</title>
+  <style>
+:root, [data-theme="light"] {
+  --bg-canvas: #ECEEF2;
+  --bg-surface: #F7F8FA;
+  --bg-elevated: #FFFFFF;
+  --ink-primary: #1E242B;
+  --ink-secondary: #525D6B;
+  --border: #CFD5DE;
+  --accent-active: #2563EB;
+  --accent-active-bg: #DBEAFE;
+  --accent-active-ink: #1D4ED8;
+  --accent-error: #DC2626;
+  --accent-error-bg: #FEE2E2;
+  --accent-error-ink: #B91C1C;
+  --accent-warn: #D97706;
+  --accent-warn-bg: #FEF3C7;
+  --accent-warn-ink: #B45309;
+  --accent-info: #0369A1;
+  --accent-info-bg: #E0F2FE;
+  --accent-info-ink: #0369A1;
+  --code-bg: #F1F3F6;
+  --hover-bg: #F7F8FA;
+  --font-ui: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+  --svg-bg: #FFFFFF;
+  --svg-hdr-bg: #E8EDF3;
+  --svg-hdr-border: #CBD5E1;
+  --svg-box: #FFFFFF;
+  --svg-box-hdr: #E2E8F0;
+  --svg-box-stroke: #525D6B;
+  --svg-rail: #1E242B;
+  --svg-wire: #525D6B;
+  --svg-sym: #1E242B;
+  --svg-sym-accent: #2563EB;
+  --svg-var-lbl: #1E242B;
+  --svg-pin-lbl: #525D6B;
+  --svg-inst-lbl: #525D6B;
+  --hl-kw: #0550AE;
+  --hl-cmt: #6B7280;
+  --hl-num: #9A3412;
+  --hl-str: #116329;
+  --hl-op: #953800;
+}
+
+[data-theme="dark"] {
+  --bg-canvas: #1C2026;
+  --bg-surface: #252B33;
+  --bg-elevated: #2D3540;
+  --ink-primary: #E2E6EC;
+  --ink-secondary: #98A2B3;
+  --border: #38414D;
+  --accent-active: #2563EB;
+  --accent-active-bg: rgba(37, 99, 235, 0.24);
+  --accent-active-ink: #93C5FD;
+  --accent-error: #EF4444;
+  --accent-error-bg: rgba(220, 38, 38, 0.22);
+  --accent-error-ink: #FCA5A5;
+  --accent-warn: #F59E0B;
+  --accent-warn-bg: rgba(217, 119, 6, 0.22);
+  --accent-warn-ink: #FCD34D;
+  --accent-info: #38BDF8;
+  --accent-info-bg: rgba(3, 105, 161, 0.24);
+  --accent-info-ink: #93C5FD;
+  --code-bg: #161A20;
+  --hover-bg: #333C48;
+  --svg-bg: #2D3540;
+  --svg-hdr-bg: #252B33;
+  --svg-hdr-border: #38414D;
+  --svg-box: #252B33;
+  --svg-box-hdr: #333C48;
+  --svg-box-stroke: #98A2B3;
+  --svg-rail: #CBD5E1;
+  --svg-wire: #98A2B3;
+  --svg-sym: #E2E6EC;
+  --svg-sym-accent: #60A5FA;
+  --svg-var-lbl: #E2E6EC;
+  --svg-pin-lbl: #98A2B3;
+  --svg-inst-lbl: #93C5FD;
+  --hl-kw: #79C0FF;
+  --hl-cmt: #8B949E;
+  --hl-num: #FDBA74;
+  --hl-str: #7EE787;
+  --hl-op: #FFA657;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; overflow-x: hidden; }
+body {
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.5;
+  background: var(--bg-canvas);
+  color: var(--ink-primary);
+}
+.mono { font-family: var(--font-mono); }
+.num { font-variant-numeric: tabular-nums; text-align: right; }
+.hidden { display: none !important; }
+
+.dossier-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 8px 18px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+}
+.header-left h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.header-meta {
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+.kpi-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.kpi-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 10px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--ink-primary);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.kpi-err { background: var(--accent-error-bg); border-color: var(--accent-error); color: var(--accent-error-ink); }
+.kpi-warn { background: var(--accent-warn-bg); border-color: var(--accent-warn); color: var(--accent-warn-ink); }
+.kpi-info { background: var(--accent-info-bg); border-color: var(--accent-info); color: var(--accent-info-ink); }
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.filter-input {
+  height: 28px;
+  min-width: 220px;
+  padding: 0 10px;
+  font-family: inherit;
+  font-size: 12px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--ink-primary);
+}
+.btn {
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  padding: 5px 10px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--ink-primary);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn:hover { border-color: var(--accent-active); }
+.btn-primary,
+[data-theme="dark"] .btn-primary {
+  background: #2563EB;
+  border-color: #2563EB;
+  color: #FFFFFF;
+}
+
+.tab-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 14px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+}
+.tab-btn {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  padding: 8px 12px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.tab-btn:hover { color: var(--ink-primary); }
+.tab-btn.active {
+  color: var(--accent-active-ink);
+  border-bottom-color: var(--accent-active);
+}
+
+.tab-panel { display: none; padding: 12px; }
+.tab-panel.active { display: block; }
+
+.explorer-grid {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .explorer-grid { grid-template-columns: 1fr; }
+}
+
+.card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  min-width: 0;
+}
+.explorer-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 8px 12px;
+  background: var(--bg-surface);
+  color: var(--ink-secondary);
+  border-bottom: 1px solid var(--border);
+}
+.explorer-group {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  padding: 8px 10px 3px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.explorer-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border: 0;
+  border-left: 3px solid transparent;
+  background: transparent;
+  color: var(--ink-primary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  text-align: left;
+  cursor: pointer;
+}
+.explorer-item:hover { background: var(--hover-bg); }
+.explorer-item.active {
+  border-left-color: var(--accent-active);
+  background: var(--accent-active-bg);
+  color: var(--accent-active-ink);
+  font-weight: 600;
+}
+[data-theme="dark"] .explorer-item.active { color: var(--ink-primary); }
+.lang-badge {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--ink-secondary);
+  flex-shrink: 0;
+}
+
+.pane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 14px;
+  min-height: 44px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+}
+.pane-title { font-size: 14px; font-weight: 700; }
+.pane-body { padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; }
+
+.routine-view { display: none; }
+.routine-view.active { display: block; }
+
+.rung-card {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--bg-elevated);
+}
+.rung-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+  font-size: 13px;
+  line-height: 1.3;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+}
+.rung-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.rung-comment { color: var(--ink-secondary); font-weight: 400; margin-left: 6px; }
+.rung-svg-wrap { padding: 8px 10px; overflow-x: auto; background: var(--bg-elevated); }
+.rung-svg-wrap svg.lad-svg { width: 100%; height: auto; display: block; }
+.rung-svg-wrap svg.wide-svg { width: auto; min-width: 100%; max-width: none; height: auto; display: block; }
+.rung-svg-wrap svg.fbd-svg,
+.rung-svg-wrap svg.hmi-svg { max-width: 100%; height: auto; display: block; }
+
+pre.code-well {
+  margin: 0;
+  padding: 12px 14px;
+  background: var(--code-bg);
+  color: var(--ink-primary);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-x: auto;
+}
+.hl-kw { color: var(--hl-kw); font-weight: 600; }
+.hl-cmt { color: var(--hl-cmt); font-style: italic; }
+.hl-num { color: var(--hl-num); }
+.hl-str { color: var(--hl-str); }
+.hl-op { color: var(--hl-op); }
+
+.table-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 14px;
+  min-height: 44px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+}
+.sub-band {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 8px 12px;
+  background: var(--bg-surface);
+  color: var(--ink-secondary);
+  border-bottom: 1px solid var(--border);
+}
+.sub-band.spaced { border-top: 1px solid var(--border); }
+
+.table-wrap { overflow-x: auto; }
+table.data-table { width: 100%; border-collapse: collapse; }
+table.data-table th {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  text-align: left;
+  padding: 7px 10px;
+  background: var(--bg-surface);
+  color: var(--ink-secondary);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+table.data-table td {
+  font-size: 13px;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+table.data-table tbody tr:hover td { background: var(--hover-bg); }
+table.data-table th.num, table.data-table td.num { text-align: right; }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  padding: 2px 7px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+.badge-error, .badge-safety {
+  background: var(--accent-error-bg);
+  border-color: var(--accent-error);
+  color: var(--accent-error-ink);
+}
+.badge-warn {
+  background: var(--accent-warn-bg);
+  border-color: var(--accent-warn);
+  color: var(--accent-warn-ink);
+}
+.badge-info {
+  background: var(--accent-info-bg);
+  border-color: var(--accent-info);
+  color: var(--accent-info-ink);
+}
+
+.hmi-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+}
+
+.muted { color: var(--ink-secondary); font-size: 13px; }
+.footer {
+  padding: 8px 18px;
+  font-size: 11px;
+  color: var(--ink-secondary);
+  border-top: 1px solid var(--border);
+  background: var(--bg-surface);
+  margin-top: 12px;
+}
+html.embedded .footer,
+html.embedded #theme-toggle,
+html.embedded #compact-theme-toggle {
+  display: none !important;
+}
+
+/* Compact Sidebar Layout Mode (docs/design_guidelines.md Section 2) */
+.compact-shell { display: none; }
+[data-layout="compact"] header.dossier-header,
+[data-layout="compact"] nav.tab-bar,
+[data-layout="compact"] body > main { display: none !important; }
+[data-layout="compact"] .compact-shell {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  min-height: 100vh;
+  width: 100%;
+  background: var(--bg-canvas);
+}
+.compact-sidebar {
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border);
+  padding: 16px 14px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.compact-brand-title { font-weight: 700; font-size: 16px; color: var(--ink-primary); }
+.compact-brand-sub { font-size: 12px; color: var(--ink-secondary); }
+.compact-nav { display: flex; flex-direction: column; gap: 2px; }
+.compact-nav a {
+  color: var(--ink-primary);
+  text-decoration: none;
+  padding: 6px 10px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.compact-nav a:hover { background: var(--bg-canvas); color: var(--accent-active); }
+.compact-main {
+  padding: 20px 24px 40px;
+  max-width: none;
+  width: 100%;
+  min-width: 0;
+}
+.compact-overview-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.compact-overview-head h1 { margin: 0; font-size: 20px; }
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.kpi-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 10px 12px;
+}
+.kpi-card-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-secondary);
+}
+.kpi-card-value {
+  font-size: 15px;
+  font-weight: 700;
+  margin-top: 3px;
+  color: var(--ink-primary);
+  font-variant-numeric: tabular-nums;
+}
+.compact-section {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+.compact-section-head {
+  font-size: 16px;
+  font-weight: 700;
+  padding: 12px 16px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+}
+.compact-section-body {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+</style>
+</head>
+<body>
+  <script>
+    try { if (window.self !== window.top) { document.documentElement.classList.add("embedded"); } } catch (e) { document.documentElement.classList.add("embedded"); }
+    try {
+      var pl = (window.parent && window.parent !== window) ? window.parent.document.documentElement.getAttribute("data-layout") : null;
+      if (pl === "compact" || pl === "classic") document.documentElement.setAttribute("data-layout", pl);
+      var pt = (window.parent && window.parent !== window) ? window.parent.document.documentElement.getAttribute("data-theme") : null;
+      if (pt === "dark" || pt === "light") document.documentElement.setAttribute("data-theme", pt);
+    } catch (e) {}
+  </script>
+
+  <header class="dossier-header">
+    <div class="header-left">
+      <h1>GrainSilo_M850</h1>
+      <div class="header-meta">ccwarc · Micro850</div>
+    </div>
+    <div class="kpi-strip">
+      <span class="kpi-pill">0 Tasks</span>
+      <span class="kpi-pill">2 Routines</span>
+      <span class="kpi-pill">7 Tags</span>
+      <span class="kpi-pill">0 Axes</span>
+      <span class="kpi-pill">1 HMI</span>
+      <span class="kpi-pill kpi-warn">▲ 4 Warnings</span><span class="kpi-pill kpi-info">◆ 3 Info</span>
+    </div>
+    <div class="header-actions">
+      <input id="global-filter" class="filter-input" type="search" placeholder="Filter tags, xref, lint, hardware...">
+      <button id="theme-toggle" class="btn" type="button" data-i18n="toggleTheme">Toggle Theme</button>
+    </div>
+  </header>
+
+  <nav class="tab-bar" role="tablist">
+    <button class="tab-btn active" type="button" data-tab="logic" data-i18n="tabLogic">Logic</button>
+    <button class="tab-btn" type="button" data-tab="tags" data-i18n="tabTags" data-count=" (7)">Tags (7)</button>
+    <button class="tab-btn" type="button" data-tab="xref" data-i18n="tabXref" data-count=" (20)">Cross-Reference (20)</button>
+    <button class="tab-btn" type="button" data-tab="lint" data-i18n="tabLint" data-count=" (7)">Lint (7)</button>
+    <button class="tab-btn" type="button" data-tab="hardware" data-i18n="tabHardware" data-count=" (4)">Hardware &amp; Motion (4)</button>
+    <button class="tab-btn" type="button" data-tab="hmi" data-i18n="tabHmi" data-count=" (1)">HMI (1)</button>
+    <button class="tab-btn" type="button" data-tab="plcopen" data-i18n="tabPlcopen">PLCopen XML</button>
+  </nav>
+
+  <main>
+    <section id="tab-logic" class="tab-panel active">
+      <div class="explorer-grid">
+        <aside class="card"><div class="explorer-title" data-i18n="explorerTitle">Block Explorer</div><div class="explorer-group"><span>MainProgram</span></div><button type="button" class="explorer-item active" data-routine="rt-p-MainProgram-SiloFill_LD-0"><span>SiloFill_LD</span><span class="lang-badge">RLL</span></button><div class="explorer-group"><span>AOI: ScaleWeight_ST</span><span class="badge">AOI</span></div><button type="button" class="explorer-item" data-routine="rt-a-ScaleWeight_ST-ScaleWeight_ST-0"><span>ScaleWeight_ST</span><span class="lang-badge">ST</span></button><div class="explorer-group"><span>HMI Screens</span><span class="badge">HMI</span></div><button type="button" class="explorer-item" data-routine="rt-h-0-GrainSilo_HMI"><span>GrainSilo_HMI</span><span class="lang-badge">HMI</span></button></aside>
+        <div class="card"><div id="rt-p-MainProgram-SiloFill_LD-0" class="routine-view active"><div class="pane-head"><div><span class="pane-title">MainProgram.SiloFill_LD</span> <span class="badge">RLL</span></div><span class="muted"></span></div><div class="pane-body"><div class="rung-card"><div class="rung-head"><span><strong>Rung 0</strong></span><span class="rung-head-actions"><span class="badge">RLL</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="134" viewBox="0 0 960 134" class="logic-svg lad-svg" role="img" aria-label="Rung 0">
+<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.rung-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.lad-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.rail{stroke:var(--svg-rail,#1E242B);stroke-width:2.5;stroke-linecap:square;}.wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;}.sym{stroke:var(--svg-sym,#1E242B);stroke-width:2;fill:none;stroke-linecap:round;}.sym-accent{stroke:var(--svg-sym-accent,#2563EB);stroke-width:2;fill:none;stroke-linecap:round;}.sym-mod{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-sym-accent,#2563EB);}.var-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1;}.fn-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.pin-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.inst-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-inst-lbl,#525D6B);}.param-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-var-lbl,#1E242B);}</style>
+<g class="svg-hdr">
+<rect class="svg-hdr-bg" x="0" y="0" width="960" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
+<line class="svg-hdr-line" x1="0" y1="44" x2="960" y2="44" stroke="var(--svg-hdr-border, #CBD5E1)" stroke-width="1"/>
+<text class="rung-title" x="14" y="26" fill="var(--svg-var-lbl, #1E242B)">Rung 0</text>
+<rect x="902.0" y="11.0" width="44.0" height="22.0" rx="4" fill="#2563EB"/>
+<text class="lad-pill-txt" x="924.0" y="26.0" text-anchor="middle" fill="#FFFFFF">LAD</text>
+</g>
+<rect class="canvas-bg" x="0" y="44" width="960" height="90" fill="var(--svg-bg, #FFFFFF)"/>
+<line class="rail" x1="24.0" y1="54.0" x2="24.0" y2="124.0" stroke="var(--svg-rail, #1E242B)" stroke-width="2.5"/>
+<line class="rail" x1="936.0" y1="54.0" x2="936.0" y2="124.0" stroke="var(--svg-rail, #1E242B)" stroke-width="2.5"/>
+<line class="wire" x1="24.0" y1="96.0" x2="42.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="918.0" y1="96.0" x2="936.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="42.0" y1="96.0" x2="95.1" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="109.1" y1="96.0" x2="162.2" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="sym" x1="95.1" y1="84.0" x2="95.1" y2="108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<line class="sym" x1="109.1" y1="84.0" x2="109.1" y2="108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<text class="var-lbl" x="102.1" y="78.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">Silo_Start_PB</text>
+<line class="wire" x1="178.2" y1="96.0" x2="238.7" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="252.7" y1="96.0" x2="313.2" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="sym" x1="238.7" y1="84.0" x2="238.7" y2="108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<line class="sym" x1="252.7" y1="84.0" x2="252.7" y2="108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<line class="sym-accent" x1="240.7" y1="106.0" x2="250.7" y2="86.0" stroke="var(--svg-sym-accent, #2563EB)" stroke-width="2"/>
+<text class="var-lbl" x="245.7" y="78.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">Silo_High_Level</text>
+<line class="wire" x1="162.2" y1="96.0" x2="178.2" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="329.2" y1="96.0" x2="378.3" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="400.3" y1="96.0" x2="449.4" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="sym" d="M 384.3 84.0 Q 372.3 96.0 384.3 108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2" fill="none"/>
+<path class="sym" d="M 394.3 84.0 Q 406.3 96.0 394.3 108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2" fill="none"/>
+<text class="var-lbl" x="389.3" y="78.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">Auger_Run_Cmd</text>
+<line class="wire" x1="313.2" y1="96.0" x2="329.2" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="465.4" y1="96.0" x2="518.5" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="532.5" y1="96.0" x2="585.6" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="sym" x1="518.5" y1="84.0" x2="518.5" y2="108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<line class="sym" x1="532.5" y1="84.0" x2="532.5" y2="108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<text class="var-lbl" x="525.5" y="78.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">Auger_Run_Cmd</text>
+<line class="wire" x1="449.4" y1="96.0" x2="465.4" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="601.6" y1="96.0" x2="658.4" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="672.4" y1="96.0" x2="729.2" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="sym" x1="658.4" y1="84.0" x2="658.4" y2="108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<line class="sym" x1="672.4" y1="84.0" x2="672.4" y2="108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<text class="var-lbl" x="665.4" y="78.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">Elevator_Ready</text>
+<line class="wire" x1="585.6" y1="96.0" x2="601.6" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="729.2" y1="96.0" x2="775.6" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="775.6" y1="96.0" x2="835.8" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="857.8" y1="96.0" x2="918.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="sym" d="M 841.8 84.0 Q 829.8 96.0 841.8 108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2" fill="none"/>
+<path class="sym" d="M 851.8 84.0 Q 863.8 96.0 851.8 108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2" fill="none"/>
+<text class="var-lbl" x="846.8" y="78.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">Elevator_Run_Cmd</text>
+</svg></div></div></div></div><div id="rt-a-ScaleWeight_ST-ScaleWeight_ST-0" class="routine-view"><div class="pane-head"><div><span class="pane-title">AOI:ScaleWeight_ST.ScaleWeight_ST</span> <span class="badge">ST</span></div><span class="muted"></span></div><div class="pane-body"><div class="rung-card"><div class="rung-head"><span><strong>Structured Text</strong></span><span class="rung-head-actions"><span class="badge">ST</span><button type="button" class="btn btn-copy-code" data-i18n="copy">Copy</button><button type="button" class="btn btn-primary btn-dl-code" data-filename="AOI_ScaleWeight_ST_ScaleWeight_ST.st" data-mime="text/plain;charset=utf-8" data-i18n="downloadSt">Download .st</button></span></div><textarea class="raw-source hidden" aria-hidden="true">// Scale 0..32767 counts to 0..120.0 metric tons
+IF RawCounts &gt; 0.0 THEN
+  TonsOut := (RawCounts / 32767.0) * 120.0;
+ELSE
+  TonsOut := 0.0;
+END_IF;</textarea><pre class="code-well"><span class="hl-cmt">// Scale 0..32767 counts to 0..120.0 metric tons</span>
+<span class="hl-kw">IF</span> RawCounts <span class="hl-op">&gt;</span> <span class="hl-num">0.0</span> <span class="hl-kw">THEN</span>
+  TonsOut <span class="hl-op">:=</span> (RawCounts <span class="hl-op">/</span> <span class="hl-num">32767.0</span>) <span class="hl-op">*</span> <span class="hl-num">120.0</span>;
+<span class="hl-kw">ELSE</span>
+  TonsOut <span class="hl-op">:=</span> <span class="hl-num">0.0</span>;
+<span class="hl-kw">END_IF</span>;</pre></div></div></div><div id="rt-h-0-GrainSilo_HMI" class="routine-view"><div class="pane-head"><span class="pane-title">GrainSilo_HMI</span><span class="muted">PanelView 800</span></div><div class="pane-body"><div class="rung-card"><div class="rung-head"><span><strong>GrainSilo_HMI</strong><span class="rung-comment">auto · 0 widget(s)</span></span><span class="rung-head-actions"><span class="badge">HMI</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="848" height="564" viewBox="0 0 848 564" class="logic-svg hmi-svg" role="img" aria-label="GrainSilo_HMI">
+<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.hmi-hdr-title{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.hmi-pill-txt{font-family:ui-monospace, "Cascadia Code", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.hmi-canvas-bg{fill:var(--svg-bg,#FFFFFF);}.hmi-frame{fill:var(--bg-surface,#F7F8FA);stroke:var(--border,#CFD5DE);stroke-width:1;}.hmi-pipe{fill:none;stroke:var(--svg-wire,#525D6B);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;}.hmi-vessel{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.6;}.hmi-valve{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-sym,#1E242B);stroke-width:1.5;}.hmi-btn{fill:var(--svg-box,#FFFFFF);stroke:var(--accent-active,#2563EB);stroke-width:1.5;}.hmi-io{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.4;}.hmi-other{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.2;}.hmi-frame-box{fill:none;stroke:var(--border,#94A3B8);stroke-width:1;stroke-dasharray:4 3;}.hmi-circle{fill:var(--svg-box,#FFFFFF);stroke:var(--accent-active,#2563EB);stroke-width:1.5;}.hmi-lbl{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.hmi-annot{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:11px;font-weight:600;fill:var(--svg-pin-lbl,#525D6B);}.hmi-tag{font-family:ui-monospace, "Cascadia Code", Consolas, monospace;font-size:9px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}</style>
+<g class="svg-hdr">
+<rect class="svg-hdr-bg" x="0" y="0" width="848" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
+<line class="svg-hdr-line" x1="0" y1="44" x2="848" y2="44" stroke="var(--svg-hdr-border, #CBD5E1)" stroke-width="1"/>
+<text class="hmi-hdr-title" x="14" y="26" fill="var(--svg-var-lbl, #1E242B)">GrainSilo_HMI (800x480) — 0 widget(s)</text>
+<rect x="784.0" y="11.0" width="50.0" height="22.0" rx="4" fill="#2563EB"/>
+<text class="hmi-pill-txt" x="809.0" y="26.0" text-anchor="middle" fill="#FFFFFF">HMI</text>
+</g>
+<rect class="hmi-canvas-bg" x="0" y="44" width="848" height="520" fill="var(--svg-bg, #FFFFFF)"/>
+<rect class="hmi-frame" x="24.0" y="64.0" width="800.0" height="480.0" rx="2" fill="var(--bg-surface, #F7F8FA)" stroke="var(--border, #CFD5DE)"/>
+</svg></div></div></div></div></div>
+      </div>
+    </section>
+
+    <section id="tab-tags" class="tab-panel">
+      <div class="card">
+        <div class="table-toolbar"><strong>Tags &amp; Symbols</strong><span class="muted">7 total</span></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Name</th><th>Type</th><th>Scope</th><th>Address / Alias</th><th>Description</th></tr></thead>
+            <tbody><tr data-search="Silo_Start_PB BOOL Controller  Operator silo fill start pushbutton"><td class="mono">Silo_Start_PB</td><td class="mono">BOOL</td><td>Controller</td><td class="mono">-</td><td>Operator silo fill start pushbutton</td></tr><tr data-search="Silo_High_Level BOOL Controller  High-level paddle switch cutout"><td class="mono">Silo_High_Level</td><td class="mono">BOOL</td><td>Controller</td><td class="mono">-</td><td>High-level paddle switch cutout</td></tr><tr data-search="Auger_Run_Cmd BOOL Controller  Run command to grain auger PowerFlex 525"><td class="mono">Auger_Run_Cmd</td><td class="mono">BOOL</td><td>Controller</td><td class="mono">-</td><td>Run command to grain auger PowerFlex 525</td></tr><tr data-search="Elevator_Ready BOOL Controller  Bucket elevator healthy permissive"><td class="mono">Elevator_Ready</td><td class="mono">BOOL</td><td>Controller</td><td class="mono">-</td><td>Bucket elevator healthy permissive</td></tr><tr data-search="Elevator_Run_Cmd BOOL Controller  Run command to bucket elevator PowerFlex 525"><td class="mono">Elevator_Run_Cmd</td><td class="mono">BOOL</td><td>Controller</td><td class="mono">-</td><td>Run command to bucket elevator PowerFlex 525</td></tr><tr data-search="Silo_Weight_Raw REAL Controller  Load cell raw analog input"><td class="mono">Silo_Weight_Raw</td><td class="mono">REAL</td><td>Controller</td><td class="mono">-</td><td>Load cell raw analog input</td></tr><tr data-search="Silo_Weight_Tons REAL Controller  Scaled silo weight in metric tons"><td class="mono">Silo_Weight_Tons</td><td class="mono">REAL</td><td>Controller</td><td class="mono">-</td><td>Scaled silo weight in metric tons</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-xref" class="tab-panel">
+      <div class="card">
+        <div class="table-toolbar"><strong>Cross-Reference</strong><span class="muted">20 references</span></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Tag</th><th>Location</th><th>Access</th><th>Instruction</th><th>Source</th></tr></thead>
+            <tbody><tr data-search="Silo_Start_PB MainProgram.SiloFill_LD:Rung 0 READ XIC RLL"><td class="mono">Silo_Start_PB</td><td class="mono">MainProgram.SiloFill_LD:Rung 0</td><td><span class="badge">READ</span></td><td class="mono">XIC</td><td>RLL</td></tr><tr data-search="Silo_High_Level MainProgram.SiloFill_LD:Rung 0 READ XIO RLL"><td class="mono">Silo_High_Level</td><td class="mono">MainProgram.SiloFill_LD:Rung 0</td><td><span class="badge">READ</span></td><td class="mono">XIO</td><td>RLL</td></tr><tr data-search="Auger_Run_Cmd MainProgram.SiloFill_LD:Rung 0 WRITE OTE RLL"><td class="mono">Auger_Run_Cmd</td><td class="mono">MainProgram.SiloFill_LD:Rung 0</td><td><span class="badge">WRITE</span></td><td class="mono">OTE</td><td>RLL</td></tr><tr data-search="Auger_Run_Cmd MainProgram.SiloFill_LD:Rung 0 READ XIC RLL"><td class="mono">Auger_Run_Cmd</td><td class="mono">MainProgram.SiloFill_LD:Rung 0</td><td><span class="badge">READ</span></td><td class="mono">XIC</td><td>RLL</td></tr><tr data-search="Elevator_Ready MainProgram.SiloFill_LD:Rung 0 READ XIC RLL"><td class="mono">Elevator_Ready</td><td class="mono">MainProgram.SiloFill_LD:Rung 0</td><td><span class="badge">READ</span></td><td class="mono">XIC</td><td>RLL</td></tr><tr data-search="Elevator_Run_Cmd MainProgram.SiloFill_LD:Rung 0 WRITE OTE RLL"><td class="mono">Elevator_Run_Cmd</td><td class="mono">MainProgram.SiloFill_LD:Rung 0</td><td><span class="badge">WRITE</span></td><td class="mono">OTE</td><td>RLL</td></tr><tr data-search="Auger_VFD.Accel Time 1 Drive:Auger_VFD:P041 WRITE VFD_PARAM DRIVE"><td class="mono">Auger_VFD.Accel Time 1</td><td class="mono">Drive:Auger_VFD:P041</td><td><span class="badge">WRITE</span></td><td class="mono">VFD_PARAM</td><td>DRIVE</td></tr><tr data-search="Auger_VFD.Decel Time 1 Drive:Auger_VFD:P042 WRITE VFD_PARAM DRIVE"><td class="mono">Auger_VFD.Decel Time 1</td><td class="mono">Drive:Auger_VFD:P042</td><td><span class="badge">WRITE</span></td><td class="mono">VFD_PARAM</td><td>DRIVE</td></tr><tr data-search="Auger_VFD.Maximum Freq Drive:Auger_VFD:P044 WRITE VFD_PARAM DRIVE"><td class="mono">Auger_VFD.Maximum Freq</td><td class="mono">Drive:Auger_VFD:P044</td><td><span class="badge">WRITE</span></td><td class="mono">VFD_PARAM</td><td>DRIVE</td></tr><tr data-search="Auger_VFD.Start Source 1 Drive:Auger_VFD:P046 WRITE VFD_PARAM DRIVE"><td class="mono">Auger_VFD.Start Source 1</td><td class="mono">Drive:Auger_VFD:P046</td><td><span class="badge">WRITE</span></td><td class="mono">VFD_PARAM</td><td>DRIVE</td></tr><tr data-search="Auger_VFD.Speed Reference 1 Drive:Auger_VFD:P047 WRITE VFD_PARAM DRIVE"><td class="mono">Auger_VFD.Speed Reference 1</td><td class="mono">Drive:Auger_VFD:P047</td><td><span class="badge">WRITE</span></td><td class="mono">VFD_PARAM</td><td>DRIVE</td></tr><tr data-search="Auger_Run_Cmd Drive:Auger_VFD READ VFD_TAG DRIVE"><td class="mono">Auger_Run_Cmd</td><td class="mono">Drive:Auger_VFD</td><td><span class="badge">READ</span></td><td class="mono">VFD_TAG</td><td>DRIVE</td></tr><tr data-search="Elevator_VFD.Motor NP Volts Drive:Elevator_VFD:P031 WRITE VFD_PARAM DRIVE"><td class="mono">Elevator_VFD.Motor NP Volts</td><td class="mono">Drive:Elevator_VFD:P031</td><td><span class="badge">WRITE</span></td><td class="mono">VFD_PARAM</td><td>DRIVE</td></tr><tr data-search="Elevator_VFD.Accel Time 1 Drive:Elevator_VFD:P041 WRITE VFD_PARAM DRIVE"><td class="mono">Elevator_VFD.Accel Time 1</td><td class="mono">Drive:Elevator_VFD:P041</td><td><span class="badge">WRITE</span></td><td class="mono">VFD_PARAM</td><td>DRIVE</td></tr><tr data-search="Elevator_VFD.Decel Time 1 Drive:Elevator_VFD:P042 WRITE VFD_PARAM DRIVE"><td class="mono">Elevator_VFD.Decel Time 1</td><td class="mono">Drive:Elevator_VFD:P042</td><td><span class="badge">WRITE</span></td><td class="mono">VFD_PARAM</td><td>DRIVE</td></tr><tr data-search="Elevator_VFD.Maximum Freq Drive:Elevator_VFD:P044 WRITE VFD_PARAM DRIVE"><td class="mono">Elevator_VFD.Maximum Freq</td><td class="mono">Drive:Elevator_VFD:P044</td><td><span class="badge">WRITE</span></td><td class="mono">VFD_PARAM</td><td>DRIVE</td></tr><tr data-search="Elevator_VFD.Start Source 1 Drive:Elevator_VFD:P046 WRITE VFD_PARAM DRIVE"><td class="mono">Elevator_VFD.Start Source 1</td><td class="mono">Drive:Elevator_VFD:P046</td><td><span class="badge">WRITE</span></td><td class="mono">VFD_PARAM</td><td>DRIVE</td></tr><tr data-search="Elevator_VFD.Speed Reference 1 Drive:Elevator_VFD:P047 WRITE VFD_PARAM DRIVE"><td class="mono">Elevator_VFD.Speed Reference 1</td><td class="mono">Drive:Elevator_VFD:P047</td><td><span class="badge">WRITE</span></td><td class="mono">VFD_PARAM</td><td>DRIVE</td></tr><tr data-search="Elevator_Ready Drive:Elevator_VFD READ VFD_TAG DRIVE"><td class="mono">Elevator_Ready</td><td class="mono">Drive:Elevator_VFD</td><td><span class="badge">READ</span></td><td class="mono">VFD_TAG</td><td>DRIVE</td></tr><tr data-search="Elevator_Run_Cmd Drive:Elevator_VFD READ VFD_TAG DRIVE"><td class="mono">Elevator_Run_Cmd</td><td class="mono">Drive:Elevator_VFD</td><td><span class="badge">READ</span></td><td class="mono">VFD_TAG</td><td>DRIVE</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-lint" class="tab-panel">
+      <div class="card">
+        <div class="table-toolbar"><strong>Static Diagnostics (OA001–OA006)</strong><span class="muted">7 findings</span></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Code</th><th>Severity</th><th>Tag</th><th>Location</th><th>Message</th></tr></thead>
+            <tbody><tr data-search="OA004 INFO  PVc Project/GrainSilo_HMI.cha PanelView 800 .cha file PVc Project/GrainSilo_HMI.cha stopped at 80-byte plaintext header (80 B read; encrypted payload skipped)."><td class="mono">OA004</td><td><span class="badge badge-info">INFO</span></td><td class="mono">-</td><td class="mono">PVc Project/GrainSilo_HMI.cha</td><td>PanelView 800 .cha file PVc Project/GrainSilo_HMI.cha stopped at 80-byte plaintext header (80 B read; encrypted payload skipped).</td></tr><tr data-search="OA003 INFO Silo_Weight_Raw Controller Tag &#x27;Silo_Weight_Raw&#x27; is declared in Controller scope but unused."><td class="mono">OA003</td><td><span class="badge badge-info">INFO</span></td><td class="mono">Silo_Weight_Raw</td><td class="mono">Controller</td><td>Tag &#x27;Silo_Weight_Raw&#x27; is declared in Controller scope but unused.</td></tr><tr data-search="OA003 INFO Silo_Weight_Tons Controller Tag &#x27;Silo_Weight_Tons&#x27; is declared in Controller scope but unused."><td class="mono">OA003</td><td><span class="badge badge-info">INFO</span></td><td class="mono">Silo_Weight_Tons</td><td class="mono">Controller</td><td>Tag &#x27;Silo_Weight_Tons&#x27; is declared in Controller scope but unused.</td></tr><tr data-search="OA005 WARNING Start Source 1 Drive:Auger_VFD:P046 Drive &#x27;Auger_VFD&#x27; parameter P046 (Start Source 1) overrides default &#x27;1&#x27; -&gt; &#x27;5&#x27; [comm]."><td class="mono">OA005</td><td><span class="badge badge-warn">WARNING</span></td><td class="mono">Start Source 1</td><td class="mono">Drive:Auger_VFD:P046</td><td>Drive &#x27;Auger_VFD&#x27; parameter P046 (Start Source 1) overrides default &#x27;1&#x27; -&gt; &#x27;5&#x27; [comm].</td></tr><tr data-search="OA005 WARNING Speed Reference 1 Drive:Auger_VFD:P047 Drive &#x27;Auger_VFD&#x27; parameter P047 (Speed Reference 1) overrides default &#x27;1&#x27; -&gt; &#x27;15&#x27; [comm]."><td class="mono">OA005</td><td><span class="badge badge-warn">WARNING</span></td><td class="mono">Speed Reference 1</td><td class="mono">Drive:Auger_VFD:P047</td><td>Drive &#x27;Auger_VFD&#x27; parameter P047 (Speed Reference 1) overrides default &#x27;1&#x27; -&gt; &#x27;15&#x27; [comm].</td></tr><tr data-search="OA005 WARNING Start Source 1 Drive:Elevator_VFD:P046 Drive &#x27;Elevator_VFD&#x27; parameter P046 (Start Source 1) overrides default &#x27;1&#x27; -&gt; &#x27;5&#x27; [comm]."><td class="mono">OA005</td><td><span class="badge badge-warn">WARNING</span></td><td class="mono">Start Source 1</td><td class="mono">Drive:Elevator_VFD:P046</td><td>Drive &#x27;Elevator_VFD&#x27; parameter P046 (Start Source 1) overrides default &#x27;1&#x27; -&gt; &#x27;5&#x27; [comm].</td></tr><tr data-search="OA005 WARNING Speed Reference 1 Drive:Elevator_VFD:P047 Drive &#x27;Elevator_VFD&#x27; parameter P047 (Speed Reference 1) overrides default &#x27;1&#x27; -&gt; &#x27;15&#x27; [comm]."><td class="mono">OA005</td><td><span class="badge badge-warn">WARNING</span></td><td class="mono">Speed Reference 1</td><td class="mono">Drive:Elevator_VFD:P047</td><td>Drive &#x27;Elevator_VFD&#x27; parameter P047 (Speed Reference 1) overrides default &#x27;1&#x27; -&gt; &#x27;15&#x27; [comm].</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-hardware" class="tab-panel">
+      <div class="card">
+        <div class="table-toolbar"><strong>Hardware, Motion &amp; Drive Inventory</strong><span class="muted">0 safety module(s)</span></div>
+        <div class="sub-band">Devices &amp; Modules</div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Name / Station</th><th>Model / Catalog</th><th>Category</th><th class="num">Rack / Slot / Addr</th><th>Firmware / Details</th></tr></thead>
+            <tbody><tr data-search="GrainSilo_M850 Micro850 CPU 0 "><td class="mono">GrainSilo_M850</td><td class="mono">Micro850</td><td><span class="badge">CPU</span></td><td class="mono num">0</td><td> </td></tr><tr data-search="GrainSilo_HMI 2711R-T7T HMI - Library.pvc metadata"><td class="mono">GrainSilo_HMI</td><td class="mono">2711R-T7T</td><td><span class="badge">HMI</span></td><td class="mono num">-</td><td> Library.pvc metadata</td></tr><tr data-search="Auger_VFD PowerFlex 525 DRIVE 192.168.10.21 1P 240V 1.0HP"><td class="mono">Auger_VFD</td><td class="mono">PowerFlex 525</td><td><span class="badge">DRIVE</span></td><td class="mono num">192.168.10.21</td><td>7.001 1P 240V 1.0HP</td></tr><tr data-search="Elevator_VFD PowerFlex 525 DRIVE 192.168.10.22 3P 480V 2.0HP"><td class="mono">Elevator_VFD</td><td class="mono">PowerFlex 525</td><td><span class="badge">DRIVE</span></td><td class="mono num">192.168.10.22</td><td>7.001 3P 480V 2.0HP</td></tr></tbody>
+          </table>
+        </div>
+        <div class="sub-band spaced">Drives, Axes &amp; Technology Objects</div><div class="table-wrap"><table class="data-table"><thead><tr><th>Name</th><th>Type / Model</th><th class="num">Bus / Address</th><th>Details / Parameters</th></tr></thead><tbody><tr data-search="Auger_VFD PowerFlex 525 (1P 240V 1.0HP) 192.168.10.21 5 non-default parameter(s)"><td class="mono">Auger_VFD</td><td class="mono">PowerFlex 525 (1P 240V 1.0HP)</td><td class="mono num">192.168.10.21</td><td>5 non-default parameter(s)</td></tr><tr data-search="Elevator_VFD PowerFlex 525 (3P 480V 2.0HP) 192.168.10.22 6 non-default parameter(s)"><td class="mono">Elevator_VFD</td><td class="mono">PowerFlex 525 (3P 480V 2.0HP)</td><td class="mono num">192.168.10.22</td><td>6 non-default parameter(s)</td></tr></tbody></table></div><div class="sub-band spaced">VFD Changed-From-Default Parameter Diffs</div><div class="table-wrap"><table class="data-table"><thead><tr><th>Drive</th><th>Model / Rating</th><th class="num">IP / Addr</th><th>Param #</th><th>English Name</th><th>Group</th><th>Default</th><th>Configured</th><th>Units</th></tr></thead><tbody><tr data-search="Auger_VFD PowerFlex 525 (1P 240V 1.0HP) 192.168.10.21 P041 Accel Time 1 Basic Program motor"><td class="mono">Auger_VFD</td><td class="mono">PowerFlex 525 (1P 240V 1.0HP)</td><td class="mono num">192.168.10.21</td><td class="mono">P041</td><td>Accel Time 1</td><td>Basic Program</td><td class="mono">10</td><td class="mono">6.5</td><td class="mono">sec</td></tr><tr data-search="Auger_VFD PowerFlex 525 (1P 240V 1.0HP) 192.168.10.21 P042 Decel Time 1 Basic Program motor"><td class="mono">Auger_VFD</td><td class="mono">PowerFlex 525 (1P 240V 1.0HP)</td><td class="mono num">192.168.10.21</td><td class="mono">P042</td><td>Decel Time 1</td><td>Basic Program</td><td class="mono">10</td><td class="mono">8</td><td class="mono">sec</td></tr><tr data-search="Auger_VFD PowerFlex 525 (1P 240V 1.0HP) 192.168.10.21 P044 Maximum Freq Basic Program motor"><td class="mono">Auger_VFD</td><td class="mono">PowerFlex 525 (1P 240V 1.0HP)</td><td class="mono num">192.168.10.21</td><td class="mono">P044</td><td>Maximum Freq</td><td>Basic Program</td><td class="mono">60</td><td class="mono">65</td><td class="mono">Hz</td></tr><tr data-search="Auger_VFD PowerFlex 525 (1P 240V 1.0HP) 192.168.10.21 P046 Start Source 1 Basic Program comm"><td class="mono">Auger_VFD</td><td class="mono">PowerFlex 525 (1P 240V 1.0HP)</td><td class="mono num">192.168.10.21</td><td class="mono">P046</td><td>Start Source 1</td><td>Basic Program</td><td class="mono">1</td><td class="mono">5</td><td class="mono">-</td></tr><tr data-search="Auger_VFD PowerFlex 525 (1P 240V 1.0HP) 192.168.10.21 P047 Speed Reference 1 Basic Program comm"><td class="mono">Auger_VFD</td><td class="mono">PowerFlex 525 (1P 240V 1.0HP)</td><td class="mono num">192.168.10.21</td><td class="mono">P047</td><td>Speed Reference 1</td><td>Basic Program</td><td class="mono">1</td><td class="mono">15</td><td class="mono">-</td></tr><tr data-search="Elevator_VFD PowerFlex 525 (3P 480V 2.0HP) 192.168.10.22 P031 Motor NP Volts Motor Control motor"><td class="mono">Elevator_VFD</td><td class="mono">PowerFlex 525 (3P 480V 2.0HP)</td><td class="mono num">192.168.10.22</td><td class="mono">P031</td><td>Motor NP Volts</td><td>Motor Control</td><td class="mono">460</td><td class="mono">480</td><td class="mono">V</td></tr><tr data-search="Elevator_VFD PowerFlex 525 (3P 480V 2.0HP) 192.168.10.22 P041 Accel Time 1 Basic Program motor"><td class="mono">Elevator_VFD</td><td class="mono">PowerFlex 525 (3P 480V 2.0HP)</td><td class="mono num">192.168.10.22</td><td class="mono">P041</td><td>Accel Time 1</td><td>Basic Program</td><td class="mono">10</td><td class="mono">12</td><td class="mono">sec</td></tr><tr data-search="Elevator_VFD PowerFlex 525 (3P 480V 2.0HP) 192.168.10.22 P042 Decel Time 1 Basic Program motor"><td class="mono">Elevator_VFD</td><td class="mono">PowerFlex 525 (3P 480V 2.0HP)</td><td class="mono num">192.168.10.22</td><td class="mono">P042</td><td>Decel Time 1</td><td>Basic Program</td><td class="mono">10</td><td class="mono">14.5</td><td class="mono">sec</td></tr><tr data-search="Elevator_VFD PowerFlex 525 (3P 480V 2.0HP) 192.168.10.22 P044 Maximum Freq Basic Program motor"><td class="mono">Elevator_VFD</td><td class="mono">PowerFlex 525 (3P 480V 2.0HP)</td><td class="mono num">192.168.10.22</td><td class="mono">P044</td><td>Maximum Freq</td><td>Basic Program</td><td class="mono">60</td><td class="mono">58</td><td class="mono">Hz</td></tr><tr data-search="Elevator_VFD PowerFlex 525 (3P 480V 2.0HP) 192.168.10.22 P046 Start Source 1 Basic Program comm"><td class="mono">Elevator_VFD</td><td class="mono">PowerFlex 525 (3P 480V 2.0HP)</td><td class="mono num">192.168.10.22</td><td class="mono">P046</td><td>Start Source 1</td><td>Basic Program</td><td class="mono">1</td><td class="mono">5</td><td class="mono">-</td></tr><tr data-search="Elevator_VFD PowerFlex 525 (3P 480V 2.0HP) 192.168.10.22 P047 Speed Reference 1 Basic Program comm"><td class="mono">Elevator_VFD</td><td class="mono">PowerFlex 525 (3P 480V 2.0HP)</td><td class="mono num">192.168.10.22</td><td class="mono">P047</td><td>Speed Reference 1</td><td>Basic Program</td><td class="mono">1</td><td class="mono">15</td><td class="mono">-</td></tr></tbody></table></div><div class="sub-band spaced">HMI Inventory</div><div class="table-wrap"><table class="data-table"><thead><tr><th>Name / Screen</th><th>Type</th><th class="num">Size</th><th class="num">Widgets</th><th>Tag Refs</th></tr></thead><tbody><tr data-search="GrainSilo_HMI PanelView 800 - Model=2711R-T7T (Library.pvc)"><td class="mono">GrainSilo_HMI</td><td><span class="badge">PanelView 800</span></td><td class="mono num">-</td><td class="num">0</td><td class="mono">-</td></tr></tbody></table></div>
+      </div>
+    </section>
+
+    <section id="tab-hmi" class="tab-panel">
+      <div class="card">
+        <div class="table-toolbar"><strong>HMI Screens &amp; Tag Links</strong><span class="muted">1 screen(s)</span></div>
+        <div class="hmi-grid"><div class="rung-card"><div class="rung-head"><span><strong>GrainSilo_HMI</strong><span class="rung-comment">auto · 0 widget(s)</span></span><span class="rung-head-actions"><span class="badge">HMI</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="848" height="564" viewBox="0 0 848 564" class="logic-svg hmi-svg" role="img" aria-label="GrainSilo_HMI">
+<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.hmi-hdr-title{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.hmi-pill-txt{font-family:ui-monospace, "Cascadia Code", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.hmi-canvas-bg{fill:var(--svg-bg,#FFFFFF);}.hmi-frame{fill:var(--bg-surface,#F7F8FA);stroke:var(--border,#CFD5DE);stroke-width:1;}.hmi-pipe{fill:none;stroke:var(--svg-wire,#525D6B);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;}.hmi-vessel{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.6;}.hmi-valve{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-sym,#1E242B);stroke-width:1.5;}.hmi-btn{fill:var(--svg-box,#FFFFFF);stroke:var(--accent-active,#2563EB);stroke-width:1.5;}.hmi-io{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.4;}.hmi-other{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.2;}.hmi-frame-box{fill:none;stroke:var(--border,#94A3B8);stroke-width:1;stroke-dasharray:4 3;}.hmi-circle{fill:var(--svg-box,#FFFFFF);stroke:var(--accent-active,#2563EB);stroke-width:1.5;}.hmi-lbl{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.hmi-annot{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:11px;font-weight:600;fill:var(--svg-pin-lbl,#525D6B);}.hmi-tag{font-family:ui-monospace, "Cascadia Code", Consolas, monospace;font-size:9px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}</style>
+<g class="svg-hdr">
+<rect class="svg-hdr-bg" x="0" y="0" width="848" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
+<line class="svg-hdr-line" x1="0" y1="44" x2="848" y2="44" stroke="var(--svg-hdr-border, #CBD5E1)" stroke-width="1"/>
+<text class="hmi-hdr-title" x="14" y="26" fill="var(--svg-var-lbl, #1E242B)">GrainSilo_HMI (800x480) — 0 widget(s)</text>
+<rect x="784.0" y="11.0" width="50.0" height="22.0" rx="4" fill="#2563EB"/>
+<text class="hmi-pill-txt" x="809.0" y="26.0" text-anchor="middle" fill="#FFFFFF">HMI</text>
+</g>
+<rect class="hmi-canvas-bg" x="0" y="44" width="848" height="520" fill="var(--svg-bg, #FFFFFF)"/>
+<rect class="hmi-frame" x="24.0" y="64.0" width="800.0" height="480.0" rx="2" fill="var(--bg-surface, #F7F8FA)" stroke="var(--border, #CFD5DE)"/>
+</svg></div></div></div>
+        <div class="sub-band">HMI Summary Table</div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Screen</th><th>Family</th><th class="num">Dimensions</th><th class="num">Widgets</th><th>Tag References</th></tr></thead>
+            <tbody><tr data-search="GrainSilo_HMI PanelView 800 - Model=2711R-T7T (Library.pvc)"><td class="mono">GrainSilo_HMI</td><td><span class="badge">PanelView 800</span></td><td class="mono num">-</td><td class="num">0</td><td class="mono">-</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-plcopen" class="tab-panel">
+      <div class="card">
+        <div class="table-toolbar">
+          <span style="display:flex;align-items:center;gap:8px">
+            <strong class="mono">plcopen.xml</strong>
+            <span class="badge">TC6 XML (tc6_0201)</span>
+          </span>
+          <span style="display:flex;gap:6px">
+            <button type="button" class="btn btn-copy-code" data-i18n="copy">Copy</button>
+            <button type="button" class="btn btn-primary btn-dl-code" data-filename="plcopen.xml" data-mime="application/xml;charset=utf-8" data-i18n="downloadXml">Download</button>
+          </span>
+        </div>
+        <textarea class="raw-source hidden" aria-hidden="true">&lt;?xml version=&#x27;1.0&#x27; encoding=&#x27;utf-8&#x27;?&gt;
+&lt;project xmlns=&quot;http://www.plcopen.org/xml/tc6_0201&quot; xmlns:xhtml=&quot;http://www.w3.org/1999/xhtml&quot;&gt;
+  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.3.0&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
+  &lt;contentHeader name=&quot;GrainSilo_M850&quot;&gt;
+    &lt;coordinateInfo&gt;
+      &lt;fbd&gt;
+        &lt;scaling x=&quot;1&quot; y=&quot;1&quot; /&gt;
+      &lt;/fbd&gt;
+      &lt;ld&gt;
+        &lt;scaling x=&quot;1&quot; y=&quot;1&quot; /&gt;
+      &lt;/ld&gt;
+      &lt;sfc&gt;
+        &lt;scaling x=&quot;1&quot; y=&quot;1&quot; /&gt;
+      &lt;/sfc&gt;
+    &lt;/coordinateInfo&gt;
+  &lt;/contentHeader&gt;
+  &lt;types&gt;
+    &lt;dataTypes /&gt;
+    &lt;pous&gt;
+      &lt;pou name=&quot;ScaleWeight_ST&quot; pouType=&quot;functionBlock&quot;&gt;
+        &lt;interface /&gt;
+        &lt;body&gt;
+          &lt;ST&gt;
+            &lt;xhtml:p&gt;// Scale 0..32767 counts to 0..120.0 metric tons
+IF RawCounts &amp;gt; 0.0 THEN
+  TonsOut := (RawCounts / 32767.0) * 120.0;
+ELSE
+  TonsOut := 0.0;
+END_IF;&lt;/xhtml:p&gt;
+          &lt;/ST&gt;
+        &lt;/body&gt;
+      &lt;/pou&gt;
+      &lt;pou name=&quot;MainProgram_SiloFill_LD&quot; pouType=&quot;program&quot;&gt;
+        &lt;interface /&gt;
+        &lt;body&gt;
+          &lt;LD&gt;
+            &lt;leftPowerRail localId=&quot;1&quot;&gt;
+              &lt;position x=&quot;0&quot; y=&quot;0&quot; /&gt;
+              &lt;connectionPointOut formalParameter=&quot;none&quot; /&gt;
+            &lt;/leftPowerRail&gt;
+            &lt;contact localId=&quot;2&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;60&quot; y=&quot;40&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;1&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;Silo_Start_PB&lt;/variable&gt;
+            &lt;/contact&gt;
+            &lt;contact localId=&quot;3&quot; negated=&quot;true&quot;&gt;
+              &lt;position x=&quot;180&quot; y=&quot;40&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;2&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;Silo_High_Level&lt;/variable&gt;
+            &lt;/contact&gt;
+            &lt;coil localId=&quot;4&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;300&quot; y=&quot;40&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;3&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;Auger_Run_Cmd&lt;/variable&gt;
+            &lt;/coil&gt;
+            &lt;contact localId=&quot;5&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;420&quot; y=&quot;40&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;4&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;Auger_Run_Cmd&lt;/variable&gt;
+            &lt;/contact&gt;
+            &lt;contact localId=&quot;6&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;540&quot; y=&quot;40&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;5&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;Elevator_Ready&lt;/variable&gt;
+            &lt;/contact&gt;
+            &lt;coil localId=&quot;7&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;660&quot; y=&quot;40&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;6&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;Elevator_Run_Cmd&lt;/variable&gt;
+            &lt;/coil&gt;
+            &lt;rightPowerRail localId=&quot;8&quot;&gt;
+              &lt;position x=&quot;1000&quot; y=&quot;0&quot; /&gt;
+              &lt;connectionPointIn /&gt;
+            &lt;/rightPowerRail&gt;
+          &lt;/LD&gt;
+        &lt;/body&gt;
+      &lt;/pou&gt;
+    &lt;/pous&gt;
+  &lt;/types&gt;
+  &lt;instances&gt;
+    &lt;configurations&gt;
+      &lt;configuration name=&quot;Config1&quot;&gt;
+        &lt;resource name=&quot;GrainSilo_M850&quot;&gt;
+          &lt;globalVars&gt;
+            &lt;variable name=&quot;Silo_Start_PB&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;initialValue&gt;
+                &lt;simpleValue value=&quot;FALSE&quot; /&gt;
+              &lt;/initialValue&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Operator silo fill start pushbutton&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Silo_High_Level&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;initialValue&gt;
+                &lt;simpleValue value=&quot;FALSE&quot; /&gt;
+              &lt;/initialValue&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;High-level paddle switch cutout&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Auger_Run_Cmd&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;initialValue&gt;
+                &lt;simpleValue value=&quot;FALSE&quot; /&gt;
+              &lt;/initialValue&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Run command to grain auger PowerFlex 525&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Elevator_Ready&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;initialValue&gt;
+                &lt;simpleValue value=&quot;TRUE&quot; /&gt;
+              &lt;/initialValue&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Bucket elevator healthy permissive&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Elevator_Run_Cmd&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;initialValue&gt;
+                &lt;simpleValue value=&quot;FALSE&quot; /&gt;
+              &lt;/initialValue&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Run command to bucket elevator PowerFlex 525&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Silo_Weight_Raw&quot;&gt;
+              &lt;type&gt;
+                &lt;REAL /&gt;
+              &lt;/type&gt;
+              &lt;initialValue&gt;
+                &lt;simpleValue value=&quot;0.0&quot; /&gt;
+              &lt;/initialValue&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Load cell raw analog input&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Silo_Weight_Tons&quot;&gt;
+              &lt;type&gt;
+                &lt;REAL /&gt;
+              &lt;/type&gt;
+              &lt;initialValue&gt;
+                &lt;simpleValue value=&quot;0.0&quot; /&gt;
+              &lt;/initialValue&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Scaled silo weight in metric tons&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+          &lt;/globalVars&gt;
+        &lt;/resource&gt;
+      &lt;/configuration&gt;
+    &lt;/configurations&gt;
+  &lt;/instances&gt;
+&lt;/project&gt;
+</textarea>
+        <pre class="code-well">&lt;?xml version=&#x27;1.0&#x27; encoding=&#x27;utf-8&#x27;?&gt;
+&lt;project xmlns=&quot;http://www.plcopen.org/xml/tc6_0201&quot; xmlns:xhtml=&quot;http://www.w3.org/1999/xhtml&quot;&gt;
+  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.3.0&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
+  &lt;contentHeader name=&quot;GrainSilo_M850&quot;&gt;
+    &lt;coordinateInfo&gt;
+      &lt;fbd&gt;
+        &lt;scaling x=&quot;1&quot; y=&quot;1&quot; /&gt;
+      &lt;/fbd&gt;
+      &lt;ld&gt;
+        &lt;scaling x=&quot;1&quot; y=&quot;1&quot; /&gt;
+      &lt;/ld&gt;
+      &lt;sfc&gt;
+        &lt;scaling x=&quot;1&quot; y=&quot;1&quot; /&gt;
+      &lt;/sfc&gt;
+    &lt;/coordinateInfo&gt;
+  &lt;/contentHeader&gt;
+  &lt;types&gt;
+    &lt;dataTypes /&gt;
+    &lt;pous&gt;
+      &lt;pou name=&quot;ScaleWeight_ST&quot; pouType=&quot;functionBlock&quot;&gt;
+        &lt;interface /&gt;
+        &lt;body&gt;
+          &lt;ST&gt;
+            &lt;xhtml:p&gt;// Scale 0..32767 counts to 0..120.0 metric tons
+IF RawCounts &amp;gt; 0.0 THEN
+  TonsOut := (RawCounts / 32767.0) * 120.0;
+ELSE
+  TonsOut := 0.0;
+END_IF;&lt;/xhtml:p&gt;
+          &lt;/ST&gt;
+        &lt;/body&gt;
+      &lt;/pou&gt;
+      &lt;pou name=&quot;MainProgram_SiloFill_LD&quot; pouType=&quot;program&quot;&gt;
+        &lt;interface /&gt;
+        &lt;body&gt;
+          &lt;LD&gt;
+            &lt;leftPowerRail localId=&quot;1&quot;&gt;
+              &lt;position x=&quot;0&quot; y=&quot;0&quot; /&gt;
+              &lt;connectionPointOut formalParameter=&quot;none&quot; /&gt;
+            &lt;/leftPowerRail&gt;
+            &lt;contact localId=&quot;2&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;60&quot; y=&quot;40&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;1&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;Silo_Start_PB&lt;/variable&gt;
+            &lt;/contact&gt;
+            &lt;contact localId=&quot;3&quot; negated=&quot;true&quot;&gt;
+              &lt;position x=&quot;180&quot; y=&quot;40&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;2&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;Silo_High_Level&lt;/variable&gt;
+            &lt;/contact&gt;
+            &lt;coil localId=&quot;4&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;300&quot; y=&quot;40&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;3&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;Auger_Run_Cmd&lt;/variable&gt;
+            &lt;/coil&gt;
+            &lt;contact localId=&quot;5&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;420&quot; y=&quot;40&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;4&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;Auger_Run_Cmd&lt;/variable&gt;
+            &lt;/contact&gt;
+            &lt;contact localId=&quot;6&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;540&quot; y=&quot;40&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;5&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;Elevator_Ready&lt;/variable&gt;
+            &lt;/contact&gt;
+            &lt;coil localId=&quot;7&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;660&quot; y=&quot;40&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;6&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;Elevator_Run_Cmd&lt;/variable&gt;
+            &lt;/coil&gt;
+            &lt;rightPowerRail localId=&quot;8&quot;&gt;
+              &lt;position x=&quot;1000&quot; y=&quot;0&quot; /&gt;
+              &lt;connectionPointIn /&gt;
+            &lt;/rightPowerRail&gt;
+          &lt;/LD&gt;
+        &lt;/body&gt;
+      &lt;/pou&gt;
+    &lt;/pous&gt;
+  &lt;/types&gt;
+  &lt;instances&gt;
+    &lt;configurations&gt;
+      &lt;configuration name=&quot;Config1&quot;&gt;
+        &lt;resource name=&quot;GrainSilo_M850&quot;&gt;
+          &lt;globalVars&gt;
+            &lt;variable name=&quot;Silo_Start_PB&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;initialValue&gt;
+                &lt;simpleValue value=&quot;FALSE&quot; /&gt;
+              &lt;/initialValue&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Operator silo fill start pushbutton&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Silo_High_Level&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;initialValue&gt;
+                &lt;simpleValue value=&quot;FALSE&quot; /&gt;
+              &lt;/initialValue&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;High-level paddle switch cutout&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Auger_Run_Cmd&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;initialValue&gt;
+                &lt;simpleValue value=&quot;FALSE&quot; /&gt;
+              &lt;/initialValue&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Run command to grain auger PowerFlex 525&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Elevator_Ready&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;initialValue&gt;
+                &lt;simpleValue value=&quot;TRUE&quot; /&gt;
+              &lt;/initialValue&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Bucket elevator healthy permissive&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Elevator_Run_Cmd&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;initialValue&gt;
+                &lt;simpleValue value=&quot;FALSE&quot; /&gt;
+              &lt;/initialValue&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Run command to bucket elevator PowerFlex 525&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Silo_Weight_Raw&quot;&gt;
+              &lt;type&gt;
+                &lt;REAL /&gt;
+              &lt;/type&gt;
+              &lt;initialValue&gt;
+                &lt;simpleValue value=&quot;0.0&quot; /&gt;
+              &lt;/initialValue&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Load cell raw analog input&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Silo_Weight_Tons&quot;&gt;
+              &lt;type&gt;
+                &lt;REAL /&gt;
+              &lt;/type&gt;
+              &lt;initialValue&gt;
+                &lt;simpleValue value=&quot;0.0&quot; /&gt;
+              &lt;/initialValue&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Scaled silo weight in metric tons&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+          &lt;/globalVars&gt;
+        &lt;/resource&gt;
+      &lt;/configuration&gt;
+    &lt;/configurations&gt;
+  &lt;/instances&gt;
+&lt;/project&gt;
+</pre>
+      </div>
+    </section>
+  </main>
+
+  <div class="compact-shell">
+    <aside class="compact-sidebar">
+      <div>
+        <div class="compact-brand-title">GrainSilo_M850</div>
+        <div class="compact-brand-sub">ccwarc · Micro850</div>
+      </div>
+      <nav class="compact-nav">
+        <a href="#c-overview" data-i18n="overview">Overview</a>
+        <a href="#c-logic" data-i18n="tabLogic">Logic</a>
+        <a href="#c-hmi" data-i18n="tabHmi">HMI</a>
+        <a href="#c-hardware" data-i18n="tabHardware">Hardware &amp; Motion</a>
+        <a href="#c-tags" data-i18n="tabTags">Tags</a>
+        <a href="#c-lint" data-i18n="tabLint">Lint</a>
+        <a href="#c-plcopen" data-i18n="tabPlcopen">PLCopen XML</a>
+      </nav>
+      <button id="compact-theme-toggle" class="btn" type="button" data-i18n="toggleTheme">Toggle Theme</button>
+    </aside>
+    <div class="compact-main">
+      <section id="c-overview">
+        <div class="compact-overview-head">
+          <h1>GrainSilo_M850</h1>
+          <span class="muted">ccwarc · Micro850</span>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-card-label">Tasks</div><div class="kpi-card-value">0</div></div>
+          <div class="kpi-card"><div class="kpi-card-label">Routines</div><div class="kpi-card-value">2</div></div>
+          <div class="kpi-card"><div class="kpi-card-label">Tags</div><div class="kpi-card-value">7</div></div>
+          <div class="kpi-card"><div class="kpi-card-label">Drives / Axes</div><div class="kpi-card-value">2 / 0</div></div>
+          <div class="kpi-card"><div class="kpi-card-label">HMI Screens</div><div class="kpi-card-value">1</div></div>
+          <div class="kpi-card"><div class="kpi-card-label">Lint Findings</div><div class="kpi-card-value">7</div></div>
+        </div>
+      </section>
+      <section id="c-logic" class="compact-section">
+        <div class="compact-section-head">Logic (2)</div>
+        <div class="compact-section-body"><div class="card"><div class="pane-head"><div><span class="pane-title">MainProgram.SiloFill_LD</span> <span class="badge">RLL</span></div><span class="muted"></span></div><div class="pane-body"><div class="rung-card"><div class="rung-head"><span><strong>Rung 0</strong></span><span class="rung-head-actions"><span class="badge">RLL</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="134" viewBox="0 0 960 134" class="logic-svg lad-svg" role="img" aria-label="Rung 0">
+<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.rung-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.lad-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.rail{stroke:var(--svg-rail,#1E242B);stroke-width:2.5;stroke-linecap:square;}.wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;}.sym{stroke:var(--svg-sym,#1E242B);stroke-width:2;fill:none;stroke-linecap:round;}.sym-accent{stroke:var(--svg-sym-accent,#2563EB);stroke-width:2;fill:none;stroke-linecap:round;}.sym-mod{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-sym-accent,#2563EB);}.var-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1;}.fn-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.pin-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.inst-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-inst-lbl,#525D6B);}.param-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-var-lbl,#1E242B);}</style>
+<g class="svg-hdr">
+<rect class="svg-hdr-bg" x="0" y="0" width="960" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
+<line class="svg-hdr-line" x1="0" y1="44" x2="960" y2="44" stroke="var(--svg-hdr-border, #CBD5E1)" stroke-width="1"/>
+<text class="rung-title" x="14" y="26" fill="var(--svg-var-lbl, #1E242B)">Rung 0</text>
+<rect x="902.0" y="11.0" width="44.0" height="22.0" rx="4" fill="#2563EB"/>
+<text class="lad-pill-txt" x="924.0" y="26.0" text-anchor="middle" fill="#FFFFFF">LAD</text>
+</g>
+<rect class="canvas-bg" x="0" y="44" width="960" height="90" fill="var(--svg-bg, #FFFFFF)"/>
+<line class="rail" x1="24.0" y1="54.0" x2="24.0" y2="124.0" stroke="var(--svg-rail, #1E242B)" stroke-width="2.5"/>
+<line class="rail" x1="936.0" y1="54.0" x2="936.0" y2="124.0" stroke="var(--svg-rail, #1E242B)" stroke-width="2.5"/>
+<line class="wire" x1="24.0" y1="96.0" x2="42.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="918.0" y1="96.0" x2="936.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="42.0" y1="96.0" x2="95.1" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="109.1" y1="96.0" x2="162.2" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="sym" x1="95.1" y1="84.0" x2="95.1" y2="108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<line class="sym" x1="109.1" y1="84.0" x2="109.1" y2="108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<text class="var-lbl" x="102.1" y="78.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">Silo_Start_PB</text>
+<line class="wire" x1="178.2" y1="96.0" x2="238.7" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="252.7" y1="96.0" x2="313.2" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="sym" x1="238.7" y1="84.0" x2="238.7" y2="108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<line class="sym" x1="252.7" y1="84.0" x2="252.7" y2="108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<line class="sym-accent" x1="240.7" y1="106.0" x2="250.7" y2="86.0" stroke="var(--svg-sym-accent, #2563EB)" stroke-width="2"/>
+<text class="var-lbl" x="245.7" y="78.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">Silo_High_Level</text>
+<line class="wire" x1="162.2" y1="96.0" x2="178.2" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="329.2" y1="96.0" x2="378.3" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="400.3" y1="96.0" x2="449.4" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="sym" d="M 384.3 84.0 Q 372.3 96.0 384.3 108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2" fill="none"/>
+<path class="sym" d="M 394.3 84.0 Q 406.3 96.0 394.3 108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2" fill="none"/>
+<text class="var-lbl" x="389.3" y="78.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">Auger_Run_Cmd</text>
+<line class="wire" x1="313.2" y1="96.0" x2="329.2" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="465.4" y1="96.0" x2="518.5" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="532.5" y1="96.0" x2="585.6" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="sym" x1="518.5" y1="84.0" x2="518.5" y2="108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<line class="sym" x1="532.5" y1="84.0" x2="532.5" y2="108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<text class="var-lbl" x="525.5" y="78.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">Auger_Run_Cmd</text>
+<line class="wire" x1="449.4" y1="96.0" x2="465.4" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="601.6" y1="96.0" x2="658.4" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="672.4" y1="96.0" x2="729.2" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="sym" x1="658.4" y1="84.0" x2="658.4" y2="108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<line class="sym" x1="672.4" y1="84.0" x2="672.4" y2="108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2"/>
+<text class="var-lbl" x="665.4" y="78.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">Elevator_Ready</text>
+<line class="wire" x1="585.6" y1="96.0" x2="601.6" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="729.2" y1="96.0" x2="775.6" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="775.6" y1="96.0" x2="835.8" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<line class="wire" x1="857.8" y1="96.0" x2="918.0" y2="96.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="sym" d="M 841.8 84.0 Q 829.8 96.0 841.8 108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2" fill="none"/>
+<path class="sym" d="M 851.8 84.0 Q 863.8 96.0 851.8 108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2" fill="none"/>
+<text class="var-lbl" x="846.8" y="78.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">Elevator_Run_Cmd</text>
+</svg></div></div></div></div><div class="card"><div class="pane-head"><div><span class="pane-title">AOI:ScaleWeight_ST.ScaleWeight_ST</span> <span class="badge">ST</span></div><span class="muted"></span></div><div class="pane-body"><div class="rung-card"><div class="rung-head"><span><strong>Structured Text</strong></span><span class="rung-head-actions"><span class="badge">ST</span><button type="button" class="btn btn-copy-code" data-i18n="copy">Copy</button><button type="button" class="btn btn-primary btn-dl-code" data-filename="AOI_ScaleWeight_ST_ScaleWeight_ST.st" data-mime="text/plain;charset=utf-8" data-i18n="downloadSt">Download .st</button></span></div><textarea class="raw-source hidden" aria-hidden="true">// Scale 0..32767 counts to 0..120.0 metric tons
+IF RawCounts &gt; 0.0 THEN
+  TonsOut := (RawCounts / 32767.0) * 120.0;
+ELSE
+  TonsOut := 0.0;
+END_IF;</textarea><pre class="code-well"><span class="hl-cmt">// Scale 0..32767 counts to 0..120.0 metric tons</span>
+<span class="hl-kw">IF</span> RawCounts <span class="hl-op">&gt;</span> <span class="hl-num">0.0</span> <span class="hl-kw">THEN</span>
+  TonsOut <span class="hl-op">:=</span> (RawCounts <span class="hl-op">/</span> <span class="hl-num">32767.0</span>) <span class="hl-op">*</span> <span class="hl-num">120.0</span>;
+<span class="hl-kw">ELSE</span>
+  TonsOut <span class="hl-op">:=</span> <span class="hl-num">0.0</span>;
+<span class="hl-kw">END_IF</span>;</pre></div></div></div></div>
+      </section>
+      <section id="c-hmi" class="compact-section"><div class="compact-section-head">HMI (1)</div><div class="compact-section-body"><div class="rung-card"><div class="rung-head"><span><strong>GrainSilo_HMI</strong><span class="rung-comment">auto · 0 widget(s)</span></span><span class="rung-head-actions"><span class="badge">HMI</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="848" height="564" viewBox="0 0 848 564" class="logic-svg hmi-svg" role="img" aria-label="GrainSilo_HMI">
+<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.hmi-hdr-title{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.hmi-pill-txt{font-family:ui-monospace, "Cascadia Code", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.hmi-canvas-bg{fill:var(--svg-bg,#FFFFFF);}.hmi-frame{fill:var(--bg-surface,#F7F8FA);stroke:var(--border,#CFD5DE);stroke-width:1;}.hmi-pipe{fill:none;stroke:var(--svg-wire,#525D6B);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;}.hmi-vessel{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.6;}.hmi-valve{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-sym,#1E242B);stroke-width:1.5;}.hmi-btn{fill:var(--svg-box,#FFFFFF);stroke:var(--accent-active,#2563EB);stroke-width:1.5;}.hmi-io{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.4;}.hmi-other{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.2;}.hmi-frame-box{fill:none;stroke:var(--border,#94A3B8);stroke-width:1;stroke-dasharray:4 3;}.hmi-circle{fill:var(--svg-box,#FFFFFF);stroke:var(--accent-active,#2563EB);stroke-width:1.5;}.hmi-lbl{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.hmi-annot{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:11px;font-weight:600;fill:var(--svg-pin-lbl,#525D6B);}.hmi-tag{font-family:ui-monospace, "Cascadia Code", Consolas, monospace;font-size:9px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}</style>
+<g class="svg-hdr">
+<rect class="svg-hdr-bg" x="0" y="0" width="848" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
+<line class="svg-hdr-line" x1="0" y1="44" x2="848" y2="44" stroke="var(--svg-hdr-border, #CBD5E1)" stroke-width="1"/>
+<text class="hmi-hdr-title" x="14" y="26" fill="var(--svg-var-lbl, #1E242B)">GrainSilo_HMI (800x480) — 0 widget(s)</text>
+<rect x="784.0" y="11.0" width="50.0" height="22.0" rx="4" fill="#2563EB"/>
+<text class="hmi-pill-txt" x="809.0" y="26.0" text-anchor="middle" fill="#FFFFFF">HMI</text>
+</g>
+<rect class="hmi-canvas-bg" x="0" y="44" width="848" height="520" fill="var(--svg-bg, #FFFFFF)"/>
+<rect class="hmi-frame" x="24.0" y="64.0" width="800.0" height="480.0" rx="2" fill="var(--bg-surface, #F7F8FA)" stroke="var(--border, #CFD5DE)"/>
+</svg></div></div></div></section>
+      <section id="c-hardware" class="compact-section">
+        <div class="compact-section-head">Hardware &amp; Motion (4)</div>
+        <div class="table-wrap"><table class="data-table">
+          <thead><tr><th>Name</th><th>Model</th><th>Category</th><th class="num">Addr</th><th>Details</th></tr></thead>
+          <tbody><tr data-search="GrainSilo_M850 Micro850 CPU 0 "><td class="mono">GrainSilo_M850</td><td class="mono">Micro850</td><td><span class="badge">CPU</span></td><td class="mono num">0</td><td> </td></tr><tr data-search="GrainSilo_HMI 2711R-T7T HMI - Library.pvc metadata"><td class="mono">GrainSilo_HMI</td><td class="mono">2711R-T7T</td><td><span class="badge">HMI</span></td><td class="mono num">-</td><td> Library.pvc metadata</td></tr><tr data-search="Auger_VFD PowerFlex 525 DRIVE 192.168.10.21 1P 240V 1.0HP"><td class="mono">Auger_VFD</td><td class="mono">PowerFlex 525</td><td><span class="badge">DRIVE</span></td><td class="mono num">192.168.10.21</td><td>7.001 1P 240V 1.0HP</td></tr><tr data-search="Elevator_VFD PowerFlex 525 DRIVE 192.168.10.22 3P 480V 2.0HP"><td class="mono">Elevator_VFD</td><td class="mono">PowerFlex 525</td><td><span class="badge">DRIVE</span></td><td class="mono num">192.168.10.22</td><td>7.001 3P 480V 2.0HP</td></tr></tbody>
+        </table></div>
+      </section>
+      <section id="c-tags" class="compact-section">
+        <div class="compact-section-head">Tags (7)</div>
+        <div class="table-wrap"><table class="data-table">
+          <thead><tr><th>Name</th><th>Type</th><th>Scope</th><th>Address</th><th>Description</th></tr></thead>
+          <tbody><tr data-search="Silo_Start_PB BOOL Controller  Operator silo fill start pushbutton"><td class="mono">Silo_Start_PB</td><td class="mono">BOOL</td><td>Controller</td><td class="mono">-</td><td>Operator silo fill start pushbutton</td></tr><tr data-search="Silo_High_Level BOOL Controller  High-level paddle switch cutout"><td class="mono">Silo_High_Level</td><td class="mono">BOOL</td><td>Controller</td><td class="mono">-</td><td>High-level paddle switch cutout</td></tr><tr data-search="Auger_Run_Cmd BOOL Controller  Run command to grain auger PowerFlex 525"><td class="mono">Auger_Run_Cmd</td><td class="mono">BOOL</td><td>Controller</td><td class="mono">-</td><td>Run command to grain auger PowerFlex 525</td></tr><tr data-search="Elevator_Ready BOOL Controller  Bucket elevator healthy permissive"><td class="mono">Elevator_Ready</td><td class="mono">BOOL</td><td>Controller</td><td class="mono">-</td><td>Bucket elevator healthy permissive</td></tr><tr data-search="Elevator_Run_Cmd BOOL Controller  Run command to bucket elevator PowerFlex 525"><td class="mono">Elevator_Run_Cmd</td><td class="mono">BOOL</td><td>Controller</td><td class="mono">-</td><td>Run command to bucket elevator PowerFlex 525</td></tr><tr data-search="Silo_Weight_Raw REAL Controller  Load cell raw analog input"><td class="mono">Silo_Weight_Raw</td><td class="mono">REAL</td><td>Controller</td><td class="mono">-</td><td>Load cell raw analog input</td></tr><tr data-search="Silo_Weight_Tons REAL Controller  Scaled silo weight in metric tons"><td class="mono">Silo_Weight_Tons</td><td class="mono">REAL</td><td>Controller</td><td class="mono">-</td><td>Scaled silo weight in metric tons</td></tr></tbody>
+        </table></div>
+      </section>
+      <section id="c-lint" class="compact-section">
+        <div class="compact-section-head">Lint (7)</div>
+        <div class="table-wrap"><table class="data-table">
+          <thead><tr><th>Code</th><th>Severity</th><th>Tag</th><th>Location</th><th>Message</th></tr></thead>
+          <tbody><tr data-search="OA004 INFO  PVc Project/GrainSilo_HMI.cha PanelView 800 .cha file PVc Project/GrainSilo_HMI.cha stopped at 80-byte plaintext header (80 B read; encrypted payload skipped)."><td class="mono">OA004</td><td><span class="badge badge-info">INFO</span></td><td class="mono">-</td><td class="mono">PVc Project/GrainSilo_HMI.cha</td><td>PanelView 800 .cha file PVc Project/GrainSilo_HMI.cha stopped at 80-byte plaintext header (80 B read; encrypted payload skipped).</td></tr><tr data-search="OA003 INFO Silo_Weight_Raw Controller Tag &#x27;Silo_Weight_Raw&#x27; is declared in Controller scope but unused."><td class="mono">OA003</td><td><span class="badge badge-info">INFO</span></td><td class="mono">Silo_Weight_Raw</td><td class="mono">Controller</td><td>Tag &#x27;Silo_Weight_Raw&#x27; is declared in Controller scope but unused.</td></tr><tr data-search="OA003 INFO Silo_Weight_Tons Controller Tag &#x27;Silo_Weight_Tons&#x27; is declared in Controller scope but unused."><td class="mono">OA003</td><td><span class="badge badge-info">INFO</span></td><td class="mono">Silo_Weight_Tons</td><td class="mono">Controller</td><td>Tag &#x27;Silo_Weight_Tons&#x27; is declared in Controller scope but unused.</td></tr><tr data-search="OA005 WARNING Start Source 1 Drive:Auger_VFD:P046 Drive &#x27;Auger_VFD&#x27; parameter P046 (Start Source 1) overrides default &#x27;1&#x27; -&gt; &#x27;5&#x27; [comm]."><td class="mono">OA005</td><td><span class="badge badge-warn">WARNING</span></td><td class="mono">Start Source 1</td><td class="mono">Drive:Auger_VFD:P046</td><td>Drive &#x27;Auger_VFD&#x27; parameter P046 (Start Source 1) overrides default &#x27;1&#x27; -&gt; &#x27;5&#x27; [comm].</td></tr><tr data-search="OA005 WARNING Speed Reference 1 Drive:Auger_VFD:P047 Drive &#x27;Auger_VFD&#x27; parameter P047 (Speed Reference 1) overrides default &#x27;1&#x27; -&gt; &#x27;15&#x27; [comm]."><td class="mono">OA005</td><td><span class="badge badge-warn">WARNING</span></td><td class="mono">Speed Reference 1</td><td class="mono">Drive:Auger_VFD:P047</td><td>Drive &#x27;Auger_VFD&#x27; parameter P047 (Speed Reference 1) overrides default &#x27;1&#x27; -&gt; &#x27;15&#x27; [comm].</td></tr><tr data-search="OA005 WARNING Start Source 1 Drive:Elevator_VFD:P046 Drive &#x27;Elevator_VFD&#x27; parameter P046 (Start Source 1) overrides default &#x27;1&#x27; -&gt; &#x27;5&#x27; [comm]."><td class="mono">OA005</td><td><span class="badge badge-warn">WARNING</span></td><td class="mono">Start Source 1</td><td class="mono">Drive:Elevator_VFD:P046</td><td>Drive &#x27;Elevator_VFD&#x27; parameter P046 (Start Source 1) overrides default &#x27;1&#x27; -&gt; &#x27;5&#x27; [comm].</td></tr><tr data-search="OA005 WARNING Speed Reference 1 Drive:Elevator_VFD:P047 Drive &#x27;Elevator_VFD&#x27; parameter P047 (Speed Reference 1) overrides default &#x27;1&#x27; -&gt; &#x27;15&#x27; [comm]."><td class="mono">OA005</td><td><span class="badge badge-warn">WARNING</span></td><td class="mono">Speed Reference 1</td><td class="mono">Drive:Elevator_VFD:P047</td><td>Drive &#x27;Elevator_VFD&#x27; parameter P047 (Speed Reference 1) overrides default &#x27;1&#x27; -&gt; &#x27;15&#x27; [comm].</td></tr></tbody>
+        </table></div>
+      </section>
+      <section id="c-plcopen" class="compact-section">
+        <div class="compact-section-head">PLCopen XML</div>
+        <pre class="code-well">&lt;?xml version=&#x27;1.0&#x27; encoding=&#x27;utf-8&#x27;?&gt;
+&lt;project xmlns=&quot;http://www.plcopen.org/xml/tc6_0201&quot; xmlns:xhtml=&quot;http://www.w3.org/1999/xhtml&quot;&gt;
+  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.3.0&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
+  &lt;contentHeader name=&quot;GrainSilo_M850&quot;&gt;
+    &lt;coordinateInfo&gt;
+      &lt;fbd&gt;
+        &lt;scaling x=&quot;1&quot; y=&quot;1&quot; /&gt;
+      &lt;/fbd&gt;
+      &lt;ld&gt;
+        &lt;scaling x=&quot;1&quot; y=&quot;1&quot; /&gt;
+      &lt;/ld&gt;
+      &lt;sfc&gt;
+        &lt;scaling x=&quot;1&quot; y=&quot;1&quot; /&gt;
+      &lt;/sfc&gt;
+    &lt;/coordinateInfo&gt;
+  &lt;/contentHeader&gt;
+  &lt;types&gt;
+    &lt;dataTypes /&gt;
+    &lt;pous&gt;
+      &lt;pou name=&quot;ScaleWeight_ST&quot; pouType=&quot;functionBlock&quot;&gt;
+        &lt;interface /&gt;
+        &lt;body&gt;
+          &lt;ST&gt;
+            &lt;xhtml:p&gt;// Scale 0..32767 counts to 0..120.0 metric tons
+IF RawCounts &amp;gt; 0.0 THEN
+  TonsOut := (RawCounts / 32767.0) * 120.0;
+ELSE
+  TonsOut := 0.0;
+END_IF;&lt;/xhtml:p&gt;
+          &lt;/ST&gt;
+        &lt;/body&gt;
+      &lt;/pou&gt;
+      &lt;pou name=&quot;MainProgram_SiloFill_LD&quot; pouType=&quot;program&quot;&gt;
+        &lt;interface /&gt;
+        &lt;body&gt;
+          &lt;LD&gt;
+            &lt;leftPowerRail localId=&quot;1&quot;&gt;
+              &lt;position x=&quot;0&quot; y=&quot;0&quot; /&gt;
+              &lt;connectionPointOut formalParameter=&quot;none&quot; /&gt;
+            &lt;/leftPowerRail&gt;
+            &lt;contact localId=&quot;2&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;60&quot; y=&quot;40&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;1&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;Silo_Start_PB&lt;/variable&gt;
+            &lt;/contact&gt;
+            &lt;contact localId=&quot;3&quot; negated=&quot;true&quot;&gt;
+              &lt;position x=&quot;180&quot; y=&quot;40&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;2&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;Silo_High_Level&lt;/variable&gt;
+            &lt;/contact&gt;
+            &lt;coil localId=&quot;4&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;300&quot; y=&quot;40&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;3&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;Auger_Run_Cmd&lt;/variable&gt;
+            &lt;/coil&gt;
+            &lt;contact localId=&quot;5&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;420&quot; y=&quot;40&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;4&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;Auger_Run_Cmd&lt;/variable&gt;
+            &lt;/contact&gt;
+            &lt;contact localId=&quot;6&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;540&quot; y=&quot;40&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;5&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;Elevator_Ready&lt;/variable&gt;
+            &lt;/contact&gt;
+            &lt;coil localId=&quot;7&quot; negated=&quot;false&quot;&gt;
+              &lt;position x=&quot;660&quot; y=&quot;40&quot; /&gt;
+              &lt;connectionPointIn&gt;
+                &lt;connection refLocalId=&quot;6&quot; /&gt;
+              &lt;/connectionPointIn&gt;
+              &lt;connectionPointOut /&gt;
+              &lt;variable&gt;Elevator_Run_Cmd&lt;/variable&gt;
+            &lt;/coil&gt;
+            &lt;rightPowerRail localId=&quot;8&quot;&gt;
+              &lt;position x=&quot;1000&quot; y=&quot;0&quot; /&gt;
+              &lt;connectionPointIn /&gt;
+            &lt;/rightPowerRail&gt;
+          &lt;/LD&gt;
+        &lt;/body&gt;
+      &lt;/pou&gt;
+    &lt;/pous&gt;
+  &lt;/types&gt;
+  &lt;instances&gt;
+    &lt;configurations&gt;
+      &lt;configuration name=&quot;Config1&quot;&gt;
+        &lt;resource name=&quot;GrainSilo_M850&quot;&gt;
+          &lt;globalVars&gt;
+            &lt;variable name=&quot;Silo_Start_PB&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;initialValue&gt;
+                &lt;simpleValue value=&quot;FALSE&quot; /&gt;
+              &lt;/initialValue&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Operator silo fill start pushbutton&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Silo_High_Level&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;initialValue&gt;
+                &lt;simpleValue value=&quot;FALSE&quot; /&gt;
+              &lt;/initialValue&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;High-level paddle switch cutout&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Auger_Run_Cmd&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;initialValue&gt;
+                &lt;simpleValue value=&quot;FALSE&quot; /&gt;
+              &lt;/initialValue&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Run command to grain auger PowerFlex 525&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Elevator_Ready&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;initialValue&gt;
+                &lt;simpleValue value=&quot;TRUE&quot; /&gt;
+              &lt;/initialValue&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Bucket elevator healthy permissive&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Elevator_Run_Cmd&quot;&gt;
+              &lt;type&gt;
+                &lt;BOOL /&gt;
+              &lt;/type&gt;
+              &lt;initialValue&gt;
+                &lt;simpleValue value=&quot;FALSE&quot; /&gt;
+              &lt;/initialValue&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Run command to bucket elevator PowerFlex 525&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Silo_Weight_Raw&quot;&gt;
+              &lt;type&gt;
+                &lt;REAL /&gt;
+              &lt;/type&gt;
+              &lt;initialValue&gt;
+                &lt;simpleValue value=&quot;0.0&quot; /&gt;
+              &lt;/initialValue&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Load cell raw analog input&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+            &lt;variable name=&quot;Silo_Weight_Tons&quot;&gt;
+              &lt;type&gt;
+                &lt;REAL /&gt;
+              &lt;/type&gt;
+              &lt;initialValue&gt;
+                &lt;simpleValue value=&quot;0.0&quot; /&gt;
+              &lt;/initialValue&gt;
+              &lt;documentation&gt;
+                &lt;xhtml:p&gt;Scaled silo weight in metric tons&lt;/xhtml:p&gt;
+              &lt;/documentation&gt;
+            &lt;/variable&gt;
+          &lt;/globalVars&gt;
+        &lt;/resource&gt;
+      &lt;/configuration&gt;
+    &lt;/configurations&gt;
+  &lt;/instances&gt;
+&lt;/project&gt;
+</pre>
+      </section>
+    </div>
+  </div>
+
+  <footer class="footer">
+    Generated offline by <strong>open-ab 0.3.0</strong> (clean-room MIT). Not affiliated with Rockwell Automation or Allen-Bradley.
+  </footer>
+  <script>
+(function() {
+  var I18N = {
+    en: {
+      tabLogic: "Logic",
+      tabTags: "Tags",
+      tabXref: "Cross-Reference",
+      tabLint: "Lint",
+      tabHardware: "Hardware & Motion",
+      tabHmi: "HMI",
+      tabPlcopen: "PLCopen XML",
+      explorerTitle: "Block Explorer",
+      filterPh: "Filter tags, xref, lint, hardware...",
+      copyPng: "Copy PNG",
+      copied: "Copied",
+      copy: "Copy",
+      downloadSt: "Download .st",
+      downloadXml: "Download",
+      toggleTheme: "Toggle Theme",
+      overview: "Overview",
+      tasks: "Tasks",
+      routines: "Routines",
+      axes: "Axes"
+    },
+    es: {
+      tabLogic: "Lógica",
+      tabTags: "Etiquetas",
+      tabXref: "Referencias Cruzadas",
+      tabLint: "Diagnósticos",
+      tabHardware: "Hardware y Movimiento",
+      tabHmi: "HMI",
+      tabPlcopen: "PLCopen XML",
+      explorerTitle: "Explorador de Bloques",
+      filterPh: "Filtrar etiquetas, xref, lint, hardware...",
+      copyPng: "Copiar PNG",
+      copied: "Copiado",
+      copy: "Copiar",
+      downloadSt: "Descargar .st",
+      downloadXml: "Descargar",
+      toggleTheme: "Cambiar Tema",
+      overview: "Resumen",
+      tasks: "Tareas",
+      routines: "Rutinas",
+      axes: "Ejes"
+    }
+  };
+
+  var curLang = "en";
+  try {
+    var sl = localStorage.getItem("open-ab-lang");
+    if (sl === "es" || sl === "en") curLang = sl;
+    var st = localStorage.getItem("open-ab-theme");
+    if (st === "dark" || st === "light") document.documentElement.setAttribute("data-theme", st);
+    var ly = localStorage.getItem("open-ab-layout");
+    if (ly === "compact" || ly === "classic") document.documentElement.setAttribute("data-layout", ly);
+  } catch (e) {}
+
+  function cropInlineSvgHeaders() {
+    document.querySelectorAll(".rung-svg-wrap svg").forEach(function(svg) {
+      if (svg.dataset.hdrCropped === "1") return;
+      var hdr = svg.querySelector("g.svg-hdr");
+      if (!hdr) return;
+      var vb = svg.getAttribute("viewBox");
+      if (!vb) return;
+      var parts = vb.trim().split(/[\s,]+/).map(Number);
+      if (parts.length !== 4 || parts[3] <= 44) return;
+      svg.dataset.origViewbox = vb;
+      svg.dataset.origHeight = svg.getAttribute("height") || String(parts[3]);
+      var newH = parts[3] - 44;
+      svg.setAttribute("viewBox", parts[0] + " 44 " + parts[2] + " " + newH);
+      svg.setAttribute("height", String(newH));
+      hdr.style.display = "none";
+      svg.dataset.hdrCropped = "1";
+    });
+  }
+
+  function applyLang(lang) {
+    curLang = lang === "es" ? "es" : "en";
+    document.documentElement.lang = curLang;
+    var d = I18N[curLang];
+    document.querySelectorAll("[data-i18n]").forEach(function(el) {
+      var k = el.getAttribute("data-i18n");
+      var suffix = el.getAttribute("data-count") || "";
+      if (d[k]) el.textContent = d[k] + suffix;
+    });
+    var fi = document.getElementById("global-filter");
+    if (fi) fi.placeholder = d.filterPh;
+    document.querySelectorAll(".btn-copy-png").forEach(function(b) {
+      if (!b.dataset.busy) b.textContent = d.copyPng;
+    });
+  }
+
+  function inlineSvgVars(svgEl, isDark) {
+    var clone = svgEl.cloneNode(true);
+    var origVb = svgEl.dataset.origViewbox;
+    var origH = svgEl.dataset.origHeight;
+    if (origVb) clone.setAttribute("viewBox", origVb);
+    if (origH) clone.setAttribute("height", origH);
+    var hdr = clone.querySelector("g.svg-hdr");
+    if (hdr) hdr.style.display = "";
+
+    var map = isDark ? {
+      "--svg-bg": "#2D3540", "--svg-hdr-bg": "#252B33", "--svg-hdr-border": "#38414D",
+      "--svg-box": "#252B33", "--svg-box-hdr": "#333C48", "--svg-box-stroke": "#98A2B3",
+      "--svg-rail": "#CBD5E1", "--svg-wire": "#98A2B3", "--svg-sym": "#E2E6EC",
+      "--svg-sym-accent": "#60A5FA", "--svg-var-lbl": "#E2E6EC", "--svg-pin-lbl": "#98A2B3",
+      "--svg-inst-lbl": "#93C5FD", "--bg-surface": "#252B33", "--border": "#38414D",
+      "--accent-active": "#2563EB"
+    } : {
+      "--svg-bg": "#FFFFFF", "--svg-hdr-bg": "#E8EDF3", "--svg-hdr-border": "#CBD5E1",
+      "--svg-box": "#FFFFFF", "--svg-box-hdr": "#E2E8F0", "--svg-box-stroke": "#525D6B",
+      "--svg-rail": "#1E242B", "--svg-wire": "#525D6B", "--svg-sym": "#1E242B",
+      "--svg-sym-accent": "#2563EB", "--svg-var-lbl": "#1E242B", "--svg-pin-lbl": "#525D6B",
+      "--svg-inst-lbl": "#525D6B", "--bg-surface": "#F7F8FA", "--border": "#CFD5DE",
+      "--accent-active": "#2563EB"
+    };
+    var txt = new XMLSerializer().serializeToString(clone);
+    Object.keys(map).forEach(function(k) {
+      var re = new RegExp("var\\(" + k + "(?:\\s*,[^)]*)?\\)", "g");
+      txt = txt.replace(re, map[k]);
+    });
+    return txt;
+  }
+
+  function copySvgAsPng(btn) {
+    var card = btn.closest(".rung-card");
+    var svg = card ? card.querySelector("svg") : null;
+    if (!svg) return;
+    var isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    var origVb = (svg.dataset.origViewbox || svg.getAttribute("viewBox") || "0 0 800 400").split(/[\s,]+/).map(Number);
+    var w = Math.max(100, origVb[2] || 800);
+    var h = Math.max(60, origVb[3] || 400);
+    var svgText = inlineSvgVars(svg, isDark);
+    var blob = new Blob([svgText], { type: "image/svg+xml;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var img = new Image();
+    img.onload = function() {
+      var scale = 2;
+      var canvas = document.createElement("canvas");
+      canvas.width = Math.round(w * scale);
+      canvas.height = Math.round(h * scale);
+      var ctx = canvas.getContext("2d");
+      ctx.fillStyle = isDark ? "#2D3540" : "#FFFFFF";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.scale(scale, scale);
+      ctx.drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      canvas.toBlob(function(pngBlob) {
+        if (pngBlob && navigator.clipboard && window.ClipboardItem) {
+          navigator.clipboard.write([new ClipboardItem({ "image/png": pngBlob })]).catch(function() {});
+        }
+        btn.dataset.busy = "1";
+        btn.textContent = I18N[curLang].copied;
+        setTimeout(function() {
+          delete btn.dataset.busy;
+          btn.textContent = I18N[curLang].copyPng;
+        }, 1200);
+      }, "image/png");
+    };
+    img.onerror = function() { URL.revokeObjectURL(url); };
+    img.src = url;
+  }
+
+  function downloadText(filename, content, mime) {
+    var blob = new Blob([content], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function switchTab(target) {
+    document.querySelectorAll(".tab-btn").forEach(function(b) {
+      b.classList.toggle("active", b.getAttribute("data-tab") === target);
+    });
+    document.querySelectorAll(".tab-panel").forEach(function(p) {
+      p.classList.toggle("active", p.id === "tab-" + target);
+    });
+  }
+
+  document.querySelectorAll(".tab-btn").forEach(function(btn) {
+    btn.addEventListener("click", function() { switchTab(btn.getAttribute("data-tab")); });
+  });
+  document.querySelectorAll(".explorer-item").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      var target = btn.getAttribute("data-routine");
+      if (!target) return;
+      document.querySelectorAll(".explorer-item").forEach(function(b) { b.classList.remove("active"); });
+      document.querySelectorAll(".routine-view").forEach(function(v) { v.classList.remove("active"); });
+      btn.classList.add("active");
+      var view = document.getElementById(target);
+      if (view) view.classList.add("active");
+    });
+  });
+
+  document.querySelectorAll(".btn-copy-png").forEach(function(btn) {
+    btn.addEventListener("click", function() { copySvgAsPng(btn); });
+  });
+  document.querySelectorAll(".btn-copy-code").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      var ta = btn.closest(".rung-card, .card").querySelector("textarea.raw-source");
+      if (!ta) return;
+      navigator.clipboard && navigator.clipboard.writeText(ta.value).catch(function() {});
+      btn.textContent = I18N[curLang].copied;
+      setTimeout(function() { btn.textContent = I18N[curLang].copy; }, 1200);
+    });
+  });
+  document.querySelectorAll(".btn-dl-code").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      var ta = btn.closest(".rung-card, .card").querySelector("textarea.raw-source");
+      if (!ta) return;
+      downloadText(
+        btn.getAttribute("data-filename") || "source.txt",
+        ta.value,
+        btn.getAttribute("data-mime") || "text/plain;charset=utf-8"
+      );
+    });
+  });
+
+  function toggleTheme() {
+    var cur = document.documentElement.getAttribute("data-theme") || "light";
+    var next = cur === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem("open-ab-theme", next); } catch (e) {}
+  }
+  var tBtn = document.getElementById("theme-toggle");
+  if (tBtn) tBtn.addEventListener("click", toggleTheme);
+  var ctBtn = document.getElementById("compact-theme-toggle");
+  if (ctBtn) ctBtn.addEventListener("click", toggleTheme);
+
+  var filterInput = document.getElementById("global-filter");
+  if (filterInput) {
+    filterInput.addEventListener("input", function() {
+      var q = filterInput.value.trim().toLowerCase();
+      document.querySelectorAll("table.data-table tbody tr[data-search]").forEach(function(tr) {
+        var hay = (tr.getAttribute("data-search") || "").toLowerCase();
+        tr.style.display = (!q || hay.indexOf(q) !== -1) ? "" : "none";
+      });
+    });
+  }
+
+  window.addEventListener("message", function(ev) {
+    var msg = ev.data;
+    if (!msg || typeof msg !== "object") return;
+    if (msg.theme === "dark" || msg.theme === "light") {
+      document.documentElement.setAttribute("data-theme", msg.theme);
+    }
+    if (msg.layout === "compact" || msg.layout === "classic") {
+      document.documentElement.setAttribute("data-layout", msg.layout);
+    }
+    if (msg.lang === "en" || msg.lang === "es") {
+      applyLang(msg.lang);
+    }
+    if (typeof msg.switchTab === "string" && msg.switchTab) {
+      switchTab(msg.switchTab);
+    }
+  });
+
+  cropInlineSvgHeaders();
+  applyLang(curLang);
+  if (window.self !== window.top) {
+    window.parent.postMessage({ type: "open-ab-ready" }, "*");
+  }
+})();
+</script>
+</body>
+</html>

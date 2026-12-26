@@ -7,6 +7,15 @@ from pathlib import Path
 
 from open_ab.containers.lzf import compress_lzf
 from open_ab.parsers.drive_pf525 import build_pf525_iuux_bytes
+from open_ab.parsers.hmi_pvplus import build_gfx_bytes, build_pvplus_apa_bytes
+
+_FIXED_ZIP_DT = (2026, 1, 15, 0, 0, 0)
+
+
+def _zip_put(zf: zipfile.ZipFile, name: str, data: bytes) -> None:
+    zi = zipfile.ZipInfo(name, date_time=_FIXED_ZIP_DT)
+    zi.compress_type = zipfile.ZIP_DEFLATED
+    zf.writestr(zi, data)
 
 _DEMO_1_L5X = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <RSLogix5000Content SchemaRevision="1.0" SoftwareRevision="33.00" TargetName="BottlingLine_PLC" TargetType="Controller" ContainsContext="false" Owner="open-ab" ExportDate="2026-01-15T00:00:00Z">
@@ -249,9 +258,266 @@ def generate_demo_1(out_dir: Path) -> Path:
     return out_path
 
 
+_DEMO_2_L5X = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<RSLogix5000Content SchemaRevision="1.0" SoftwareRevision="34.00" TargetName="WaterPlant_PLC" TargetType="Controller" ContainsContext="false" Owner="open-ab" ExportDate="2026-01-15T00:00:00Z">
+  <Controller Use="Target" Name="WaterPlant_PLC" ProcessorType="1769-L33ER" MajorRev="34" MinorRev="11">
+    <Description><![CDATA[Synthetic water treatment clarifier CompactLogix + Optix demo]]></Description>
+    <Modules>
+      <Module Name="Local" CatalogNumber="1769-L33ER" Vendor="1" ProductType="14" ProductCode="150" Major="34" Minor="11" ParentModule="Local" ParentModPortId="1" Inhibited="false">
+        <Ports>
+          <Port Id="1" Address="0" Type="ICP" Upstream="false"/>
+          <Port Id="2" Address="192.168.20.10" Type="Ethernet" Upstream="false"/>
+        </Ports>
+      </Module>
+      <Module Name="AI_Clarifier" CatalogNumber="1769-IF8" Vendor="1" ProductType="10" ProductCode="8" Major="2" Minor="1" ParentModule="Local" ParentModPortId="1" Inhibited="false">
+        <Ports>
+          <Port Id="1" Address="1" Type="ICP" Upstream="true"/>
+        </Ports>
+      </Module>
+      <Module Name="DO_Valves" CatalogNumber="1769-OW16" Vendor="1" ProductType="7" ProductCode="16" Major="2" Minor="1" ParentModule="Local" ParentModPortId="1" Inhibited="false">
+        <Ports>
+          <Port Id="1" Address="2" Type="ICP" Upstream="true"/>
+        </Ports>
+      </Module>
+    </Modules>
+    <Tags>
+      <Tag Name="Plant_Auto_Mode" TagType="Base" DataType="BOOL"><Description><![CDATA[Clarifier automatic sequence enable]]></Description></Tag>
+      <Tag Name="Inlet_Valve_Cmd" TagType="Base" DataType="BOOL"><Description><![CDATA[Inlet gate valve open command]]></Description></Tag>
+      <Tag Name="Inlet_Valve_Open" TagType="Base" DataType="BOOL"><Description><![CDATA[Inlet gate valve open feedback]]></Description></Tag>
+      <Tag Name="Dosing_Pump_Run" TagType="Base" DataType="BOOL"><Description><![CDATA[Coagulant metering pump run output]]></Description></Tag>
+      <Tag Name="Sludge_Scraper_Run" TagType="Base" DataType="BOOL"><Description><![CDATA[Clarifier rake bridge drive run]]></Description></Tag>
+      <Tag Name="High_Turbidity_Alarm" TagType="Base" DataType="BOOL"><Description><![CDATA[Effluent turbidity high alarm]]></Description></Tag>
+      <Tag Name="Clarifier_Inflow_GPM" TagType="Base" DataType="REAL"><Description><![CDATA[Raw influent flow rate (GPM)]]></Description></Tag>
+      <Tag Name="Clarifier_Level_Pct" TagType="Base" DataType="REAL"><Description><![CDATA[Clarifier basin level (%)]]></Description></Tag>
+      <Tag Name="Clarifier_Turbidity_NTU" TagType="Base" DataType="REAL"><Description><![CDATA[Effluent turbidity reading (NTU)]]></Description></Tag>
+      <Tag Name="Coagulant_Dose_mL" TagType="Base" DataType="REAL"><Description><![CDATA[Computed coagulant dose rate (mL/min)]]></Description></Tag>
+      <Tag Name="Turbidity_Limit_NTU" TagType="Base" DataType="REAL"><Description><![CDATA[High turbidity trip threshold (NTU)]]></Description></Tag>
+      <Tag Name="Dose_Factor" TagType="Base" DataType="REAL"><Description><![CDATA[Flow-proportional dosing factor]]></Description></Tag>
+    </Tags>
+    <Programs>
+      <Program Name="ClarifierProgram" MainRoutineName="ClarifierControl" Class="Standard">
+        <Description><![CDATA[Clarifier basin sequencing and chemical dosing]]></Description>
+        <Routines>
+          <Routine Name="ClarifierControl" Type="RLL">
+            <RLLContent>
+              <Rung Number="0" Type="N">
+                <Comment><![CDATA[Open inlet valve and run scraper in auto mode]]></Comment>
+                <Text><![CDATA[XIC(Plant_Auto_Mode)XIO(High_Turbidity_Alarm)[OTE(Inlet_Valve_Cmd),OTE(Sludge_Scraper_Run)];]]></Text>
+              </Rung>
+              <Rung Number="1" Type="N">
+                <Comment><![CDATA[Start coagulant dosing pump when inlet valve confirms open]]></Comment>
+                <Text><![CDATA[XIC(Plant_Auto_Mode)XIC(Inlet_Valve_Open)OTE(Dosing_Pump_Run);]]></Text>
+              </Rung>
+            </RLLContent>
+          </Routine>
+          <Routine Name="DoseCalc" Type="ST">
+            <STContent>
+              <Line Number="0"><![CDATA[// Flow-paced coagulant dosing and high turbidity alarm]]></Line>
+              <Line Number="1"><![CDATA[IF Plant_Auto_Mode AND Dosing_Pump_Run THEN]]></Line>
+              <Line Number="2"><![CDATA[  Coagulant_Dose_mL := Clarifier_Inflow_GPM * Dose_Factor;]]></Line>
+              <Line Number="3"><![CDATA[ELSE]]></Line>
+              <Line Number="4"><![CDATA[  Coagulant_Dose_mL := 0.0;]]></Line>
+              <Line Number="5"><![CDATA[END_IF;]]></Line>
+              <Line Number="6"><![CDATA[High_Turbidity_Alarm := Clarifier_Turbidity_NTU > Turbidity_Limit_NTU;]]></Line>
+            </STContent>
+          </Routine>
+          <Routine Name="LevelLoop" Type="FBD">
+            <FBDContent SheetSize="B" SheetOrientation="Landscape">
+              <Sheet Number="1">
+                <IRef ID="0" X="90" Y="110" Operand="Clarifier_Inflow_GPM"/>
+                <IRef ID="1" X="90" Y="180" Operand="Dose_Factor"/>
+                <Block Type="MUL" ID="2" X="270" Y="110" Operand="MUL_Dose" VisiblePins="SourceA SourceB Dest"/>
+                <ORef ID="3" X="470" Y="135" Operand="Coagulant_Dose_mL"/>
+                <Wire FromID="0" ToID="2" ToParam="SourceA"/>
+                <Wire FromID="1" ToID="2" ToParam="SourceB"/>
+                <Wire FromID="2" FromParam="Dest" ToID="3"/>
+              </Sheet>
+            </FBDContent>
+          </Routine>
+        </Routines>
+      </Program>
+    </Programs>
+    <Tasks>
+      <Task Name="MainTask" Type="CONTINUOUS" Priority="10" Watchdog="500" DisableUpdateOutputs="false" InhibitTask="false">
+        <ScheduledPrograms>
+          <ScheduledProgram Name="ClarifierProgram"/>
+        </ScheduledPrograms>
+      </Task>
+    </Tasks>
+  </Controller>
+</RSLogix5000Content>
+"""
+
+_DEMO_2_OPTIX_ROOT = """Project:
+ Name: WaterPlant_HMI
+ ProjectNamespaceIndex: 7
+ Description: Synthetic FactoryTalk Optix 4-hop water treatment clarifier HMI
+"""
+
+_DEMO_2_OPTIX_TAGS = """Name: Tags
+Type: FolderType
+Children:
+- Name: RAEtherNetIPDriver1
+  Type: RAEtherNetIPDriver
+  Children:
+  - Name: WaterPlant_Station
+    Type: RAEtherNetIPStation
+    Route: 192.168.20.10
+    Children:
+    - Name: Plant_Auto_Mode
+      Type: RAEtherNetIPTag
+      SymbolName: Plant_Auto_Mode
+    - Name: Inlet_Valve_Cmd
+      Type: RAEtherNetIPTag
+      SymbolName: Inlet_Valve_Cmd
+    - Name: Inlet_Valve_Open
+      Type: RAEtherNetIPTag
+      SymbolName: Inlet_Valve_Open
+    - Name: Dosing_Pump_Run
+      Type: RAEtherNetIPTag
+      SymbolName: Dosing_Pump_Run
+    - Name: Sludge_Scraper_Run
+      Type: RAEtherNetIPTag
+      SymbolName: Sludge_Scraper_Run
+    - Name: High_Turbidity_Alarm
+      Type: RAEtherNetIPTag
+      SymbolName: High_Turbidity_Alarm
+    - Name: Clarifier_Inflow_GPM
+      Type: RAEtherNetIPTag
+      SymbolName: Clarifier_Inflow_GPM
+    - Name: Clarifier_Level_Pct
+      Type: RAEtherNetIPTag
+      SymbolName: Clarifier_Level_Pct
+    - Name: Clarifier_Turbidity_NTU
+      Type: RAEtherNetIPTag
+      SymbolName: Clarifier_Turbidity_NTU
+    - Name: Coagulant_Dose_mL
+      Type: RAEtherNetIPTag
+      SymbolName: Coagulant_Dose_mL
+"""
+
+_DEMO_2_OPTIX_SCREEN = """Name: Screens
+Type: FolderType
+Children:
+- Name: Clarifier_Overview
+  Type: Screen
+  Width: 1280
+  Height: 720
+  Children:
+  - Name: InflowReadout
+    Type: NumericDisplay
+    Left: 80
+    Top: 520
+    Width: 200
+    Height: 48
+    Caption: Inflow (GPM)
+    DynamicLink: /CommDrivers/RAEtherNetIPDriver1/WaterPlant_Station/Clarifier_Inflow_GPM
+  - Name: LevelReadout
+    Type: LinearGauge
+    Left: 320
+    Top: 520
+    Width: 200
+    Height: 48
+    Caption: Basin Level (%)
+    DynamicLink: /CommDrivers/RAEtherNetIPDriver1/WaterPlant_Station/Clarifier_Level_Pct
+  - Name: TurbidityReadout
+    Type: NumericDisplay
+    Left: 560
+    Top: 520
+    Width: 210
+    Height: 48
+    Caption: Turbidity (NTU)
+    DynamicLink: /CommDrivers/RAEtherNetIPDriver1/WaterPlant_Station/Clarifier_Turbidity_NTU
+  - Name: DoseReadout
+    Type: NumericDisplay
+    Left: 810
+    Top: 520
+    Width: 200
+    Height: 48
+    Caption: Coagulant (mL/m)
+    DynamicLink: /CommDrivers/RAEtherNetIPDriver1/WaterPlant_Station/Coagulant_Dose_mL
+  - Name: AutoModeBtn
+    Type: Button
+    Left: 80
+    Top: 600
+    Width: 160
+    Height: 44
+    Caption: Auto Mode
+    DynamicLink: /CommDrivers/RAEtherNetIPDriver1/WaterPlant_Station/Plant_Auto_Mode
+  - Name: InletValveBtn
+    Type: Button
+    Left: 280
+    Top: 600
+    Width: 170
+    Height: 44
+    Caption: Inlet Valve
+    DynamicLink: /CommDrivers/RAEtherNetIPDriver1/WaterPlant_Station/Inlet_Valve_Cmd
+  - Name: PumpStatusBtn
+    Type: Button
+    Left: 490
+    Top: 600
+    Width: 170
+    Height: 44
+    Caption: Dosing Pump
+    DynamicLink: /CommDrivers/RAEtherNetIPDriver1/WaterPlant_Station/Dosing_Pump_Run
+  - Name: HighTurbAlarm
+    Type: AlarmBanner
+    Left: 700
+    Top: 600
+    Width: 310
+    Height: 44
+    Caption: High Turbidity Alarm
+    DynamicLink: /CommDrivers/RAEtherNetIPDriver1/WaterPlant_Station/High_Turbidity_Alarm
+"""
+
+_DEMO_2_PID_SVG = """<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <g id="Layer_01_Piping" data-layer="Layer_01_Piping">
+    <polyline id="Pipe_Influent" points="80,260 280,260 280,260 440,260"/>
+    <polyline id="Pipe_Effluent" points="760,260 1160,260"/>
+    <polyline id="Pipe_Dosing" points="280,410 280,260"/>
+  </g>
+  <g id="Layer_02_Vessels" data-layer="Layer_02_Vessels">
+    <rect id="Basin_Clarifier" x="440" y="160" width="320" height="220" data-kind="Vessel" data-label="Clarifier Basin 1"/>
+    <rect id="Tank_Coagulant" x="220" y="390" width="120" height="90" data-kind="Vessel" data-label="Coagulant Tank"/>
+  </g>
+  <g id="Layer_03_Instruments" data-layer="Layer_03_Instruments">
+    <polygon id="FV_101" points="180,242 220,278 220,242 180,278" data-kind="Valve" data-tag="Inlet_Valve_Open" data-label="FV-101"/>
+    <circle id="P_201" cx="280" cy="340" r="22" data-kind="Pump" data-tag="Dosing_Pump_Run" data-label="P-201"/>
+    <circle id="AT_301" cx="960" cy="210" r="22" data-kind="Instrument" data-tag="Clarifier_Turbidity_NTU" data-label="AT-301"/>
+  </g>
+  <g id="Layer_04_Annotations" data-layer="Layer_04_Annotations">
+    <text id="Lbl_Influent" x="80" y="232">RAW INFLUENT</text>
+    <text id="Lbl_Effluent" x="1020" y="232">CLEAN EFFLUENT</text>
+    <text id="Lbl_Valve" x="180" y="226">FV-101</text>
+    <text id="Lbl_Pump" x="312" y="344">P-201</text>
+    <text id="Lbl_Analyzer" x="936" y="176">AT-301</text>
+  </g>
+</svg>
+"""
+
+
 def generate_demo_2(out_dir: Path) -> Path:
-    """Demo 2 (Studio 5000 + FactoryTalk Optix) placeholder."""
-    raise NotImplementedError("Scheduled for v0.2.0/v0.3.0")
+    """Generate 02_water_treatment_optix.zip (CompactLogix .L5X + Optix 4-hop + P&ID SVG)."""
+    target_dir = Path(out_dir)
+    target_dir.mkdir(parents=True, exist_ok=True)
+    out_path = target_dir / "02_water_treatment_optix.zip"
+
+    with zipfile.ZipFile(out_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        _zip_put(zf, "WaterPlant_PLC.L5X", _DEMO_2_L5X.encode("utf-8"))
+        _zip_put(zf, "WaterPlant_HMI.optix", _DEMO_2_OPTIX_ROOT.encode("utf-8"))
+        _zip_put(
+            zf,
+            "Nodes/CommDrivers/RAEtherNetIPDriver1/WaterPlant_Station/Tags.yaml",
+            _DEMO_2_OPTIX_TAGS.encode("utf-8"),
+        )
+        _zip_put(
+            zf,
+            "Nodes/UI/Screens/Clarifier_Overview.yaml",
+            _DEMO_2_OPTIX_SCREEN.encode("utf-8"),
+        )
+        _zip_put(zf, "Media/Clarifier_Overview.svg", _DEMO_2_PID_SVG.encode("utf-8"))
+
+    return out_path
 
 
 def generate_demo_3(out_dir: Path) -> Path:
@@ -361,9 +627,114 @@ def generate_demo_4(out_dir: Path) -> Path:
     return out_path
 
 
+_DEMO_5_PF40P_CSF = """# PowerFlex 40P synthetic parameter file (open-ab clean-room Demo 5)
+DriveName = Infeed_VFD
+Model = PowerFlex 40P
+Rating = 480V 5.0HP
+Address = 192.168.30.31
+Firmware = 4.02
+P031,Motor NP Volts,460,480,Motor Control,V
+P036,Start Source,0,5,Basic Program,
+P038,Speed Reference,0,5,Basic Program,
+P039,Accel Time 1,10.0,4.5,Basic Program,sec
+P040,Decel Time 1,10.0,6.0,Basic Program,sec
+P035,Maximum Freq,60.0,65.0,Basic Program,Hz
+"""
+
+
 def generate_demo_5(out_dir: Path) -> Path:
-    """Demo 5 (PanelView Plus .apa + PowerFlex 40P .csf) placeholder."""
-    raise NotImplementedError("Scheduled for v0.2.0/v0.3.0")
+    """Generate 05_palletizer_hmi_cell.zip (PanelView Plus .apa LZSS + PowerFlex 40P .csf)."""
+    target_dir = Path(out_dir)
+    target_dir.mkdir(parents=True, exist_ok=True)
+    out_path = target_dir / "05_palletizer_hmi_cell.zip"
+
+    captions = {
+        1: "Infeed Start",
+        2: "Infeed Stop",
+        3: "Layer Count",
+        4: "Line Speed (FPM)",
+        5: "Cycle Active",
+        6: "Auto Mode",
+        7: "Palletizer Ready",
+        8: "Safety OK",
+        10: "Fault History",
+        11: "Reset Faults",
+        12: "E-Stop Tripped",
+        13: "Infeed Jam",
+        14: "Lift Overload",
+        15: "Drive Fault",
+    }
+
+    overview_widgets = [
+        {"name": "Btn_Start", "widget_type": "Button", "x": 60, "y": 80, "width": 160, "height": 52, "sid": 1, "tag_expr": "{[PLC]Infeed_Start_Cmd}"},
+        {"name": "Btn_Stop", "widget_type": "Button", "x": 260, "y": 80, "width": 160, "height": 52, "sid": 2, "tag_expr": "{[PLC]Infeed_Stop_Cmd}"},
+        {"name": "Num_Layers", "widget_type": "NumericDisplay", "x": 60, "y": 170, "width": 190, "height": 56, "sid": 3, "tag_expr": "{[PLC]Pallet_Layer_Count}"},
+        {"name": "Num_Speed", "widget_type": "NumericDisplay", "x": 290, "y": 170, "width": 190, "height": 56, "sid": 4, "tag_expr": "{[PLC]Infeed_Speed_FPM}"},
+        {"name": "Ind_Cycle", "widget_type": "Indicator", "x": 520, "y": 80, "width": 180, "height": 52, "sid": 5, "tag_expr": "{[PLC]Cycle_Active}"},
+        {"name": "Ind_Auto", "widget_type": "Indicator", "x": 520, "y": 170, "width": 180, "height": 52, "sid": 6, "tag_expr": "{[PLC]Auto_Mode_Active}"},
+        {"name": "Ind_Ready", "widget_type": "Indicator", "x": 60, "y": 270, "width": 200, "height": 52, "sid": 7, "tag_expr": "{[PLC]Palletizer_Ready}"},
+        {"name": "Ind_Safety", "widget_type": "Indicator", "x": 300, "y": 270, "width": 200, "height": 52, "sid": 8, "tag_expr": "{[PLC]Safety_Chain_OK}"},
+    ]
+    faults_widgets = [
+        {"name": "Hdr_Faults", "widget_type": "Text", "x": 60, "y": 60, "width": 260, "height": 44, "sid": 10, "tag_expr": ""},
+        {"name": "Btn_Reset", "widget_type": "Button", "x": 500, "y": 60, "width": 180, "height": 48, "sid": 11, "tag_expr": "{[PLC]Fault_Reset_Cmd}"},
+        {"name": "Alm_EStop", "widget_type": "AlarmBanner", "x": 60, "y": 140, "width": 620, "height": 48, "sid": 12, "tag_expr": "{[PLC]Alarm_EStop_Tripped}"},
+        {"name": "Alm_Jam", "widget_type": "AlarmBanner", "x": 60, "y": 210, "width": 620, "height": 48, "sid": 13, "tag_expr": "{[PLC]Alarm_Infeed_Jam}"},
+        {"name": "Alm_Overload", "widget_type": "AlarmBanner", "x": 60, "y": 280, "width": 620, "height": 48, "sid": 14, "tag_expr": "{[PLC]Alarm_Lift_Overload}"},
+        {"name": "Alm_Drive", "widget_type": "AlarmBanner", "x": 60, "y": 350, "width": 620, "height": 48, "sid": 15, "tag_expr": "{[PLC]Alarm_Drive_Fault}"},
+    ]
+
+    overview_gfx = build_gfx_bytes(
+        "Overview",
+        800,
+        600,
+        overview_widgets,
+        newer_ni=True,
+        replace_mode=True,
+        update_rate_ms=250,
+        display_number=1,
+        compress_lzss=True,
+    )
+    faults_gfx = build_gfx_bytes(
+        "Faults",
+        800,
+        600,
+        faults_widgets,
+        newer_ni=False,
+        replace_mode=False,
+        update_rate_ms=500,
+        display_number=2,
+        compress_lzss=True,
+    )
+
+    hmi_tags = [
+        ("Infeed_Start_Cmd", "BOOL", "B3:0/0", "Operator infeed start command"),
+        ("Infeed_Stop_Cmd", "BOOL", "B3:0/1", "Operator infeed stop command"),
+        ("Pallet_Layer_Count", "INT", "N7:10", "Current pallet layer count"),
+        ("Infeed_Speed_FPM", "REAL", "F8:2", "Infeed conveyor line speed"),
+        ("Cycle_Active", "BOOL", "B3:0/2", "Palletizer cycle active status"),
+        ("Auto_Mode_Active", "BOOL", "B3:0/3", "Automatic mode selected"),
+        ("Palletizer_Ready", "BOOL", "B3:0/4", "Ready to index next layer"),
+        ("Safety_Chain_OK", "BOOL", "B3:0/5", "Guard safety circuit healthy"),
+        ("Fault_Reset_Cmd", "BOOL", "B3:0/6", "Reset latched palletizer faults"),
+        ("Alarm_EStop_Tripped", "BOOL", "B3:1/0", "E-Stop circuit open"),
+        ("Alarm_Infeed_Jam", "BOOL", "B3:1/1", "Infeed photoeye jam fault"),
+        ("Alarm_Lift_Overload", "BOOL", "B3:1/2", "Hoist motor thermal overload"),
+        ("Alarm_Drive_Fault", "BOOL", "B3:1/3", "PowerFlex 40P drive fault"),
+    ]
+
+    apa_bytes = build_pvplus_apa_bytes(
+        screens={"Gfx/Overview.gfx": overview_gfx, "Gfx/Faults.gfx": faults_gfx},
+        captions=captions,
+        hmi_tags=hmi_tags,
+        compress_members=True,
+    )
+
+    with zipfile.ZipFile(out_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        _zip_put(zf, "Palletizer_HMI.apa", apa_bytes)
+        _zip_put(zf, "Infeed_VFD.csf", _DEMO_5_PF40P_CSF.encode("utf-8"))
+
+    return out_path
 
 
 def generate_phase1_demos(out_dir: Path) -> list[Path]:
@@ -374,3 +745,14 @@ def generate_phase1_demos(out_dir: Path) -> list[Path]:
 def generate_phase2_demos(out_dir: Path) -> list[Path]:
     """Generate all v0.2.0 Phase 2 synthetic demos (Demos 1, 3, and 4)."""
     return [generate_demo_1(out_dir), generate_demo_3(out_dir), generate_demo_4(out_dir)]
+
+
+def generate_all_demos(out_dir: Path) -> list[Path]:
+    """Generate all 5 clean-room synthetic English demos (01 through 05)."""
+    return [
+        generate_demo_1(out_dir),
+        generate_demo_2(out_dir),
+        generate_demo_3(out_dir),
+        generate_demo_4(out_dir),
+        generate_demo_5(out_dir),
+    ]
