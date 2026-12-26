@@ -1465,3 +1465,80 @@ def test_lad_ton_box_renders_pre_and_acc_parameter_labels_without_overflow() -> 
     ET.fromstring(layout.svg)
     assert "PRE: ?" in layout.svg
     assert "ACC: ?" in layout.svg
+
+
+# ---------------------------------------------------------------------------
+# 18. FBD Sugiyama barycenter ordering & IRef/ORef Y-alignment (0 crossings)
+# ---------------------------------------------------------------------------
+
+
+def test_fbd_four_channel_barycenter_ordering_zero_wire_crossings() -> None:
+    import itertools
+    import re
+    import xml.etree.ElementTree as ET
+
+    from open_ab.ir.model import RoutineInfo
+    from open_ab.ladder.svg_fbd import assert_no_fbd_overlaps, layout_fbd
+
+    # Intentionally scrambled insertion order (reversed targets + mixed outputs)
+    elements: list[dict[str, object]] = [
+        {"kind": "IREF", "id": "in3", "operand": "Ch3"},
+        {"kind": "IREF", "id": "in2", "operand": "Ch2"},
+        {"kind": "IREF", "id": "in1", "operand": "Ch1"},
+        {"kind": "IREF", "id": "in0", "operand": "Ch0"},
+        {"kind": "BLOCK", "id": "pid3", "type": "PIDE", "operand": "Loop_04"},
+        {"kind": "BLOCK", "id": "pid2", "type": "PIDE", "operand": "Loop_03"},
+        {"kind": "BLOCK", "id": "pid1", "type": "PIDE", "operand": "Loop_02"},
+        {"kind": "BLOCK", "id": "pid0", "type": "PIDE", "operand": "Loop_01"},
+        {"kind": "BLOCK", "id": "out0", "type": "SRTP", "operand": "Out_01"},
+        {"kind": "BLOCK", "id": "out1", "type": "SRTP", "operand": "Out_02"},
+        {"kind": "BLOCK", "id": "out2", "type": "SRTP", "operand": "Out_03"},
+        {"kind": "BLOCK", "id": "out3", "type": "SRTP", "operand": "Out_04"},
+        {"kind": "OREF", "id": "do3", "operand": "DO_3"},
+        {"kind": "OREF", "id": "do17", "operand": "DO_17"},
+        {"kind": "OREF", "id": "do2", "operand": "DO_2"},
+        {"kind": "OREF", "id": "do1", "operand": "DO_1"},
+        {"kind": "OREF", "id": "do0", "operand": "DO_0"},
+        {"kind": "OREF", "id": "do16", "operand": "DO_16"},
+        # Parallel channels
+        {"kind": "WIRE", "from_id": "in0", "from_param": "", "to_id": "pid0", "to_param": "PV"},
+        {"kind": "WIRE", "from_id": "in1", "from_param": "", "to_id": "pid1", "to_param": "PV"},
+        {"kind": "WIRE", "from_id": "in2", "from_param": "", "to_id": "pid2", "to_param": "PV"},
+        {"kind": "WIRE", "from_id": "in3", "from_param": "", "to_id": "pid3", "to_param": "PV"},
+        {"kind": "WIRE", "from_id": "pid0", "from_param": "CVEU", "to_id": "out0", "to_param": "In"},
+        {"kind": "WIRE", "from_id": "pid1", "from_param": "CVEU", "to_id": "out1", "to_param": "In"},
+        {"kind": "WIRE", "from_id": "pid2", "from_param": "CVEU", "to_id": "out2", "to_param": "In"},
+        {"kind": "WIRE", "from_id": "pid3", "from_param": "CVEU", "to_id": "out3", "to_param": "In"},
+        {"kind": "WIRE", "from_id": "out0", "from_param": "HeatOut", "to_id": "do0", "to_param": ""},
+        {"kind": "WIRE", "from_id": "out1", "from_param": "HeatOut", "to_id": "do1", "to_param": ""},
+        {"kind": "WIRE", "from_id": "out1", "from_param": "CoolOut", "to_id": "do16", "to_param": ""},
+        {"kind": "WIRE", "from_id": "out2", "from_param": "CoolOut", "to_id": "do17", "to_param": ""},
+        {"kind": "WIRE", "from_id": "out2", "from_param": "HeatOut", "to_id": "do2", "to_param": ""},
+        {"kind": "WIRE", "from_id": "out3", "from_param": "HeatOut", "to_id": "do3", "to_param": ""},
+    ]
+
+    rtn = RoutineInfo(name="Channels_FBD", language="FBD", fbd_elements=elements)
+    layout = layout_fbd(rtn)
+    assert_no_fbd_overlaps(layout)
+    root = ET.fromstring(layout.svg)
+
+    h_segs: list[tuple[float, float, float]] = []
+    v_segs: list[tuple[float, float, float]] = []
+    for path_el in root.iter():
+        if path_el.tag.split("}", 1)[-1] != "path" or "wire" not in path_el.attrib.get("class", ""):
+            continue
+        coords = re.findall(r"[ML]\s*(-?[0-9.]+)\s+(-?[0-9.]+)", path_el.attrib.get("d", ""))
+        pts = [(float(x), float(y)) for x, y in coords]
+        for (x1, y1), (x2, y2) in itertools.pairwise(pts):
+            if abs(y1 - y2) < 0.01:
+                h_segs.append((min(x1, x2), max(x1, x2), y1))
+            elif abs(x1 - x2) < 0.01:
+                v_segs.append((x1, min(y1, y2), max(y1, y2)))
+
+    crossings = sum(
+        1
+        for hx0, hx1, hy in h_segs
+        for vx, vy0, vy1 in v_segs
+        if hx0 + 1.0 < vx < hx1 - 1.0 and vy0 + 1.0 < hy < vy1 - 1.0
+    )
+    assert crossings == 0, f"Expected 0 wire crossings after barycenter ordering, got {crossings}"

@@ -359,6 +359,83 @@ def _assign_columns(nodes: dict[str, _FbdNode], wires: list[_FbdWire]) -> set[tu
     return back_edges
 
 
+def _order_columns_barycenter(
+    col_groups: dict[int, list[_FbdNode]],
+    sorted_cols: list[int],
+    nodes: dict[str, _FbdNode],
+    wires: list[_FbdWire],
+    back_edges: set[tuple[str, str]],
+) -> None:
+    """Minimize wire crossings across columns using alternating Sugiyama barycenter sweeps."""
+    # Initial deterministic order: respect raw coordinates when present, else natural label/instance order
+    for col_idx in sorted_cols:
+        col_groups[col_idx].sort(
+            key=lambda n: (n.raw_y, n.raw_x, n.instance or n.label, n.node_id)
+        )
+
+    if len(sorted_cols) <= 1:
+        return
+
+    # Build neighbor lists (node_id -> list of (neighbor_id, pin_offset_fraction))
+    preds: dict[str, list[tuple[str, float]]] = defaultdict(list)
+    succs: dict[str, list[tuple[str, float]]] = defaultdict(list)
+    for w in wires:
+        if (w.from_id, w.to_id) in back_edges:
+            continue
+        src = nodes.get(w.from_id)
+        dst = nodes.get(w.to_id)
+        if src is None or dst is None or src.col >= dst.col:
+            continue
+        src_pin = w.from_param or "ENO"
+        dst_pin = w.to_param or "EN"
+        src_frac = 0.0
+        if src.kind == "block" and src.out_pins and src_pin in src.out_pins:
+            src_frac = src.out_pins.index(src_pin) / max(1, len(src.out_pins)) * 0.4
+        dst_frac = 0.0
+        if dst.kind == "block" and dst.in_pins and dst_pin in dst.in_pins:
+            dst_frac = dst.in_pins.index(dst_pin) / max(1, len(dst.in_pins)) * 0.4
+        preds[dst.node_id].append((src.node_id, src_frac))
+        succs[src.node_id].append((dst.node_id, dst_frac))
+
+    def _positions() -> dict[str, float]:
+        pos: dict[str, float] = {}
+        for c in sorted_cols:
+            for idx, node in enumerate(col_groups[c]):
+                pos[node.node_id] = float(idx)
+        return pos
+
+    for _ in range(6):
+        # Forward sweep (left -> right)
+        pos = _positions()
+        for col_idx in sorted_cols[1:]:
+            group = col_groups[col_idx]
+            keyed: list[tuple[float, int, _FbdNode]] = []
+            for idx, node in enumerate(group):
+                nbrs = preds.get(node.node_id)
+                if nbrs:
+                    bary = sum(pos[nid] + frac for nid, frac in nbrs) / len(nbrs)
+                else:
+                    bary = pos[node.node_id]
+                keyed.append((bary, idx, node))
+            keyed.sort(key=lambda item: (item[0], item[1]))
+            col_groups[col_idx] = [item[2] for item in keyed]
+
+        # Backward sweep (right -> left)
+        pos = _positions()
+        for col_idx in reversed(sorted_cols[:-1]):
+            group = col_groups[col_idx]
+            keyed = []
+            for idx, node in enumerate(group):
+                nbrs = succs.get(node.node_id)
+                if nbrs:
+                    bary = sum(pos[nid] + frac for nid, frac in nbrs) / len(nbrs)
+                else:
+                    bary = pos[node.node_id]
+                keyed.append((bary, idx, node))
+            keyed.sort(key=lambda item: (item[0], item[1]))
+            col_groups[col_idx] = [item[2] for item in keyed]
+
+
 def _pin_y(node: _FbdNode, side: str, pin_name: str) -> float:
     if node.kind in ("iref", "oref"):
         return node.y + node.height / 2.0
@@ -431,6 +508,7 @@ def layout_fbd(routine: RoutineInfo) -> FbdLayout:
             col_groups[node.col].append(node)
 
         sorted_cols = sorted(col_groups)
+        _order_columns_barycenter(col_groups, sorted_cols, nodes, wires, back_edges)
         last_col = sorted_cols[-1]
         col_widths: dict[int, float] = {
             col_idx: max(n.width for n in col_groups[col_idx]) for col_idx in sorted_cols
@@ -492,7 +570,7 @@ def layout_fbd(routine: RoutineInfo) -> FbdLayout:
         all_obstacles: list[tuple[float, float, float, float]] = []
 
         for col_idx in sorted_cols:
-            group = sorted(col_groups[col_idx], key=lambda n: (n.raw_y, n.raw_x, n.node_id))
+            group = col_groups[col_idx]
             col_w = col_widths[col_idx]
             col_x0[col_idx] = cur_x
             col_x1[col_idx] = cur_x + col_w
@@ -512,6 +590,45 @@ def layout_fbd(routine: RoutineInfo) -> FbdLayout:
                 cur_x += col_w + gap_widths[col_idx + 1]
             else:
                 cur_x += col_w
+
+        # Align single-side IRef/ORef columns vertically to their connected pin center
+        # (sorted by desired Y and spaced by ROW_GAP so zero overlaps or unnecessary crossings occur).
+        for col_idx in sorted_cols:
+            group = col_groups[col_idx]
+            if not all(n.kind in ("iref", "oref") for n in group):
+                continue
+            targets: list[tuple[float, int, _FbdNode]] = []
+            for idx, node in enumerate(group):
+                ys: list[float] = []
+                for w in wires:
+                    if node.kind == "iref" and w.from_id == node.node_id:
+                        dst = nodes.get(w.to_id)
+                        if dst is not None and dst.kind == "block":
+                            ys.append(_pin_y(dst, "in", w.to_param or "EN"))
+                    elif node.kind == "oref" and w.to_id == node.node_id:
+                        src = nodes.get(w.from_id)
+                        if src is not None and src.kind == "block":
+                            ys.append(_pin_y(src, "out", w.from_param or "ENO"))
+                desired_y = (sum(ys) / len(ys) - node.height / 2.0) if ys else node.y
+                targets.append((desired_y, idx, node))
+            targets.sort(key=lambda item: (item[0], item[1]))
+            col_groups[col_idx] = [item[2] for item in targets]
+            min_y = float(HEADER_HEIGHT + CANVAS_PAD_TOP)
+            for desired_y, _idx, node in targets:
+                node.y = max(min_y, desired_y)
+                min_y = node.y + node.height + ROW_GAP
+                max_bottom = max(max_bottom, node.y + node.height)
+
+        # Refresh obstacle list after Y-alignment
+        all_obstacles = [
+            (
+                n.x - 2.0,
+                n.y - (18.0 if (n.kind == "block" and bool(n.instance)) else 2.0),
+                n.x + n.width + 2.0,
+                n.y + n.height + 2.0,
+            )
+            for n in nodes.values()
+        ]
 
         natural_w = cur_x + right_margin_extra + CANVAS_PAD_X
         width = float(max(MIN_FBD_WIDTH, round(natural_w)))

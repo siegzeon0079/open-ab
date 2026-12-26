@@ -3,6 +3,14 @@
 All notable changes to `open-ab` are documented in this file.
 This project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.19] - 2026-12-26
+
+### Fixed
+- FBD crossing minimization & pin Y-alignment (`open_ab.ladder.svg_fbd`):
+  - Added `_order_columns_barycenter` using alternating left-to-right and right-to-left Sugiyama barycenter sweeps (seeded by raw coordinates and natural instance/label order, with pin-index tie-breaking) to eliminate unnecessary wire crossings between parallel columns.
+  - Aligned single-side `IRef` / `ORef` columns vertically to their connected block pin centers (sorted by target Y and spaced by `ROW_GAP`), turning parallel multi-channel FBD diagrams into straight horizontal lanes with zero crossings.
+  - Added synthetic regression test `test_fbd_four_channel_barycenter_ordering_zero_wire_crossings` in `tests/test_regression_hardening.py`.
+
 ## [0.3.18] - 2026-12-26
 
 ### Fixed
