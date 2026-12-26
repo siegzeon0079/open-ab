@@ -3,6 +3,13 @@
 All notable changes to `open-ab` are documented in this file.
 This project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.6] - 2026-12-26
+
+### Fixed & Polished
+- KPI color parity (`open_ab.exporters.html_dossier`): aligned Dark-mode `--accent-error` (`#DC2626`), `--accent-warn` (`#D97706`), and `--accent-info` (`#0369A1`) with `docs/design_guidelines.md` and `open-awl`/`open-zap` (fixing the `.kpi-info` border/text hue mismatch), added matching semantic severity styling (`.kpi-card-err` / `.kpi-card-warn` / `.kpi-card-info`) to the Compact `LINT FINDINGS` card, and fixed singular/plural grammar (`1 Axis` vs `N Axes`, `1 Task`, `1 Routine`, `1 Tag`, `1 Error`, `1 Warning`).
+- Compact `.kpi-grid` responsive layout (`open_ab.exporters.html_dossier`): switched to `repeat(6, minmax(0, 1fr))` on desktop (`>= 1024px`), `repeat(3, minmax(0, 1fr))` under `1024px`, and `repeat(2, minmax(0, 1fr))` under `600px` so all 6 cards sit on 1 even row at both `1280×720` and `1368×768` with no `5+1` orphan wrap.
+- Spanish (`ES`) live translation coverage (`open_ab.exporters.html_dossier`): added `data-i18n-tpl` ES translations for tab toolbar count badges (`{n} total`, `{n} references`, `{n} findings`, `{n} safety module(s)`, `{n} screen(s)`) alongside KPI pills, cards, and HMI empty-state strings.
+
 ## [0.3.5] - 2026-12-26
 
 ### Fixed & Polished

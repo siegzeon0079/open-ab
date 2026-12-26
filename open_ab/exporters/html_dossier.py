@@ -79,13 +79,13 @@ _DOSSIER_CSS = """
   --accent-active: #2563EB;
   --accent-active-bg: rgba(37, 99, 235, 0.24);
   --accent-active-ink: #93C5FD;
-  --accent-error: #EF4444;
+  --accent-error: #DC2626;
   --accent-error-bg: rgba(220, 38, 38, 0.22);
   --accent-error-ink: #FCA5A5;
-  --accent-warn: #F59E0B;
+  --accent-warn: #D97706;
   --accent-warn-bg: rgba(217, 119, 6, 0.22);
   --accent-warn-ink: #FCD34D;
-  --accent-info: #38BDF8;
+  --accent-info: #0369A1;
   --accent-info-bg: rgba(3, 105, 161, 0.24);
   --accent-info-ink: #93C5FD;
   --code-bg: #161A20;
@@ -524,12 +524,15 @@ html.embedded #compact-theme-toggle {
 .compact-overview-head h1 { margin: 0; font-size: 20px; }
 .kpi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 10px;
   margin-bottom: 22px;
 }
-@media (max-width: 900px) {
+@media (max-width: 1023px) {
   .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 599px) {
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .kpi-card {
   background: var(--bg-elevated);
@@ -537,6 +540,12 @@ html.embedded #compact-theme-toggle {
   border-radius: 5px;
   padding: 10px 12px;
 }
+.kpi-card-err { background: var(--accent-error-bg); border-color: var(--accent-error); }
+.kpi-card-err .kpi-card-label, .kpi-card-err .kpi-card-value { color: var(--accent-error-ink); }
+.kpi-card-warn { background: var(--accent-warn-bg); border-color: var(--accent-warn); }
+.kpi-card-warn .kpi-card-label, .kpi-card-warn .kpi-card-value { color: var(--accent-warn-ink); }
+.kpi-card-info { background: var(--accent-info-bg); border-color: var(--accent-info); }
+.kpi-card-info .kpi-card-label, .kpi-card-info .kpi-card-value { color: var(--accent-info-ink); }
 .kpi-card-label {
   font-size: 11px;
   font-weight: 700;
@@ -603,14 +612,25 @@ _DOSSIER_JS = """
       safetyBadge: "Safety",
       modeReplace: "Replace",
       modeOnTop: "On-Top",
+      kpiTaskSingular: "{n} Task",
       kpiTasks: "{n} Tasks",
+      kpiRoutineSingular: "{n} Routine",
       kpiRoutines: "{n} Routines",
+      kpiTagSingular: "{n} Tag",
       kpiTags: "{n} Tags",
+      kpiAxisSingular: "{n} Axis",
       kpiAxes: "{n} Axes",
       kpiHmi: "{n} HMI",
+      kpiErrorSingular: "! {n} Error",
       kpiErrors: "! {n} Errors",
+      kpiWarningSingular: "▲ {n} Warning",
       kpiWarnings: "▲ {n} Warnings",
       kpiInfo: "◆ {n} Info",
+      tbCountTotal: "{n} total",
+      tbCountRefs: "{n} references",
+      tbCountFindings: "{n} findings",
+      tbCountSafety: "{n} safety module(s)",
+      tbCountScreens: "{n} screen(s)",
       hmiMetaWidgets: "{n} widget(s)",
       noRoutinesTitle: "No Routines",
       noRoutinesMsg: "No PLC logic routines were found in this archive.",
@@ -703,14 +723,25 @@ _DOSSIER_JS = """
       safetyBadge: "Seguridad",
       modeReplace: "Reemplazar",
       modeOnTop: "Superpuesta",
+      kpiTaskSingular: "{n} Tarea",
       kpiTasks: "{n} Tareas",
+      kpiRoutineSingular: "{n} Rutina",
       kpiRoutines: "{n} Rutinas",
+      kpiTagSingular: "{n} Etiqueta",
       kpiTags: "{n} Etiquetas",
+      kpiAxisSingular: "{n} Eje",
       kpiAxes: "{n} Ejes",
       kpiHmi: "{n} HMI",
+      kpiErrorSingular: "! {n} Error",
       kpiErrors: "! {n} Errores",
+      kpiWarningSingular: "▲ {n} Advertencia",
       kpiWarnings: "▲ {n} Advertencias",
       kpiInfo: "◆ {n} Info",
+      tbCountTotal: "{n} en total",
+      tbCountRefs: "{n} referencias",
+      tbCountFindings: "{n} hallazgos",
+      tbCountSafety: "{n} módulo(s) de seguridad",
+      tbCountScreens: "{n} pantalla(s)",
       hmiMetaWidgets: "{n} componente(s)",
       noRoutinesTitle: "Sin Rutinas",
       noRoutinesMsg: "No se encontraron rutinas de lógica PLC en este archivo.",
@@ -1434,9 +1465,34 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
     total_routines = sum(len(p.routines) for p in ir.programs) + sum(len(a.routines) for a in ir.aois)
     summary = hw_inv["summary"]
 
-    err_pill = f'<span class="kpi-pill kpi-err" data-i18n-tpl="kpiErrors" data-n="{err_count}">! {err_count} Errors</span>' if err_count else ""
-    warn_pill = f'<span class="kpi-pill kpi-warn" data-i18n-tpl="kpiWarnings" data-n="{warn_count}">▲ {warn_count} Warnings</span>' if warn_count else ""
+    err_key = "kpiErrorSingular" if err_count == 1 else "kpiErrors"
+    err_lbl = "Error" if err_count == 1 else "Errors"
+    warn_key = "kpiWarningSingular" if warn_count == 1 else "kpiWarnings"
+    warn_lbl = "Warning" if warn_count == 1 else "Warnings"
+    err_pill = f'<span class="kpi-pill kpi-err" data-i18n-tpl="{err_key}" data-n="{err_count}">! {err_count} {err_lbl}</span>' if err_count else ""
+    warn_pill = f'<span class="kpi-pill kpi-warn" data-i18n-tpl="{warn_key}" data-n="{warn_count}">▲ {warn_count} {warn_lbl}</span>' if warn_count else ""
     info_pill = f'<span class="kpi-pill kpi-info" data-i18n-tpl="kpiInfo" data-n="{info_count}">◆ {info_count} Info</span>' if info_count else ""
+
+    n_tasks = len(ir.tasks)
+    task_key = "kpiTaskSingular" if n_tasks == 1 else "kpiTasks"
+    task_lbl = "Task" if n_tasks == 1 else "Tasks"
+    rout_key = "kpiRoutineSingular" if total_routines == 1 else "kpiRoutines"
+    rout_lbl = "Routine" if total_routines == 1 else "Routines"
+    n_tags = len(ir.tags)
+    tag_key = "kpiTagSingular" if n_tags == 1 else "kpiTags"
+    tag_lbl = "Tag" if n_tags == 1 else "Tags"
+    n_axes = summary["motion_axis_count"]
+    axis_key = "kpiAxisSingular" if n_axes == 1 else "kpiAxes"
+    axis_lbl = "Axis" if n_axes == 1 else "Axes"
+
+    if err_count:
+        lint_kpi_cls = " kpi-card-err"
+    elif warn_count:
+        lint_kpi_cls = " kpi-card-warn"
+    elif info_count:
+        lint_kpi_cls = " kpi-card-info"
+    else:
+        lint_kpi_cls = ""
 
     hmi_cards_block = f'<div class="hmi-grid">{hmi_cards_html}</div>' if hmi_cards_html else ""
     compact_logic_html = (
@@ -1476,10 +1532,10 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
       <div class="header-meta">{_esc(meta_line)}</div>
     </div>
     <div class="kpi-strip">
-      <span class="kpi-pill" data-i18n-tpl="kpiTasks" data-n="{len(ir.tasks)}">{len(ir.tasks)} Tasks</span>
-      <span class="kpi-pill" data-i18n-tpl="kpiRoutines" data-n="{total_routines}">{total_routines} Routines</span>
-      <span class="kpi-pill" data-i18n-tpl="kpiTags" data-n="{len(ir.tags)}">{len(ir.tags)} Tags</span>
-      <span class="kpi-pill" data-i18n-tpl="kpiAxes" data-n="{summary["motion_axis_count"]}">{summary["motion_axis_count"]} Axes</span>
+      <span class="kpi-pill" data-i18n-tpl="{task_key}" data-n="{n_tasks}">{n_tasks} {task_lbl}</span>
+      <span class="kpi-pill" data-i18n-tpl="{rout_key}" data-n="{total_routines}">{total_routines} {rout_lbl}</span>
+      <span class="kpi-pill" data-i18n-tpl="{tag_key}" data-n="{n_tags}">{n_tags} {tag_lbl}</span>
+      <span class="kpi-pill" data-i18n-tpl="{axis_key}" data-n="{n_axes}">{n_axes} {axis_lbl}</span>
       <span class="kpi-pill" data-i18n-tpl="kpiHmi" data-n="{summary["hmi_screen_count"]}">{summary["hmi_screen_count"]} HMI</span>
       {err_pill}{warn_pill}{info_pill}
     </div>
@@ -1509,7 +1565,7 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
 
     <section id="tab-tags" class="tab-panel">
       <div class="card">
-        <div class="table-toolbar"><strong data-i18n="tbTags">Tags &amp; Symbols</strong><span class="muted">{len(ir.tags)} total</span></div>
+        <div class="table-toolbar"><strong data-i18n="tbTags">Tags &amp; Symbols</strong><span class="muted" data-i18n-tpl="tbCountTotal" data-n="{len(ir.tags)}">{len(ir.tags)} total</span></div>
         <div class="table-wrap">
           <table class="data-table">
             <thead><tr><th data-i18n="thName">Name</th><th data-i18n="thType">Type</th><th data-i18n="thScope">Scope</th><th data-i18n="thAddressAlias">Address / Alias</th><th data-i18n="thDescription">Description</th></tr></thead>
@@ -1521,7 +1577,7 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
 
     <section id="tab-xref" class="tab-panel">
       <div class="card">
-        <div class="table-toolbar"><strong data-i18n="tbXref">Cross-Reference</strong><span class="muted">{len(xref)} references</span></div>
+        <div class="table-toolbar"><strong data-i18n="tbXref">Cross-Reference</strong><span class="muted" data-i18n-tpl="tbCountRefs" data-n="{len(xref)}">{len(xref)} references</span></div>
         <div class="table-wrap">
           <table class="data-table">
             <thead><tr><th data-i18n="thTag">Tag</th><th data-i18n="thLocation">Location</th><th data-i18n="thAccess">Access</th><th data-i18n="thInstruction">Instruction</th><th data-i18n="thSource">Source</th></tr></thead>
@@ -1533,7 +1589,7 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
 
     <section id="tab-lint" class="tab-panel">
       <div class="card">
-        <div class="table-toolbar"><strong data-i18n="tbLint">Static Diagnostics (OA001–OA006)</strong><span class="muted">{len(diagnostics)} findings</span></div>
+        <div class="table-toolbar"><strong data-i18n="tbLint">Static Diagnostics (OA001–OA006)</strong><span class="muted" data-i18n-tpl="tbCountFindings" data-n="{len(diagnostics)}">{len(diagnostics)} findings</span></div>
         <div class="table-wrap">
           <table class="data-table">
             <thead><tr><th data-i18n="thCode">Code</th><th data-i18n="thSeverity">Severity</th><th data-i18n="thTag">Tag</th><th data-i18n="thLocation">Location</th><th data-i18n="thMessage">Message</th></tr></thead>
@@ -1545,7 +1601,7 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
 
     <section id="tab-hardware" class="tab-panel">
       <div class="card">
-        <div class="table-toolbar"><strong data-i18n="tbHardware">Hardware, Motion &amp; Drive Inventory</strong><span class="muted">{summary["safety_count"]} safety module(s)</span></div>
+        <div class="table-toolbar"><strong data-i18n="tbHardware">Hardware, Motion &amp; Drive Inventory</strong><span class="muted" data-i18n-tpl="tbCountSafety" data-n="{summary["safety_count"]}">{summary["safety_count"]} safety module(s)</span></div>
         <div class="sub-band" data-i18n="subDevicesModules">Devices &amp; Modules</div>
         <div class="table-wrap">
           <table class="data-table">
@@ -1559,7 +1615,7 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
 
     <section id="tab-hmi" class="tab-panel">
       <div class="card">
-        <div class="table-toolbar"><strong data-i18n="tbHmi">HMI Screens &amp; Tag Links</strong><span class="muted">{summary["hmi_screen_count"]} screen(s)</span></div>
+        <div class="table-toolbar"><strong data-i18n="tbHmi">HMI Screens &amp; Tag Links</strong><span class="muted" data-i18n-tpl="tbCountScreens" data-n="{summary["hmi_screen_count"]}">{summary["hmi_screen_count"]} screen(s)</span></div>
         {hmi_cards_block}
         <div class="sub-band" data-i18n="subHmiSummary">HMI Summary Table</div>
         <div class="table-wrap">
@@ -1618,7 +1674,7 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
           <div class="kpi-card"><div class="kpi-card-label" data-i18n="tags">Tags</div><div class="kpi-card-value">{len(ir.tags)}</div></div>
           <div class="kpi-card"><div class="kpi-card-label" data-i18n="drivesAxes">Drives / Axes</div><div class="kpi-card-value">{summary["drive_count"]} / {summary["motion_axis_count"]}</div></div>
           <div class="kpi-card"><div class="kpi-card-label" data-i18n="hmiScreens">HMI Screens</div><div class="kpi-card-value">{summary["hmi_screen_count"]}</div></div>
-          <div class="kpi-card"><div class="kpi-card-label" data-i18n="lintFindings">Lint Findings</div><div class="kpi-card-value">{len(diagnostics)}</div></div>
+          <div class="kpi-card{lint_kpi_cls}"><div class="kpi-card-label" data-i18n="lintFindings">Lint Findings</div><div class="kpi-card-value">{len(diagnostics)}</div></div>
         </div>
       </section>
       <section id="c-logic" class="compact-section">

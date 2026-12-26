@@ -708,4 +708,12 @@ def test_hmi_oval_labels_empty_state_and_pid_dedup(tmp_path) -> None:
     doc2 = export_html_dossier(ir2)
     assert 'data-hmi-target="hmi-screen-0"' in doc2
     assert 'id="hmi-screen-0"' in doc2
-    assert "repeat(auto-fit, minmax(155px, 1fr))" in doc2
+    assert "repeat(6, minmax(0, 1fr))" in doc2
+    assert "kpi-card-info" in doc2
+    assert "--accent-info: #0369A1;" in doc2
+
+    # Demo 1: singular "1 Axis" grammar
+    ir1 = parse_file(demos["01_bottling_line_logix.L5X"])
+    doc1 = export_html_dossier(ir1)
+    assert "1 Axis</span>" in doc1
+    assert "1 Axes" not in doc1
