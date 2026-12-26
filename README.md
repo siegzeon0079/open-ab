@@ -29,6 +29,12 @@ Zero-dependency, clean-room Python 3.11+ offline inspector for Allen-Bradley / R
 | **PanelView 800** | `.cha`, `Library.pvc` | 80-byte plaintext header guard (`OA004`), PV800 terminal metadata inside `.ccwarc` |
 | **Red Lion Crimson 3.0** | `.cd3` | Pure-Python LZF decompression, display pages, widgets, screen geometry, and PLC tag links |
 
+### Protected & Encrypted Archives
+
+- **No decryption or bypass:** Fully encrypted, password-protected, or source-protected archives—including Studio 5000 v24+ `.ACD` files whose binary logic payloads use Rockwell's `aa 96 aa 0a` protected envelope, and encrypted PanelView 800 `.cha` files—are **not** decrypted or bypassed.
+- **Cleartext metadata fallback (`OA004`):** On those archives, `open-ab` extracts only cleartext metadata—controller info, tags and program scopes, task/program/routine/hardware skeletons, SFC chart counts, and `XRefs.Dat` cross-references—and emits an `OA004` notice.
+- **Full logic inspection:** To inspect full ladder, FBD, ST, or SFC routine logic on protected or wrapped Studio 5000 projects, export the project as `.L5X` from Studio 5000.
+
 ---
 
 ## Web Shell & Interactive ISA-101.01 Dossier
