@@ -103,6 +103,9 @@ body {
 .hidden { display: none !important; }
 
 .dossier-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -116,7 +119,7 @@ body {
   margin: 0;
   font-size: 20px;
   font-weight: 700;
-  line-height: 1.25;
+  letter-spacing: 0.01em;
 }
 .header-meta {
   font-size: 12px;
@@ -146,6 +149,9 @@ body {
 .kpi-err { background: var(--accent-error-bg); border-color: var(--accent-error); color: var(--accent-error-ink); }
 .kpi-warn { background: var(--accent-warn-bg); border-color: var(--accent-warn); color: var(--accent-warn-ink); }
 .kpi-info { background: var(--accent-info-bg); border-color: var(--accent-info); color: var(--accent-info-ink); }
+[data-theme="dark"] .kpi-err { border-color: #EF4444; }
+[data-theme="dark"] .kpi-warn { border-color: #F59E0B; }
+[data-theme="dark"] .kpi-info { border-color: #38BDF8; }
 
 .header-actions {
   display: flex;
@@ -526,6 +532,9 @@ html.embedded #compact-theme-toggle {
 .kpi-card-warn .kpi-card-label, .kpi-card-warn .kpi-card-value { color: var(--accent-warn-ink); }
 .kpi-card-info { background: var(--accent-info-bg); border-color: var(--accent-info); }
 .kpi-card-info .kpi-card-label, .kpi-card-info .kpi-card-value { color: var(--accent-info-ink); }
+[data-theme="dark"] .kpi-card-err { border-color: #EF4444; }
+[data-theme="dark"] .kpi-card-warn { border-color: #F59E0B; }
+[data-theme="dark"] .kpi-card-info { border-color: #38BDF8; }
 .kpi-card-label {
   font-size: 11px;
   font-weight: 700;
@@ -576,7 +585,7 @@ html.embedded #compact-theme-toggle {
   <header class="dossier-header">
     <div class="header-left">
       <h1>KILN_FURNACE_SLC505</h1>
-      <div class="header-meta">slc · 1747-L552</div>
+      <div class="header-meta"><span data-i18n="dossierSubtitle">open-ab ISA-101 Dossier</span> &middot; slc · 1747-L552</div>
     </div>
     <div class="kpi-strip">
       <span class="kpi-pill" data-i18n-tpl="kpiTasks" data-n="0">0 Tasks</span>
@@ -954,7 +963,7 @@ html.embedded #compact-theme-toggle {
         </div>
         <textarea class="raw-source hidden" aria-hidden="true">&lt;?xml version=&#x27;1.0&#x27; encoding=&#x27;utf-8&#x27;?&gt;
 &lt;project xmlns=&quot;http://www.plcopen.org/xml/tc6_0201&quot; xmlns:xhtml=&quot;http://www.w3.org/1999/xhtml&quot;&gt;
-  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.3.7&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
+  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.3.8&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
   &lt;contentHeader name=&quot;KILN_FURNACE_SLC505&quot;&gt;
     &lt;coordinateInfo&gt;
       &lt;fbd&gt;
@@ -1252,7 +1261,7 @@ html.embedded #compact-theme-toggle {
 </textarea>
         <pre class="code-well">&lt;?xml version=&#x27;1.0&#x27; encoding=&#x27;utf-8&#x27;?&gt;
 &lt;project xmlns=&quot;http://www.plcopen.org/xml/tc6_0201&quot; xmlns:xhtml=&quot;http://www.w3.org/1999/xhtml&quot;&gt;
-  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.3.7&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
+  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.3.8&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
   &lt;contentHeader name=&quot;KILN_FURNACE_SLC505&quot;&gt;
     &lt;coordinateInfo&gt;
       &lt;fbd&gt;
@@ -1851,7 +1860,7 @@ html.embedded #compact-theme-toggle {
         <div class="compact-section-head" data-i18n="tabPlcopen">PLCopen XML</div>
         <pre class="code-well">&lt;?xml version=&#x27;1.0&#x27; encoding=&#x27;utf-8&#x27;?&gt;
 &lt;project xmlns=&quot;http://www.plcopen.org/xml/tc6_0201&quot; xmlns:xhtml=&quot;http://www.w3.org/1999/xhtml&quot;&gt;
-  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.3.7&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
+  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.3.8&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
   &lt;contentHeader name=&quot;KILN_FURNACE_SLC505&quot;&gt;
     &lt;coordinateInfo&gt;
       &lt;fbd&gt;
@@ -2152,7 +2161,7 @@ html.embedded #compact-theme-toggle {
   </div>
 
   <footer class="footer">
-    Generated offline by <strong>open-ab 0.3.7</strong> (clean-room MIT). Not affiliated with Rockwell Automation or Allen-Bradley.
+    Generated offline by <strong>open-ab 0.3.8</strong> (clean-room MIT). Not affiliated with Rockwell Automation or Allen-Bradley.
   </footer>
   <script>
 (function() {
@@ -2166,6 +2175,7 @@ html.embedded #compact-theme-toggle {
       tabHmi: "HMI",
       tabPlcopen: "PLCopen XML",
       explorerTitle: "Block Explorer",
+      dossierSubtitle: "open-ab ISA-101 Dossier",
       filterPh: "Filter tags, xref, lint, hardware...",
       copyPng: "Copy PNG",
       copied: "Copied",
@@ -2277,6 +2287,7 @@ html.embedded #compact-theme-toggle {
       tabHmi: "HMI",
       tabPlcopen: "PLCopen XML",
       explorerTitle: "Explorador de Bloques",
+      dossierSubtitle: "Informe ISA-101 de open-ab",
       filterPh: "Filtrar etiquetas, xref, lint, hardware...",
       copyPng: "Copiar PNG",
       copied: "Copiado",

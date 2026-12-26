@@ -3,6 +3,11 @@
 All notable changes to `open-ab` are documented in this file.
 This project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.8] - 2026-12-26
+
+### Polished
+- Classic dossier header parity (`open_ab.exporters.html_dossier`): aligned `.dossier-header` (`position: sticky; top: 0; z-index: 20;`), `.header-left h1` (`letter-spacing: 0.01em;`), bilingual subtitle prefix (`open-ab ISA-101 Dossier · ...` / `Informe ISA-101 de open-ab · ...`), and Dark-mode KPI severity pill/card borders (`#EF4444` / `#F59E0B` / `#38BDF8`) 1:1 with `docs/design_guidelines.md` Section 2, `open-awl`, `open-zap`, and `open-smc2`.
+
 ## [0.3.7] - 2026-12-26
 
 ### Polished

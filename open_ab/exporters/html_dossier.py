@@ -124,6 +124,9 @@ body {
 .hidden { display: none !important; }
 
 .dossier-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -137,7 +140,7 @@ body {
   margin: 0;
   font-size: 20px;
   font-weight: 700;
-  line-height: 1.25;
+  letter-spacing: 0.01em;
 }
 .header-meta {
   font-size: 12px;
@@ -167,6 +170,9 @@ body {
 .kpi-err { background: var(--accent-error-bg); border-color: var(--accent-error); color: var(--accent-error-ink); }
 .kpi-warn { background: var(--accent-warn-bg); border-color: var(--accent-warn); color: var(--accent-warn-ink); }
 .kpi-info { background: var(--accent-info-bg); border-color: var(--accent-info); color: var(--accent-info-ink); }
+[data-theme="dark"] .kpi-err { border-color: #EF4444; }
+[data-theme="dark"] .kpi-warn { border-color: #F59E0B; }
+[data-theme="dark"] .kpi-info { border-color: #38BDF8; }
 
 .header-actions {
   display: flex;
@@ -547,6 +553,9 @@ html.embedded #compact-theme-toggle {
 .kpi-card-warn .kpi-card-label, .kpi-card-warn .kpi-card-value { color: var(--accent-warn-ink); }
 .kpi-card-info { background: var(--accent-info-bg); border-color: var(--accent-info); }
 .kpi-card-info .kpi-card-label, .kpi-card-info .kpi-card-value { color: var(--accent-info-ink); }
+[data-theme="dark"] .kpi-card-err { border-color: #EF4444; }
+[data-theme="dark"] .kpi-card-warn { border-color: #F59E0B; }
+[data-theme="dark"] .kpi-card-info { border-color: #38BDF8; }
 .kpi-card-label {
   font-size: 11px;
   font-weight: 700;
@@ -595,6 +604,7 @@ _DOSSIER_JS = """
       tabHmi: "HMI",
       tabPlcopen: "PLCopen XML",
       explorerTitle: "Block Explorer",
+      dossierSubtitle: "open-ab ISA-101 Dossier",
       filterPh: "Filter tags, xref, lint, hardware...",
       copyPng: "Copy PNG",
       copied: "Copied",
@@ -706,6 +716,7 @@ _DOSSIER_JS = """
       tabHmi: "HMI",
       tabPlcopen: "PLCopen XML",
       explorerTitle: "Explorador de Bloques",
+      dossierSubtitle: "Informe ISA-101 de open-ab",
       filterPh: "Filtrar etiquetas, xref, lint, hardware...",
       copyPng: "Copiar PNG",
       copied: "Copiado",
@@ -1530,7 +1541,7 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
   <header class="dossier-header">
     <div class="header-left">
       <h1>{_esc(ctrl.name or ir.source_name)}</h1>
-      <div class="header-meta">{_esc(meta_line)}</div>
+      <div class="header-meta"><span data-i18n="dossierSubtitle">open-ab ISA-101 Dossier</span> &middot; {_esc(meta_line)}</div>
     </div>
     <div class="kpi-strip">
       <span class="kpi-pill" data-i18n-tpl="{task_key}" data-n="{n_tasks}">{n_tasks} {task_lbl}</span>

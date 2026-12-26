@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <project xmlns="http://www.plcopen.org/xml/tc6_0201" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-  <fileHeader companyName="open-ab" productName="open-ab" productVersion="0.3.7" creationDateTime="2026-01-15T00:00:00" />
+  <fileHeader companyName="open-ab" productName="open-ab" productVersion="0.3.8" creationDateTime="2026-01-15T00:00:00" />
   <contentHeader name="Palletizer_HMI">
     <coordinateInfo>
       <fbd>
