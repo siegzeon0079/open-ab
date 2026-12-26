@@ -3,6 +3,15 @@
 All notable changes to `open-ab` are documented in this file.
 This project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.13] - 2026-12-26
+
+### Fixed
+- RSLogix 5000 / Studio 5000 `.ACD` rung extraction (`open_ab.parsers.logix_acd`):
+  - Fixed `_detect_comps_schema` to detect `v12-v20` vs `v24-v37` structurally from `Comps.Dat` instead of misreading the ACD internal footer build number (e.g. `3149`–`3905`) as a major version `>= 24`.
+  - Added `_decode_rung_nt_record` to parse active `0xFAFA` ASCII `"Rung NT"` records in `SbRegion.Dat` (`rung_id` at `+0x0c:0x10`, `"Rung NT"` at `+0x10`, `u32 text_byte_len` at `+0x39`, UTF-16LE neutral-text at odd offset `+0x3d`), cleanly ignoring `0xFDFD` deleted records.
+  - Added `_parse_regnlink_chains` to parse fixed 22-byte `RegnLink.Dat` FairCom records (`reclen = 22` at header `+0x2c`, `<III (routine_id, curr_id, next_id)` at `+10:22`), walking each routine's chain in execution order with cycle guards and skipping deleted routines flagged with `class_id = 0x806d`.
+  - Added synthetic regression tests covering v15 `.ACD` (`SbRegion.Dat` + `RegnLink.Dat` + deleted `0xFDFD`/`0x806d`) and `.zip`-wrapped `.ACD` parsing in `tests/test_regression_hardening.py`.
+
 ## [0.3.12] - 2026-12-26
 
 ### Fixed & Polished

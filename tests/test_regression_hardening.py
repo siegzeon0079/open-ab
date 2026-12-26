@@ -821,3 +821,150 @@ def test_fbd_fanout_single_shared_trunk_and_junction_dots() -> None:
     assert len(dots) >= 5
     trunk_x = next(iter(vert_xs))
     assert {d.attrib.get("cx") for d in dots} == {trunk_x}
+
+
+# ---------------------------------------------------------------------------
+# 12. RSLogix 5000 v15 .ACD (SbRegion Rung NT + fixed 22B RegnLink + zip)
+# ---------------------------------------------------------------------------
+
+
+def _pack_v15_comp(obj_id: int, parent_id: int, name: str, class_id: int = 0x0010) -> bytes:
+    from open_ab.containers.faircom import pack_fafa_record
+
+    payload = bytearray(0x70)
+    struct.pack_into("<II", payload, 8, obj_id, parent_id)
+    encoded = (name + "\x00").encode("utf-16-le")
+    payload[0x10 : 0x10 + len(encoded)] = encoded
+    struct.pack_into("<H", payload, 0x64, class_id)
+    return pack_fafa_record(bytes(payload))
+
+
+def _pack_v15_rung_nt(rung_id: int, neutral_text: str, *, magic: bytes = b"\xfa\xfa") -> bytes:
+    text_bytes = neutral_text.encode("utf-16-le")
+    payload = bytearray(0x33 + len(text_bytes))
+    struct.pack_into("<I", payload, 2, rung_id)
+    payload[6:13] = b"Rung NT"
+    struct.pack_into("<I", payload, 0x2F, len(text_bytes))
+    payload[0x33:] = text_bytes
+    tot_len = 10 + len(payload)
+    return magic + struct.pack("<II", tot_len, len(payload)) + bytes(payload)
+
+
+def _build_fixed_regnlink(links: list[tuple[int, int, int]]) -> bytes:
+    buf = bytearray(0x906 + len(links) * 22 + 44)
+    struct.pack_into("<H", buf, 0x2C, 22)  # fixed FairCom reclen = 0x16
+    for idx, (rtn_id, curr_id, next_id) in enumerate(links):
+        off = 0x906 + idx * 22
+        struct.pack_into("<III", buf, off + 10, rtn_id, curr_id, next_id)
+    # Append one deleted 0xFFFFFFFF sentinel slot and one zero slot
+    off_end = 0x906 + len(links) * 22
+    struct.pack_into("<III", buf, off_end + 10, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF)
+    return bytes(buf)
+
+
+def _build_synthetic_v15_acd() -> bytes:
+    from open_ab.containers.faircom import build_acd_bytes
+
+    prog_id = 0x00001000
+    rtn_a = 0x00002001
+    rtn_b = 0x00002002
+    rtn_del = 0x00002099
+    tag_start = 0x00003001
+    tag_stop = 0x00003002
+    tag_run = 0x00003003
+    tag_alarm = 0x00003004
+
+    comps = (
+        _pack_v15_comp(prog_id, 0, "SyntheticProg", 0x0002)
+        + _pack_v15_comp(rtn_a, prog_id, "RoutineA", 0x0003)
+        + _pack_v15_comp(rtn_b, prog_id, "RoutineB", 0x0003)
+        + _pack_v15_comp(rtn_del, prog_id, "DeletedRoutine", 0x806D)
+        + _pack_v15_comp(tag_start, prog_id, "Start_PB", 0x0004)
+        + _pack_v15_comp(tag_stop, prog_id, "Stop_PB", 0x0004)
+        + _pack_v15_comp(tag_run, prog_id, "Motor_Run", 0x0004)
+        + _pack_v15_comp(tag_alarm, prog_id, "Alarm_Latch", 0x0004)
+    )
+
+    # Deliberately store rungs out of execution order in SbRegion.Dat + add 0xFDFD deleted rung
+    r_a1 = 0x10000011
+    r_a2 = 0x10000012
+    r_b1 = 0x10000021
+    r_del = 0x10000099
+    sb_region = (
+        _pack_v15_rung_nt(r_a2, "XIC(@00003002@)OTE(@00003004@);")
+        + _pack_v15_rung_nt(r_del, "XIC(Old_Tag)OTE(Old_Out);", magic=b"\xfd\xfd")
+        + _pack_v15_rung_nt(r_b1, "XIC(@00003003@)OTE(@00003004@);")
+        + _pack_v15_rung_nt(r_a1, "XIC(@00003001@)OTE(@00003003@);")
+    )
+
+    regnlink = _build_fixed_regnlink(
+        [
+            # RoutineA chain: rtn_a -> r_a1 -> r_a2 -> END (reversed vs SbRegion order)
+            (rtn_a, rtn_a, r_a1),
+            (rtn_a, r_a1, r_a2),
+            (rtn_a, r_a2, 0xFFFFFFFF),
+            # RoutineB chain: rtn_b -> r_b1 -> END
+            (rtn_b, rtn_b, r_b1),
+            (rtn_b, r_b1, 0xFFFFFFFF),
+            # Deleted routine chain: must be ignored
+            (rtn_del, rtn_del, r_del),
+            (rtn_del, r_del, 0xFFFFFFFF),
+        ]
+    )
+
+    # Use internal build number 3416 (must NOT force v24-v37 schema!)
+    return build_acd_bytes(
+        {
+            "Comps.Dat": comps,
+            "SbRegion.Dat": sb_region,
+            "RegnLink.Dat": regnlink,
+        },
+        build_ver=3416,
+        compress=True,
+    )
+
+
+def test_v15_acd_sbregion_regnlink_and_deleted_records() -> None:
+    import xml.etree.ElementTree as ET
+
+    from open_ab.ladder.svg_ladder import render_rung_svg
+    from open_ab.parsers.logix_acd import parse_acd
+
+    ir = parse_acd(_build_synthetic_v15_acd(), source_name="SyntheticV15.acd")
+    assert ir.metadata["schema_version"] == "v12-v20"
+
+    routines = {r.name: r for p in ir.programs for r in p.routines}
+    assert set(routines.keys()) == {"RoutineA", "RoutineB"}
+    assert "DeletedRoutine" not in routines
+
+    # RoutineA must follow RegnLink chain order (r_a1 then r_a2) with resolved tags
+    ra_texts = [rng.neutral_text for rng in routines["RoutineA"].rungs]
+    assert ra_texts == [
+        "XIC(Start_PB)OTE(Motor_Run);",
+        "XIC(Stop_PB)OTE(Alarm_Latch);",
+    ]
+    assert [rng.number for rng in routines["RoutineA"].rungs] == [0, 1]
+
+    rb_texts = [rng.neutral_text for rng in routines["RoutineB"].rungs]
+    assert rb_texts == ["XIC(Motor_Run)OTE(Alarm_Latch);"]
+
+    # Ensure every extracted rung renders valid XML LAD SVG
+    for rtn in routines.values():
+        for rng in rtn.rungs:
+            ET.fromstring(render_rung_svg(rng.neutral_text, rung_number=rng.number))
+
+
+def test_zip_wrapped_v15_acd_parses_via_detector_and_cli(tmp_path: Path) -> None:
+    import zipfile
+
+    from open_ab.cli import main
+    from open_ab.parsers.detector import parse_file
+
+    zip_path = tmp_path / "wrapped_v15.zip"
+    with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("nested/SyntheticV15.ACD", _build_synthetic_v15_acd())
+
+    ir = parse_file(zip_path)
+    total_rungs = sum(len(r.rungs) for p in ir.programs for r in p.routines)
+    assert total_rungs == 3
+    assert main(["inspect", str(zip_path)]) == 0

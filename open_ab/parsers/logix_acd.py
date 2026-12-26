@@ -56,13 +56,15 @@ def _read_utf16_cstr(buf: bytes, offset: int, max_bytes: int = 128) -> str:
 
 
 def _detect_comps_schema(build_ver: int, comps_data: bytes) -> str:
-    """Auto-detect Comps.Dat schema: 'v12-v20', 'v21', or 'v24-v37'."""
-    if build_ver >= 24:
-        return "v24-v37"
+    """Auto-detect Comps.Dat schema: 'v12-v20', 'v21', or 'v24-v37'.
 
+    Note: The ACD footer ``build_ver`` is an internal build number (e.g.
+    3149-3905), NOT the Studio 5000 major version (15, 24, 33). Always detect
+    the layout structurally from ``Comps.Dat`` records first.
+    """
     v24_votes = 0
     v12_votes = 0
-    for rec in iter_fafa_records(comps_data):
+    for inspected, rec in enumerate(iter_fafa_records(comps_data), start=1):
         p = rec.payload
         if len(p) >= 0xCC:
             c9a = struct.unpack_from("<H", p, 0x9A)[0]
@@ -74,14 +76,18 @@ def _detect_comps_schema(build_ver: int, comps_data: bytes) -> str:
             c64 = struct.unpack_from("<H", p, 0x64)[0]
             if name_v12 and c64 != 0:
                 v12_votes += 1
-        if v24_votes >= 3 or v12_votes >= 3:
+        if v24_votes >= 5 or v12_votes >= 5 or inspected >= 100:
             break
 
     if v24_votes > 0 and v24_votes >= v12_votes:
         return "v24-v37"
-    if build_ver == 21 or (b"<Port" in comps_data and build_ver <= 23):
+    if v12_votes > 0:
+        if build_ver == 21 or (b"<Port" in comps_data and build_ver <= 23):
+            return "v21"
+        return "v12-v20"
+    if b"<Port" in comps_data:
         return "v21"
-    return "v12-v20"
+    return "v24-v37" if build_ver >= 24 and build_ver < 100 else "v12-v20"
 
 
 def _parse_comps(comps_data: bytes, schema: str) -> dict[int, _CompEntry]:
@@ -211,18 +217,130 @@ def _extract_v21_ports(comps_data: bytes) -> list[HardwareNode]:
     return nodes
 
 
+_REGNLINK_RECLEN = 22
+_REGNLINK_DATA_OFFSET = 0x906
+_DELETED_ROUTINE_CLASS = 0x806D
+_SENTINEL_ID = 0xFFFFFFFF
+
+
+def _decode_rung_nt_record(p: bytes) -> tuple[int, str] | None:
+    """Decode an active ``0xFAFA`` ``SbRegion.Dat`` ``Rung NT`` record payload.
+
+    In FairCom ``SbRegion.Dat`` (after the 10-byte ``0xFAFA`` header):
+    - ``p[0x02:0x06]`` (record ``+0x0c``): ``<I`` ``rung_id``
+    - ``p[0x06:0x0d]`` (record ``+0x10``): ASCII ``b"Rung NT"``
+    - ``p[0x2f:0x33]`` (record ``+0x39``): ``<I`` ``text_byte_len``
+    - ``p[0x33:]``     (record ``+0x3d``): UTF-16LE neutral-text rung
+    """
+    if len(p) < 0x33 or p[6:13] != b"Rung NT":
+        return None
+    rung_id = struct.unpack_from("<I", p, 2)[0]
+    text_byte_len = struct.unpack_from("<I", p, 0x2F)[0]
+    if text_byte_len == 0 or 0x33 + text_byte_len > len(p):
+        # Clamp safely if record was slightly truncated while preserving valid UTF-16LE pairs
+        raw = p[0x33:]
+    else:
+        raw = p[0x33 : 0x33 + text_byte_len]
+    if len(raw) % 2:
+        raw = raw[:-1]
+    text = raw.decode("utf-16le", errors="ignore").rstrip("\x00").strip()
+    if not text:
+        return None
+    return rung_id, text
+
+
+def _parse_regnlink_chains(
+    rl_data: bytes,
+    rung_by_id: dict[int, str],
+) -> list[tuple[int, list[int]]]:
+    """Parse fixed-length 22-byte ``RegnLink.Dat`` records and walk routine chains.
+
+    Returns ``[(routine_id, [rung_id, ...]), ...]`` in exact execution order.
+    """
+    if not rl_data or len(rl_data) < 0x2E:
+        return []
+    # Skip if the stream actually uses variable 0xFAFA records instead of fixed 22-byte slots.
+    if any(True for _ in iter_fafa_records(rl_data[: min(len(rl_data), 0x2000)])):
+        return []
+    reclen = struct.unpack_from("<H", rl_data, 0x2C)[0]
+    if reclen != _REGNLINK_RECLEN:
+        return []
+
+    start = _REGNLINK_DATA_OFFSET if len(rl_data) >= _REGNLINK_DATA_OFFSET + reclen else 0x2E
+    links_by_routine: dict[int, dict[int, int]] = {}
+    for off in range(start, len(rl_data) - reclen + 1, reclen):
+        slot = rl_data[off + 10 : off + reclen]
+        if slot == b"\x00" * 12:
+            continue
+        routine_id, curr_id, next_id = struct.unpack_from("<III", rl_data, off + 10)
+        if routine_id in (0, _SENTINEL_ID) or curr_id in (0, _SENTINEL_ID):
+            continue
+        links_by_routine.setdefault(routine_id, {})[curr_id] = next_id
+
+    chains: list[tuple[int, list[int]]] = []
+    for routine_id, node_map in links_by_routine.items():
+        if routine_id not in node_map:
+            continue
+        ordered: list[int] = []
+        visited: set[int] = {routine_id}
+        curr = node_map[routine_id]
+        while curr not in (0, _SENTINEL_ID) and curr not in visited:
+            visited.add(curr)
+            if curr in rung_by_id:
+                ordered.append(curr)
+            nxt = node_map.get(curr)
+            if nxt is None:
+                break
+            curr = nxt
+        if ordered:
+            chains.append((routine_id, ordered))
+    return chains
+
+
 def _extract_sbregion_rll_and_fbd(
     sb_data: bytes, comps: dict[int, _CompEntry]
-) -> tuple[list[RungInfo], list[dict[str, Any]]]:
+) -> tuple[dict[int, str], list[RungInfo], list[dict[str, Any]]]:
+    rung_by_id: dict[int, str] = {}
     rungs: list[RungInfo] = []
     fbd_elements: list[dict[str, Any]] = []
     seen_rungs: set[str] = set()
 
-    rung_nt_marker = "Rung NT".encode("utf-16le")
-    region_nt_marker = "REGION NT".encode("utf-16le")
+    rung_nt_u16 = "Rung NT".encode("utf-16le")
+    region_nt_u16 = "REGION NT".encode("utf-16le")
 
     for rec in iter_fafa_records(sb_data):
         p = rec.payload
+        # Path A: binary ASCII "Rung NT" marker at record +0x10 (payload +0x06)
+        # with u32 rung_id at +0x0c (payload +0x02), u32 text_byte_len at +0x39
+        # (payload +0x2f), and UTF-16LE neutral-text at +0x3d (payload +0x33).
+        nt = _decode_rung_nt_record(p)
+        if nt is not None:
+            rid, raw_text = nt
+            resolved = _resolve_obj_refs(raw_text, comps)
+            rung_by_id[rid] = resolved
+            if resolved not in seen_rungs:
+                seen_rungs.add(resolved)
+                rungs.append(
+                    RungInfo(
+                        number=len(rungs),
+                        neutral_text=resolved,
+                        source="SbRegion.Dat",
+                        dialect="logix",
+                    )
+                )
+            continue
+
+        # Path A2: binary ASCII "REGION NT" marker (FBD region text)
+        if len(p) >= 0x33 and p[6:15] == b"REGION NT":
+            text_byte_len = struct.unpack_from("<I", p, 0x2F)[0]
+            raw = p[0x33 : 0x33 + text_byte_len] if 0 < text_byte_len <= len(p) - 0x33 else p[0x33:]
+            if len(raw) % 2:
+                raw = raw[:-1]
+            decoded = raw.decode("utf-16le", errors="ignore").rstrip("\x00").strip()
+            if decoded:
+                fbd_elements.append({"kind": "REGION_NT", "text": _resolve_obj_refs(decoded, comps)})
+            continue
+
         # Check for structured FBD record types in SbRegion.Dat
         if len(p) >= 2:
             rec_type = struct.unpack_from("<H", p, 0)[0]
@@ -239,16 +357,16 @@ def _extract_sbregion_rll_and_fbd(
                 )
                 continue
 
-        # Check for REGION NT (FBD region text)
-        if region_nt_marker in p:
+        # Check for UTF-16LE "REGION NT" (synthetic / legacy region text)
+        if region_nt_u16 in p:
             for s in _extract_utf16_strings(p):
                 if "REGION NT" in s:
                     continue
                 fbd_elements.append({"kind": "REGION_NT", "text": _resolve_obj_refs(s, comps)})
             continue
 
-        # Path A: explicit "Rung NT" UTF-16LE marker
-        if rung_nt_marker in p:
+        # Path B: UTF-16LE "Rung NT" marker (synthetic / legacy format)
+        if rung_nt_u16 in p:
             for s in _extract_utf16_strings(p):
                 if "Rung NT" in s:
                     continue
@@ -266,7 +384,7 @@ def _extract_sbregion_rll_and_fbd(
                         )
             continue
 
-        # Path B: v18.00 fallback — scan 0xFAFA records for ;-terminated UTF-16LE rungs
+        # Path C: v18.00 fallback — scan 0xFAFA records for ;-terminated UTF-16LE rungs
         for s in _extract_utf16_strings(p):
             if s.endswith(";") and _NEUTRAL_TEXT_RE.search(s):
                 resolved = _resolve_obj_refs(s, comps)
@@ -281,7 +399,7 @@ def _extract_sbregion_rll_and_fbd(
                         )
                     )
 
-    return rungs, fbd_elements
+    return rung_by_id, rungs, fbd_elements
 
 
 def _extract_nameless_st_and_fbd(
@@ -337,6 +455,7 @@ def parse_acd(data: bytes, source_name: str = "") -> ProjectIR:
 
     comps_data = streams.get("Comps.Dat", b"")
     sb_data = streams.get("SbRegion.Dat", b"")
+    rl_data = streams.get("RegnLink.Dat", b"")
     nameless_data = streams.get("Nameless.Dat", b"")
     taginfo_data = streams.get("TagInfo.XML", b"")
 
@@ -364,10 +483,11 @@ def parse_acd(data: bytes, source_name: str = "") -> ProjectIR:
 
     hardware = _extract_v21_ports(comps_data) if schema == "v21" else []
 
+    rung_by_id: dict[int, str] = {}
     rungs: list[RungInfo] = []
     fbd_elements: list[dict[str, Any]] = []
     if sb_data and "SbRegion.Dat" not in wrapped_streams:
-        rungs, sb_fbd = _extract_sbregion_rll_and_fbd(sb_data, comps)
+        rung_by_id, rungs, sb_fbd = _extract_sbregion_rll_and_fbd(sb_data, comps)
         fbd_elements.extend(sb_fbd)
 
     st_blocks: list[tuple[str, list[str]]] = []
@@ -375,18 +495,83 @@ def parse_acd(data: bytes, source_name: str = "") -> ProjectIR:
         st_blocks, nl_fbd = _extract_nameless_st_and_fbd(nameless_data, comps)
         fbd_elements.extend(nl_fbd)
 
-    routines: list[RoutineInfo] = []
-    if rungs:
-        routines.append(
+    programs_by_name: dict[str, ProgramInfo] = {}
+    linked_rung_ids: set[int] = set()
+    regnlink_chains = (
+        _parse_regnlink_chains(rl_data, rung_by_id)
+        if (rl_data and rung_by_id and "RegnLink.Dat" not in wrapped_streams)
+        else []
+    )
+
+    for routine_id, ordered_ids in regnlink_chains:
+        comp = comps.get(routine_id)
+        # Filter out deleted routines flagged with 0x806d
+        if comp is not None and comp.class_id == _DELETED_ROUTINE_CLASS:
+            continue
+        rtn_name = comp.name if comp is not None else f"Routine_{routine_id:08x}"
+        prog_name = "MainProgram"
+        if comp is not None and comp.parent_id in comps:
+            parent_comp = comps[comp.parent_id]
+            if parent_comp.name and parent_comp.name != ctrl_name:
+                prog_name = parent_comp.name
+
+        rtn_rungs = [
+            RungInfo(
+                number=idx,
+                neutral_text=rung_by_id[rid],
+                source="SbRegion.Dat+RegnLink.Dat",
+                dialect="logix",
+            )
+            for idx, rid in enumerate(ordered_ids)
+        ]
+        linked_rung_ids.update(ordered_ids)
+        prog = programs_by_name.setdefault(prog_name, ProgramInfo(name=prog_name, routines=[]))
+        prog.routines.append(
             RoutineInfo(
-                name="MainRoutine",
+                name=rtn_name,
                 language="RLL",
-                program="MainProgram",
-                rungs=rungs,
+                program=prog_name,
+                rungs=rtn_rungs,
             )
         )
+        if not prog.main_routine:
+            prog.main_routine = rtn_name
+
+    # Attach any unlinked/fallback rungs (e.g., v18 fallback or missing RegnLink.Dat)
+    unlinked_rungs: list[RungInfo] = []
+    if regnlink_chains:
+        unlinked_texts = {
+            text for rid, text in rung_by_id.items() if rid not in linked_rung_ids
+        }
+        if unlinked_texts:
+            unlinked_rungs = [
+                RungInfo(
+                    number=idx,
+                    neutral_text=text,
+                    source="SbRegion.Dat",
+                    dialect="logix",
+                )
+                for idx, text in enumerate(sorted(unlinked_texts))
+            ]
+    elif rungs:
+        unlinked_rungs = rungs
+
+    if unlinked_rungs:
+        prog = programs_by_name.setdefault("MainProgram", ProgramInfo(name="MainProgram", routines=[]))
+        prog.routines.append(
+            RoutineInfo(
+                name="MainRoutine" if not prog.routines else "UnlinkedRungs",
+                language="RLL",
+                program="MainProgram",
+                rungs=unlinked_rungs,
+            )
+        )
+        if not prog.main_routine:
+            prog.main_routine = prog.routines[0].name
+
     for owner_name, lines in st_blocks:
-        routines.append(
+        prog = programs_by_name.setdefault("MainProgram", ProgramInfo(name="MainProgram", routines=[]))
+        prog.routines.append(
             RoutineInfo(
                 name=owner_name,
                 language="ST",
@@ -394,8 +579,12 @@ def parse_acd(data: bytes, source_name: str = "") -> ProjectIR:
                 st_lines=lines,
             )
         )
+        if not prog.main_routine:
+            prog.main_routine = owner_name
+
     if fbd_elements:
-        routines.append(
+        prog = programs_by_name.setdefault("MainProgram", ProgramInfo(name="MainProgram", routines=[]))
+        prog.routines.append(
             RoutineInfo(
                 name="FBD_Routine",
                 language="FBD",
@@ -403,16 +592,10 @@ def parse_acd(data: bytes, source_name: str = "") -> ProjectIR:
                 fbd_elements=fbd_elements,
             )
         )
+        if not prog.main_routine:
+            prog.main_routine = "FBD_Routine"
 
-    programs: list[ProgramInfo] = []
-    if routines:
-        programs.append(
-            ProgramInfo(
-                name="MainProgram",
-                main_routine=routines[0].name,
-                routines=routines,
-            )
-        )
+    programs = list(programs_by_name.values())
 
     controller = ControllerInfo(
         name=ctrl_name,
