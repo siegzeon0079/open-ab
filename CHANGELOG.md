@@ -3,6 +3,12 @@
 All notable changes to `open-ab` are documented in this file.
 This project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.2] - 2026-12-26
+
+### Fixed
+- Stripped XML 1.0 illegal control characters (`[\x00-\x08\x0b\x0c\x0e-\x1f]`) in `open_ab.parsers.hmi_pb32` and `open_ab.ladder.svg_hmi` so legacy PanelBuilder32 `.PBA` screens containing control bytes always render valid, parseable SVG.
+- Added synthetic clean-room regression test covering PB32 and HMI SVG XML control-character sanitization in `tests/test_regression_hardening.py`.
+
 ## [0.3.1] - 2026-12-26
 
 ### Fixed & Hardened

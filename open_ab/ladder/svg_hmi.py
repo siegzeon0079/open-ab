@@ -18,11 +18,19 @@ Follows ``docs/design_guidelines.md`` Sections 1, 3d, and 4:
 from __future__ import annotations
 
 import math
+import re
 from collections import defaultdict
 from dataclasses import dataclass
 from xml.sax.saxutils import escape as xml_escape
 
 from open_ab.ir.model import HmiScreenInfo, HmiWidgetInfo
+
+_XML_ILLEGAL_CTRL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
+
+
+def _xml_text(value: str) -> str:
+    """Strip XML 1.0 illegal control characters and escape markup."""
+    return xml_escape(_XML_ILLEGAL_CTRL_RE.sub("", value))
 
 HEADER_HEIGHT = 44.0
 PAD_X = 24.0
@@ -203,7 +211,7 @@ def layout_hmi_screen(screen: HmiScreenInfo) -> HmiLayout:
     clip_idx = 0
 
     for layer_name in sorted(layered, key=_layer_sort_key):
-        elems: list[str] = [f'<g class="hmi-layer" data-layer="{xml_escape(layer_name)}">']
+        elems: list[str] = [f'<g class="hmi-layer" data-layer="{_xml_text(layer_name)}">']
         for w in layered[layer_name]:
             wtype_low = w.widget_type.strip().lower()
             x = ox + w.x
@@ -221,7 +229,7 @@ def layout_hmi_screen(screen: HmiScreenInfo) -> HmiLayout:
             tip = " — ".join(tip_parts)
 
             elems.append("<g>")
-            elems.append(f"<title>{xml_escape(tip)}</title>")
+            elems.append(f"<title>{_xml_text(tip)}</title>")
 
             if wtype_low in _PIPE_TYPES:
                 if w.points:
@@ -256,7 +264,7 @@ def layout_hmi_screen(screen: HmiScreenInfo) -> HmiLayout:
                 txt_y = y + 12.0
                 elems.append(
                     f'<text class="hmi-annot" x="{x:.1f}" y="{txt_y:.1f}" '
-                    f'fill="var(--svg-pin-lbl, #525D6B)">{xml_escape(label)}</text>'
+                    f'fill="var(--svg-pin-lbl, #525D6B)">{_xml_text(label)}</text>'
                 )
                 est_w = max(20.0, len(label) * 6.4)
                 text_boxes.append(HmiBoxRect(x, txt_y - 11.0, est_w, 13.0, label, "annotation"))
@@ -274,7 +282,7 @@ def layout_hmi_screen(screen: HmiScreenInfo) -> HmiLayout:
                     elems.append(
                         f'<text class="hmi-lbl" x="{cx:.1f}" y="{cy + 3.5:.1f}" '
                         f'text-anchor="middle" font-size="{font_sz:.1f}" '
-                        f'fill="var(--svg-var-lbl, #1E242B)">{xml_escape(short)}</text>'
+                        f'fill="var(--svg-var-lbl, #1E242B)">{_xml_text(short)}</text>'
                     )
                 if bw > 0 and bh > 0 and wtype_low not in ("pump", "instrument"):
                     boxes.append(HmiBoxRect(x, y, bw, bh, w.name, w.widget_type))
@@ -289,7 +297,7 @@ def layout_hmi_screen(screen: HmiScreenInfo) -> HmiLayout:
                     elems.append(
                         f'<text class="hmi-lbl" x="{cx:.1f}" y="{y + 18.0:.1f}" '
                         'text-anchor="middle" font-size="11.0" '
-                        f'fill="var(--svg-var-lbl, #1E242B)">{xml_escape(w.caption)}</text>'
+                        f'fill="var(--svg-var-lbl, #1E242B)">{_xml_text(w.caption)}</text>'
                     )
             else:
                 # Button, IOField, NumericDisplay, Rectangle/Frame, or generic widget
@@ -329,7 +337,7 @@ def layout_hmi_screen(screen: HmiScreenInfo) -> HmiLayout:
                         start_y = cy - (len(wrapped) - 1) * line_h / 2.0 + font_sz * 0.35
                         tspans = "".join(
                             f'<tspan x="{cx:.1f}" dy="{0.0 if i == 0 else line_h:.1f}">'
-                            f"{xml_escape(ln)}</tspan>"
+                            f"{_xml_text(ln)}</tspan>"
                             for i, ln in enumerate(wrapped)
                         )
                         elems.append(
@@ -375,7 +383,7 @@ def layout_hmi_screen(screen: HmiScreenInfo) -> HmiLayout:
         (
             f'<svg xmlns="http://www.w3.org/2000/svg" width="{w_int}" height="{h_int}" '
             f'viewBox="0 0 {w_int} {h_int}" class="logic-svg hmi-svg" role="img" '
-            f'aria-label="{xml_escape(screen.name)}">'
+            f'aria-label="{_xml_text(screen.name)}">'
         ),
         _render_styles(),
         defs_block,
@@ -390,7 +398,7 @@ def layout_hmi_screen(screen: HmiScreenInfo) -> HmiLayout:
         ),
         (
             f'<text class="hmi-hdr-title" x="14" y="26" fill="var(--svg-var-lbl, #1E242B)">'
-            f"{xml_escape(hdr_title)}</text>"
+            f"{_xml_text(hdr_title)}</text>"
         ),
         (
             f'<rect x="{pill_x:.1f}" y="{pill_y:.1f}" width="{pill_w:.1f}" height="{pill_h:.1f}" '
@@ -398,7 +406,7 @@ def layout_hmi_screen(screen: HmiScreenInfo) -> HmiLayout:
         ),
         (
             f'<text class="hmi-pill-txt" x="{pill_x + pill_w / 2.0:.1f}" y="{pill_y + 15.0:.1f}" '
-            f'text-anchor="middle" fill="#FFFFFF">{xml_escape(pill_label)}</text>'
+            f'text-anchor="middle" fill="#FFFFFF">{_xml_text(pill_label)}</text>'
         ),
         "</g>",
         (

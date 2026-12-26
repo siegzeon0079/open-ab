@@ -307,3 +307,70 @@ def test_crimson3_cd3_lz2_literal_prefix_backreference() -> None:
     ir = parse_crimson3_project(cd3_blob, source_name="SyntheticPanel.cd3")
     assert ir.format_id == "cd3"
     assert len(ir.hmi_screens) == 1
+
+
+# ---------------------------------------------------------------------------
+# 4. PanelBuilder32 .PBA & HMI SVG XML 1.0 control-character sanitization
+# ---------------------------------------------------------------------------
+
+
+def test_pb32_and_svg_hmi_strip_illegal_xml_control_chars() -> None:
+    import xml.etree.ElementTree as ET
+
+    from open_ab.ir.model import HmiScreenInfo, HmiWidgetInfo
+    from open_ab.ladder.svg_hmi import render_hmi_svg
+    from open_ab.parsers.hmi_pb32 import build_pb32_pba_bytes, parse_pb32_pba
+
+    pba_bytes = build_pb32_pba_bytes(
+        app_name="Synthetic\x07Panel",
+        catalog="2711-T10C20",
+        tags=[("MotorCmd", "B3:0/0", "BOOL", "Start\x0bcommand\x0c")],
+        messages={"M1": "Pump\x00 Start\x08\x1b[1m"},
+        screens=[("1", "Main\x1fScreen", 640, 480)],
+        objects=[
+            {
+                "screen_id": "1",
+                "name": "Btn\x02Start",
+                "type": "Button",
+                "x": 20,
+                "y": 30,
+                "w": 160,
+                "h": 48,
+                "msg_id": "M1",
+                "tag_name": "MotorCmd",
+            }
+        ],
+    )
+    ir = parse_pb32_pba(pba_bytes, source_name="SyntheticCtrl.PBA")
+    assert len(ir.hmi_screens) == 1
+    svg = render_hmi_svg(ir.hmi_screens[0])
+    # Must parse cleanly as strict XML 1.0
+    ET.fromstring(svg)
+    assert "\x00" not in svg
+    assert "\x07" not in svg
+    assert "\x0b" not in svg
+    assert "\x1f" not in svg
+
+    # Direct svg_hmi check even if an upstream parser leaves control bytes intact
+    dirty_screen = HmiScreenInfo(
+        name="Dirty\x01Title\x08",
+        hmi_family="PanelBuilder32",
+        width=640,
+        height=480,
+        widgets=[
+            HmiWidgetInfo(
+                name="Ind\x0c1",
+                widget_type="Button",
+                x=24.0,
+                y=24.0,
+                width=140.0,
+                height=44.0,
+                caption="Fault\x03\x04\x1eAlarm",
+                tag_refs=["N7:\x050"],
+            )
+        ],
+    )
+    dirty_svg = render_hmi_svg(dirty_screen)
+    ET.fromstring(dirty_svg)
+    assert "DirtyTitle" in dirty_svg
+    assert "FaultAlarm" in dirty_svg

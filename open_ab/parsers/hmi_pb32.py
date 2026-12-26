@@ -19,7 +19,13 @@ from open_ab.ir.model import (
 )
 
 _SLC_ADDR_RE = re.compile(r"\b(?:[NBFTRCISO]\d*:\d+(?:/\d+)?(?:\.\w+)?|S:\d+(?:/\d+)?)\b")
+_XML_ILLEGAL_CTRL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
 _PV800_HEADER_LEN = 80
+
+
+def _strip_ctrl(text: str) -> str:
+    """Remove XML 1.0 illegal control characters from legacy PB32 text."""
+    return _XML_ILLEGAL_CTRL_RE.sub("", text)
 
 
 def _decode_kv_lines(data: bytes, encoding: str = "utf-8-sig") -> dict[str, str]:
@@ -29,7 +35,7 @@ def _decode_kv_lines(data: bytes, encoding: str = "utf-8-sig") -> dict[str, str]
         if not clean or clean.startswith(("#", ";")) or "=" not in clean:
             continue
         k, v = clean.split("=", 1)
-        out[k.strip()] = v.strip()
+        out[_strip_ctrl(k).strip()] = _strip_ctrl(v).strip()
     return out
 
 
@@ -58,9 +64,9 @@ def parse_pb32_pba(data: bytes, source_name: str = "") -> ProjectIR:
             parts = [p.strip() for p in clean.split(",")]
             if len(parts) < 2 or parts[0].lower() == "tag":
                 continue
-            tname, addr = parts[0], parts[1]
-            dtype = parts[2] if len(parts) >= 3 else ""
-            desc = parts[3] if len(parts) >= 4 else ""
+            tname, addr = _strip_ctrl(parts[0]), _strip_ctrl(parts[1])
+            dtype = _strip_ctrl(parts[2]) if len(parts) >= 3 else ""
+            desc = _strip_ctrl(parts[3]) if len(parts) >= 4 else ""
             tag_addr_map[tname] = addr
             tags.append(
                 TagInfo(
@@ -83,7 +89,7 @@ def parse_pb32_pba(data: bytes, source_name: str = "") -> ProjectIR:
             sep = "|" if "|" in clean else ("=" if "=" in clean else "")
             if sep:
                 mid, caption = clean.split(sep, 1)
-                msg_map[mid.strip()] = caption.strip()
+                msg_map[_strip_ctrl(mid).strip()] = _strip_ctrl(caption).strip()
 
     # Screen definitions: "screen_id,name,width,height"
     screens_by_id: dict[str, HmiScreenInfo] = {}
@@ -96,7 +102,7 @@ def parse_pb32_pba(data: bytes, source_name: str = "") -> ProjectIR:
             parts = [p.strip() for p in clean.split(",")]
             if len(parts) < 2 or parts[0].lower() == "id":
                 continue
-            sid, sname = parts[0], parts[1]
+            sid, sname = _strip_ctrl(parts[0]), _strip_ctrl(parts[1])
             sw = int(parts[2]) if len(parts) >= 3 and parts[2].isdigit() else 640
             sh = int(parts[3]) if len(parts) >= 4 and parts[3].isdigit() else 480
             screens_by_id[sid] = HmiScreenInfo(
@@ -117,7 +123,7 @@ def parse_pb32_pba(data: bytes, source_name: str = "") -> ProjectIR:
             parts = [p.strip() for p in clean.split(",")]
             if len(parts) < 7 or parts[0].lower() == "screen_id":
                 continue
-            sid, wname, wtype = parts[0], parts[1], parts[2]
+            sid, wname, wtype = _strip_ctrl(parts[0]), _strip_ctrl(parts[1]), _strip_ctrl(parts[2])
             try:
                 x, y, w, h = float(parts[3]), float(parts[4]), float(parts[5]), float(parts[6])
             except ValueError:
