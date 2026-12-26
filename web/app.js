@@ -138,7 +138,7 @@
   }
 
   async function loadManifest() {
-    const resp = await fetch("demos/manifest.json", { cache: "no-store" });
+    const resp = await fetch("demos/manifest.json?v=" + Date.now(), { cache: "no-store" });
     if (!resp.ok) throw new Error("Failed to load demos/manifest.json (" + resp.status + ")");
     manifest = await resp.json();
     populateDemoOptions();

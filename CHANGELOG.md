@@ -3,6 +3,13 @@
 All notable changes to `open-ab` are documented in this file.
 This project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.12] - 2026-12-26
+
+### Fixed & Polished
+- Web asset cache-busting (`scripts/build_demos.py`, `web/index.html`, `web/app.js`):
+  - Automatically stamp deterministic SHA-256 `?v=<hash>` query strings onto `styles.css` and `app.js` in `web/index.html` on every `build_demos.py` run so returning GitHub Pages visitors always load fresh CSS/JS.
+  - Added `?v=<timestamp>` alongside `{ cache: "no-store" }` on `fetch("demos/manifest.json")` in `web/app.js` to bypass intermediate caches.
+
 ## [0.3.11] - 2026-12-26
 
 ### Fixed

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import sys
 import zipfile
 from pathlib import Path
@@ -41,6 +42,27 @@ def _package_open_ab_zip(out_zip: Path) -> str:
             zi.compress_type = zipfile.ZIP_DEFLATED
             zf.writestr(zi, py_file.read_bytes())
     return hashlib.sha256(out_zip.read_bytes()).hexdigest()[:8]
+
+
+def _stamp_index_html(web_dir: Path) -> tuple[str, str]:
+    """Update styles.css?v=<hash> and app.js?v=<hash> in web/index.html deterministically."""
+    index_path = web_dir / "index.html"
+    css_hash = hashlib.sha256((web_dir / "styles.css").read_bytes()).hexdigest()[:8]
+    js_hash = hashlib.sha256((web_dir / "app.js").read_bytes()).hexdigest()[:8]
+    html_text = index_path.read_text(encoding="utf-8")
+    updated = re.sub(
+        r'href="styles\.css(?:\?v=[^"]*)?"',
+        f'href="styles.css?v={css_hash}"',
+        html_text,
+    )
+    updated = re.sub(
+        r'src="app\.js(?:\?v=[^"]*)?"',
+        f'src="app.js?v={js_hash}"',
+        updated,
+    )
+    if updated != html_text:
+        index_path.write_text(updated, encoding="utf-8")
+    return css_hash, js_hash
 
 
 def build_web_demos(out_dir: Path | None = None) -> Path:
@@ -92,7 +114,14 @@ def build_web_demos(out_dir: Path | None = None) -> Path:
     (demos_dir / "manifest.json").write_text(
         json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
     )
-    print(f"Built {len(manifest_demos)} demo(s) + open_ab.zip ({pkg_hash}) in {demos_dir}")
+    if out_dir is None:
+        css_hash, js_hash = _stamp_index_html(REPO_ROOT / "web")
+        print(
+            f"Built {len(manifest_demos)} demo(s) + open_ab.zip ({pkg_hash}) "
+            f"[styles.css?v={css_hash}, app.js?v={js_hash}] in {demos_dir}"
+        )
+    else:
+        print(f"Built {len(manifest_demos)} demo(s) + open_ab.zip ({pkg_hash}) in {demos_dir}")
     return demos_dir
 
 
