@@ -246,26 +246,93 @@ def _measure_nodes(nodes: dict[str, _FbdNode]) -> None:
             node.height = BOX_HDR_HEIGHT + n_rows * PIN_ROW_HEIGHT + 8.0
 
 
-def _assign_columns(nodes: dict[str, _FbdNode], wires: list[_FbdWire]) -> None:
-    """Assign left-to-right dataflow columns via cycle-safe longest-path depth."""
+def _assign_columns(nodes: dict[str, _FbdNode], wires: list[_FbdWire]) -> set[tuple[str, str]]:
+    """Assign left-to-right dataflow columns using DFS back-edge cycle breaking.
+
+    Returns the set of ``(from_id, to_id)`` edges identified as cycle back-edges
+    (feedback edges). Non-back-edges form a DAG relaxed to longest-path depth.
+    """
     outgoing: dict[str, list[str]] = defaultdict(list)
-    incoming_count: dict[str, int] = {nid: 0 for nid in nodes}
+    indegree: dict[str, int] = {nid: 0 for nid in nodes}
     for w in wires:
-        if w.from_id in nodes and w.to_id in nodes and w.from_id != w.to_id:
+        if (
+            w.from_id in nodes
+            and w.to_id in nodes
+            and w.from_id != w.to_id
+            and w.to_id not in outgoing[w.from_id]
+        ):
             outgoing[w.from_id].append(w.to_id)
-            incoming_count[w.to_id] += 1
+            indegree[w.to_id] += 1
+
+    # Deterministic traversal order
+    for nbrs in outgoing.values():
+        nbrs.sort(key=lambda t: (nodes[t].raw_y, nodes[t].raw_x, nodes[t].node_id))
+
+    # Root priority: IRefs first, then 0-indegree nodes, then remaining (lowest indegree / controller hint)
+    iref_roots = sorted(
+        (nid for nid, n in nodes.items() if n.kind == "iref"),
+        key=lambda t: (nodes[t].raw_y, nodes[t].raw_x, t),
+    )
+    zero_in_roots = sorted(
+        (nid for nid, n in nodes.items() if n.kind != "iref" and indegree[nid] == 0),
+        key=lambda t: (nodes[t].raw_y, nodes[t].raw_x, t),
+    )
+    other_roots = sorted(
+        (nid for nid, n in nodes.items() if n.kind != "iref" and indegree[nid] > 0),
+        key=lambda t: (
+            0 if nodes[t].label.upper() in ("PIDE", "PID") else 1,
+            indegree[t],
+            nodes[t].raw_y,
+            t,
+        ),
+    )
+    root_order = iref_roots + zero_in_roots + other_roots
+
+    # 3-color iterative DFS to detect true back-edges (gray targets)
+    color: dict[str, int] = {nid: 0 for nid in nodes}  # 0=white, 1=gray, 2=black
+    back_edges: set[tuple[str, str]] = set()
+    for start in root_order:
+        if color[start] != 0:
+            continue
+        color[start] = 1
+        stack: list[tuple[str, int]] = [(start, 0)]
+        while stack:
+            u, idx = stack[-1]
+            nbrs = outgoing.get(u, [])
+            if idx >= len(nbrs):
+                color[u] = 2
+                stack.pop()
+                continue
+            stack[-1] = (u, idx + 1)
+            v = nbrs[idx]
+            if color[v] == 1:
+                back_edges.add((u, v))
+            elif color[v] == 0:
+                color[v] = 1
+                stack.append((v, 0))
+
+    # Also treat any self-loop or edge back into an IRef as feedback
+    for w in wires:
+        if (
+            w.from_id in nodes
+            and w.to_id in nodes
+            and (w.from_id == w.to_id or nodes[w.to_id].kind == "iref")
+        ):
+            back_edges.add((w.from_id, w.to_id))
 
     # Initial column hints
     for node in nodes.values():
         node.col = 0 if node.kind == "iref" else 1
 
-    # Relax edges (at most |V| passes to stay cycle-safe)
+    # Longest-path relaxation strictly over the DAG (excluding back-edges)
     max_passes = max(1, len(nodes))
     for _ in range(max_passes):
         changed = False
         for src_id, targets in outgoing.items():
             src = nodes[src_id]
             for dst_id in targets:
+                if (src_id, dst_id) in back_edges:
+                    continue
                 dst = nodes[dst_id]
                 if dst.kind == "iref":
                     continue
@@ -282,6 +349,14 @@ def _assign_columns(nodes: dict[str, _FbdNode], wires: list[_FbdWire]) -> None:
     for node in nodes.values():
         if node.kind == "oref":
             node.col = max(node.col, oref_col)
+
+    # Compact column indices to 0, 1, 2, ... without empty gap columns
+    used_cols = sorted({n.col for n in nodes.values()})
+    remap = {old: new for new, old in enumerate(used_cols)}
+    for node in nodes.values():
+        node.col = remap[node.col]
+
+    return back_edges
 
 
 def _pin_y(node: _FbdNode, side: str, pin_name: str) -> float:
@@ -350,40 +425,21 @@ def layout_fbd(routine: RoutineInfo) -> FbdLayout:
             f'fill="var(--svg-pin-lbl, #525D6B)">No FBD elements</text>'
         )
     else:
-        _assign_columns(nodes, wires)
+        back_edges = _assign_columns(nodes, wires)
         col_groups: dict[int, list[_FbdNode]] = defaultdict(list)
         for node in nodes.values():
             col_groups[node.col].append(node)
 
         sorted_cols = sorted(col_groups)
-        col_widths: dict[int, float] = {}
-        cur_x = CANVAS_PAD_X
-        max_bottom = HEADER_HEIGHT + CANVAS_PAD_TOP
+        last_col = sorted_cols[-1]
+        col_widths: dict[int, float] = {
+            col_idx: max(n.width for n in col_groups[col_idx]) for col_idx in sorted_cols
+        }
 
-        for col_idx in sorted_cols:
-            group = sorted(col_groups[col_idx], key=lambda n: (n.raw_y, n.raw_x, n.node_id))
-            col_w = max(n.width for n in group)
-            col_widths[col_idx] = col_w
-
-            cur_y = HEADER_HEIGHT + CANVAS_PAD_TOP
-            for node in group:
-                if node.kind == "block" and node.instance:
-                    cur_y += 16.0  # room for instance label above box
-                node.x = cur_x + (col_w - node.width) / 2.0
-                node.y = cur_y
-                cur_y += node.height + ROW_GAP
-            max_bottom = max(max_bottom, cur_y - ROW_GAP)
-            cur_x += col_w + COL_GAP
-
-        natural_w = cur_x - COL_GAP + CANVAS_PAD_X
-        width = float(max(MIN_FBD_WIDTH, round(natural_w)))
-        height = float(round(max_bottom + CANVAS_PAD_BOTTOM))
-
-        # 1. Orthogonal Manhattan wires with shared-trunk fan-out (drawn behind boxes)
-        # Group outgoing wires by source port (from_id, from_param) so fan-outs share
-        # a single vertical trunk with ISA-101 junction dots instead of crossing.
-        fwd_by_port: dict[tuple[str, str], list[tuple[float, float, float, float, int, int]]] = defaultdict(list)
-        fb_wires: list[tuple[_FbdNode, _FbdNode, float, float, float, float]] = []
+        # Group valid wires by source port (from_id, from_param) and classify as:
+        # - adjacent forward: dst.col == src.col + 1 (shared trunk in gap between col and col+1)
+        # - corridor (skip/feedback/same-col): dst.col > src.col + 1 or dst.col <= src.col
+        port_wires: dict[tuple[str, str], list[tuple[_FbdNode, _FbdNode, str, str, bool]]] = defaultdict(list)
         for w in wires:
             src = nodes.get(w.from_id)
             dst = nodes.get(w.to_id)
@@ -391,108 +447,248 @@ def layout_fbd(routine: RoutineInfo) -> FbdLayout:
                 continue
             from_pin = w.from_param or "ENO"
             to_pin = w.to_param or "EN"
+            is_adj = dst.col == src.col + 1 and (w.from_id, w.to_id) not in back_edges
+            port_wires[(w.from_id, from_pin)].append((src, dst, from_pin, to_pin, is_adj))
+
+        # Pre-count vertical lanes needed per gap (gap g is left of col g; gap last_col+1 is right of last_col)
+        LANE_STEP = 10.0
+        GUTTER_PAD = 12.0
+        gap_right_ports: dict[int, list[tuple[str, str]]] = defaultdict(list)  # gap -> ports exiting src.col = gap-1
+        gap_enter_lanes: dict[int, int] = defaultdict(int)  # gap -> count of skip/fb enters into dst.col = gap
+        corridor_count = 0
+        for pk, entries in port_wires.items():
+            src0 = entries[0][0]
+            exit_gap = src0.col + 1
+            gap_right_ports[exit_gap].append(pk)
+            for _src, dst, _fp, _tp, is_adj in entries:
+                if not is_adj:
+                    gap_enter_lanes[dst.col] += 1
+                    corridor_count += 1
+
+        # Compute dynamic gap widths so vertical lanes never collide with boxes
+        left_margin_extra = (
+            max(0, gap_enter_lanes[0]) * LANE_STEP + GUTTER_PAD
+            if gap_enter_lanes[0] > 0
+            else 0.0
+        )
+        right_margin_extra = (
+            max(0, len(gap_right_ports[last_col + 1])) * LANE_STEP + GUTTER_PAD
+            if gap_right_ports[last_col + 1]
+            else 0.0
+        )
+        gap_widths: dict[int, float] = {}
+        for col_idx in sorted_cols[:-1]:
+            g = col_idx + 1
+            n_lanes = len(gap_right_ports[g]) + gap_enter_lanes[g]
+            needed = max(COL_GAP, GUTTER_PAD * 2 + max(0, n_lanes) * LANE_STEP)
+            gap_widths[g] = needed
+
+        # Position columns and nodes
+        col_x0: dict[int, float] = {}
+        col_x1: dict[int, float] = {}
+        cur_x = CANVAS_PAD_X + left_margin_extra
+        max_bottom = HEADER_HEIGHT + CANVAS_PAD_TOP
+        # Record per-row node bounds to find guaranteed-clear horizontal inter-row corridors
+        all_obstacles: list[tuple[float, float, float, float]] = []
+
+        for col_idx in sorted_cols:
+            group = sorted(col_groups[col_idx], key=lambda n: (n.raw_y, n.raw_x, n.node_id))
+            col_w = col_widths[col_idx]
+            col_x0[col_idx] = cur_x
+            col_x1[col_idx] = cur_x + col_w
+
+            cur_y = HEADER_HEIGHT + CANVAS_PAD_TOP
+            for node in group:
+                has_inst = node.kind == "block" and bool(node.instance)
+                if has_inst:
+                    cur_y += 16.0  # room for instance label above box
+                node.x = cur_x + (col_w - node.width) / 2.0
+                node.y = cur_y
+                obs_top = node.y - (18.0 if has_inst else 2.0)
+                all_obstacles.append((node.x - 2.0, obs_top, node.x + node.width + 2.0, node.y + node.height + 2.0))
+                cur_y += node.height + ROW_GAP
+            max_bottom = max(max_bottom, cur_y - ROW_GAP)
+            if col_idx < last_col:
+                cur_x += col_w + gap_widths[col_idx + 1]
+            else:
+                cur_x += col_w
+
+        natural_w = cur_x + right_margin_extra + CANVAS_PAD_X
+        width = float(max(MIN_FBD_WIDTH, round(natural_w)))
+
+        # Assign staggered exit x_lane per source port inside gap (src.col + 1)
+        exit_x_map: dict[tuple[str, str], float] = {}
+        enter_cursor: dict[int, int] = defaultdict(int)
+
+        def _gap_bounds(gap_idx: int) -> tuple[float, float]:
+            if gap_idx == 0:
+                return CANVAS_PAD_X + 4.0, col_x0[0] - 10.0
+            if gap_idx == last_col + 1:
+                return col_x1[last_col] + 10.0, width - CANVAS_PAD_X - 4.0
+            return col_x1[gap_idx - 1] + 10.0, col_x0[gap_idx] - 10.0
+
+        for g, pks in gap_right_ports.items():
+            pks_sorted = sorted(
+                pks,
+                key=lambda pk: (_pin_y(port_wires[pk][0][0], "out", pk[1]), pk),
+            )
+            gl, gr = _gap_bounds(g)
+            n_enter = gap_enter_lanes[g]
+            # Reserve the right portion of the gap for entering skip/feedback lanes
+            right_reserve = n_enter * LANE_STEP + (6.0 if n_enter > 0 else 0.0)
+            avail_r = max(gl, gr - right_reserve)
+            k = len(pks_sorted)
+            if k == 1:
+                exit_x_map[pks_sorted[0]] = (gl + avail_r) / 2.0
+            else:
+                step = min(LANE_STEP, (avail_r - gl) / (k - 1)) if avail_r > gl else 0.0
+                start_x = (gl + avail_r) / 2.0 - step * (k - 1) / 2.0
+                for idx, pk in enumerate(pks_sorted):
+                    exit_x_map[pk] = start_x + idx * step
+
+        def _alloc_enter_x(dst_col: int) -> float:
+            gl, gr = _gap_bounds(dst_col)
+            n_enter = max(1, gap_enter_lanes[dst_col])
+            idx = enter_cursor[dst_col]
+            enter_cursor[dst_col] += 1
+            if n_enter == 1:
+                return max(gl, gr - 2.0) if dst_col > 0 else (gl + gr) / 2.0
+            enter_span = min(max(0.0, gr - gl), (n_enter - 1) * LANE_STEP)
+            start_x = gr - enter_span
+            step = enter_span / (n_enter - 1) if n_enter > 1 else 0.0
+            return start_x + idx * step
+
+        # Candidate inter-row horizontal corridors (between adjacent obstacles vertically)
+        used_corridor_ys: list[tuple[float, float, float]] = []  # (y, min_x, max_x)
+        bottom_bus_lane = 0
+
+        def _pick_corridor_y(x_a: float, x_b: float, prefer_y: float) -> float:
+            nonlocal bottom_bus_lane
+            lo_x = min(x_a, x_b)
+            hi_x = max(x_a, x_b)
+
+            def _is_clear(yc: float) -> bool:
+                for ox0, oy0, ox1, oy1 in all_obstacles:
+                    if ox1 >= lo_x and ox0 <= hi_x and oy0 <= yc <= oy1:
+                        return False
+                for uy, ux0, ux1 in used_corridor_ys:
+                    if ux1 >= lo_x and ux0 <= hi_x and abs(uy - yc) < 6.0:
+                        return False
+                return True
+
+            # Try tight inter-row gutters strictly below obstacles first
+            candidates: list[float] = []
+            for ox0, _oy0, ox1, oy1 in all_obstacles:
+                if ox1 >= lo_x and ox0 <= hi_x:
+                    cand = oy1 + 7.0
+                    if HEADER_HEIGHT + 8.0 < cand < max_bottom + 4.0:
+                        candidates.append(cand)
+            candidates = sorted(set(candidates), key=lambda yc: abs(yc - prefer_y))
+            for cand in candidates:
+                if _is_clear(cand):
+                    used_corridor_ys.append((cand, lo_x, hi_x))
+                    return cand
+
+            # Guaranteed-clear bottom bus below all blocks
+            yc = max_bottom + 18.0 + bottom_bus_lane * 10.0
+            bottom_bus_lane += 1
+            used_corridor_ys.append((yc, lo_x, hi_x))
+            return yc
+
+        # 1. Orthogonal Manhattan wires (drawn behind boxes)
+        def _emit_seg(x1: float, y1: float, x2: float, y2: float, is_fb: bool = False) -> None:
+            cls = "wire wire-fb" if is_fb else "wire"
+            svg_body.append(
+                f'<path class="{cls}" d="M {x1:.1f} {y1:.1f} L {x2:.1f} {y2:.1f}" '
+                f'fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>'
+            )
+
+        def _emit_dot(cx: float, cy: float) -> None:
+            svg_body.append(
+                f'<circle class="wire-dot" cx="{cx:.1f}" cy="{cy:.1f}" r="3" '
+                f'fill="var(--svg-wire, #525D6B)"/>'
+            )
+
+        # Route deterministically by source port (top-to-bottom)
+        for pk in sorted(port_wires.keys(), key=lambda p: (_pin_y(port_wires[p][0][0], "out", p[1]), p)):
+            entries = port_wires[pk]
+            src = entries[0][0]
             sx = src.x + src.width
-            sy = _pin_y(src, "out", from_pin)
-            dx = dst.x
-            dy = _pin_y(dst, "in", to_pin)
-            if dx > sx + 8.0:
-                fwd_by_port[(w.from_id, from_pin)].append((sx, sy, dx, dy, src.col, dst.col))
-            else:
-                fb_wires.append((src, dst, sx, sy, dx, dy))
+            sy = _pin_y(src, "out", pk[1])
+            x_exit = exit_x_map[pk]
 
-        # Assign one distinct trunk_x lane per forward source port inside each column gap.
-        ports_by_gap: dict[tuple[int, int], list[tuple[str, str]]] = defaultdict(list)
-        for port_key, segs in fwd_by_port.items():
-            # Group by the source col and earliest destination col for clean lane spacing.
-            src_col = segs[0][4]
-            dst_col = min(s[5] for s in segs)
-            ports_by_gap[(src_col, dst_col)].append(port_key)
-
-        trunk_x_map: dict[tuple[str, str], float] = {}
-        for port_keys in ports_by_gap.values():
-            port_keys_sorted = sorted(port_keys, key=lambda pk: (fwd_by_port[pk][0][1], pk))
-            k = len(port_keys_sorted)
-            gap_l = max(fwd_by_port[pk][0][0] for pk in port_keys_sorted) + 12.0
-            gap_r = min(min(s[2] for s in fwd_by_port[pk]) for pk in port_keys_sorted) - 12.0
-            if gap_r >= gap_l:
-                center = (gap_l + gap_r) / 2.0
-                if k == 1:
-                    trunk_x_map[port_keys_sorted[0]] = center
+            adj_targets: list[tuple[float, float]] = []
+            corridor_targets: list[tuple[_FbdNode, float, float, bool]] = []
+            for _s, dst, _fp, to_pin, is_adj in entries:
+                dx = dst.x
+                dy = _pin_y(dst, "in", to_pin)
+                if is_adj:
+                    adj_targets.append((dx, dy))
                 else:
-                    step = min(14.0, (gap_r - gap_l) / (k - 1))
-                    start_x = center - step * (k - 1) / 2.0
-                    for idx, pk in enumerate(port_keys_sorted):
-                        trunk_x_map[pk] = start_x + idx * step
-            else:
-                for idx, pk in enumerate(port_keys_sorted):
-                    segs = fwd_by_port[pk]
-                    sx0 = segs[0][0]
-                    min_dx = min(s[2] for s in segs)
-                    frac = (idx + 1) / (k + 1)
-                    trunk_x_map[pk] = max(sx0 + 8.0, min(min_dx - 8.0, sx0 + (min_dx - sx0) * frac))
+                    is_fb = dst.col <= src.col or (src.node_id, dst.node_id) in back_edges
+                    corridor_targets.append((dst, dx, dy, is_fb))
 
-        for port_key, segs in fwd_by_port.items():
-            sx = segs[0][0]
-            sy = segs[0][1]
-            mx = trunk_x_map[port_key]
+            total_targets = len(adj_targets) + len(corridor_targets)
 
-            if len(segs) == 1:
-                _, _, dx, dy, _, _ = segs[0]
-                d_attr = f"M {sx:.1f} {sy:.1f} L {mx:.1f} {sy:.1f} L {mx:.1f} {dy:.1f} L {dx:.1f} {dy:.1f}"
-                svg_body.append(
-                    f'<path class="wire" d="{d_attr}" fill="none" '
-                    f'stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>'
-                )
+            # Single adjacent-column forward wire (classic 3-segment Manhattan)
+            if total_targets == 1 and len(adj_targets) == 1:
+                dx, dy = adj_targets[0]
+                if abs(sy - dy) < 0.2:
+                    _emit_seg(sx, sy, dx, dy)
+                else:
+                    svg_body.append(
+                        f'<path class="wire" d="M {sx:.1f} {sy:.1f} L {x_exit:.1f} {sy:.1f} '
+                        f'L {x_exit:.1f} {dy:.1f} L {dx:.1f} {dy:.1f}" fill="none" '
+                        f'stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>'
+                    )
                 continue
 
-            # Fan-out (2+ targets): single stem + single shared vertical trunk + horizontal stubs
-            all_ys = [sy] + [s[3] for s in segs]
-            y_min = min(all_ys)
-            y_max = max(all_ys)
+            # Shared horizontal stem from source pin to x_exit
+            _emit_seg(sx, sy, x_exit, sy)
 
-            svg_body.append(
-                f'<path class="wire" d="M {sx:.1f} {sy:.1f} L {mx:.1f} {sy:.1f}" fill="none" '
-                f'stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>'
-            )
-            if y_max > y_min:
-                svg_body.append(
-                    f'<path class="wire" d="M {mx:.1f} {y_min:.1f} L {mx:.1f} {y_max:.1f}" '
-                    f'fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>'
-                )
-            for _, _, dx, dy, _, _ in segs:
-                svg_body.append(
-                    f'<path class="wire" d="M {mx:.1f} {dy:.1f} L {dx:.1f} {dy:.1f}" '
-                    f'fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>'
-                )
+            # Collect vertical trunk ys attached directly to x_exit
+            trunk_ys: list[float] = [sy]
+            target_ys_on_trunk: set[float] = set()
 
-            # ISA-101 junction dots at intermediate tees/crosses along the shared trunk
+            for dx, dy in adj_targets:
+                trunk_ys.append(dy)
+                target_ys_on_trunk.add(round(dy, 1))
+                _emit_seg(x_exit, dy, dx, dy)
+
+            # 5-segment corridor paths for skip wires and feedback loops
+            corridor_ys_at_exit: list[float] = []
+            for dst, dx, dy, is_fb in corridor_targets:
+                x_enter = _alloc_enter_x(dst.col)
+                prefer_y = (sy + dy) / 2.0
+                y_corr = _pick_corridor_y(x_exit, x_enter, prefer_y)
+                trunk_ys.append(y_corr)
+                corridor_ys_at_exit.append(y_corr)
+                target_ys_on_trunk.add(round(y_corr, 1))
+                _emit_seg(x_exit, y_corr, x_enter, y_corr, is_fb=is_fb)
+                _emit_seg(x_enter, y_corr, x_enter, dy, is_fb=is_fb)
+                _emit_seg(x_enter, dy, dx, dy, is_fb=is_fb)
+
+            y_min = min(trunk_ys)
+            y_max = max(trunk_ys)
             if y_max > y_min:
+                _emit_seg(x_exit, y_min, x_exit, y_max)
+
+            # ISA-101 junction dots at every tee/cross along x_exit (degree >= 3)
+            if y_max > y_min and total_targets >= 2:
                 sy_r = round(sy, 1)
-                target_ys_r = {round(s[3], 1) for s in segs}
                 y_min_r = round(y_min, 1)
                 y_max_r = round(y_max, 1)
-                unique_ys = sorted({round(y, 1) for y in all_ys})
-                for jy in unique_ys:
+                for jy in sorted({round(y, 1) for y in trunk_ys}):
                     is_interior = y_min_r < jy < y_max_r
-                    is_shared_endpoint = jy == sy_r and jy in target_ys_r
-                    if is_interior or is_shared_endpoint:
-                        svg_body.append(
-                            f'<circle class="wire-dot" cx="{mx:.1f}" cy="{jy:.1f}" r="3" '
-                            f'fill="var(--svg-wire, #525D6B)"/>'
-                        )
+                    is_shared_src = jy == sy_r and jy in target_ys_on_trunk
+                    if is_interior or is_shared_src:
+                        _emit_dot(x_exit, jy)
 
-        # Feedback / same-column wires routed safely beneath the lower node
-        for lane, (src, dst, sx, sy, dx, dy) in enumerate(fb_wires):
-            mid_y = max(src.y + src.height, dst.y + dst.height) + 12.0 + (lane % 3) * 6.0
-            d_attr = (
-                f"M {sx:.1f} {sy:.1f} L {sx + 14.0:.1f} {sy:.1f} "
-                f"L {sx + 14.0:.1f} {mid_y:.1f} L {dx - 14.0:.1f} {mid_y:.1f} "
-                f"L {dx - 14.0:.1f} {dy:.1f} L {dx:.1f} {dy:.1f}"
-            )
-            svg_body.append(
-                f'<path class="wire" d="{d_attr}" fill="none" '
-                f'stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>'
-            )
+        # Extend canvas height dynamically to fit bottom bus corridors cleanly
+        if used_corridor_ys:
+            max_bus_y = max(yc for yc, _lx, _hx in used_corridor_ys)
+            max_bottom = max(max_bottom, max_bus_y)
+        height = float(round(max_bottom + CANVAS_PAD_BOTTOM))
 
         # 2. Nodes (IREF / OREF pills and sharp rx="0" function blocks)
         for node in sorted(nodes.values(), key=lambda n: (n.col, n.y, n.node_id)):

@@ -3,6 +3,15 @@
 All notable changes to `open-ab` are documented in this file.
 This project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.15] - 2026-12-26
+
+### Fixed
+- FBD cycle-breaking layout & zero-box-crossing corridor routing (`open_ab.ladder.svg_fbd`):
+  - Upgraded `_assign_columns` with 3-color iterative DFS back-edge detection (seeded from IRefs and 0-indegree roots) so cyclic PID loops flow left-to-right cleanly and only true feedback edges point backward.
+  - Added 5-segment orthogonal corridor routing (`(sx, sy) -> (x_exit, sy) -> (x_exit, y_corridor) -> (x_enter, y_corridor) -> (x_enter, dy) -> (dx, dy)`) for multi-column skip wires and feedback/same-column edges using staggered vertical gutters and guaranteed-clear inter-row or bottom-bus horizontal corridors, dynamically expanding SVG width/height so zero wires ever cross a block or clip outside `viewBox`.
+  - Preserved shared-stem fan-out with ISA-101 junction dots (`<circle class="wire-dot" r="3">`) when a source port fans out to adjacent and/or skip/feedback targets.
+  - Added synthetic regression test `test_fbd_cyclic_pid_loop_zero_wire_box_intersections` in `tests/test_regression_hardening.py`.
+
 ## [0.3.14] - 2026-12-26
 
 ### Fixed

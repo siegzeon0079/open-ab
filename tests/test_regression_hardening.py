@@ -1083,3 +1083,87 @@ def test_acd_rx_routine_collection_parenting_and_quickinfo_version() -> None:
     assert [p.name for p in ir.programs] == ["MainProgram"]
     assert ir.programs[0].routines[0].name == "LoopControl"
     assert ir.programs[0].routines[0].program == "MainProgram"
+
+
+# ---------------------------------------------------------------------------
+# 14. FBD cyclic PID loop DFS cycle breaking & zero wire-box intersections
+# ---------------------------------------------------------------------------
+
+
+def test_fbd_cyclic_pid_loop_zero_wire_box_intersections() -> None:
+    import itertools
+    import re
+    import xml.etree.ElementTree as ET
+
+    from open_ab.ir.model import RoutineInfo
+    from open_ab.ladder.svg_fbd import HEADER_HEIGHT, assert_no_fbd_overlaps, layout_fbd
+
+    elements: list[dict[str, object]] = [
+        {"kind": "IREF", "id": "sp_ref", "operand": "Setpoint"},
+        {"kind": "BLOCK", "id": "pide", "type": "PIDE", "operand": "PIDE_01"},
+        {"kind": "BLOCK", "id": "dedt", "type": "DEDT", "operand": "DEDT_01"},
+        {"kind": "BLOCK", "id": "ldlg", "type": "LDLG", "operand": "LDLG_01"},
+        {"kind": "BLOCK", "id": "sub", "type": "SUB", "operand": "SUB_01"},
+        {"kind": "BLOCK", "id": "mul", "type": "MUL", "operand": "MUL_01"},
+        {"kind": "BLOCK", "id": "add", "type": "ADD", "operand": "ADD_01"},
+        {"kind": "BLOCK", "id": "hll", "type": "HLL", "operand": "HLL_01"},
+        {"kind": "BLOCK", "id": "grt", "type": "GRT", "operand": "GRT_01"},
+        {"kind": "BLOCK", "id": "d2sd", "type": "D2SD", "operand": "Valve_01"},
+        # Forward chain
+        {"kind": "WIRE", "from_id": "sp_ref", "from_param": "", "to_id": "pide", "to_param": "SP"},
+        {"kind": "WIRE", "from_id": "pide", "from_param": "CVEU", "to_id": "dedt", "to_param": "In"},
+        {"kind": "WIRE", "from_id": "dedt", "from_param": "Out", "to_id": "ldlg", "to_param": "In"},
+        {"kind": "WIRE", "from_id": "ldlg", "from_param": "Out", "to_id": "sub", "to_param": "SourceA"},
+        {"kind": "WIRE", "from_id": "sub", "from_param": "Dest", "to_id": "mul", "to_param": "SourceA"},
+        {"kind": "WIRE", "from_id": "mul", "from_param": "Dest", "to_id": "add", "to_param": "SourceA"},
+        {"kind": "WIRE", "from_id": "add", "from_param": "Dest", "to_id": "hll", "to_param": "In"},
+        # Fan-out from HLL: forward alarm branch + 2 feedback edges
+        {"kind": "WIRE", "from_id": "hll", "from_param": "Out", "to_id": "grt", "to_param": "SourceA"},
+        {"kind": "WIRE", "from_id": "hll", "from_param": "Out", "to_id": "add", "to_param": "SourceB"},
+        {"kind": "WIRE", "from_id": "hll", "from_param": "Out", "to_id": "pide", "to_param": "PV"},
+        {"kind": "WIRE", "from_id": "grt", "from_param": "Dest", "to_id": "d2sd", "to_param": "ProgCommand"},
+        # Multi-column skip wire
+        {"kind": "WIRE", "from_id": "sp_ref", "from_param": "", "to_id": "sub", "to_param": "SourceB"},
+    ]
+
+    rtn = RoutineInfo(name="PID_Loop_FBD", language="FBD", fbd_elements=elements)
+    layout = layout_fbd(rtn)
+    assert_no_fbd_overlaps(layout)
+    root = ET.fromstring(layout.svg)
+
+    crossings = 0
+    out_of_bounds = 0
+    for path_el in root.iter():
+        if path_el.tag.split("}", 1)[-1] != "path":
+            continue
+        if "wire" not in path_el.attrib.get("class", ""):
+            continue
+        coords = re.findall(r"[ML]\s*(-?[0-9.]+)\s+(-?[0-9.]+)", path_el.attrib.get("d", ""))
+        pts = [(float(x), float(y)) for x, y in coords]
+        for x, y in pts:
+            if not (0.0 <= x <= layout.width + 0.5 and HEADER_HEIGHT <= y <= layout.height + 0.5):
+                out_of_bounds += 1
+        for (x1, y1), (x2, y2) in itertools.pairwise(pts):
+            for b in layout.boxes:
+                bx0, by0 = b.x + 0.5, b.y + 0.5
+                bx1, by1 = b.x + b.width - 0.5, b.y + b.height - 0.5
+                if abs(y1 - y2) < 0.01:
+                    if by0 < y1 < by1 and max(x1, x2) > bx0 and min(x1, x2) < bx1:
+                        crossings += 1
+                elif (
+                    abs(x1 - x2) < 0.01
+                    and bx0 < x1 < bx1
+                    and max(y1, y2) > by0
+                    and min(y1, y2) < by1
+                ):
+                    crossings += 1
+
+    assert crossings == 0, f"Expected 0 wire-box crossings, got {crossings}"
+    assert out_of_bounds == 0, f"Expected 0 out-of-bounds wire points, got {out_of_bounds}"
+    # Shared fan-out stem from HLL.Out should emit ISA-101 junction dots
+    dots = [
+        el
+        for el in root.iter()
+        if el.tag.split("}", 1)[-1] == "circle" and el.attrib.get("class") == "wire-dot"
+    ]
+    assert len(dots) >= 1
