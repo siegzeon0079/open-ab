@@ -38,7 +38,7 @@ MIN_LAD_WIDTH = 960
 HEADER_HEIGHT = 44.0
 RAIL_MARGIN = 24.0
 BODY_TOP_PAD = 18.0
-BODY_BOTTOM_PAD = 16.0
+BODY_BOTTOM_PAD = 14.0
 BRANCH_GAP = 12.0
 BRANCH_PAD = 16.0
 SERIES_GAP = 16.0
@@ -225,9 +225,9 @@ def _render_styles() -> str:
         "<style>"
         ".svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}"
         ".svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}"
-        f".rung-title{{font-family:{FONT_STACK};font-size:12px;font-weight:700;"
+        f".rung-title{{font-family:{FONT_STACK};font-size:13px;font-weight:700;"
         "fill:var(--svg-var-lbl,#1E242B);}"
-        f".lad-pill-txt{{font-family:{FONT_STACK};font-size:11px;font-weight:700;fill:#FFFFFF;}}"
+        f".lad-pill-txt{{font-family:{FONT_STACK};font-size:10px;font-weight:700;fill:#FFFFFF;}}"
         ".canvas-bg{fill:var(--svg-bg,#FFFFFF);}"
         ".rail{stroke:var(--svg-rail,#1E242B);stroke-width:2.5;stroke-linecap:square;}"
         ".wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;}"
@@ -589,7 +589,7 @@ def _draw_node(
 
 
 def _truncate_header_title(title: str, avail_w: float) -> str:
-    max_chars = max(8, int(avail_w / 7.4))
+    max_chars = max(8, int(avail_w / 7.8))
     if len(title) <= max_chars:
         return title
     return title[: max_chars - 1].rstrip() + "…"
@@ -629,12 +629,12 @@ def layout_rung(
     svg_parts.append(_render_styles())
 
     # Self-contained 44px schematic header banner (<g class="svg-hdr">)
-    pill_w = 44.0
-    pill_h = 22.0
-    pill_x = width - 14.0 - pill_w
+    pill_w = 40.0
+    pill_h = 20.0
+    pill_x = width - 20.0 - pill_w
     pill_y = (HEADER_HEIGHT - pill_h) / 2.0
     raw_title = f"Rung {rung_number} — {comment.strip()}" if comment.strip() else f"Rung {rung_number}"
-    header_title = _truncate_header_title(raw_title, pill_x - 28.0)
+    header_title = _truncate_header_title(raw_title, pill_x - 36.0)
 
     svg_parts.append('<g class="svg-hdr">')
     svg_parts.append(
@@ -647,15 +647,15 @@ def layout_rung(
         f'stroke="var(--svg-hdr-border, #CBD5E1)" stroke-width="1"/>'
     )
     svg_parts.append(
-        f'<text class="rung-title" x="14" y="26" fill="var(--svg-var-lbl, #1E242B)">'
+        f'<text class="rung-title" x="20" y="27" fill="var(--svg-var-lbl, #1E242B)">'
         f"{_xml_text(header_title)}</text>"
     )
     svg_parts.append(
         f'<rect x="{pill_x:.1f}" y="{pill_y:.1f}" width="{pill_w:.1f}" height="{pill_h:.1f}" '
-        f'rx="4" fill="#2563EB"/>'
+        f'rx="3" fill="#2563EB"/>'
     )
     svg_parts.append(
-        f'<text class="lad-pill-txt" x="{pill_x + pill_w / 2.0:.1f}" y="{pill_y + 15.0:.1f}" '
+        f'<text class="lad-pill-txt" x="{pill_x + pill_w / 2.0:.1f}" y="{pill_y + 14.0:.1f}" '
         f'text-anchor="middle" fill="#FFFFFF">LAD</text>'
     )
     svg_parts.append("</g>")

@@ -3,6 +3,11 @@
 All notable changes to `open-ab` are documented in this file.
 This project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.10] - 2026-12-26
+
+### Polished
+- LAD SVG header & vertical rhythm parity (`open_ab.ladder.svg_ladder`): aligned `.rung-title` (`12px` → `13px`, `x="20"`, `y="27"`), `.lad-pill-txt` (`11px` → `10px`), `LAD` pill geometry (`44×22 rx="4"` → `40×20 rx="3"` at `20px` right margin), header truncation width factor (`7.4` → `7.8`), and `BODY_BOTTOM_PAD` (`16px` → `14px`) with `docs/design_guidelines.md` Section 3d, `open-awl`, `open-zap`, and `open-smc2`.
+
 ## [0.3.9] - 2026-12-26
 
 ### Fixed
