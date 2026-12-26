@@ -12,6 +12,7 @@ from typing import Any
 from open_ab.containers.faircom import iter_fafa_records, read_acd_streams
 from open_ab.ir.model import (
     ControllerInfo,
+    CrossRefEntry,
     HardwareNode,
     LintDiagnostic,
     ProgramInfo,
@@ -175,26 +176,36 @@ def _parse_taginfo_xml(xml_bytes: bytes) -> tuple[str, list[TagInfo]]:
         return ctrl_name, tags
 
     ctrl_name = root.attrib.get("Name", "") or root.attrib.get("ControllerName", "")
-    for node in root.iter():
+
+    def _walk(node: ET.Element, current_scope: str) -> None:
         tag_name = node.tag.split("}", 1)[-1]
-        if tag_name == "Tag":
+        next_scope = current_scope
+        if tag_name == "Program":
+            prog_name = node.attrib.get("Name", "").strip()
+            if prog_name:
+                next_scope = prog_name
+        elif tag_name == "Tag":
             name = node.attrib.get("Name", "")
-            if not name:
-                continue
-            desc = ""
-            for child in node:
-                if child.tag.split("}", 1)[-1] == "Description":
-                    desc = (child.text or "").strip()
-                    break
-            tags.append(
-                TagInfo(
-                    name=name,
-                    data_type=node.attrib.get("DataType", ""),
-                    scope=node.attrib.get("Scope", "Controller"),
-                    description=desc,
-                    alias_for=node.attrib.get("AliasFor", ""),
+            if name:
+                desc = ""
+                for child in node:
+                    if child.tag.split("}", 1)[-1] == "Description":
+                        desc = (child.text or "").strip()
+                        break
+                tags.append(
+                    TagInfo(
+                        name=name,
+                        data_type=node.attrib.get("DataType", ""),
+                        scope=node.attrib.get("Scope", "").strip() or current_scope,
+                        description=desc,
+                        alias_for=node.attrib.get("AliasFor", ""),
+                    )
                 )
-            )
+            return
+        for child in node:
+            _walk(child, next_scope)
+
+    _walk(root, "Controller")
     return ctrl_name, tags
 
 
@@ -724,6 +735,120 @@ def _extract_nameless_st_and_fbd(
     return st_blocks, fbd_elements
 
 
+_XREF_RECLEN = 46
+_XREF_DATA_OFFSET = 0x906
+_BUILTIN_TYPE_NAMES = frozenset(
+    {
+        "BOOL",
+        "SINT",
+        "INT",
+        "DINT",
+        "LINT",
+        "USINT",
+        "UINT",
+        "UDINT",
+        "ULINT",
+        "REAL",
+        "LREAL",
+        "STRING",
+        "TIMER",
+        "COUNTER",
+        "CONTROL",
+        "SFC_STEP",
+        "SFC_ACTION",
+        "SFC_STOP",
+        "PID",
+        "ALARM",
+        "MESSAGE",
+        "MOTION_INSTRUCTION",
+        "BIT",
+    }
+)
+_SFC_STEP_MIRROR = 0x0318
+_SFC_TRANS_MIRROR = 0x0316
+_SFC_ACTION_MIRROR = 0x0319
+
+
+def _parse_xrefs_dat(
+    xrefs_data: bytes,
+    comps: dict[int, _CompEntry],
+    empty_routines: set[tuple[str, str]],
+) -> list[CrossRefEntry]:
+    """Parse fixed 46-byte FairCom ``XRefs.Dat`` records for cleartext references.
+
+    Even on ``aa 96 aa 0a``-wrapped Studio 5000 v24+ archives, ``XRefs.Dat``
+    remains cleartext. Each record stores a ``(program_id, routine_id)`` pair
+    at consecutive ``u32`` offsets and referenced object IDs at ``+10:14`` and
+    ``+14:18`` relative to ``routine_id``.
+    """
+    if not xrefs_data or len(xrefs_data) < 0x2E or not comps:
+        return []
+    reclen = struct.unpack_from("<H", xrefs_data, 0x2C)[0]
+    if reclen != _XREF_RECLEN:
+        return []
+
+    prog_ids = {
+        oid
+        for oid, c in comps.items()
+        if c.class_id == 0x0068 and c.mirror_class_id == 0x0068 and not _is_internal_comp_name(c.name)
+    }
+    rtn_ids = {
+        oid
+        for oid, c in comps.items()
+        if c.class_id == 0x0068
+        and c.mirror_class_id == 0x006D
+        and c.class_id != _DELETED_ROUTINE_CLASS
+        and not _is_internal_comp_name(c.name)
+    }
+    if not prog_ids or not rtn_ids:
+        return []
+
+    start = _XREF_DATA_OFFSET if len(xrefs_data) >= _XREF_DATA_OFFSET + reclen else 0x2E
+    entries: list[CrossRefEntry] = []
+    seen: set[tuple[str, str, str]] = set()
+
+    for off in range(start, len(xrefs_data) - reclen + 1, reclen):
+        rec = xrefs_data[off : off + reclen]
+        for j in range(0, reclen - 8, 2):
+            pid, rid = struct.unpack_from("<II", rec, j)
+            if pid not in prog_ids or rid not in rtn_ids:
+                continue
+            prog_comp = comps[pid]
+            rtn_comp = comps[rid]
+            rkey = (prog_comp.name.lower(), rtn_comp.name.lower())
+            if empty_routines and rkey not in empty_routines:
+                break
+            location = f"{prog_comp.name}.{rtn_comp.name}"
+            for rel in (10, 14):
+                r_off = j + 4 + rel
+                if r_off + 4 > reclen:
+                    continue
+                target_id = struct.unpack_from("<I", rec, r_off)[0]
+                target = comps.get(target_id)
+                if target is None or not target.name or _is_internal_comp_name(target.name):
+                    continue
+                if target.name.upper() in _BUILTIN_TYPE_NAMES:
+                    continue
+                is_call = target.class_id == 0x0068 and target.mirror_class_id == 0x006D
+                access = "CALL" if is_call else "READ"
+                key = (target.name.lower(), location.lower(), access)
+                if key in seen:
+                    continue
+                seen.add(key)
+                entries.append(
+                    CrossRefEntry(
+                        tag=target.name,
+                        location=location,
+                        access=access,
+                        instruction="JSR" if is_call else "XREF",
+                        source="XRefs.Dat",
+                    )
+                )
+            break
+
+    return entries
+
+
 def _is_internal_comp_name(name: str) -> bool:
     return name.startswith("$") and name.endswith("$")
 
@@ -773,11 +898,12 @@ def _attach_v24_comps_skeleton(
                     )
                 )
         elif comp.class_id == 0x0068 and comp.mirror_class_id == 0x0068:
-            is_safety = "safety" in name.lower()
-            programs_by_name.setdefault(
-                name,
-                ProgramInfo(name=name, is_safety=is_safety, routines=[]),
-            )
+            if not _is_collection_name(name):
+                is_safety = "safety" in name.lower()
+                programs_by_name.setdefault(
+                    name,
+                    ProgramInfo(name=name, is_safety=is_safety, routines=[]),
+                )
         elif comp.class_id == 0x0069 and name.lower() not in existing_hw:
             existing_hw.add(name.lower())
             low = name.lower()
@@ -795,7 +921,7 @@ def _attach_v24_comps_skeleton(
     # Pass 2: Routines and program-scoped tags
     for comp in comps.values():
         name = comp.name
-        if not name or _is_internal_comp_name(name):
+        if not name or _is_internal_comp_name(name) or _is_collection_name(name):
             continue
         if comp.class_id == _DELETED_ROUTINE_CLASS:
             continue
@@ -829,6 +955,72 @@ def _attach_v24_comps_skeleton(
                 )
 
 
+    def _resolve_owning_program(comp: _CompEntry) -> str:
+        visited: set[int] = {comp.obj_id}
+        pid = comp.parent_id
+        fallback = ""
+        while pid and pid not in visited:
+            visited.add(pid)
+            parent = comps.get(pid)
+            if parent is None:
+                break
+            if parent.class_id == 0x0068 and parent.mirror_class_id == 0x0068:
+                prog = programs_by_name.get(parent.name)
+                if prog is not None and prog.routines:
+                    return parent.name
+                if not fallback:
+                    fallback = parent.name
+            pid = parent.parent_id
+        return fallback or _resolve_program_name(comp, comps, ctrl_name)
+
+    # Pass 3: Detect cleartext SFC step/transition/action counts per program.
+    # Note: Studio 5000 names individual SFC steps/transitions/actions with
+    # internal "$<hex>$" IDs, so only skip collection header records here.
+    sfc_counts: dict[str, list[int]] = {}  # prog_name -> [steps, transitions, actions]
+    for comp in comps.values():
+        name = comp.name
+        if not name or _is_collection_name(name):
+            continue
+        if comp.mirror_class_id == _SFC_STEP_MIRROR:
+            prog_name = _resolve_owning_program(comp)
+            sfc_counts.setdefault(prog_name, [0, 0, 0])[0] += 1
+        elif comp.mirror_class_id == _SFC_TRANS_MIRROR:
+            prog_name = _resolve_owning_program(comp)
+            sfc_counts.setdefault(prog_name, [0, 0, 0])[1] += 1
+        elif comp.mirror_class_id == _SFC_ACTION_MIRROR:
+            prog_name = _resolve_owning_program(comp)
+            sfc_counts.setdefault(prog_name, [0, 0, 0])[2] += 1
+
+    sfc_tag_progs = {
+        t.scope for t in tags if t.scope and t.data_type.upper() in {"SFC_STEP", "SFC_ACTION"}
+    }
+    for prog_name, prog in programs_by_name.items():
+        if not prog.routines:
+            continue
+        counts = sfc_counts.get(prog_name)
+        has_sfc = bool(counts and any(counts)) or prog_name in sfc_tag_progs
+        if not has_sfc:
+            continue
+        target_rtn: RoutineInfo | None = None
+        if len(prog.routines) == 1:
+            target_rtn = prog.routines[0]
+        else:
+            for rtn in prog.routines:
+                low = rtn.name.lower()
+                if any(tok in low for tok in ("sfc", "seq", "chart")):
+                    target_rtn = rtn
+                    break
+            if target_rtn is None:
+                target_rtn = prog.routines[0]
+        target_rtn.language = "SFC"
+        if counts and any(counts):
+            steps, trans, actions = counts
+            summary = f"SFC chart: {steps} step(s), {trans} transition(s), {actions} action(s)"
+            target_rtn.description = (
+                f"{target_rtn.description} — {summary}" if target_rtn.description else summary
+            )
+
+
 def parse_acd(data: bytes, source_name: str = "") -> ProjectIR:
     """Parse a Studio 5000 / RSLogix 5000 .ACD archive into ProjectIR."""
     diagnostics: list[LintDiagnostic] = []
@@ -838,6 +1030,7 @@ def parse_acd(data: bytes, source_name: str = "") -> ProjectIR:
     sb_data = streams.get("SbRegion.Dat", b"")
     rl_data = streams.get("RegnLink.Dat", b"")
     nameless_data = streams.get("Nameless.Dat", b"")
+    xrefs_data = streams.get("XRefs.Dat", b"")
     taginfo_data = streams.get("TagInfo.XML", b"")
     quickinfo_data = streams.get("QuickInfo.XML", b"")
 
@@ -991,6 +1184,17 @@ def parse_acd(data: bytes, source_name: str = "") -> ProjectIR:
 
     programs = list(programs_by_name.values())
 
+    xref_entries: list[CrossRefEntry] = []
+    if xrefs_data and comps and wrapped_streams:
+        empty_rtns = {
+            (prog.name.lower(), rtn.name.lower())
+            for prog in programs
+            for rtn in prog.routines
+            if not rtn.rungs and not rtn.st_lines and not rtn.fbd_elements
+        }
+        if empty_rtns:
+            xref_entries = _parse_xrefs_dat(xrefs_data, comps, empty_rtns)
+
     qi_sw_ver, qi_major_rev = _parse_quickinfo_version(quickinfo_data)
     sw_ver = qi_sw_ver or (f"v{build_ver}" if build_ver else "")
     major_rev = qi_major_rev or (str(build_ver) if build_ver else "")
@@ -1018,6 +1222,7 @@ def parse_acd(data: bytes, source_name: str = "") -> ProjectIR:
         programs=programs,
         tags=tags,
         hardware=hardware,
+        xref=xref_entries,
         diagnostics=diagnostics,
         metadata=metadata,
     )

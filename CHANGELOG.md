@@ -3,6 +3,16 @@
 All notable changes to `open-ab` are documented in this file.
 This project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.17] - 2026-12-26
+
+### Fixed
+- Cleartext `XRefs.Dat`, `TagInfo.XML` program scoping, SFC chart counts, and `OA004` routine callout on Studio 5000 v24+ `aa 96 aa 0a`-wrapped `.ACD` archives:
+  - Added `_parse_xrefs_dat` in `open_ab.parsers.logix_acd` to decode fixed 46-byte FairCom `XRefs.Dat` records (`reclen = 0x2E`), linking `(program_id, routine_id)` pairs to referenced `Comps.Dat` tag/subroutine IDs at `+10:14` and `+14:18` relative to `routine_id` while skipping built-in datatype names and `$...$` internal objects. Preserved `XRefs.Dat` entries across `build_xref()` in `open_ab.analysis.xref`.
+  - Updated `_parse_taginfo_xml` to walk `<Program Name="...">` nodes recursively so program-scoped tags retain their real program scope instead of defaulting to `"Controller"`.
+  - Filtered `Rx*Collection` records out of v24+ `Comps.Dat` Program/Routine extraction, and added SFC chart detection (`0x0318` steps, `0x0316` transitions, `0x0319` actions, including Studio 5000's internal `$<hex>$` node names) tagging the routine as `"SFC"` with chart counts in its description.
+  - Added an ISA-101.01 `OA004` protected-body callout (`EN` + `ES` `data-i18n`) in `open_ab.exporters.html_dossier` replacing the generic empty-routine line for wrapped routines, displaying SFC chart metadata and cleartext `XRefs.Dat` references directly below it.
+  - Added synthetic regression test `test_v24_wrapped_acd_xrefs_program_tag_scope_sfc_and_oa004_callout` in `tests/test_regression_hardening.py`.
+
 ## [0.3.16] - 2026-12-26
 
 ### Fixed

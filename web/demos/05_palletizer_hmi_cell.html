@@ -532,6 +532,31 @@ html.embedded #compact-theme-toggle {
 .kpi-card-warn .kpi-card-label, .kpi-card-warn .kpi-card-value { color: var(--accent-warn-ink); }
 .kpi-card-info { background: var(--accent-info-bg); border-color: var(--accent-info); }
 .kpi-card-info .kpi-card-label, .kpi-card-info .kpi-card-value { color: var(--accent-info-ink); }
+.oa004-callout {
+  background: var(--accent-info-bg);
+  border: 1px solid var(--accent-info);
+  border-left: 3px solid var(--accent-info);
+  border-radius: 6px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  color: var(--ink-primary);
+}
+.oa004-callout-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-info-ink);
+  margin-bottom: 4px;
+}
+.oa004-callout-body {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink-primary);
+}
+.oa004-callout-meta {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
 [data-theme="dark"] .kpi-card-err { border-color: #EF4444; }
 [data-theme="dark"] .kpi-card-warn { border-color: #F59E0B; }
 [data-theme="dark"] .kpi-card-info { border-color: #38BDF8; }
@@ -893,7 +918,7 @@ html.embedded #compact-theme-toggle {
         </div>
         <textarea class="raw-source hidden" aria-hidden="true">&lt;?xml version=&#x27;1.0&#x27; encoding=&#x27;utf-8&#x27;?&gt;
 &lt;project xmlns=&quot;http://www.plcopen.org/xml/tc6_0201&quot; xmlns:xhtml=&quot;http://www.w3.org/1999/xhtml&quot;&gt;
-  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.3.16&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
+  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.3.17&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
   &lt;contentHeader name=&quot;Palletizer_HMI&quot;&gt;
     &lt;coordinateInfo&gt;
       &lt;fbd&gt;
@@ -1029,7 +1054,7 @@ html.embedded #compact-theme-toggle {
 </textarea>
         <pre class="code-well">&lt;?xml version=&#x27;1.0&#x27; encoding=&#x27;utf-8&#x27;?&gt;
 &lt;project xmlns=&quot;http://www.plcopen.org/xml/tc6_0201&quot; xmlns:xhtml=&quot;http://www.w3.org/1999/xhtml&quot;&gt;
-  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.3.16&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
+  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.3.17&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
   &lt;contentHeader name=&quot;Palletizer_HMI&quot;&gt;
     &lt;coordinateInfo&gt;
       &lt;fbd&gt;
@@ -1327,7 +1352,7 @@ html.embedded #compact-theme-toggle {
         <div class="compact-section-head" data-i18n="tabPlcopen">PLCopen XML</div>
         <pre class="code-well">&lt;?xml version=&#x27;1.0&#x27; encoding=&#x27;utf-8&#x27;?&gt;
 &lt;project xmlns=&quot;http://www.plcopen.org/xml/tc6_0201&quot; xmlns:xhtml=&quot;http://www.w3.org/1999/xhtml&quot;&gt;
-  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.3.16&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
+  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.3.17&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
   &lt;contentHeader name=&quot;Palletizer_HMI&quot;&gt;
     &lt;coordinateInfo&gt;
       &lt;fbd&gt;
@@ -1466,7 +1491,7 @@ html.embedded #compact-theme-toggle {
   </div>
 
   <footer class="footer">
-    Generated offline by <strong>open-ab 0.3.16</strong> (clean-room MIT). Not affiliated with Rockwell Automation or Allen-Bradley.
+    Generated offline by <strong>open-ab 0.3.17</strong> (clean-room MIT). Not affiliated with Rockwell Automation or Allen-Bradley.
   </footer>
   <script>
 (function() {
@@ -1522,6 +1547,11 @@ html.embedded #compact-theme-toggle {
       noRoutinesTitle: "No Routines",
       noRoutinesMsg: "No PLC logic routines were found in this archive.",
       noRoutineBody: "No rungs, ST lines, or FBD elements extracted for this routine.",
+      oa004Title: "Protected Logic Body (OA004)",
+      oa004Body: "This routine's logic body uses Studio 5000's aa 96 aa 0a binary envelope and cannot be decoded offline from the .ACD archive. Export the project as .L5X for full routine logic.",
+      subXrefRefs: "Cleartext References (XRefs.Dat)",
+      thAccess: "Access",
+      thSource: "Source",
       noTagsMsg: "No tags extracted.",
       noXrefMsg: "No cross-references found.",
       noLintMsg: "No lint diagnostics.",
@@ -1634,6 +1664,11 @@ html.embedded #compact-theme-toggle {
       noRoutinesTitle: "Sin Rutinas",
       noRoutinesMsg: "No se encontraron rutinas de lógica PLC en este archivo.",
       noRoutineBody: "No se extrajeron escalones, líneas ST ni elementos FBD para esta rutina.",
+      oa004Title: "Cuerpo Lógico Protegido (OA004)",
+      oa004Body: "El cuerpo lógico de esta rutina utiliza el sobre binario aa 96 aa 0a de Studio 5000 y no puede decodificarse sin conexión desde el archivo .ACD. Exporte el proyecto como .L5X para ver la lógica completa.",
+      subXrefRefs: "Referencias en Texto Plano (XRefs.Dat)",
+      thAccess: "Acceso",
+      thSource: "Origen",
       noTagsMsg: "No se extrajeron etiquetas.",
       noXrefMsg: "No se encontraron referencias cruzadas.",
       noLintMsg: "Sin diagnósticos de lint.",

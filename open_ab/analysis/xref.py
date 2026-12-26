@@ -382,6 +382,13 @@ def _extract_routine_entries(
 def build_xref(ir: ProjectIR) -> list[CrossRefEntry]:
     """Build cross-reference entries linking tags to RLL, ST, FBD, and HMI locations."""
     entries: list[CrossRefEntry] = []
+    seen_xref: set[tuple[str, str, str]] = set()
+    for existing in ir.xref:
+        if existing.source == "XRefs.Dat":
+            key = (existing.tag.lower(), existing.location.lower(), existing.access.upper())
+            if key not in seen_xref:
+                seen_xref.add(key)
+                entries.append(existing)
     known_tags: set[str] = {t.name for t in ir.tags if t.name}
     for aoi in ir.aois:
         for param in aoi.parameters:

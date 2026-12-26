@@ -12,7 +12,7 @@ from open_ab.analysis.hardware import build_hardware_inventory
 from open_ab.analysis.lint import run_lint
 from open_ab.analysis.xref import build_xref
 from open_ab.exporters.plcopen_xml import export_plcopen_xml
-from open_ab.ir.model import HmiScreenInfo, ProjectIR, RoutineInfo
+from open_ab.ir.model import CrossRefEntry, HmiScreenInfo, ProjectIR, RoutineInfo
 
 _ST_TOKEN_RE = re.compile(
     r"(?P<cmt>//[^\n]*|\(\*.*?\*\))"
@@ -553,6 +553,31 @@ html.embedded #compact-theme-toggle {
 .kpi-card-warn .kpi-card-label, .kpi-card-warn .kpi-card-value { color: var(--accent-warn-ink); }
 .kpi-card-info { background: var(--accent-info-bg); border-color: var(--accent-info); }
 .kpi-card-info .kpi-card-label, .kpi-card-info .kpi-card-value { color: var(--accent-info-ink); }
+.oa004-callout {
+  background: var(--accent-info-bg);
+  border: 1px solid var(--accent-info);
+  border-left: 3px solid var(--accent-info);
+  border-radius: 6px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  color: var(--ink-primary);
+}
+.oa004-callout-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-info-ink);
+  margin-bottom: 4px;
+}
+.oa004-callout-body {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink-primary);
+}
+.oa004-callout-meta {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
 [data-theme="dark"] .kpi-card-err { border-color: #EF4444; }
 [data-theme="dark"] .kpi-card-warn { border-color: #F59E0B; }
 [data-theme="dark"] .kpi-card-info { border-color: #38BDF8; }
@@ -646,6 +671,11 @@ _DOSSIER_JS = """
       noRoutinesTitle: "No Routines",
       noRoutinesMsg: "No PLC logic routines were found in this archive.",
       noRoutineBody: "No rungs, ST lines, or FBD elements extracted for this routine.",
+      oa004Title: "Protected Logic Body (OA004)",
+      oa004Body: "This routine's logic body uses Studio 5000's aa 96 aa 0a binary envelope and cannot be decoded offline from the .ACD archive. Export the project as .L5X for full routine logic.",
+      subXrefRefs: "Cleartext References (XRefs.Dat)",
+      thAccess: "Access",
+      thSource: "Source",
       noTagsMsg: "No tags extracted.",
       noXrefMsg: "No cross-references found.",
       noLintMsg: "No lint diagnostics.",
@@ -758,6 +788,11 @@ _DOSSIER_JS = """
       noRoutinesTitle: "Sin Rutinas",
       noRoutinesMsg: "No se encontraron rutinas de lógica PLC en este archivo.",
       noRoutineBody: "No se extrajeron escalones, líneas ST ni elementos FBD para esta rutina.",
+      oa004Title: "Cuerpo Lógico Protegido (OA004)",
+      oa004Body: "El cuerpo lógico de esta rutina utiliza el sobre binario aa 96 aa 0a de Studio 5000 y no puede decodificarse sin conexión desde el archivo .ACD. Exporte el proyecto como .L5X para ver la lógica completa.",
+      subXrefRefs: "Referencias en Texto Plano (XRefs.Dat)",
+      thAccess: "Acceso",
+      thSource: "Origen",
       noTagsMsg: "No se extrajeron etiquetas.",
       noXrefMsg: "No se encontraron referencias cruzadas.",
       noLintMsg: "Sin diagnósticos de lint.",
@@ -1139,7 +1174,14 @@ def _render_hmi_card(screen: HmiScreenInfo, card_id: str = "") -> str:
     )
 
 
-def _render_routine_detail(routine: RoutineInfo, owner: str, is_safety: bool) -> str:
+def _render_routine_detail(
+    routine: RoutineInfo,
+    owner: str,
+    is_safety: bool,
+    *,
+    has_oa004: bool = False,
+    routine_xrefs: list[CrossRefEntry] | None = None,
+) -> str:
     safety_badge = ' <span class="badge badge-safety">Safety</span>' if is_safety else ""
     blocks: list[str] = []
     if routine.rungs:
@@ -1197,7 +1239,43 @@ def _render_routine_detail(routine: RoutineInfo, owner: str, is_safety: bool) ->
             f"<tbody>{''.join(rows)}</tbody></table></div></div>"
         )
     if not blocks:
-        blocks.append('<p class="muted" data-i18n="noRoutineBody">No rungs, ST lines, or FBD elements extracted for this routine.</p>')
+        if has_oa004:
+            meta_html = (
+                f'<div class="oa004-callout-meta">{_esc(routine.description)}</div>'
+                if routine.description
+                else ""
+            )
+            blocks.append(
+                '<div class="oa004-callout" role="note">'
+                '<div class="oa004-callout-title" data-i18n="oa004Title">'
+                "Protected Logic Body (OA004)</div>"
+                '<div class="oa004-callout-body" data-i18n="oa004Body">'
+                "This routine's logic body uses Studio 5000's aa 96 aa 0a binary envelope "
+                "and cannot be decoded offline from the .ACD archive. Export the project as "
+                ".L5X for full routine logic.</div>"
+                f"{meta_html}</div>"
+            )
+            if routine_xrefs:
+                xr_rows = "".join(
+                    f'<tr><td class="mono">{_esc(xr.tag)}</td>'
+                    f'<td><span class="badge">{_esc(xr.access)}</span></td>'
+                    f'<td class="muted">{_esc(xr.source)}</td></tr>'
+                    for xr in routine_xrefs
+                )
+                blocks.append(
+                    '<div class="card"><div class="sub-band" data-i18n="subXrefRefs">'
+                    "Cleartext References (XRefs.Dat)</div>"
+                    '<div class="table-wrap"><table class="data-table">'
+                    '<thead><tr><th data-i18n="thNameOperand">Name / Operand</th>'
+                    '<th data-i18n="thAccess">Access</th>'
+                    '<th data-i18n="thSource">Source</th></tr></thead>'
+                    f"<tbody>{xr_rows}</tbody></table></div></div>"
+                )
+        else:
+            blocks.append(
+                '<p class="muted" data-i18n="noRoutineBody">'
+                "No rungs, ST lines, or FBD elements extracted for this routine.</p>"
+            )
 
     return (
         '<div class="pane-head">'
@@ -1228,6 +1306,11 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
     err_count = sum(1 for d in diagnostics if d.severity.upper() == "ERROR")
     warn_count = sum(1 for d in diagnostics if d.severity.upper() == "WARNING")
     info_count = sum(1 for d in diagnostics if d.severity.upper() == "INFO")
+    has_oa004 = any(d.code == "OA004" for d in diagnostics)
+    xrefs_by_loc: dict[str, list[CrossRefEntry]] = {}
+    for xr in xref:
+        if xr.source == "XRefs.Dat":
+            xrefs_by_loc.setdefault(xr.location.lower(), []).append(xr)
 
     task_safety = {t.name: t.is_safety for t in ir.tasks}
     explorer_parts: list[str] = ['<div class="explorer-title" data-i18n="explorerTitle">Block Explorer</div>']
@@ -1247,7 +1330,13 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
                 f"<span>{_esc(routine.name)}</span>"
                 f'<span class="lang-badge">{_esc(routine.language)}</span></button>'
             )
-            detail_html = _render_routine_detail(routine, prog.name, is_safety)
+            detail_html = _render_routine_detail(
+                routine,
+                prog.name,
+                is_safety,
+                has_oa004=has_oa004,
+                routine_xrefs=xrefs_by_loc.get(f"{prog.name}.{routine.name}".lower()),
+            )
             routine_views.append(f'<div id="{_esc(rid)}" class="routine-view{active_cls}">{detail_html}</div>')
             compact_logic_blocks.append(f'<div class="card">{detail_html}</div>')
             first_routine = False
@@ -1265,7 +1354,13 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
                 f"<span>{_esc(routine.name)}</span>"
                 f'<span class="lang-badge">{_esc(routine.language)}</span></button>'
             )
-            detail_html = _render_routine_detail(routine, "AOI:" + aoi.name, False)
+            detail_html = _render_routine_detail(
+                routine,
+                "AOI:" + aoi.name,
+                False,
+                has_oa004=has_oa004,
+                routine_xrefs=xrefs_by_loc.get(f"AOI:{aoi.name}.{routine.name}".lower()),
+            )
             routine_views.append(f'<div id="{_esc(rid)}" class="routine-view{active_cls}">{detail_html}</div>')
             compact_logic_blocks.append(f'<div class="card">{detail_html}</div>')
             first_routine = False

@@ -1276,3 +1276,125 @@ def test_v24_wrapped_acd_extracts_cleartext_comps_skeleton() -> None:
     assert "MainTask" in html
     assert "Local" in html
     assert "OA004" in html
+
+
+# ---------------------------------------------------------------------------
+# 16. v24+ wrapped ACD: XRefs.Dat, TagInfo.XML scoping, SFC counts, OA004 card
+# ---------------------------------------------------------------------------
+
+
+def _build_fixed_xrefs_dat(records: list[bytes]) -> bytes:
+    """Build a synthetic fixed 46-byte FairCom XRefs.Dat stream."""
+    header = bytearray(0x906)
+    struct.pack_into("<H", header, 0x2C, 46)
+    body = bytearray()
+    for rec in records:
+        assert len(rec) == 46
+        body.extend(rec)
+    return bytes(header) + bytes(body)
+
+
+def test_v24_wrapped_acd_xrefs_program_tag_scope_sfc_and_oa004_callout() -> None:
+    from open_ab.analysis.xref import build_xref
+    from open_ab.containers.faircom import build_acd_bytes
+    from open_ab.exporters.html_dossier import export_html_dossier
+    from open_ab.parsers.logix_acd import parse_acd
+
+    ctrl_id = 0x100
+    task_id = 0x200
+    prog_id = 0x300
+    coll_id = 0x310
+    rtn_main_id = 0x401
+    rtn_sub_id = 0x402
+    tag_start_id = 0x501
+    tag_builtin_id = 0x502
+    step_coll_id = 0x600
+    trans_coll_id = 0x601
+    act_coll_id = 0x602
+    step1_id = 0x610
+    step2_id = 0x611
+    trans1_id = 0x620
+    act1_id = 0x630
+
+    comps = (
+        _pack_v24_comp(ctrl_id, 0, "SynthV24SfcCtrl", 0x0068, 0x0067)
+        + _pack_v24_comp(task_id, ctrl_id, "MainTask", 0x0070, 0x0070)
+        + _pack_v24_comp(prog_id, task_id, "SeqProgram", 0x0068, 0x0068)
+        + _pack_v24_comp(coll_id, prog_id, "RxRoutineCollection", 0x0068, 0x0338)
+        + _pack_v24_comp(rtn_main_id, coll_id, "SeqMain", 0x0068, 0x006D)
+        + _pack_v24_comp(rtn_sub_id, coll_id, "HelperSub", 0x0068, 0x006D)
+        + _pack_v24_comp(tag_start_id, prog_id, "StartCmd", 0x0068, 0x006B)
+        + _pack_v24_comp(tag_builtin_id, 0, "SFC_STEP", 0x006C, 0x006C)
+        + _pack_v24_comp(step_coll_id, prog_id, "RxStepCollection", 0x0068, 0x0318)
+        + _pack_v24_comp(trans_coll_id, prog_id, "RxTransitionCollection", 0x0068, 0x0316)
+        + _pack_v24_comp(act_coll_id, prog_id, "RxActionCollection", 0x0068, 0x0319)
+        + _pack_v24_comp(step1_id, step_coll_id, "Step_000", 0x0068, 0x0318)
+        + _pack_v24_comp(step2_id, step_coll_id, "Step_001", 0x0068, 0x0318)
+        + _pack_v24_comp(trans1_id, trans_coll_id, "Tran_000", 0x0068, 0x0316)
+        + _pack_v24_comp(act1_id, act_coll_id, "Action_000", 0x0068, 0x0319)
+    )
+    sb_wrapped = b"\xfa\xfa" + struct.pack("<II", 26, 26) + b"\x00\x00\xaa\x96\xaa\x0a" + b"UiU" * 3
+    taginfo = (
+        b'<?xml version="1.0" encoding="utf-8"?>'
+        b'<Controller Name="SynthV24SfcCtrl">'
+        b'<Tag Name="GlobalRun" DataType="BOOL"/>'
+        b"<Programs>"
+        b'<Program Name="SeqProgram">'
+        b"<Tags>"
+        b'<Tag Name="Step_000" DataType="SFC_STEP"/>'
+        b'<Tag Name="Action_000" DataType="SFC_ACTION"/>'
+        b'<Tag Name="StartCmd" DataType="BOOL"/>'
+        b"</Tags>"
+        b"</Program>"
+        b"</Programs>"
+        b"</Controller>"
+    )
+    # 46-byte XRefs.Dat records: (prog_id, routine_id) at +24, refs at +38 (+10 from rid) & +42 (+14 from rid)
+    xr1 = bytearray(46)
+    struct.pack_into("<II", xr1, 24, prog_id, rtn_main_id)
+    struct.pack_into("<II", xr1, 24 + 4 + 10, tag_start_id, tag_builtin_id)
+    xr2 = bytearray(46)
+    struct.pack_into("<II", xr2, 24, prog_id, rtn_main_id)
+    struct.pack_into("<II", xr2, 24 + 4 + 10, rtn_sub_id, 0)
+    xrefs_dat = _build_fixed_xrefs_dat([bytes(xr1), bytes(xr2)])
+
+    acd_bytes = build_acd_bytes(
+        {
+            "Comps.Dat": comps,
+            "SbRegion.Dat": sb_wrapped,
+            "TagInfo.XML": taginfo,
+            "XRefs.Dat": xrefs_dat,
+        },
+        build_ver=3500,
+        compress=True,
+    )
+    ir = parse_acd(acd_bytes, source_name="SyntheticV24XRefs.acd")
+
+    # Program-scoped tags preserve <Program Name="SeqProgram"> scope
+    tag_scopes = {t.name: t.scope for t in ir.tags}
+    assert tag_scopes["GlobalRun"] == "Controller"
+    assert tag_scopes["Step_000"] == "SeqProgram"
+    assert tag_scopes["Action_000"] == "SeqProgram"
+    assert tag_scopes["StartCmd"] == "SeqProgram"
+
+    # SFC routine identified with chart counts
+    seq_main = next(r for r in ir.programs[0].routines if r.name == "SeqMain")
+    assert seq_main.language == "SFC"
+    assert "2 step(s), 1 transition(s), 1 action(s)" in seq_main.description
+
+    # XRefs.Dat references survive build_xref() and skip built-in SFC_STEP
+    xref = build_xref(ir)
+    xr_tags = {(e.tag, e.location, e.access) for e in xref if e.source == "XRefs.Dat"}
+    assert ("StartCmd", "SeqProgram.SeqMain", "READ") in xr_tags
+    assert ("HelperSub", "SeqProgram.SeqMain", "CALL") in xr_tags
+    assert all(e.tag != "SFC_STEP" for e in xref if e.source == "XRefs.Dat")
+
+    # HTML dossier renders OA004 protected-body callout instead of generic empty-routine line
+    html = export_html_dossier(ir)
+    assert "oa004-callout" in html
+    assert "Protected Logic Body (OA004)" in html
+    assert 'data-i18n="noRoutineBody">' not in html
+    assert "2 step(s), 1 transition(s), 1 action(s)" in html
+    assert "Cleartext References (XRefs.Dat)" in html
+    assert "StartCmd" in html
+    assert "HelperSub" in html
