@@ -374,3 +374,70 @@ def test_pb32_and_svg_hmi_strip_illegal_xml_control_chars() -> None:
     ET.fromstring(dirty_svg)
     assert "DirtyTitle" in dirty_svg
     assert "FaultAlarm" in dirty_svg
+
+
+def test_svg_ladder_and_fbd_strip_illegal_xml_control_chars() -> None:
+    import xml.etree.ElementTree as ET
+
+    from open_ab.ir.model import RoutineInfo
+    from open_ab.ladder.svg_fbd import render_fbd_svg
+    from open_ab.ladder.svg_ladder import render_rung_svg
+
+    ladder_svg = render_rung_svg(
+        "XIC(Start\x07Cmd)TON(Tmr\x0b1,5000,0)OTE(Run\x00Out);",
+        rung_number=1,
+        comment="Cycle\x08 timer\x1f note",
+    )
+    ET.fromstring(ladder_svg)
+    assert "\x00" not in ladder_svg
+    assert "\x07" not in ladder_svg
+    assert "\x0b" not in ladder_svg
+    assert "\x1f" not in ladder_svg
+
+    fbd_routine = RoutineInfo(
+        name="Control\x02Loop\x1e",
+        language="FBD",
+        fbd_elements=[
+            {
+                "kind": "IREF",
+                "id": "1",
+                "operand": "PV\x07_Raw",
+                "x": 20,
+                "y": 40,
+            },
+            {
+                "kind": "BLOCK",
+                "id": "2",
+                "type": "PIDE",
+                "name": "PID\x0c_01",
+                "x": 180,
+                "y": 40,
+            },
+            {
+                "kind": "OREF",
+                "id": "3",
+                "operand": "CV\x08_Out",
+                "x": 380,
+                "y": 40,
+            },
+            {
+                "kind": "WIRE",
+                "from_id": "1",
+                "to_id": "2",
+                "to_pin": "PV\x0b",
+            },
+            {
+                "kind": "WIRE",
+                "from_id": "2",
+                "from_pin": "CV\x00",
+                "to_id": "3",
+            },
+        ],
+    )
+    fbd_svg = render_fbd_svg(fbd_routine)
+    ET.fromstring(fbd_svg)
+    assert "\x00" not in fbd_svg
+    assert "\x07" not in fbd_svg
+    assert "\x0b" not in fbd_svg
+    assert "\x0c" not in fbd_svg
+    assert "\x1e" not in fbd_svg

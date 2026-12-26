@@ -3,6 +3,13 @@
 All notable changes to `open-ab` are documented in this file.
 This project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.3] - 2026-12-26
+
+### Fixed & Improved
+- Completed XML 1.0 illegal control-character stripping (`[\x00-\x08\x0b\x0c\x0e-\x1f]`) across `open_ab.ladder.svg_ladder` and `open_ab.ladder.svg_fbd`, matching `svg_hmi.py` parity.
+- Added synthetic regression test covering ladder and FBD SVG control-character sanitization in `tests/test_regression_hardening.py`.
+- Renamed `docs/open_ab_v010_architecture.md` to `docs/architecture.md` for clean repo hygiene.
+
 ## [0.3.2] - 2026-12-26
 
 ### Fixed

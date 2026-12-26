@@ -14,6 +14,7 @@ Implements ``docs/design_guidelines.md`` Sections 3 and 3d:
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from xml.sax.saxutils import escape as xml_escape
 
@@ -25,6 +26,13 @@ from open_ab.ladder.neutral_ladder import (
     SeriesNode,
     parse_neutral_ladder,
 )
+
+_XML_ILLEGAL_CTRL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
+
+
+def _xml_text(value: str) -> str:
+    """Strip XML 1.0 illegal control characters and escape markup."""
+    return xml_escape(_XML_ILLEGAL_CTRL_RE.sub("", value))
 
 MIN_LAD_WIDTH = 960
 HEADER_HEIGHT = 44.0
@@ -301,7 +309,7 @@ def _draw_node(
             lbl_y = wire_y - 18.0
             svg_parts.append(
                 f'<text class="var-lbl" x="{cx:.1f}" y="{lbl_y:.1f}" text-anchor="middle" '
-                f'fill="var(--svg-var-lbl, #1E242B)">{xml_escape(label)}</text>'
+                f'fill="var(--svg-var-lbl, #1E242B)">{_xml_text(label)}</text>'
             )
 
             boxes.append(
@@ -363,13 +371,13 @@ def _draw_node(
                 svg_parts.append(
                     f'<text class="sym-mod" x="{cx:.1f}" y="{wire_y + 4.0:.1f}" '
                     f'text-anchor="middle" style="font-size:{mod_size}" '
-                    f'fill="var(--svg-sym-accent, #2563EB)">{xml_escape(mod)}</text>'
+                    f'fill="var(--svg-sym-accent, #2563EB)">{_xml_text(mod)}</text>'
                 )
 
             lbl_y = wire_y - 18.0
             svg_parts.append(
                 f'<text class="var-lbl" x="{cx:.1f}" y="{lbl_y:.1f}" text-anchor="middle" '
-                f'fill="var(--svg-var-lbl, #1E242B)">{xml_escape(label)}</text>'
+                f'fill="var(--svg-var-lbl, #1E242B)">{_xml_text(label)}</text>'
             )
 
             boxes.append(
@@ -409,7 +417,7 @@ def _draw_node(
             inst_y = box_y - 5.0
             svg_parts.append(
                 f'<text class="inst-lbl" x="{cx:.1f}" y="{inst_y:.1f}" text-anchor="middle" '
-                f'fill="var(--svg-inst-lbl, #525D6B)">{xml_escape(metrics.instance_label)}</text>'
+                f'fill="var(--svg-inst-lbl, #525D6B)">{_xml_text(metrics.instance_label)}</text>'
             )
             tw = _text_width(metrics.instance_label, CHAR_W_105)
             text_boxes.append(
@@ -441,7 +449,7 @@ def _draw_node(
         title_y = box_y + 15.0
         svg_parts.append(
             f'<text class="fn-title" x="{cx:.1f}" y="{title_y:.1f}" text-anchor="middle" '
-            f'fill="var(--svg-var-lbl, #1E242B)">{xml_escape(node.mnemonic.upper())}</text>'
+            f'fill="var(--svg-var-lbl, #1E242B)">{_xml_text(node.mnemonic.upper())}</text>'
         )
 
         # Uppercase EN / ENO pin row aligned to wire_y
@@ -460,7 +468,7 @@ def _draw_node(
         for param in metrics.param_lines:
             svg_parts.append(
                 f'<text class="param-lbl" x="{cx:.1f}" y="{param_y:.1f}" text-anchor="middle" '
-                f'fill="var(--svg-var-lbl, #1E242B)">{xml_escape(param)}</text>'
+                f'fill="var(--svg-var-lbl, #1E242B)">{_xml_text(param)}</text>'
             )
             param_y += BOX_PARAM_ROW_HEIGHT
 
@@ -640,7 +648,7 @@ def layout_rung(
     )
     svg_parts.append(
         f'<text class="rung-title" x="14" y="26" fill="var(--svg-var-lbl, #1E242B)">'
-        f"{xml_escape(header_title)}</text>"
+        f"{_xml_text(header_title)}</text>"
     )
     svg_parts.append(
         f'<rect x="{pill_x:.1f}" y="{pill_y:.1f}" width="{pill_w:.1f}" height="{pill_h:.1f}" '

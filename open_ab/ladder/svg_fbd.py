@@ -13,12 +13,20 @@ Renders :class:`open_ab.ir.model.RoutineInfo` (``language == "FBD"``) from ``.L5
 
 from __future__ import annotations
 
+import re
 from collections import defaultdict
 from dataclasses import dataclass, field
 from typing import Any
 from xml.sax.saxutils import escape as xml_escape
 
 from open_ab.ir.model import RoutineInfo
+
+_XML_ILLEGAL_CTRL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
+
+
+def _xml_text(value: str) -> str:
+    """Strip XML 1.0 illegal control characters and escape markup."""
+    return xml_escape(_XML_ILLEGAL_CTRL_RE.sub("", value))
 
 MIN_FBD_WIDTH = 720
 HEADER_HEIGHT = 44.0
@@ -417,7 +425,7 @@ def layout_fbd(routine: RoutineInfo) -> FbdLayout:
                 txt_y = node.y + node.height / 2.0 + 4.0
                 svg_body.append(
                     f'<text class="var-lbl" x="{cx:.1f}" y="{txt_y:.1f}" text-anchor="middle" '
-                    f'fill="var(--svg-var-lbl, #1E242B)">{xml_escape(node.label)}</text>'
+                    f'fill="var(--svg-var-lbl, #1E242B)">{_xml_text(node.label)}</text>'
                 )
                 boxes.append(
                     FbdBoxRect(
@@ -445,7 +453,7 @@ def layout_fbd(routine: RoutineInfo) -> FbdLayout:
                     inst_y = node.y - 5.0
                     svg_body.append(
                         f'<text class="inst-lbl" x="{cx:.1f}" y="{inst_y:.1f}" text-anchor="middle" '
-                        f'fill="var(--svg-inst-lbl, #525D6B)">{xml_escape(node.instance)}</text>'
+                        f'fill="var(--svg-inst-lbl, #525D6B)">{_xml_text(node.instance)}</text>'
                     )
                     tw = _text_width(node.instance, CHAR_W_105)
                     text_boxes.append(
@@ -474,7 +482,7 @@ def layout_fbd(routine: RoutineInfo) -> FbdLayout:
                 svg_body.append(
                     f'<text class="fn-title" x="{cx:.1f}" y="{node.y + 15.0:.1f}" '
                     f'text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">'
-                    f"{xml_escape(node.label)}</text>"
+                    f"{_xml_text(node.label)}</text>"
                 )
 
                 for pin in node.in_pins:
@@ -482,14 +490,14 @@ def layout_fbd(routine: RoutineInfo) -> FbdLayout:
                     svg_body.append(
                         f'<text class="pin-lbl" x="{node.x + 6.0:.1f}" y="{py + 3.5:.1f}" '
                         f'text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">'
-                        f"{xml_escape(pin)}</text>"
+                        f"{_xml_text(pin)}</text>"
                     )
                 for pin in node.out_pins:
                     py = _pin_y(node, "out", pin)
                     svg_body.append(
                         f'<text class="pin-lbl" x="{node.x + node.width - 6.0:.1f}" '
                         f'y="{py + 3.5:.1f}" text-anchor="end" '
-                        f'fill="var(--svg-pin-lbl, #525D6B)">{xml_escape(pin)}</text>'
+                        f'fill="var(--svg-pin-lbl, #525D6B)">{_xml_text(pin)}</text>'
                     )
 
                 boxes.append(
@@ -521,7 +529,7 @@ def layout_fbd(routine: RoutineInfo) -> FbdLayout:
         (
             f'<svg xmlns="http://www.w3.org/2000/svg" width="{w_int}" height="{h_int}" '
             f'viewBox="0 0 {w_int} {h_int}" class="logic-svg fbd-svg" role="img" '
-            f'aria-label="{xml_escape(routine.name)}">'
+            f'aria-label="{_xml_text(routine.name)}">'
         ),
         _render_styles(),
         '<g class="svg-hdr">',
@@ -535,7 +543,7 @@ def layout_fbd(routine: RoutineInfo) -> FbdLayout:
         ),
         (
             f'<text class="rung-title" x="14" y="26" fill="var(--svg-var-lbl, #1E242B)">'
-            f"{xml_escape(header_title)}</text>"
+            f"{_xml_text(header_title)}</text>"
         ),
         (
             f'<rect x="{pill_x:.1f}" y="{pill_y:.1f}" width="{pill_w:.1f}" height="{pill_h:.1f}" '
