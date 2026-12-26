@@ -189,10 +189,12 @@ def test_hardware_inventory_and_exporters(tmp_path: Path) -> None:
     inv = build_hardware_inventory(ir)
     assert inv["summary"]["device_count"] == 2
     assert inv["summary"]["safety_count"] == 1
+    assert inv["summary"]["safety_task_count"] == 1
     assert inv["summary"]["motion_axis_count"] == 1
     assert inv["summary"]["drive_count"] == 1
     assert inv["summary"]["drive_diff_count"] == 2
     assert inv["summary"]["hmi_screen_count"] == 1
+    assert len(inv["drive_diffs"]) == 2
 
     json_path = tmp_path / "out.json"
     json_text = export_json(ir, json_path)
@@ -202,6 +204,8 @@ def test_hardware_inventory_and_exporters(tmp_path: Path) -> None:
     csv_files = export_csv_bundle(ir, tmp_path / "csv")
     csv_names = {p.name for p in csv_files}
     assert {"tags.csv", "hardware.csv", "xref.csv", "drives_diff.csv"} == csv_names
+    diff_header = (tmp_path / "csv" / "drives_diff.csv").read_text(encoding="utf-8").splitlines()[0]
+    assert diff_header == "drive,model,rating,address,param_number,name,group,default_value,actual_value,units,category"
 
     html_path = tmp_path / "dossier.html"
     doc = export_html_dossier(ir, html_path)
@@ -211,4 +215,5 @@ def test_hardware_inventory_and_exporters(tmp_path: Path) -> None:
     assert "--bg-elevated: #2D3540;" in doc
     assert "badge-safety" in doc
     assert "Devices &amp; Modules" in doc
-    assert "Drive Parameter Diffs" in doc
+    assert "VFD Changed-From-Default Parameter Diffs" in doc
+    assert "fbd-svg" in doc

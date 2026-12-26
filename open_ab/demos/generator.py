@@ -6,6 +6,7 @@ import zipfile
 from pathlib import Path
 
 from open_ab.containers.lzf import compress_lzf
+from open_ab.parsers.drive_pf525 import build_pf525_iuux_bytes
 
 _DEMO_1_L5X = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <RSLogix5000Content SchemaRevision="1.0" SoftwareRevision="33.00" TargetName="BottlingLine_PLC" TargetType="Controller" ContainsContext="false" Owner="open-ab" ExportDate="2026-01-15T00:00:00Z">
@@ -270,9 +271,94 @@ def generate_demo_3(out_dir: Path) -> Path:
     return out_path
 
 
+_DEMO_4_CCWSLN = """Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{00000000-0000-0000-0000-000000000001}") = "GrainSilo_M850", "controller\\Controller\\Micro850\\Micro850\\GrainSilo_M850.ccwproj", "{00000000-0000-0000-0000-000000000002}"
+EndProject
+"""
+
+_DEMO_4_SILO_FILL_LD = """#info= QLD
+SOR XIC(Silo_Start_PB) XIO(Silo_High_Level) OTE(Auger_Run_Cmd) EOR
+SOR XIC(Auger_Run_Cmd) XIC(Elevator_Ready) OTE(Elevator_Run_Cmd) EOR
+"""
+
+_DEMO_4_SCALE_WEIGHT_ISAXML = """<?xml version="1.0" encoding="utf-8"?>
+<Pou Name="ScaleWeight_ST" PouType="FunctionBlock" Language="ST">
+  <Description>Convert raw load cell counts into metric tons</Description>
+  <Interface>
+    <InputVar Name="RawCounts" DataType="REAL"/>
+    <OutputVar Name="TonsOut" DataType="REAL"/>
+  </Interface>
+  <Body>
+    <ST><![CDATA[// Scale 0..32767 counts to 0..120.0 metric tons
+IF RawCounts > 0.0 THEN
+  TonsOut := (RawCounts / 32767.0) * 120.0;
+ELSE
+  TonsOut := 0.0;
+END_IF;]]></ST>
+  </Body>
+</Pou>
+"""
+
+_DEMO_4_LOGICAL_VALUES_CSV = """Name,DataType,InitialValue,Comment
+Silo_Start_PB,BOOL,FALSE,Operator silo fill start pushbutton
+Silo_High_Level,BOOL,FALSE,High-level paddle switch cutout
+Auger_Run_Cmd,BOOL,FALSE,Run command to grain auger PowerFlex 525
+Elevator_Ready,BOOL,TRUE,Bucket elevator healthy permissive
+Elevator_Run_Cmd,BOOL,FALSE,Run command to bucket elevator PowerFlex 525
+Silo_Weight_Raw,REAL,0.0,Load cell raw analog input
+Silo_Weight_Tons,REAL,0.0,Scaled silo weight in metric tons
+"""
+
+_DEMO_4_PF525_PARAMS = [
+    {"num": 46, "name": "Start Source 1", "group": "Basic Program", "default": 1, "min": 1, "max": 5, "scale": 1, "units": ""},
+    {"num": 47, "name": "Speed Reference 1", "group": "Basic Program", "default": 1, "min": 1, "max": 15, "scale": 1, "units": ""},
+    {"num": 41, "name": "Accel Time 1", "group": "Basic Program", "default": 10.0, "min": 0.0, "max": 600.0, "scale": 0.1, "units": "sec"},
+    {"num": 42, "name": "Decel Time 1", "group": "Basic Program", "default": 10.0, "min": 0.0, "max": 600.0, "scale": 0.1, "units": "sec"},
+    {"num": 44, "name": "Maximum Freq", "group": "Basic Program", "default": 60.0, "min": 0.0, "max": 500.0, "scale": 0.1, "units": "Hz"},
+    {"num": 31, "name": "Motor NP Volts", "group": "Motor Control", "default": 460, "min": 180, "max": 480, "scale": 1, "units": "V"},
+]
+
+
 def generate_demo_4(out_dir: Path) -> Path:
-    """Demo 4 (CCW Micro850 + PowerFlex 525 + PV800) placeholder."""
-    raise NotImplementedError("Scheduled for v0.2.0/v0.3.0")
+    """Generate 04_grain_silo_micro850.ccwarc (Micro850 + PF525 x2 + PV800)."""
+    target_dir = Path(out_dir)
+    target_dir.mkdir(parents=True, exist_ok=True)
+    out_path = target_dir / "04_grain_silo_micro850.ccwarc"
+
+    auger_iuux = build_pf525_iuux_bytes(
+        name="Auger_VFD",
+        address="192.168.10.21",
+        family_text="PowerFlex 525",
+        config_text="1P 240V 1.0HP",
+        params=_DEMO_4_PF525_PARAMS,
+        overrides={46: 5, 47: 15, 41: 6.5, 42: 8.0, 44: 65.0},
+        guid="00000000-0000-0000-0000-000000000021",
+    )
+    elevator_iuux = build_pf525_iuux_bytes(
+        name="Elevator_VFD",
+        address="192.168.10.22",
+        family_text="PowerFlex 525",
+        config_text="3P 480V 2.0HP",
+        params=_DEMO_4_PF525_PARAMS,
+        overrides={46: 5, 47: 15, 41: 12.0, 42: 14.5, 44: 58.0, 31: 480},
+        guid="00000000-0000-0000-0000-000000000022",
+    )
+
+    # Synthetic 80-byte PanelView 800 .cha header stub (stops cleanly before encrypted body).
+    cha_header = b"PV800_OPEN_AB_SYNTH_HEADER_V8".ljust(80, b"\x00")
+    assert len(cha_header) == 80
+
+    with zipfile.ZipFile(out_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("Project.ccwsln", _DEMO_4_CCWSLN.encode("utf-16-le"))
+        zf.writestr("controller/Controller/Micro850/Micro850/SiloFill_LD.stf", _DEMO_4_SILO_FILL_LD.encode("utf-8"))
+        zf.writestr("controller/Controller/Micro850/Micro850/ScaleWeight_ST.isaxml", _DEMO_4_SCALE_WEIGHT_ISAXML.encode("utf-8"))
+        zf.writestr("controller/Controller/Micro850/Micro850/LogicalValues.csv", _DEMO_4_LOGICAL_VALUES_CSV.encode("utf-8"))
+        zf.writestr("PVc Project/Library.pvc", b"GrainSilo_HMI;2711R-T7T\n")
+        zf.writestr("PVc Project/GrainSilo_HMI.cha", cha_header)
+        zf.writestr("UDCProject/Auger_VFD.iuux", auger_iuux)
+        zf.writestr("UDCProject/Elevator_VFD.iuux", elevator_iuux)
+
+    return out_path
 
 
 def generate_demo_5(out_dir: Path) -> Path:
@@ -283,3 +369,8 @@ def generate_demo_5(out_dir: Path) -> Path:
 def generate_phase1_demos(out_dir: Path) -> list[Path]:
     """Generate all v0.1.0 Phase 1 synthetic demos (Demo 1 and Demo 3)."""
     return [generate_demo_1(out_dir), generate_demo_3(out_dir)]
+
+
+def generate_phase2_demos(out_dir: Path) -> list[Path]:
+    """Generate all v0.2.0 Phase 2 synthetic demos (Demos 1, 3, and 4)."""
+    return [generate_demo_1(out_dir), generate_demo_3(out_dir), generate_demo_4(out_dir)]

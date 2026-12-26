@@ -114,6 +114,8 @@ class DriveParamDiff:
     default_value: str
     actual_value: str
     category: str = "general"
+    group: str = ""
+    units: str = ""
 
 
 @dataclass
@@ -122,6 +124,7 @@ class DriveUnitInfo:
     model: str = ""
     address: str = "-"
     firmware: str = ""
+    rating: str = ""
     diffs: list[DriveParamDiff] = field(default_factory=list)
 
 

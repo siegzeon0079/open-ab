@@ -6,12 +6,13 @@
 
 Clean-room, zero-dependency Python 3.11+ offline inspector for Allen-Bradley / Rockwell Automation PLC, HMI, Motion, Safety, and Drive archives. Built to sibling parity with `open-awl`, `open-zap`, and `open-smc2`.
 
-## Phase 1 (`v0.1.0`) Supported Formats
+## Phase 2 (`v0.2.0`) Supported Formats
 
-- **Studio 5000 / RSLogix 5000:** `.L5X` (`Controller`, `AddOnInstructionDefinition`, `Routine`, `Rung`), `.ACD` (`v12`–`v37` `Comps.Dat`, `SbRegion.Dat`, `Nameless.Dat` ST/FBD), `.L5K` (`IE_VER := 2.2+`).
+- **Studio 5000 / RSLogix 5000:** `.L5X` (`Controller`, `AddOnInstructionDefinition`, `Routine`, `Rung`), `.ACD` (`v12`–`v37` `Comps.Dat`, `SbRegion.Dat`, `Nameless.Dat` ST/FBD), `.L5K` (`IE_VER := 2.2+`, incl. `FBD_ROUTINE`).
 - **RSLogix 500:** `.RSS` (OLE2 `CIns` 57-opcode decoder with timebase-split timers), `.SLC` neutral-text + `.SY5` symbol tables.
+- **CCW Micro800 & Drives:** `.ccwarc` (QuickLD `.stf`, ST UDFBs, `LogicalValues.csv`, PanelView 800 `Library.pvc` + `.cha` header guard, embedded PowerFlex 525 `.iuux`), `.zip` / `.UDFB.7z` UDFBs, PowerFlex 525 `.iuux` (OPC ZIP-in-ZIP diff), and PowerFlex 40P `.csf`.
 - **Bundled HMI stub (Demo 3):** Red Lion Crimson 3 `.cd3` LZF-compressed stream extraction inside `.zip` archives.
-- **Container primitives ready for Phase 2/3:** OLE2 CFB, FairCom `.ACD` / `0xFAFA`, LZF, FactoryTalk View chunked LZSS, and pure-stdlib 7z solid-block (`LZMA1` / `LZMA2`).
+- **Container primitives:** OLE2 CFB, FairCom `.ACD` / `0xFAFA`, LZF, FactoryTalk View chunked LZSS, and pure-stdlib 7z solid-block (`LZMA1` / `LZMA2`).
 
 ## Installation
 
@@ -22,11 +23,11 @@ pip install -e ".[dev]"
 ## CLI Usage
 
 ```bash
-# Print version (open-ab 0.1.0)
+# Print version (open-ab 0.2.0)
 open-ab --version
 python3 -m open_ab --version
 
-# Generate clean-room synthetic Phase 1 demos (Demos 1 & 3)
+# Generate clean-room synthetic demos (Demos 1, 3, and 4)
 python3 -m open_ab demos --out /tmp/open_ab_demos
 
 # Inspect an archive or demo

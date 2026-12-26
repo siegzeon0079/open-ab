@@ -3,6 +3,15 @@
 All notable changes to `open-ab` are documented in this file.
 This project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-26
+
+### Added
+- CCW Micro800 parser (`open_ab.parsers.ccw_micro800`) supporting `.ccwarc` archives (`Project.ccwsln`, `.stf` ST and `#info= QLD` QuickLD, `LogicalValues.csv`, PanelView 800 `Library.pvc` + 80-byte `.cha` header guard, embedded `.iuux` drives), standalone `.zip` UDFBs, and pure-stdlib `.UDFB.7z` archives.
+- PowerFlex 525 OPC ZIP-in-ZIP `.iuux` parser (`open_ab.parsers.drive_pf525`) with hex parameter scaling, English `.dlf` names/groups, and `build_pf525_iuux_bytes` synthetic builder, plus PowerFlex 40P `.csf` parser (`open_ab.parsers.drive_pf40p`).
+- ISA-101.01 FBD SVG renderer (`open_ab.ladder.svg_fbd`) for `.L5X`, `.L5K`, and `.ACD` FBD routines with `44px` header banner, orthogonal wire routing, and zero-overlap geometry checks.
+- Extended IR (`DriveParamDiff.group`, `DriveParamDiff.units`, `DriveUnitInfo.rating`), Section 3g flattened `drive_diffs`, enhanced `OA005` safety/start-source/speed-reference VFD override checks, `drives_diff.csv` parity columns, and FBD SVG embedding in `html_dossier.py`.
+- Clean-room synthetic Demo 4 (`04_grain_silo_micro850.ccwarc`) with `GrainSilo_M850`, QuickLD + ST UDFB, PV800 `2711R-T7T` metadata, and two OPC ZIP-in-ZIP PowerFlex 525 drives (`Auger_VFD.iuux`, `Elevator_VFD.iuux`).
+
 ## [0.1.0] - 2026-12-26
 
 ### Added

@@ -14,7 +14,7 @@ def test_cli_version(capsys: pytest.CaptureFixture[str]) -> None:
     with pytest.raises(SystemExit) as exc:
         main(["--version"])
     assert exc.value.code == 0
-    assert capsys.readouterr().out.strip() == "open-ab 0.1.0"
+    assert capsys.readouterr().out.strip() == "open-ab 0.2.0"
 
 
 def test_cli_demos_inspect_export_lint(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -23,7 +23,9 @@ def test_cli_demos_inspect_export_lint(tmp_path: Path, capsys: pytest.CaptureFix
     capsys.readouterr()
 
     demo1 = demo_dir / "01_bottling_line_logix.L5X"
+    demo4 = demo_dir / "04_grain_silo_micro850.ccwarc"
     assert demo1.exists()
+    assert demo4.exists()
 
     assert main(["inspect", str(demo1)]) == 0
     inspect_out = capsys.readouterr().out

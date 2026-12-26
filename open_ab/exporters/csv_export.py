@@ -152,7 +152,19 @@ def export_csv_bundle(ir: ProjectIR, out_dir: Path) -> list[Path]:
         with diff_path.open("w", encoding="utf-8", newline="") as fh:
             writer = csv.writer(fh)
             writer.writerow(
-                ["drive", "model", "address", "param_number", "name", "default_value", "actual_value", "category"]
+                [
+                    "drive",
+                    "model",
+                    "rating",
+                    "address",
+                    "param_number",
+                    "name",
+                    "group",
+                    "default_value",
+                    "actual_value",
+                    "units",
+                    "category",
+                ]
             )
             for drive in ir.drives:
                 for diff in drive.diffs:
@@ -160,11 +172,14 @@ def export_csv_bundle(ir: ProjectIR, out_dir: Path) -> list[Path]:
                         [
                             drive.name,
                             drive.model,
+                            drive.rating,
                             drive.address,
                             diff.param_number,
                             diff.name,
+                            diff.group,
                             diff.default_value,
                             diff.actual_value,
+                            diff.units,
                             diff.category,
                         ]
                     )

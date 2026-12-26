@@ -32,6 +32,8 @@ _SAFETY_COMM_KEYWORDS = (
     "baud",
     "node addr",
     "fault action",
+    "start source",
+    "speed reference",
 )
 
 

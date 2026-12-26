@@ -1,0 +1,323 @@
+"""Connected Components Workbench (CCW) Micro800 / UDFB parser."""
+
+from __future__ import annotations
+
+import csv
+import io
+import logging
+import re
+import xml.etree.ElementTree as ET
+import zipfile
+from pathlib import Path
+
+from open_ab.containers.sevenzip import read_7z_files
+from open_ab.ir.model import (
+    AoiInfo,
+    ControllerInfo,
+    HardwareNode,
+    HmiScreenInfo,
+    LintDiagnostic,
+    ProgramInfo,
+    ProjectIR,
+    RoutineInfo,
+    RungInfo,
+    TagInfo,
+)
+from open_ab.ladder.neutral_ladder import LadderSyntaxError, parse_neutral_ladder
+from open_ab.parsers.drive_pf525 import parse_pf525_iuux
+
+_LOG = logging.getLogger(__name__)
+_MICRO8_RE = re.compile(r"(Micro8\d{2}[A-Za-z0-9_-]*)", re.IGNORECASE)
+_PV800_MODEL_RE = re.compile(r"(2711R-[A-Z0-9]+)", re.IGNORECASE)
+
+
+def _decode_text(raw: bytes) -> str:
+    if raw.startswith((b"\xff\xfe", b"\xfe\xff")):
+        return raw.decode("utf-16", errors="replace").lstrip("\ufeff")
+    if b"\x00" in raw[:64] and len(raw) % 2 == 0:
+        return raw.decode("utf-16le", errors="replace").lstrip("\ufeff")
+    return raw.decode("utf-8-sig", errors="replace")
+
+
+def _parse_stf_routine(name: str, text: str, program_name: str, source_name: str) -> RoutineInfo:
+    if "#info=" in text and "QLD" in text.upper():
+        rungs: list[RungInfo] = []
+        raw_rungs = [seg.strip() for seg in text.splitlines() if seg.strip() and not seg.strip().startswith("#")]
+        if not raw_rungs:
+            raw_rungs = [text.strip()]
+        # If the QLD text is a single multi-line rung body, validate cleanly
+        candidate = "\n".join(raw_rungs)
+        try:
+            parse_neutral_ladder(candidate)
+            rungs.append(RungInfo(number=0, neutral_text=candidate, source=source_name, dialect="ccw"))
+        except LadderSyntaxError:
+            for idx, line in enumerate(raw_rungs):
+                rungs.append(RungInfo(number=idx, neutral_text=line, source=source_name, dialect="ccw"))
+        return RoutineInfo(name=name, language="RLL", program=program_name, rungs=rungs)
+
+    st_lines = [ln.rstrip() for ln in text.splitlines() if ln.strip()]
+    return RoutineInfo(name=name, language="ST", program=program_name, st_lines=st_lines)
+
+
+def _parse_logical_values_csv(text: str) -> list[TagInfo]:
+    tags: list[TagInfo] = []
+    reader = csv.reader(io.StringIO(text))
+    for row in reader:
+        if not row or len(row) < 2:
+            continue
+        name = row[0].strip()
+        if not name or name.lower() in ("name", "tagname", "symbol", "variable"):
+            continue
+        dtype = row[1].strip() if len(row) >= 2 else ""
+        val = row[2].strip() if len(row) >= 3 else ""
+        desc = row[3].strip() if len(row) >= 4 else ""
+        tags.append(TagInfo(name=name, data_type=dtype, scope="Controller", value=val, description=desc))
+    return tags
+
+
+def _parse_isaxml_pou(raw: bytes, fallback_name: str, source_name: str) -> tuple[str, list[TagInfo], RoutineInfo]:
+    text = _decode_text(raw)
+    name = fallback_name
+    lang = "ST"
+    params: list[TagInfo] = []
+    body_text = ""
+    try:
+        root = ET.fromstring(text.strip("\x00"))
+        name = root.attrib.get("Name", name) or name
+        lang = root.attrib.get("Language", lang).upper() or lang
+        for el in root.iter():
+            tag = el.tag.split("}", 1)[-1]
+            if tag in ("Pou", "POU", "FunctionBlock"):
+                name = el.attrib.get("Name", name) or name
+                lang = el.attrib.get("Language", lang).upper() or lang
+            elif tag in ("Variable", "Parameter", "LocalVar"):
+                vname = el.attrib.get("Name", "").strip()
+                if vname:
+                    params.append(
+                        TagInfo(
+                            name=vname,
+                            data_type=el.attrib.get("DataType", el.attrib.get("Type", "")).strip(),
+                            scope=name,
+                            description=el.attrib.get("Description", "").strip(),
+                        )
+                    )
+            elif tag in ("Body", "ST", "LD", "Source", "Code") and (el.text or "").strip():
+                body_text = el.text.strip()
+    except ET.ParseError:
+        body_text = text.strip()
+
+    if lang == "LD" or ("#info=" in body_text and "QLD" in body_text.upper()):
+        routine = _parse_stf_routine(name, body_text, program_name=name, source_name=source_name)
+    else:
+        routine = RoutineInfo(
+            name=name,
+            language="ST",
+            program=name,
+            st_lines=[ln.rstrip() for ln in body_text.splitlines() if ln.strip()],
+        )
+    return name, params, routine
+
+
+def _parse_pvc_metadata(raw: bytes, member_name: str) -> tuple[str, str]:
+    text = _decode_text(raw).strip()
+    parts = [p.strip() for p in re.split(r"[;,\r\n]+", text) if p.strip()]
+    hmi_name = parts[0] if parts else Path(member_name).stem
+    model_match = _PV800_MODEL_RE.search(text)
+    model = model_match.group(1).upper() if model_match else (parts[1] if len(parts) > 1 else "PanelView 800")
+    return hmi_name, model
+
+
+def _parse_udfb_files(files: dict[str, bytes], source_name: str, format_id: str) -> ProjectIR:
+    ctrl_name = Path(source_name).stem if source_name else "CCW_UDFB"
+    aois: list[AoiInfo] = []
+    tags: list[TagInfo] = []
+    desc = ""
+
+    for fname, raw in files.items():
+        low = Path(fname).name.lower()
+        if low == "summary.xml":
+            text = _decode_text(raw)
+            try:
+                root = ET.fromstring(text.strip("\x00"))
+                ctrl_name = root.attrib.get("Name", ctrl_name) or ctrl_name
+                desc = root.attrib.get("Description", "")
+            except ET.ParseError:
+                pass
+        elif low.endswith(".isaxml"):
+            pou_name, pou_params, pou_rout = _parse_isaxml_pou(raw, Path(fname).stem, source_name)
+            aois.append(
+                AoiInfo(
+                    name=pou_name,
+                    description=desc,
+                    parameters=pou_params,
+                    routines=[pou_rout],
+                )
+            )
+            tags.extend(pou_params)
+
+    programs: list[ProgramInfo] = []
+    if aois:
+        programs.append(
+            ProgramInfo(
+                name="UDFB_Package",
+                main_routine=aois[0].routines[0].name if aois[0].routines else "",
+                routines=[r for a in aois for r in a.routines],
+            )
+        )
+
+    return ProjectIR(
+        source_name=source_name,
+        format_id=format_id,
+        controller=ControllerInfo(name=ctrl_name, family="Micro800", description=desc),
+        programs=programs,
+        aois=aois,
+        tags=tags,
+        metadata={"file_count": len(files)},
+    )
+
+
+def parse_ccw_udfb_zip(data: bytes, source_name: str = "") -> ProjectIR:
+    """Parse a CCW UDFB .zip package (Summary.xml, *.isaxml, *.annex)."""
+    with zipfile.ZipFile(io.BytesIO(data), "r") as zf:
+        files = {info.filename: zf.read(info.filename) for info in zf.infolist() if not info.is_dir()}
+    return _parse_udfb_files(files, source_name=source_name, format_id="udfb_zip")
+
+
+def parse_ccw_udfb_7z(data: bytes, source_name: str = "") -> ProjectIR:
+    """Parse a CCW .UDFB.7z package using pure-stdlib 7z unpacking."""
+    files = read_7z_files(data)
+    return _parse_udfb_files(files, source_name=source_name, format_id="udfb_7z")
+
+
+def parse_ccw_ccwarc(data: bytes, source_name: str = "") -> ProjectIR:
+    """Parse a CCW .ccwarc archive (Micro800 + PV800 + PowerFlex 525 .iuux)."""
+    ctrl_name = Path(source_name).stem if source_name else "CCW_Micro800"
+    processor_type = "Micro850"
+    routines: list[RoutineInfo] = []
+    aois: list[AoiInfo] = []
+    tags: list[TagInfo] = []
+    hardware: list[HardwareNode] = []
+    drives = []
+    hmi_screens: list[HmiScreenInfo] = []
+    diagnostics: list[LintDiagnostic] = []
+    cha_guarded: list[str] = []
+
+    with zipfile.ZipFile(io.BytesIO(data), "r") as zf:
+        for info in zf.infolist():
+            if info.is_dir():
+                continue
+            member = info.filename
+            low = member.lower()
+            raw = zf.read(member)
+
+            m_proc = _MICRO8_RE.search(member)
+            if m_proc:
+                processor_type = m_proc.group(1)
+
+            if low.endswith(".ccwsln"):
+                text = _decode_text(raw)
+                for ln in text.splitlines():
+                    if "Project(" in ln and '"' in ln:
+                        quoted = re.findall(r'"([^"]+)"', ln)
+                        non_guid = [q for q in quoted if not (q.startswith("{") and q.endswith("}"))]
+                        if non_guid:
+                            ctrl_name = non_guid[0]
+                            break
+            elif low.endswith(".stf"):
+                rname = Path(member).stem
+                routines.append(_parse_stf_routine(rname, _decode_text(raw), "MainProgram", member))
+            elif low.endswith(".isaxml"):
+                pou_name, pou_params, pou_rout = _parse_isaxml_pou(raw, Path(member).stem, member)
+                aois.append(AoiInfo(name=pou_name, parameters=pou_params, routines=[pou_rout]))
+                tags.extend(pou_params)
+            elif low.endswith("logicalvalues.csv"):
+                tags.extend(_parse_logical_values_csv(_decode_text(raw)))
+            elif low.endswith("library.pvc"):
+                hmi_name, hmi_model = _parse_pvc_metadata(raw, member)
+                hmi_screens.append(
+                    HmiScreenInfo(
+                        name=hmi_name,
+                        hmi_family="PanelView 800",
+                        details=f"Model={hmi_model} (Library.pvc)",
+                    )
+                )
+                hardware.append(
+                    HardwareNode(
+                        name=hmi_name,
+                        catalog_number=hmi_model,
+                        category="HMI",
+                        vendor="Rockwell Automation",
+                        details="Library.pvc metadata",
+                    )
+                )
+            elif low.endswith(".cha"):
+                # 80-byte plaintext header-only guard; stop cleanly at encrypted payload.
+                hdr = raw[:80]
+                cha_guarded.append(member)
+                diagnostics.append(
+                    LintDiagnostic(
+                        code="OA004",
+                        severity="INFO",
+                        message=(
+                            f"PanelView 800 .cha file {member} stopped at 80-byte plaintext header "
+                            f"({len(hdr)} B read; encrypted payload skipped)."
+                        ),
+                        location=member,
+                    )
+                )
+            elif low.endswith(".iuux"):
+                try:
+                    drive = parse_pf525_iuux(raw, source_name=member)
+                    drives.append(drive)
+                    hardware.append(
+                        HardwareNode(
+                            name=drive.name,
+                            catalog_number=drive.model,
+                            category="DRIVE",
+                            vendor="Rockwell Automation",
+                            rack_slot_addr=drive.address,
+                            firmware=drive.firmware,
+                            details=drive.rating,
+                        )
+                    )
+                except (zipfile.BadZipFile, ValueError, ET.ParseError) as exc:
+                    _LOG.debug("Skipping unreadable embedded .iuux %s: %s", member, exc)
+
+    hardware.insert(
+        0,
+        HardwareNode(
+            name=ctrl_name,
+            catalog_number=processor_type,
+            category="CPU",
+            vendor="Rockwell Automation",
+            rack_slot_addr="0",
+        ),
+    )
+
+    programs: list[ProgramInfo] = []
+    if routines:
+        programs.append(
+            ProgramInfo(
+                name="MainProgram",
+                main_routine=routines[0].name,
+                routines=routines,
+            )
+        )
+
+    return ProjectIR(
+        source_name=source_name,
+        format_id="ccwarc",
+        controller=ControllerInfo(
+            name=ctrl_name,
+            processor_type=processor_type,
+            family="Micro800",
+        ),
+        programs=programs,
+        aois=aois,
+        tags=tags,
+        hardware=hardware,
+        drives=drives,
+        hmi_screens=hmi_screens,
+        diagnostics=diagnostics,
+        metadata={"cha_guarded": cha_guarded},
+    )

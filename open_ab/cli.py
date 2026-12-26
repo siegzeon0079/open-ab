@@ -11,7 +11,7 @@ from open_ab import __version__
 from open_ab.analysis.hardware import build_hardware_inventory
 from open_ab.analysis.lint import run_lint
 from open_ab.analysis.xref import build_xref
-from open_ab.demos.generator import generate_phase1_demos
+from open_ab.demos.generator import generate_phase2_demos
 from open_ab.exporters.csv_export import export_csv_bundle
 from open_ab.exporters.html_dossier import export_html_dossier
 from open_ab.exporters.json_export import export_json
@@ -102,7 +102,7 @@ def _cmd_lint(args: argparse.Namespace) -> int:
 
 
 def _cmd_demos(args: argparse.Namespace) -> int:
-    paths = generate_phase1_demos(Path(args.out))
+    paths = generate_phase2_demos(Path(args.out))
     for path in paths:
         print(f"Generated demo: {path}")
     return 0
@@ -151,7 +151,7 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p_lint.set_defaults(func=_cmd_lint)
 
-    p_demos = sub.add_parser("demos", help="Generate clean-room synthetic Phase 1 demo archives.")
+    p_demos = sub.add_parser("demos", help="Generate clean-room synthetic demo archives (Demos 1, 3, and 4).")
     p_demos.add_argument("--out", required=True, help="Output directory for generated demos.")
     p_demos.set_defaults(func=_cmd_demos)
 

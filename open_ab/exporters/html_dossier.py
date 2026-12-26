@@ -6,6 +6,7 @@ import html
 import re
 from pathlib import Path
 
+from open_ab import __version__
 from open_ab.analysis.hardware import build_hardware_inventory
 from open_ab.analysis.lint import run_lint
 from open_ab.analysis.xref import build_xref
@@ -550,6 +551,20 @@ def _render_routine_detail(routine: RoutineInfo, owner: str, is_safety: bool) ->
             f'<pre class="code-well">{_highlight_st(raw_st)}</pre>'
             "</div>"
         )
+    if routine.fbd_elements or routine.language.upper() == "FBD":
+        try:
+            from open_ab.ladder.svg_fbd import render_fbd_svg
+
+            fbd_svg = render_fbd_svg(routine)
+            blocks.append(
+                '<div class="rung-card">'
+                '<div class="rung-head"><span><strong>Function Block Diagram</strong></span>'
+                '<span class="badge">FBD</span></div>'
+                f'<div class="rung-svg-wrap">{fbd_svg}</div>'
+                "</div>"
+            )
+        except (ImportError, ValueError, RuntimeError):
+            pass
     if routine.fbd_elements:
         rows = []
         for idx, elem in enumerate(routine.fbd_elements):
@@ -711,26 +726,32 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
     hw_extra_sections: list[str] = []
     if ir.motion_axes or ir.drives:
         motion_rows: list[str] = []
-        for axis in ir.motion_axes:
-            inst = ", ".join(axis.instructions) if axis.instructions else "-"
-            detail = f"Motion instructions: {inst}"
-            if axis.details:
-                detail += f" | {axis.details}"
-            search = f"{axis.name} {axis.axis_type} {axis.motion_group} {axis.module} {inst}"
+        for axis_d in hw_inv["motion_axes"]:
+            inst_list = axis_d.get("instructions") or []
+            inst = ", ".join(inst_list) if inst_list else "-"
+            detail = f"Group: {axis_d.get('motion_group') or '-'} | Motion instructions: {inst}"
+            if axis_d.get("details"):
+                detail += f" | {axis_d['details']}"
+            bus_addr = axis_d.get("address") or axis_d.get("module") or axis_d.get("motion_group") or "-"
+            search = (
+                f"{axis_d['name']} {axis_d['axis_type']} {axis_d.get('motion_group', '')} "
+                f"{axis_d.get('module', '')} {bus_addr} {inst}"
+            )
             motion_rows.append(
                 f'<tr data-search="{_esc(search)}">'
-                f'<td class="mono">{_esc(axis.name)}</td>'
-                f'<td class="mono">{_esc(axis.axis_type)}</td>'
-                f'<td class="mono num">{_esc(axis.module or axis.motion_group or "-")}</td>'
+                f'<td class="mono">{_esc(axis_d["name"])}</td>'
+                f'<td class="mono">{_esc(axis_d["axis_type"])}</td>'
+                f'<td class="mono num">{_esc(bus_addr)}</td>'
                 f"<td>{_esc(detail)}</td></tr>"
             )
         for drive in ir.drives:
+            model_rating = f"{drive.model} ({drive.rating})" if drive.rating else drive.model
             diff_summary = f"{len(drive.diffs)} non-default parameter(s)"
-            search = f"{drive.name} {drive.model} {drive.address} {diff_summary}"
+            search = f"{drive.name} {model_rating} {drive.address} {diff_summary}"
             motion_rows.append(
                 f'<tr data-search="{_esc(search)}">'
                 f'<td class="mono">{_esc(drive.name)}</td>'
-                f'<td class="mono">{_esc(drive.model)}</td>'
+                f'<td class="mono">{_esc(model_rating)}</td>'
                 f'<td class="mono num">{_esc(drive.address)}</td>'
                 f"<td>{_esc(diff_summary)}</td></tr>"
             )
@@ -742,25 +763,32 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
             f"<tbody>{''.join(motion_rows)}</tbody></table></div>"
         )
 
-    if ir.drives and any(d.diffs for d in ir.drives):
+    if hw_inv["drive_diffs"]:
         diff_rows: list[str] = []
-        for drive in ir.drives:
-            for diff in drive.diffs:
-                search = f"{drive.name} {diff.param_number} {diff.name} {diff.category}"
-                diff_rows.append(
-                    f'<tr data-search="{_esc(search)}">'
-                    f'<td class="mono">{_esc(drive.name)}</td>'
-                    f'<td class="mono">{_esc(diff.param_number)}</td>'
-                    f"<td>{_esc(diff.name)}</td>"
-                    f'<td class="mono">{_esc(diff.default_value)}</td>'
-                    f'<td class="mono">{_esc(diff.actual_value)}</td>'
-                    f'<td><span class="badge">{_esc(diff.category)}</span></td></tr>'
-                )
+        for diff in hw_inv["drive_diffs"]:
+            model_rating = f"{diff['model']} ({diff['rating']})" if diff["rating"] else diff["model"]
+            search = (
+                f"{diff['drive']} {model_rating} {diff['address']} "
+                f"{diff['param_number']} {diff['name']} {diff['group']} {diff['category']}"
+            )
+            diff_rows.append(
+                f'<tr data-search="{_esc(search)}">'
+                f'<td class="mono">{_esc(diff["drive"])}</td>'
+                f'<td class="mono">{_esc(model_rating)}</td>'
+                f'<td class="mono num">{_esc(diff["address"])}</td>'
+                f'<td class="mono">{_esc(diff["param_number"])}</td>'
+                f"<td>{_esc(diff['name'])}</td>"
+                f"<td>{_esc(diff['group'] or '-')}</td>"
+                f'<td class="mono">{_esc(diff["default_value"])}</td>'
+                f'<td class="mono">{_esc(diff["actual_value"])}</td>'
+                f'<td class="mono">{_esc(diff["units"] or "-")}</td></tr>'
+            )
         hw_extra_sections.append(
-            '<div class="sub-band spaced">Drive Parameter Diffs</div>'
+            '<div class="sub-band spaced">VFD Changed-From-Default Parameter Diffs</div>'
             '<div class="table-wrap"><table class="data-table">'
-            "<thead><tr><th>Drive</th><th>Param</th><th>Name</th>"
-            "<th>Default</th><th>Actual</th><th>Category</th></tr></thead>"
+            "<thead><tr><th>Drive</th><th>Model / Rating</th><th class=\"num\">IP / Addr</th>"
+            "<th>Param #</th><th>English Name</th><th>Group</th>"
+            "<th>Default</th><th>Configured</th><th>Units</th></tr></thead>"
             f"<tbody>{''.join(diff_rows)}</tbody></table></div>"
         )
 
@@ -908,7 +936,7 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
   </main>
 
   <footer class="footer">
-    Generated offline by <strong>open-ab 0.1.0</strong> (clean-room MIT). Not affiliated with Rockwell Automation or Allen-Bradley.
+    Generated offline by <strong>open-ab {_esc(__version__)}</strong> (clean-room MIT). Not affiliated with Rockwell Automation or Allen-Bradley.
   </footer>
   <script>{_DOSSIER_JS}</script>
 </body>

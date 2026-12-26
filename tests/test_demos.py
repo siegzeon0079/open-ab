@@ -14,6 +14,7 @@ from open_ab.demos.generator import (
     generate_demo_4,
     generate_demo_5,
     generate_phase1_demos,
+    generate_phase2_demos,
 )
 from open_ab.parsers.detector import parse_file
 
@@ -50,12 +51,31 @@ def test_demo_3_kiln_furnace_slc500(tmp_path: Path) -> None:
     assert {"N7:0", "B3:0/0", "C5:0"}.issubset(hmi_tags)
 
 
-def test_future_demo_stubs_and_phase1_list(tmp_path: Path) -> None:
-    for fn in (generate_demo_2, generate_demo_4, generate_demo_5):
+def test_demo_4_grain_silo_micro850(tmp_path: Path) -> None:
+    path = generate_demo_4(tmp_path)
+    assert path.name == "04_grain_silo_micro850.ccwarc"
+    ir = parse_file(path)
+    assert ir.controller.name == "GrainSilo_M850"
+    assert len(ir.drives) == 2
+    drive_names = {d.name for d in ir.drives}
+    assert drive_names == {"Auger_VFD", "Elevator_VFD"}
+    assert all(len(d.diffs) >= 4 for d in ir.drives)
+    assert any(d.code == "OA005" for d in ir.diagnostics)
+    assert any("2711R-T7T" in h.catalog_number or "2711R-T7T" in h.details for h in ir.hardware)
+
+
+def test_future_demo_stubs_and_phase_lists(tmp_path: Path) -> None:
+    for fn in (generate_demo_2, generate_demo_5):
         with pytest.raises(NotImplementedError, match="v0.2.0/v0.3.0"):
             fn(tmp_path)
-    paths = generate_phase1_demos(tmp_path)
-    assert [p.name for p in paths] == [
+    paths_p1 = generate_phase1_demos(tmp_path)
+    assert [p.name for p in paths_p1] == [
         "01_bottling_line_logix.L5X",
         "03_kiln_furnace_slc500.zip",
+    ]
+    paths_p2 = generate_phase2_demos(tmp_path)
+    assert [p.name for p in paths_p2] == [
+        "01_bottling_line_logix.L5X",
+        "03_kiln_furnace_slc500.zip",
+        "04_grain_silo_micro850.ccwarc",
     ]
