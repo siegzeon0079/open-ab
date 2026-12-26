@@ -1,0 +1,41 @@
+# Vendor project archives and samples
+*.ACD
+*.acd
+*.L5X
+*.l5x
+*.L5K
+*.l5k
+*.RSS
+*.rss
+*.SLC
+*.slc
+*.SY5
+*.sy5
+*.apa
+*.APA
+*.PBA
+*.pba
+*.ccwarc
+*.cd3
+*.iuux
+*.csf
+*.zip
+Samples/
+exports/
+_site/
+
+# Python artifacts
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

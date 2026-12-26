@@ -1,0 +1,173 @@
+"""CSV bundle exporter: tags.csv, hardware.csv, xref.csv, and drives_diff.csv."""
+
+from __future__ import annotations
+
+import csv
+from pathlib import Path
+
+from open_ab.analysis.xref import build_xref
+from open_ab.ir.model import ProjectIR
+
+
+def export_csv_bundle(ir: ProjectIR, out_dir: Path) -> list[Path]:
+    """Write tags.csv, hardware.csv, xref.csv, and (if drives present) drives_diff.csv."""
+    target_dir = Path(out_dir)
+    target_dir.mkdir(parents=True, exist_ok=True)
+    written: list[Path] = []
+
+    # tags.csv
+    tags_path = target_dir / "tags.csv"
+    with tags_path.open("w", encoding="utf-8", newline="") as fh:
+        writer = csv.writer(fh)
+        writer.writerow(
+            [
+                "name",
+                "data_type",
+                "scope",
+                "address",
+                "alias_for",
+                "dimensions",
+                "value",
+                "is_safety",
+                "external_access",
+                "description",
+            ]
+        )
+        for tag in ir.tags:
+            writer.writerow(
+                [
+                    tag.name,
+                    tag.data_type,
+                    tag.scope,
+                    tag.address,
+                    tag.alias_for,
+                    tag.dimensions,
+                    tag.value,
+                    "true" if tag.is_safety else "false",
+                    tag.external_access,
+                    tag.description,
+                ]
+            )
+    written.append(tags_path)
+
+    # hardware.csv
+    hw_path = target_dir / "hardware.csv"
+    with hw_path.open("w", encoding="utf-8", newline="") as fh:
+        writer = csv.writer(fh)
+        writer.writerow(
+            [
+                "section",
+                "name",
+                "model_or_type",
+                "category",
+                "vendor",
+                "parent",
+                "rack_slot_addr",
+                "firmware",
+                "is_safety",
+                "details",
+            ]
+        )
+        for node in ir.hardware:
+            writer.writerow(
+                [
+                    "DEVICE",
+                    node.name,
+                    node.catalog_number,
+                    node.category,
+                    node.vendor,
+                    node.parent,
+                    node.rack_slot_addr,
+                    node.firmware,
+                    "true" if node.is_safety else "false",
+                    node.details,
+                ]
+            )
+        for axis in ir.motion_axes:
+            inst_str = ", ".join(axis.instructions)
+            detail = f"Group: {axis.motion_group}; Module: {axis.module}"
+            if inst_str:
+                detail += f"; Instructions: {inst_str}"
+            if axis.details:
+                detail += f"; {axis.details}"
+            writer.writerow(
+                [
+                    "MOTION_AXIS",
+                    axis.name,
+                    axis.axis_type,
+                    "AXIS",
+                    "",
+                    axis.module,
+                    axis.motion_group or "-",
+                    "",
+                    "false",
+                    detail,
+                ]
+            )
+        for drive in ir.drives:
+            writer.writerow(
+                [
+                    "DRIVE",
+                    drive.name,
+                    drive.model,
+                    "DRIVE",
+                    "",
+                    "",
+                    drive.address,
+                    drive.firmware,
+                    "false",
+                    f"{len(drive.diffs)} non-default parameter(s)",
+                ]
+            )
+        for screen in ir.hmi_screens:
+            writer.writerow(
+                [
+                    "HMI_SCREEN",
+                    screen.name,
+                    screen.hmi_family,
+                    "HMI",
+                    "",
+                    "",
+                    f"{screen.width}x{screen.height}" if screen.width or screen.height else "-",
+                    "",
+                    "false",
+                    f"{len(screen.widgets)} widgets; {len(screen.tag_refs)} tags",
+                ]
+            )
+    written.append(hw_path)
+
+    # xref.csv
+    xref_entries = ir.xref if ir.xref else build_xref(ir)
+    xref_path = target_dir / "xref.csv"
+    with xref_path.open("w", encoding="utf-8", newline="") as fh:
+        writer = csv.writer(fh)
+        writer.writerow(["tag", "location", "access", "instruction", "source"])
+        for entry in xref_entries:
+            writer.writerow([entry.tag, entry.location, entry.access, entry.instruction, entry.source])
+    written.append(xref_path)
+
+    # drives_diff.csv (only when drives present)
+    if ir.drives:
+        diff_path = target_dir / "drives_diff.csv"
+        with diff_path.open("w", encoding="utf-8", newline="") as fh:
+            writer = csv.writer(fh)
+            writer.writerow(
+                ["drive", "model", "address", "param_number", "name", "default_value", "actual_value", "category"]
+            )
+            for drive in ir.drives:
+                for diff in drive.diffs:
+                    writer.writerow(
+                        [
+                            drive.name,
+                            drive.model,
+                            drive.address,
+                            diff.param_number,
+                            diff.name,
+                            diff.default_value,
+                            diff.actual_value,
+                            diff.category,
+                        ]
+                    )
+        written.append(diff_path)
+
+    return written
