@@ -52,6 +52,30 @@ BOX_PARAM_ROW_HEIGHT = 16.0
 BOX_MIN_WIDTH = 112.0
 BOX_PAD_X = 10.0
 
+_BOX_PARAM_LABELS: dict[str, tuple[str, ...]] = {
+    "TON": ("PRE", "ACC"),
+    "TOF": ("PRE", "ACC"),
+    "RTO": ("PRE", "ACC"),
+    "CTU": ("PRE", "ACC"),
+    "CTD": ("PRE", "ACC"),
+    "MOV": ("Source", "Dest"),
+    "ADD": ("Source A", "Source B", "Dest"),
+    "SUB": ("Source A", "Source B", "Dest"),
+    "MUL": ("Source A", "Source B", "Dest"),
+    "DIV": ("Source A", "Source B", "Dest"),
+    "MOD": ("Source A", "Source B", "Dest"),
+    "EQU": ("Source A", "Source B"),
+    "NEQ": ("Source A", "Source B"),
+    "GRT": ("Source A", "Source B"),
+    "LES": ("Source A", "Source B"),
+    "GEQ": ("Source A", "Source B"),
+    "LEQ": ("Source A", "Source B"),
+    "LIM": ("Low", "Test", "High"),
+    "COP": ("Source", "Dest", "Length"),
+    "CPS": ("Source", "Dest", "Length"),
+    "FLL": ("Source", "Dest", "Length"),
+}
+
 FONT_STACK = 'ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace'
 CHAR_W_115 = 7.4
 CHAR_W_105 = 6.8
@@ -157,7 +181,10 @@ def _measure_node(node: ASTNode) -> _NodeMetrics:
         is_fb = upper in _FB_MNEMONICS and len(node.operands) >= 1
         instance_label = node.operands[0] if is_fb else ""
         params = node.operands[1:] if is_fb else node.operands
-        param_lines = tuple(params)
+        labels = _BOX_PARAM_LABELS.get(upper, ())
+        param_lines = tuple(
+            f"{labels[i]}: {p}" if i < len(labels) else p for i, p in enumerate(params)
+        )
 
         title_w = _text_width(upper, CHAR_W_115)
         en_eno_w = _text_width("EN   ENO", CHAR_W_105)

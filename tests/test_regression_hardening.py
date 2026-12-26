@@ -1398,3 +1398,70 @@ def test_v24_wrapped_acd_xrefs_program_tag_scope_sfc_and_oa004_callout() -> None
     assert "Cleartext References (XRefs.Dat)" in html
     assert "StartCmd" in html
     assert "HelperSub" in html
+
+
+# ---------------------------------------------------------------------------
+# 17. &<hex8> I/O module prefix resolution & Logix box parameter labels
+# ---------------------------------------------------------------------------
+
+
+def test_acd_amp_hex8_io_module_resolution_and_missing_id_preserved() -> None:
+    import xml.etree.ElementTree as ET
+
+    from open_ab.containers.faircom import build_acd_bytes
+    from open_ab.ladder.svg_fbd import render_fbd_svg
+    from open_ab.ladder.svg_ladder import render_rung_svg
+    from open_ab.parsers.logix_acd import parse_acd
+
+    local_id = 0xDA16AD6B
+    rtn_id = 0x401
+    rung_id = 0x701
+    comps = _pack_v15_comp(local_id, 0, "Local", 0x0069) + _pack_v15_comp(
+        rtn_id, 0, "MainRoutine", 0x0003
+    )
+    region_u16 = "MOV(&da16ad6b:2:I.Ch0Data, ScaledPV);".encode("utf-16le")
+    region_payload = bytearray(0x33 + len(region_u16))
+    region_payload[6:15] = b"REGION NT"
+    struct.pack_into("<I", region_payload, 0x2F, len(region_u16))
+    region_payload[0x33:] = region_u16
+    region_rec = b"\xfa\xfa" + struct.pack("<II", 10 + len(region_payload), 10 + len(region_payload)) + bytes(region_payload)
+
+    sb_region = _pack_v15_rung_nt(
+        rung_id, "XIC(&da16ad6b:2:I.Ch0Data)OTE(&da16ad6b:3:O.Data.0)OTE(&deadbeef:1:O.Data.0);"
+    ) + region_rec
+    regnlink = _build_fixed_regnlink([(rtn_id, rtn_id, rung_id), (rtn_id, rung_id, 0xFFFFFFFF)])
+
+    acd_bytes = build_acd_bytes(
+        {"Comps.Dat": comps, "SbRegion.Dat": sb_region, "RegnLink.Dat": regnlink},
+        build_ver=3215,
+        compress=True,
+    )
+    ir = parse_acd(acd_bytes, source_name="SyntheticAmpHex.acd")
+    rungs = [r for rtn in ir.all_routines() for r in rtn.rungs]
+    assert len(rungs) == 1
+    assert "Local:2:I.Ch0Data" in rungs[0].neutral_text
+    assert "Local:3:O.Data.0" in rungs[0].neutral_text
+    assert "&da16ad6b" not in rungs[0].neutral_text
+    assert "&deadbeef:1:O.Data.0" in rungs[0].neutral_text
+
+    lad_svg = render_rung_svg(rungs[0].neutral_text, 0)
+    ET.fromstring(lad_svg)
+    assert "Local:2:I.Ch0Data" in lad_svg
+
+    fbd_rtn = next(rtn for rtn in ir.all_routines() if rtn.language == "FBD")
+    fbd_svg = render_fbd_svg(fbd_rtn)
+    ET.fromstring(fbd_svg)
+    assert "Local:2:I.Ch0Data" in fbd_svg
+    assert "&da16ad6b" not in fbd_svg
+
+
+def test_lad_ton_box_renders_pre_and_acc_parameter_labels_without_overflow() -> None:
+    import xml.etree.ElementTree as ET
+
+    from open_ab.ladder.svg_ladder import assert_no_overlaps, layout_rung
+
+    layout = layout_rung("TON(Timer_1[0,0],?,?);", rung_number=0)
+    assert_no_overlaps(layout)
+    ET.fromstring(layout.svg)
+    assert "PRE: ?" in layout.svg
+    assert "ACC: ?" in layout.svg

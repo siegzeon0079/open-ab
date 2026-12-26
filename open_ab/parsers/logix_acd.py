@@ -24,6 +24,7 @@ from open_ab.ir.model import (
 )
 
 _OBJ_REF_RE = re.compile(r"@([0-9A-Fa-f]{8})@")
+_AMP_OBJ_REF_RE = re.compile(r"&([0-9A-Fa-f]{8})(?:&|(?=[:.,);\]\s]|$))")
 _WRAPPED_MARKER = b"\xaa\x96\xaa\x0a"
 _NEUTRAL_TEXT_RE = re.compile(
     r"(?:XIC|XIO|OTE|OTL|OTU|TON|TOF|RTO|CTU|CTD|RES|MOV|COP|JSR|RET|AFI|NOP|"
@@ -131,7 +132,8 @@ def _resolve_obj_refs(text: str, comps: dict[int, _CompEntry]) -> str:
         entry = comps.get(obj_id)
         return entry.name if entry is not None else match.group(0)
 
-    return _OBJ_REF_RE.sub(_repl, text)
+    resolved = _OBJ_REF_RE.sub(_repl, text)
+    return _AMP_OBJ_REF_RE.sub(_repl, resolved)
 
 
 def _extract_utf16_strings(buf: bytes) -> list[str]:

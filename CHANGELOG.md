@@ -3,6 +3,14 @@
 All notable changes to `open-ab` are documented in this file.
 This project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.18] - 2026-12-26
+
+### Fixed
+- `&<hex8>` I/O module prefix resolution (`open_ab.parsers.logix_acd`): updated `_resolve_obj_refs` to resolve `&<hex8>` (and `&<hex8>&`) object-ID prefixes against `Comps.Dat` (e.g., `&da16ad6b:2:I.Ch3Data` -> `Local:2:I.Ch3Data`), preserving unresolved hex tokens when absent.
+- Standard Logix LAD box parameter labels (`open_ab.ladder.svg_ladder`): added `_BOX_PARAM_LABELS` for `TON`, `TOF`, `RTO`, `CTU`, `CTD`, `MOV`, `ADD`, `SUB`, `MUL`, `DIV`, `MOD`, `EQU`, `NEQ`, `GRT`, `LES`, `GEQ`, `LEQ`, `LIM`, `COP`, `CPS`, and `FLL` so operands render with parameter names (e.g., `PRE: ?`, `ACC: ?`) and box widths expand cleanly.
+- Documentation (`README.md`): added the **Protected & Encrypted Archives** notice clarifying `OA004` cleartext metadata fallback and `.L5X` export guidance.
+- Added synthetic regression tests `test_acd_amp_hex8_io_module_resolution_and_missing_id_preserved` and `test_lad_ton_box_renders_pre_and_acc_parameter_labels_without_overflow` in `tests/test_regression_hardening.py`.
+
 ## [0.3.17] - 2026-12-26
 
 ### Fixed
