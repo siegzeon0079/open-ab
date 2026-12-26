@@ -3,6 +3,11 @@
 All notable changes to `open-ab` are documented in this file.
 This project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.7] - 2026-12-26
+
+### Polished
+- Typography & spacing parity (`open_ab.exporters.html_dossier`): aligned `.kpi-card-value` (`15px` → `16px`), `.kpi-strip` (`gap: 6px` → `8px`), and `.badge` (`padding: 2px 7px` → `2px 6px`, added `letter-spacing: 0.03em`) with `docs/design_guidelines.md`, `open-awl`, and `open-zap`.
+
 ## [0.3.6] - 2026-12-26
 
 ### Fixed & Polished

@@ -146,7 +146,7 @@ body {
 .kpi-strip {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 .kpi-pill {
@@ -425,8 +425,9 @@ table.data-table th.num, table.data-table td.num { text-align: right; }
   gap: 4px;
   font-size: 11px;
   font-weight: 600;
+  letter-spacing: 0.03em;
   line-height: 1.3;
-  padding: 2px 7px;
+  padding: 2px 6px;
   border-radius: 4px;
   border: 1px solid var(--border);
   background: var(--bg-surface);
@@ -554,7 +555,7 @@ html.embedded #compact-theme-toggle {
   color: var(--ink-secondary);
 }
 .kpi-card-value {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
   margin-top: 3px;
   color: var(--ink-primary);
