@@ -42,12 +42,89 @@ _IDENT_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_.:/\[\]-]*$")
 _TRAILER_MAGIC = b"OABW"
 
 
+def _decompress_ftview_lzss_inverted_chunked(data: bytes) -> bytes:
+    """Decompress chunked FactoryTalk View ME LZSS streams with inverted flag polarity.
+
+    Each chunk is framed as ``<u32 chunk_len> + <4B subheader> + <lzss_payload>``,
+    where ``chunk_len`` includes the 4-byte subheader (e.g. ``00 00 42 00`` or
+    ``00 01 38 00``). Within each chunk, 16-bit LE flag words are read LSB-first:
+    bit ``0`` emits a literal byte, and bit ``1`` emits a 2-byte match
+    ``(b0, b1)`` with ``length = (b0 & 0x0F) + 1`` and
+    ``dist = ((b0 & 0xF0) << 4) | b1`` (``dist == 0`` terminates the chunk).
+    """
+    total = len(data)
+    if total < 10:
+        raise ValueError("Truncated chunked FactoryTalk View LZSS stream")
+
+    pos = 0
+    chunks = 0
+    out_all = bytearray()
+
+    while pos + 8 <= total:
+        chunk_len = struct.unpack_from("<I", data, pos)[0]
+        if chunk_len < 6 or pos + 4 + chunk_len > total:
+            raise ValueError("Invalid chunked FactoryTalk View LZSS chunk length")
+        if data[pos + 4] != 0x00 or data[pos + 7] != 0x00:
+            raise ValueError("Unexpected chunked FactoryTalk View LZSS subheader")
+
+        c_pos = pos + 8
+        c_end = pos + 4 + chunk_len
+        out = bytearray()
+
+        while c_pos < c_end:
+            if c_pos + 2 > c_end:
+                break
+            flags = struct.unpack_from("<H", data, c_pos)[0]
+            c_pos += 2
+            done = False
+            for bit in range(16):
+                if c_pos >= c_end:
+                    break
+                if ((flags >> bit) & 1) == 0:
+                    out.append(data[c_pos])
+                    c_pos += 1
+                else:
+                    if c_pos + 2 > c_end:
+                        break
+                    b0 = data[c_pos]
+                    b1 = data[c_pos + 1]
+                    c_pos += 2
+                    length = (b0 & 0x0F) + 1
+                    dist = ((b0 & 0xF0) << 4) | b1
+                    if dist == 0:
+                        done = True
+                        break
+                    ref = len(out) - dist
+                    if ref < 0:
+                        raise ValueError(f"Invalid inverted LZSS back-reference distance {dist}")
+                    for _ in range(length):
+                        out.append(out[ref])
+                        ref += 1
+            if done:
+                break
+
+        out_all.extend(out)
+        pos = c_end
+        chunks += 1
+
+    if chunks == 0 or pos != total:
+        raise ValueError("Chunked FactoryTalk View LZSS framing mismatch")
+    return bytes(out_all)
+
+
 def _maybe_decompress_lzss(data: bytes) -> bytes:
+    if data.startswith(OLE2_SIGNATURE):
+        return data
     if len(data) >= 8 and data[4:8] == FTVIEW_LZSS_MAGIC:
         try:
             return decompress_ftview_lzss_chunked(data)
         except ValueError:
-            return data
+            pass
+    if len(data) >= 10:
+        try:
+            return _decompress_ftview_lzss_inverted_chunked(data)
+        except ValueError:
+            pass
     return data
 
 

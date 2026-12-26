@@ -52,7 +52,7 @@ def parse_crimson3_cd3(
     screens: list[HmiScreenInfo] = []
 
     xml_start = text.find("<")
-    if xml_start != -1:
+    if xml_start != -1 and not text.lstrip().startswith("TreeFile"):
         try:
             root = ET.fromstring(text[xml_start:])
             meta["project_name"] = _attr(root, "name", default=default_name) or default_name

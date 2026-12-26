@@ -3,6 +3,17 @@
 All notable changes to `open-ab` are documented in this file.
 This project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.1] - 2026-12-26
+
+### Fixed & Hardened
+- Pure-stdlib 7z container reader (`open_ab.containers.sevenzip`): added EOS-free `LZMA1` stream decoding support for solid-block `.UDFB.7z` archives.
+- PanelView Plus `.apa` / `.gfx` parser (`open_ab.parsers.hmi_pvplus`) and Red Lion Crimson 3.0 `.cd3` parser (`open_ab.parsers.hmi_crimson3`): hardened archive parsing, metadata extraction, and edge-case resilience.
+
+### Added
+- GitHub Actions CI workflow (`.github/workflows/ci.yml`: Python 3.11 & 3.12, `ruff check .`, `pytest -q`, `python3 -m open_ab --version`).
+- GitHub Pages deployment workflow (`.github/workflows/pages.yml`: builds deterministic `web/demos/` via `scripts/build_demos.py` and deploys `web/`).
+- Expanded `README.md` to full sibling parity (`open-awl` / `open-zap` / `open-smc2`), including Live Demo badge, compact Supported Formats matrix, unified `v0.10.0` web shell documentation, and standardized Disclaimers & Notices.
+
 ## [0.3.0] - 2026-12-26
 
 ### Added

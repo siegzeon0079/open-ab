@@ -332,6 +332,15 @@ def _parse_files_info(r: _Reader) -> tuple[list[str], list[bool]]:
     return names, empty_streams
 
 
+def _decompress_lzma(packed_data: bytes, flt: dict[str, int], expected: int | None) -> bytes:
+    if expected is not None:
+        if expected == 0:
+            return b""
+        decomp = lzma.LZMADecompressor(format=lzma.FORMAT_RAW, filters=[flt])
+        return decomp.decompress(packed_data, max_length=expected)
+    return lzma.decompress(packed_data, format=lzma.FORMAT_RAW, filters=[flt])
+
+
 def _decompress_folder(packed_data: bytes, folder: _Folder) -> bytes:
     if len(folder.coders) != 1:
         raise ValueError(f"Unsupported multi-coder 7z folder ({len(folder.coders)} coders)")
@@ -342,13 +351,11 @@ def _decompress_folder(packed_data: bytes, folder: _Folder) -> bytes:
         return packed_data[:expected] if expected is not None else packed_data
     if coder.codec_id == CODEC_LZMA1:
         flt = _decode_lzma1_props(coder.properties)
-        out = lzma.decompress(packed_data, format=lzma.FORMAT_RAW, filters=[flt])
-        return out[:expected] if expected is not None else out
+        return _decompress_lzma(packed_data, flt, expected)
     if coder.codec_id == CODEC_LZMA2:
         dict_size = _decode_lzma2_dict_size(coder.properties[0]) if coder.properties else (1 << 20)
         flt = {"id": lzma.FILTER_LZMA2, "dict_size": dict_size}
-        out = lzma.decompress(packed_data, format=lzma.FORMAT_RAW, filters=[flt])
-        return out[:expected] if expected is not None else out
+        return _decompress_lzma(packed_data, flt, expected)
     raise ValueError(f"Unsupported 7z codec ID: {coder.codec_id.hex()}")
 
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+CRIMSON3_MAGIC = b"LZ2"
 CRIMSON3_PREFIX_LEN = 22
 _HASH_LOG = 14
 _HASH_SIZE = 1 << _HASH_LOG
@@ -10,9 +11,9 @@ _MAX_LIT = 32
 _MAX_REF = 264  # 7 + 255 + 2
 
 
-def decompress_lzf(data: bytes) -> bytes:
+def decompress_lzf(data: bytes, *, initial_output: bytes = b"") -> bytes:
     """Decompress a standard LZF-compressed byte stream."""
-    out = bytearray()
+    out = bytearray(initial_output)
     ip = 0
     n = len(data)
     while ip < n:
@@ -49,10 +50,21 @@ def decompress_lzf(data: bytes) -> bytes:
 
 
 def decompress_crimson3_cd3(data: bytes) -> bytes:
-    """Decompress a Crimson 3 CD3 payload by skipping the 22-byte literal prefix."""
+    """Decompress a Crimson 3 CD3 payload.
+
+    Real Crimson 3 ``.cd3`` files begin with the 3-byte ``LZ2`` magic followed
+    by 19 uncompressed literal prefix bytes (total 22 bytes) that seed the LZF
+    sliding window before the compressed stream at offset 22. Synthetic payloads
+    without the ``LZ2`` magic skip the 22-byte header directly.
+    """
     if len(data) < CRIMSON3_PREFIX_LEN:
         raise ValueError(
             f"Crimson 3 CD3 data too short ({len(data)} < {CRIMSON3_PREFIX_LEN})"
+        )
+    if data.startswith(CRIMSON3_MAGIC):
+        return decompress_lzf(
+            data[CRIMSON3_PREFIX_LEN:],
+            initial_output=data[len(CRIMSON3_MAGIC) : CRIMSON3_PREFIX_LEN],
         )
     return decompress_lzf(data[CRIMSON3_PREFIX_LEN:])
 
