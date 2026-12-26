@@ -1167,3 +1167,112 @@ def test_fbd_cyclic_pid_loop_zero_wire_box_intersections() -> None:
         if el.tag.split("}", 1)[-1] == "circle" and el.attrib.get("class") == "wire-dot"
     ]
     assert len(dots) >= 1
+
+
+# ---------------------------------------------------------------------------
+# 15. Studio 5000 v24+ aa 96 aa 0a wrapped ACD cleartext Comps.Dat skeleton
+# ---------------------------------------------------------------------------
+
+
+def _pack_v24_comp(
+    obj_id: int,
+    parent_id: int,
+    name: str,
+    class_id: int,
+    mirror_class_id: int,
+    *,
+    wrapped_tail: bool = True,
+) -> bytes:
+    """Build a synthetic v24+ Comps.Dat 0xFAFA record with optional aa 96 aa 0a tail."""
+    payload = bytearray(0xF8 if wrapped_tail else 0xD8)
+    struct.pack_into("<I", payload, 12, obj_id)
+    struct.pack_into("<I", payload, 16, parent_id)
+    enc = name.encode("utf-16le")[:120]
+    payload[0x14 : 0x14 + len(enc)] = enc
+    struct.pack_into("<H", payload, 0x9A, class_id)
+    struct.pack_into("<H", payload, 0xCA, mirror_class_id)
+    if wrapped_tail:
+        payload[0xE8:0xEC] = b"\xaa\x96\xaa\x0a"
+        payload[0xEC:0xF4] = b"\x12\x34\x56\x78UiU\x00"
+    tot_len = 10 + len(payload)
+    return b"\xfa\xfa" + struct.pack("<II", tot_len, tot_len) + bytes(payload)
+
+
+def test_v24_wrapped_acd_extracts_cleartext_comps_skeleton() -> None:
+    from open_ab.containers.faircom import build_acd_bytes
+    from open_ab.exporters.html_dossier import export_html_dossier
+    from open_ab.parsers.logix_acd import parse_acd
+
+    ctrl_id = 0x100
+    task_id = 0x200
+    prog_id = 0x300
+    coll_id = 0x310
+    tag_coll_id = 0x320
+    rtn_main_id = 0x401
+    rtn_st_id = 0x402
+    rtn_internal_id = 0x403
+    rtn_deleted_id = 0x404
+    prog_tag_id = 0x501
+    dup_tag_id = 0x502
+    hw_id = 0x601
+
+    comps = (
+        _pack_v24_comp(ctrl_id, 0, "SynthV24Ctrl", 0x0068, 0x0067)
+        + _pack_v24_comp(task_id, ctrl_id, "MainTask", 0x0070, 0x0070)
+        + _pack_v24_comp(prog_id, task_id, "SeqProgram", 0x0068, 0x0068)
+        + _pack_v24_comp(coll_id, prog_id, "RxRoutineCollection", 0x0068, 0x0338)
+        + _pack_v24_comp(tag_coll_id, prog_id, "RxTagCollection", 0x0068, 0x0338)
+        + _pack_v24_comp(rtn_main_id, coll_id, "SeqMain", 0x0068, 0x006D)
+        + _pack_v24_comp(rtn_st_id, coll_id, "HelperST", 0x0068, 0x006D)
+        + _pack_v24_comp(rtn_internal_id, coll_id, "$Internal$", 0x0068, 0x006D)
+        + _pack_v24_comp(rtn_deleted_id, coll_id, "DeletedRtn", 0x806D, 0x006D)
+        + _pack_v24_comp(prog_tag_id, tag_coll_id, "StepIndex", 0x0068, 0x006B)
+        + _pack_v24_comp(dup_tag_id, tag_coll_id, "ExistingTag", 0x0068, 0x006B)
+        + _pack_v24_comp(hw_id, ctrl_id, "Local", 0x0069, 0x0069)
+    )
+    sb_wrapped = b"\xfa\xfa" + struct.pack("<II", 26, 26) + b"\x00\x00\xaa\x96\xaa\x0a" + b"UiU" * 3
+    quickinfo = (
+        b'<?xml version="1.0" encoding="utf-8"?>'
+        b'<LogixQuickInfo><SWVersion String="Studio 5000 v24.01"/></LogixQuickInfo>'
+    )
+    taginfo = (
+        b'<?xml version="1.0" encoding="utf-8"?>'
+        b'<Controller Name="SynthV24Ctrl">'
+        b'<Tag Name="ExistingTag" DataType="DINT" Scope="SeqProgram"/>'
+        b"</Controller>"
+    )
+
+    acd_bytes = build_acd_bytes(
+        {
+            "Comps.Dat": comps,
+            "SbRegion.Dat": sb_wrapped,
+            "QuickInfo.XML": quickinfo,
+            "TagInfo.XML": taginfo,
+        },
+        build_ver=3500,
+        compress=True,
+    )
+    ir = parse_acd(acd_bytes, source_name="SyntheticV24Wrapped.acd")
+
+    assert ir.controller.name == "SynthV24Ctrl"
+    assert ir.controller.software_version == "v24.01"
+    assert [t.name for t in ir.tasks] == ["MainTask"]
+    assert [p.name for p in ir.programs] == ["SeqProgram"]
+    rtn_names = [r.name for r in ir.programs[0].routines]
+    assert rtn_names == ["SeqMain", "HelperST"]
+    assert all(r.program == "SeqProgram" for r in ir.programs[0].routines)
+    tag_pairs = {(t.scope, t.name) for t in ir.tags}
+    assert ("SeqProgram", "StepIndex") in tag_pairs
+    assert sum(1 for t in ir.tags if t.name == "ExistingTag") == 1
+    assert [h.name for h in ir.hardware] == ["Local"]
+
+    oa004 = [d for d in ir.diagnostics if d.code == "OA004"]
+    assert len(oa004) >= 2
+    assert any(".L5X" in d.message and "aa 96 aa 0a" in d.message for d in oa004)
+
+    html = export_html_dossier(ir)
+    assert "SeqMain" in html
+    assert "HelperST" in html
+    assert "MainTask" in html
+    assert "Local" in html
+    assert "OA004" in html

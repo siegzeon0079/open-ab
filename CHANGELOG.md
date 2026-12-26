@@ -3,6 +3,15 @@
 All notable changes to `open-ab` are documented in this file.
 This project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.16] - 2026-12-26
+
+### Fixed
+- Studio 5000 v24+ `aa 96 aa 0a`-wrapped `.ACD` skeleton extraction (`open_ab.parsers.logix_acd`):
+  - Preserved `mirror_class_id` (`p[0xCA:0xCC]`) on `v24-v37` `Comps.Dat` records and added `_attach_v24_comps_skeleton` to extract cleartext headers preceding the `+0xE8` `aa 96 aa 0a` payload boundary on wrapped archives without duplicating unwrapped `RegnLink.Dat` / `TagInfo.XML` items.
+  - Surfaces Tasks (`0x0070`), Programs (`0x0068/0x0068`), Routines (`0x0068/0x006D`, skipping `$...$` internals and `0x806D` deleted flags, walking `parent_id` past `RxRoutineCollection`), program-scoped tags (`0x0068/0x006B`), and Hardware modules (`0x0069`) in the KPI bar, Block Explorer, and Hardware tab.
+  - Updated `OA004` warning wording to note the Studio 5000 v24+ `aa 96 aa 0a` protected payload format and recommend `.L5X` export for full routine logic.
+  - Added synthetic regression test `test_v24_wrapped_acd_extracts_cleartext_comps_skeleton` in `tests/test_regression_hardening.py`.
+
 ## [0.3.15] - 2026-12-26
 
 ### Fixed

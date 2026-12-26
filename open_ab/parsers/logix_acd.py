@@ -19,6 +19,7 @@ from open_ab.ir.model import (
     RoutineInfo,
     RungInfo,
     TagInfo,
+    TaskInfo,
 )
 
 _OBJ_REF_RE = re.compile(r"@([0-9A-Fa-f]{8})@")
@@ -36,6 +37,7 @@ class _CompEntry:
     parent_id: int
     name: str
     class_id: int
+    mirror_class_id: int = 0
 
 
 def _read_utf16_cstr(buf: bytes, offset: int, max_bytes: int = 128) -> str:
@@ -101,6 +103,7 @@ def _parse_comps(comps_data: bytes, schema: str) -> dict[int, _CompEntry]:
             parent_id = struct.unpack_from("<I", p, 16)[0]
             name = _read_utf16_cstr(p, 0x14, 128)
             class_id = struct.unpack_from("<H", p, 0x9A)[0] if len(p) >= 0x9C else 0
+            mirror_class_id = struct.unpack_from("<H", p, 0xCA)[0] if len(p) >= 0xCC else 0
         else:
             if len(p) < 0x14:
                 continue
@@ -108,6 +111,7 @@ def _parse_comps(comps_data: bytes, schema: str) -> dict[int, _CompEntry]:
             parent_id = struct.unpack_from("<I", p, 12)[0]
             name = _read_utf16_cstr(p, 0x10, 84)
             class_id = struct.unpack_from("<H", p, 0x64)[0] if len(p) >= 0x66 else 0
+            mirror_class_id = class_id
 
         if obj_id != 0 and name:
             entries[obj_id] = _CompEntry(
@@ -115,6 +119,7 @@ def _parse_comps(comps_data: bytes, schema: str) -> dict[int, _CompEntry]:
                 parent_id=parent_id,
                 name=name,
                 class_id=class_id,
+                mirror_class_id=mirror_class_id,
             )
     return entries
 
@@ -719,6 +724,111 @@ def _extract_nameless_st_and_fbd(
     return st_blocks, fbd_elements
 
 
+def _is_internal_comp_name(name: str) -> bool:
+    return name.startswith("$") and name.endswith("$")
+
+
+def _attach_v24_comps_skeleton(
+    *,
+    comps: dict[int, _CompEntry],
+    ctrl_name: str,
+    tasks: list[TaskInfo],
+    programs_by_name: dict[str, ProgramInfo],
+    tags: list[TagInfo],
+    hardware: list[HardwareNode],
+) -> None:
+    """Populate Task / Program / Routine / Tag / Hardware metadata from v24+ ``Comps.Dat``.
+
+    In Studio 5000 v24+ archives whose trailing payloads use the ``aa 96 aa 0a``
+    envelope, fixed ``Comps.Dat`` headers (``+0x00..+0xe8``) remain in cleartext:
+    - Tasks: ``class_id == 0x0070``
+    - Programs: ``class_id == 0x0068, mirror_class_id == 0x0068``
+    - Routines: ``class_id == 0x0068, mirror_class_id == 0x006d``
+    - Program-scoped tags: ``class_id == 0x0068, mirror_class_id == 0x006b``
+    - Hardware modules: ``class_id == 0x0069``
+    """
+    existing_tasks = {t.name.lower() for t in tasks}
+    existing_hw = {h.name.lower() for h in hardware}
+    existing_tags = {(t.scope.lower(), t.name.lower()) for t in tags}
+    existing_routines: set[tuple[str, str]] = {
+        (prog_name.lower(), rtn.name.lower())
+        for prog_name, prog in programs_by_name.items()
+        for rtn in prog.routines
+    }
+
+    # Pass 1: Tasks, Programs, Hardware modules
+    for comp in comps.values():
+        name = comp.name
+        if not name or _is_internal_comp_name(name):
+            continue
+        if comp.class_id == 0x0070:
+            if name.lower() not in existing_tasks:
+                existing_tasks.add(name.lower())
+                is_safety = "safety" in name.lower()
+                tasks.append(
+                    TaskInfo(
+                        name=name,
+                        task_type="SAFETY" if is_safety else "CONTINUOUS",
+                        is_safety=is_safety,
+                    )
+                )
+        elif comp.class_id == 0x0068 and comp.mirror_class_id == 0x0068:
+            is_safety = "safety" in name.lower()
+            programs_by_name.setdefault(
+                name,
+                ProgramInfo(name=name, is_safety=is_safety, routines=[]),
+            )
+        elif comp.class_id == 0x0069 and name.lower() not in existing_hw:
+            existing_hw.add(name.lower())
+            low = name.lower()
+            is_safety = "safety" in low or "guard" in low
+            category = "SAFETY" if is_safety else ("I/O" if low == "local" else "DEVICE")
+            hardware.append(
+                HardwareNode(
+                    name=name,
+                    category=category,
+                    is_safety=is_safety,
+                    details=f"Comps.Dat class=0x{comp.class_id:04x}/0x{comp.mirror_class_id:04x}",
+                )
+            )
+
+    # Pass 2: Routines and program-scoped tags
+    for comp in comps.values():
+        name = comp.name
+        if not name or _is_internal_comp_name(name):
+            continue
+        if comp.class_id == _DELETED_ROUTINE_CLASS:
+            continue
+        if comp.class_id == 0x0068 and comp.mirror_class_id == 0x006D:
+            prog_name = _resolve_program_name(comp, comps, ctrl_name)
+            rkey = (prog_name.lower(), name.lower())
+            if rkey in existing_routines:
+                continue
+            existing_routines.add(rkey)
+            prog = programs_by_name.setdefault(prog_name, ProgramInfo(name=prog_name, routines=[]))
+            prog.routines.append(
+                RoutineInfo(
+                    name=name,
+                    language="RLL",
+                    program=prog_name,
+                )
+            )
+            if not prog.main_routine:
+                prog.main_routine = name
+        elif comp.class_id == 0x0068 and comp.mirror_class_id == 0x006B:
+            prog_name = _resolve_program_name(comp, comps, ctrl_name)
+            tkey = (prog_name.lower(), name.lower())
+            if tkey not in existing_tags:
+                existing_tags.add(tkey)
+                tags.append(
+                    TagInfo(
+                        name=name,
+                        scope=prog_name,
+                        is_safety="safety" in name.lower(),
+                    )
+                )
+
+
 def parse_acd(data: bytes, source_name: str = "") -> ProjectIR:
     """Parse a Studio 5000 / RSLogix 5000 .ACD archive into ProjectIR."""
     diagnostics: list[LintDiagnostic] = []
@@ -743,8 +853,9 @@ def parse_acd(data: bytes, source_name: str = "") -> ProjectIR:
                     code="OA004",
                     severity="WARNING",
                     message=(
-                        f"Wrapped/protected region (aa 96 aa 0a ... UiU) detected in "
-                        f"{sname}; falling back to Comps.Dat + TagInfo.XML metadata."
+                        f"Protected payload envelope (aa 96 aa 0a ... UiU) detected in "
+                        f"{sname}; logic bodies use the Studio 5000 v24+ protected format. "
+                        "Export as .L5X for full routine logic."
                     ),
                     location=sname,
                 )
@@ -753,6 +864,7 @@ def parse_acd(data: bytes, source_name: str = "") -> ProjectIR:
     ctrl_name_xml, tags = _parse_taginfo_xml(taginfo_data) if taginfo_data else ("", [])
     ctrl_name = ctrl_name_xml or (Path(source_name).stem if source_name else "ACD_Controller")
 
+    tasks: list[TaskInfo] = []
     hardware = _extract_v21_ports(comps_data) if schema == "v21" else []
 
     rung_by_id: dict[int, str] = {}
@@ -863,6 +975,20 @@ def parse_acd(data: bytes, source_name: str = "") -> ProjectIR:
         if not prog.main_routine:
             prog.main_routine = "FBD_Routine"
 
+    # Studio 5000 v24+ Comps.Dat records keep fixed headers in cleartext before
+    # the aa 96 aa 0a payload boundary at +0xe8. Extract the structural skeleton
+    # (Tasks, Programs, Routines, Program tags, Hardware modules) without
+    # duplicating anything already decoded from TagInfo.XML or RegnLink.Dat.
+    if schema == "v24-v37" and comps and wrapped_streams:
+        _attach_v24_comps_skeleton(
+            comps=comps,
+            ctrl_name=ctrl_name,
+            tasks=tasks,
+            programs_by_name=programs_by_name,
+            tags=tags,
+            hardware=hardware,
+        )
+
     programs = list(programs_by_name.values())
 
     qi_sw_ver, qi_major_rev = _parse_quickinfo_version(quickinfo_data)
@@ -888,6 +1014,7 @@ def parse_acd(data: bytes, source_name: str = "") -> ProjectIR:
         source_name=source_name,
         format_id="acd",
         controller=controller,
+        tasks=tasks,
         programs=programs,
         tags=tags,
         hardware=hardware,
