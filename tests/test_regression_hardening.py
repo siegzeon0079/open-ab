@@ -15,6 +15,7 @@ from __future__ import annotations
 import lzma
 import struct
 import zlib
+from pathlib import Path
 
 import pytest
 
@@ -717,3 +718,42 @@ def test_hmi_oval_labels_empty_state_and_pid_dedup(tmp_path) -> None:
     doc1 = export_html_dossier(ir1)
     assert "1 Axis</span>" in doc1
     assert "1 Axes" not in doc1
+
+
+# ---------------------------------------------------------------------------
+# 10. Optional lzma import guard for Pyodide / minimal Python runtimes
+# ---------------------------------------------------------------------------
+
+
+def test_import_and_parse_l5x_without_lzma(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    import importlib
+    import sys
+
+    from open_ab.containers import sevenzip
+    from open_ab.demos.generator import generate_demo_1
+
+    demo1_path = generate_demo_1(tmp_path)
+    raw_7z = sevenzip.build_7z_bytes({"sample.txt": b"hello"}, codec="lzma2")
+
+    monkeypatch.setitem(sys.modules, "lzma", None)
+    monkeypatch.setattr(sevenzip, "lzma", None)
+
+    import open_ab.cli as cli_mod
+
+    importlib.reload(cli_mod)
+    importlib.reload(sevenzip)
+
+    try:
+        from open_ab.parsers.detector import parse_file
+
+        ir = parse_file(demo1_path)
+        assert ir.controller.name == "BottlingLine_PLC"
+
+        with pytest.raises(ValueError, match="requires the 'lzma' module"):
+            sevenzip.read_7z_files(raw_7z)
+    finally:
+        monkeypatch.undo()
+        importlib.reload(sevenzip)
+        importlib.reload(cli_mod)

@@ -4,11 +4,15 @@ from __future__ import annotations
 
 import argparse
 import json
-import lzma
 import sys
 import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
+
+try:
+    import lzma
+except ImportError:  # pragma: no cover - e.g. minimal Pyodide environments
+    lzma = None  # type: ignore[assignment]
 
 from open_ab import __version__
 from open_ab.analysis.hardware import build_hardware_inventory
@@ -169,16 +173,15 @@ def _build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-_EXPECTED_ERRORS = (
+_EXPECTED_ERRORS: tuple[type[BaseException], ...] = (
     FileNotFoundError,
     IsADirectoryError,
     PermissionError,
     ValueError,
     OSError,
     zipfile.BadZipFile,
-    lzma.LZMAError,
     ET.ParseError,
-)
+) + ((lzma.LZMAError,) if lzma is not None else ())
 
 
 def main(argv: list[str] | None = None) -> int:

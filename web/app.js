@@ -181,6 +181,11 @@
         document.head.appendChild(s);
       });
       const py = await window.loadPyodide();
+      try {
+        await py.loadPackage("lzma");
+      } catch (err) {
+        console.warn("Optional Pyodide 'lzma' package could not be loaded (.7z archives unavailable):", err);
+      }
       const pkgHash = manifest ? manifest.pkg_hash : "dev";
       const pkgResp = await fetch("demos/open_ab.zip?v=" + encodeURIComponent(pkgHash), { cache: "no-store" });
       if (!pkgResp.ok) throw new Error("Could not fetch demos/open_ab.zip");

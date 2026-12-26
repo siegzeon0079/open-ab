@@ -3,6 +3,14 @@
 All notable changes to `open-ab` are documented in this file.
 This project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.9] - 2026-12-26
+
+### Fixed
+- Pyodide `ModuleNotFoundError: No module named 'lzma'` crash when dropping local files in the web shell:
+  - `open_ab.containers.sevenzip` & `open_ab.cli`: made `import lzma` optional at import time; decoding/encoding LZMA1/LZMA2 `.7z` archives without `lzma` now raises a clear `ValueError("7z LZMA decompression requires the 'lzma' module")`.
+  - `web/app.js`: preload optional `lzma` via `await py.loadPackage("lzma")` inside a `try/catch` warning right after `loadPyodide(...)` so `.UDFB.7z` and all other archives parse cleanly in-browser.
+  - Added synthetic regression test `test_import_and_parse_l5x_without_lzma` in `tests/test_regression_hardening.py`.
+
 ## [0.3.8] - 2026-12-26
 
 ### Polished

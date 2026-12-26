@@ -2,10 +2,21 @@
 
 from __future__ import annotations
 
-import lzma
+try:
+    import lzma
+except ImportError:  # pragma: no cover - e.g. minimal Pyodide environments
+    lzma = None  # type: ignore[assignment]
 import struct
 import zlib
 from dataclasses import dataclass
+
+_MISSING_LZMA_MSG = "7z LZMA decompression requires the 'lzma' module"
+
+
+def _require_lzma():
+    if lzma is None:
+        raise ValueError(_MISSING_LZMA_MSG)
+    return lzma
 
 SEVENZ_SIGNATURE = b"7z\xbc\xaf\x27\x1c"
 SEVENZ_HEADER_SIZE = 32
@@ -122,6 +133,7 @@ def _encode_lzma2_dict_size(dict_size: int) -> int:
 
 
 def _decode_lzma1_props(props: bytes) -> dict[str, int]:
+    mod = _require_lzma()
     if len(props) != 5:
         raise ValueError(f"LZMA1 properties must be 5 bytes, got {len(props)}")
     first = props[0]
@@ -130,7 +142,7 @@ def _decode_lzma1_props(props: bytes) -> dict[str, int]:
     lp = rem % 5
     pb = rem // 5
     dict_size = struct.unpack_from("<I", props, 1)[0]
-    return {"id": lzma.FILTER_LZMA1, "lc": lc, "lp": lp, "pb": pb, "dict_size": dict_size}
+    return {"id": mod.FILTER_LZMA1, "lc": lc, "lp": lp, "pb": pb, "dict_size": dict_size}
 
 
 def _encode_lzma1_props(dict_size: int, lc: int = 3, lp: int = 0, pb: int = 2) -> bytes:
@@ -340,20 +352,21 @@ def _decompress_lzma(
     *,
     max_bytes: int | None = DEFAULT_MAX_OUTPUT_BYTES,
 ) -> bytes:
+    mod = _require_lzma()
     if expected is not None:
         if max_bytes is not None and expected > max_bytes:
             raise ValueError(f"7z decompressed output exceeds max_bytes limit ({max_bytes})")
         if expected == 0:
             return b""
-        decomp = lzma.LZMADecompressor(format=lzma.FORMAT_RAW, filters=[flt])
+        decomp = mod.LZMADecompressor(format=mod.FORMAT_RAW, filters=[flt])
         return decomp.decompress(packed_data, max_length=expected)
     if max_bytes is not None:
-        decomp = lzma.LZMADecompressor(format=lzma.FORMAT_RAW, filters=[flt])
+        decomp = mod.LZMADecompressor(format=mod.FORMAT_RAW, filters=[flt])
         out = decomp.decompress(packed_data, max_length=max_bytes + 1)
         if len(out) > max_bytes:
             raise ValueError(f"7z decompressed output exceeds max_bytes limit ({max_bytes})")
         return out
-    return lzma.decompress(packed_data, format=lzma.FORMAT_RAW, filters=[flt])
+    return mod.decompress(packed_data, format=mod.FORMAT_RAW, filters=[flt])
 
 
 def _decompress_folder(
@@ -378,8 +391,9 @@ def _decompress_folder(
         flt = _decode_lzma1_props(coder.properties)
         return _decompress_lzma(packed_data, flt, expected, max_bytes=max_bytes)
     if coder.codec_id == CODEC_LZMA2:
+        mod = _require_lzma()
         dict_size = _decode_lzma2_dict_size(coder.properties[0]) if coder.properties else (1 << 20)
-        flt = {"id": lzma.FILTER_LZMA2, "dict_size": dict_size}
+        flt = {"id": mod.FILTER_LZMA2, "dict_size": dict_size}
         return _decompress_lzma(packed_data, flt, expected, max_bytes=max_bytes)
     raise ValueError(f"Unsupported 7z codec ID: {coder.codec_id.hex()}")
 
@@ -528,16 +542,17 @@ def build_7z_bytes(files: dict[str, bytes], codec: str = "lzma2") -> bytes:
     header.append(_K_HEADER)
 
     if non_empty:
+        mod = _require_lzma()
         combined = b"".join(payload for _, payload in non_empty)
         dict_size = 1 << 20
         if codec_norm == "lzma2":
-            flt = {"id": lzma.FILTER_LZMA2, "dict_size": dict_size}
-            packed = lzma.compress(combined, format=lzma.FORMAT_RAW, filters=[flt])
+            flt = {"id": mod.FILTER_LZMA2, "dict_size": dict_size}
+            packed = mod.compress(combined, format=mod.FORMAT_RAW, filters=[flt])
             codec_id = CODEC_LZMA2
             props = bytes([_encode_lzma2_dict_size(dict_size)])
         else:
-            flt = {"id": lzma.FILTER_LZMA1, "lc": 3, "lp": 0, "pb": 2, "dict_size": dict_size}
-            packed = lzma.compress(combined, format=lzma.FORMAT_RAW, filters=[flt])
+            flt = {"id": mod.FILTER_LZMA1, "lc": 3, "lp": 0, "pb": 2, "dict_size": dict_size}
+            packed = mod.compress(combined, format=mod.FORMAT_RAW, filters=[flt])
             codec_id = CODEC_LZMA1
             props = _encode_lzma1_props(dict_size, lc=3, lp=0, pb=2)
 
