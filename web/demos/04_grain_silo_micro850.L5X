@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<RSLogix5000Content SchemaRevision="1.0" SoftwareRevision="33.00" TargetName="GrainSilo_M850" TargetType="Controller" ContainsContext="false">
+  <Controller Name="GrainSilo_M850" ProcessorType="Micro850" MajorRev="33" MinorRev="00">
+    <DataTypes/>
+    <Modules>
+      <Module Name="GrainSilo_M850" CatalogNumber="Micro850" Vendor="Rockwell Automation">
+        <Ports>
+          <Port Id="1" Address="0" Type="ICP" Upstream="false"/>
+        </Ports>
+      </Module>
+      <Module Name="GrainSilo_HMI" CatalogNumber="2711R-T7T" Vendor="Rockwell Automation">
+        <Description><![CDATA[Library.pvc metadata]]></Description>
+      </Module>
+      <Module Name="Auger_VFD" CatalogNumber="PowerFlex 525" Vendor="Rockwell Automation">
+        <Description><![CDATA[1P 240V 1.0HP]]></Description>
+        <Ports>
+          <Port Id="1" Address="192.168.10.21" Type="Ethernet" Upstream="false"/>
+        </Ports>
+      </Module>
+      <Module Name="Elevator_VFD" CatalogNumber="PowerFlex 525" Vendor="Rockwell Automation">
+        <Description><![CDATA[3P 480V 2.0HP]]></Description>
+        <Ports>
+          <Port Id="1" Address="192.168.10.22" Type="Ethernet" Upstream="false"/>
+        </Ports>
+      </Module>
+    </Modules>
+    <Tags>
+      <Tag Name="Silo_Start_PB" TagType="Base" DataType="BOOL">
+        <Description><![CDATA[Operator silo fill start pushbutton]]></Description>
+      </Tag>
+      <Tag Name="Silo_High_Level" TagType="Base" DataType="BOOL">
+        <Description><![CDATA[High-level paddle switch cutout]]></Description>
+      </Tag>
+      <Tag Name="Auger_Run_Cmd" TagType="Base" DataType="BOOL">
+        <Description><![CDATA[Run command to grain auger PowerFlex 525]]></Description>
+      </Tag>
+      <Tag Name="Elevator_Ready" TagType="Base" DataType="BOOL">
+        <Description><![CDATA[Bucket elevator healthy permissive]]></Description>
+      </Tag>
+      <Tag Name="Elevator_Run_Cmd" TagType="Base" DataType="BOOL">
+        <Description><![CDATA[Run command to bucket elevator PowerFlex 525]]></Description>
+      </Tag>
+      <Tag Name="Silo_Weight_Raw" TagType="Base" DataType="REAL">
+        <Description><![CDATA[Load cell raw analog input]]></Description>
+      </Tag>
+      <Tag Name="Silo_Weight_Tons" TagType="Base" DataType="REAL">
+        <Description><![CDATA[Scaled silo weight in metric tons]]></Description>
+      </Tag>
+    </Tags>
+    <Programs>
+      <Program Name="MainProgram" Class="Standard" MainRoutineName="SiloFill_LD">
+        <Tags/>
+        <Routines>
+          <Routine Name="SiloFill_LD" Type="RLL">
+            <RLLContent>
+              <Rung Number="0" Type="N">
+                <Text><![CDATA[SOR XIC(Silo_Start_PB) XIO(Silo_High_Level) OTE(Auger_Run_Cmd) EOR
+SOR XIC(Auger_Run_Cmd) XIC(Elevator_Ready) OTE(Elevator_Run_Cmd) EOR]]></Text>
+              </Rung>
+            </RLLContent>
+          </Routine>
+        </Routines>
+      </Program>
+    </Programs>
+    <Tasks/>
+  </Controller>
+</RSLogix5000Content>

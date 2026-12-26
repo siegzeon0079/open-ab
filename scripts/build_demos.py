@@ -17,6 +17,7 @@ from open_ab.demos.generator import generate_all_demos
 from open_ab.exporters.bundle_export import export_zip_bundle
 from open_ab.exporters.html_dossier import export_html_dossier
 from open_ab.exporters.json_export import export_json
+from open_ab.exporters.l5x_export import export_l5x
 from open_ab.exporters.plcopen_xml import export_plcopen_xml
 from open_ab.parsers.detector import parse_file
 
@@ -81,11 +82,14 @@ def build_web_demos(out_dir: Path | None = None) -> Path:
         stem = raw_path.stem
         html_path = demos_dir / f"{stem}.html"
         json_path = demos_dir / f"{stem}.json"
+        l5x_path = demos_dir / f"{stem}.L5X"
         plcopen_path = demos_dir / f"{stem}.plcopen.xml"
         bundle_path = demos_dir / f"{stem}_export.zip"
 
         html_doc = export_html_dossier(ir, html_path)
         export_json(ir, json_path)
+        if l5x_path.resolve() != raw_path.resolve():
+            export_l5x(ir, l5x_path)
         export_plcopen_xml(ir, plcopen_path)
         export_zip_bundle(ir, bundle_path)
         combined_hash.update(html_doc.encode("utf-8"))
@@ -99,6 +103,7 @@ def build_web_demos(out_dir: Path | None = None) -> Path:
                 "archive": f"demos/{raw_path.name}",
                 "html": f"demos/{html_path.name}",
                 "json": f"demos/{json_path.name}",
+                "l5x": f"demos/{l5x_path.name}",
                 "plcopen": f"demos/{plcopen_path.name}",
                 "export_zip": f"demos/{bundle_path.name}",
             }

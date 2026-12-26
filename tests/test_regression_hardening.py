@@ -1542,3 +1542,166 @@ def test_fbd_four_channel_barycenter_ordering_zero_wire_crossings() -> None:
         if hx0 + 1.0 < vx < hx1 - 1.0 and vy0 + 1.0 < hy < vy1 - 1.0
     )
     assert crossings == 0, f"Expected 0 wire crossings after barycenter ordering, got {crossings}"
+
+
+# ---------------------------------------------------------------------------
+# 19. Clean-room .L5X exporter round-trip, XML sanitization & CIP MapDevice
+# ---------------------------------------------------------------------------
+
+
+def _pack_v15_mapdevice_comp(
+    obj_id: int,
+    parent_id: int,
+    name: str,
+    vendor_id: int,
+    product_type: int,
+    product_code: int,
+) -> bytes:
+    """Build a synthetic v15 cls=0x0069 MapDevice record with CIP Identity at +0xB6."""
+    payload = bytearray(0xC8)
+    struct.pack_into("<I", payload, 8, obj_id)
+    struct.pack_into("<I", payload, 12, parent_id)
+    enc = name.encode("utf-16le")[:64]
+    payload[0x10 : 0x10 + len(enc)] = enc
+    struct.pack_into("<H", payload, 0x64, 0x0069)
+    struct.pack_into("<HHH", payload, 0xB6, vendor_id, product_type, product_code)
+    tot_len = 10 + len(payload)
+    return b"\xfa\xfa" + struct.pack("<II", tot_len, tot_len) + bytes(payload)
+
+
+def test_acd_to_l5x_roundtrip_preserves_controller_tags_rungs_and_fbd() -> None:
+    import xml.etree.ElementTree as ET
+
+    from open_ab.containers.faircom import build_acd_bytes
+    from open_ab.exporters.l5x_export import export_l5x
+    from open_ab.parsers.logix_acd import parse_acd
+    from open_ab.parsers.logix_l5x import parse_l5x
+
+    prog_id = 0x300
+    coll_id = 0x310
+    rtn_id = 0x401
+    rung_id = 0x701
+    hw_plc_id = 0x801
+    hw_io_id = 0x802
+
+    comps = (
+        _pack_v15_comp(prog_id, 0, "MainProgram", 0x0002)
+        + _pack_v15_comp(coll_id, prog_id, "RxRoutineCollection", 0x0009)
+        + _pack_v15_comp(rtn_id, coll_id, "MainRoutine", 0x0003)
+        + _pack_v15_mapdevice_comp(hw_plc_id, 0, "Local", 1, 14, 107)
+        + _pack_v15_mapdevice_comp(hw_io_id, 0, "RemoteIO_1", 1, 7, 11)
+    )
+    region_u16 = (
+        "MOV(SensorPV, __l0000aaaa);XIC(PIDE_01.EnableIn)PIDE(PIDE_01);"
+        "MOV(__l0000aaaa, PIDE_01.PV);"
+    ).encode("utf-16le")
+    region_payload = bytearray(0x33 + len(region_u16))
+    region_payload[6:15] = b"REGION NT"
+    struct.pack_into("<I", region_payload, 0x2F, len(region_u16))
+    region_payload[0x33:] = region_u16
+    region_rec = (
+        b"\xfa\xfa"
+        + struct.pack("<II", 10 + len(region_payload), 10 + len(region_payload))
+        + bytes(region_payload)
+    )
+
+    sb_region = _pack_v15_rung_nt(rung_id, "XIC(StartPB)OTE(MotorRun);") + region_rec
+    regnlink = _build_fixed_regnlink([(rtn_id, rtn_id, rung_id), (rtn_id, rung_id, 0xFFFFFFFF)])
+    taginfo = (
+        b'<?xml version="1.0" encoding="utf-8"?>'
+        b'<Controller Name="SynthL5XRoundTrip">'
+        b'<Tag Name="StartPB" DataType="BOOL"/>'
+        b'<Tag Name="MotorRun" DataType="BOOL"/>'
+        b'<Programs><Program Name="MainProgram"><Tags>'
+        b'<Tag Name="LocalStep" DataType="DINT"/>'
+        b"</Tags></Program></Programs>"
+        b"</Controller>"
+    )
+    quickinfo = (
+        b'<?xml version="1.0" encoding="utf-8"?>'
+        b'<LogixQuickInfo><SWVersion String="RSLogix 5000 v19.01"/></LogixQuickInfo>'
+    )
+
+    acd_bytes = build_acd_bytes(
+        {
+            "Comps.Dat": comps,
+            "SbRegion.Dat": sb_region,
+            "RegnLink.Dat": regnlink,
+            "TagInfo.XML": taginfo,
+            "QuickInfo.XML": quickinfo,
+        },
+        build_ver=3219,
+        compress=True,
+    )
+    ir = parse_acd(acd_bytes, source_name="SynthRoundTrip.acd")
+
+    # CIP Identity enrichment on cls=0x0069 MapDevice records
+    hw_map = {h.name: h for h in ir.hardware}
+    assert "Programmable Logic Controller" in hw_map["Local"].details
+    assert hw_map["Local"].category == "CPU"
+    assert "General Purpose Discrete I/O" in hw_map["RemoteIO_1"].details
+    assert hw_map["RemoteIO_1"].category == "I/O"
+
+    # Export to L5X, verify strict XML, then re-parse with parse_l5x
+    l5x_xml = export_l5x(ir)
+    ET.fromstring(l5x_xml)
+    ir2 = parse_l5x(l5x_xml.encode("utf-8"), source_name="roundtrip.L5X")
+
+    assert ir2.controller.name == "SynthL5XRoundTrip"
+    tag_map = {(t.scope, t.name) for t in ir2.tags}
+    assert ("Controller", "StartPB") in tag_map
+    assert ("Controller", "MotorRun") in tag_map
+    assert ("MainProgram", "LocalStep") in tag_map
+
+    rll_rungs = [r for rtn in ir2.all_routines() for r in rtn.rungs]
+    assert len(rll_rungs) == 1
+    assert rll_rungs[0].neutral_text == "XIC(StartPB)OTE(MotorRun);"
+
+    fbd_rtn = next(rtn for rtn in ir2.all_routines() if rtn.language == "FBD")
+    assert any(el.get("kind") == "BLOCK" and el.get("type") == "PIDE" for el in fbd_rtn.fbd_elements)
+
+
+def test_l5x_export_strips_illegal_xml_control_chars() -> None:
+    import xml.etree.ElementTree as ET
+
+    from open_ab.exporters.l5x_export import export_l5x
+    from open_ab.ir.model import (
+        ControllerInfo,
+        ProgramInfo,
+        ProjectIR,
+        RoutineInfo,
+        RungInfo,
+        TagInfo,
+    )
+
+    ir = ProjectIR(
+        source_name="ctrl_chars.acd",
+        format_id="acd",
+        controller=ControllerInfo(
+            name="CtrlSafe",
+            description="Bad\x00\x07\x0b\x1f desc ]]> end",
+        ),
+        tags=[TagInfo(name="T1", data_type="BOOL", description="Tag\x01\x08note")],
+        programs=[
+            ProgramInfo(
+                name="MainProgram",
+                routines=[
+                    RoutineInfo(
+                        name="MainRoutine",
+                        language="RLL",
+                        program="MainProgram",
+                        rungs=[
+                            RungInfo(
+                                number=0,
+                                neutral_text="XIC(T1)OTE(T1);",
+                                comment="Cmt\x02\x0c text ]]> here",
+                            )
+                        ],
+                    )
+                ],
+            )
+        ],
+    )
+    xml_out = export_l5x(ir)
+    root = ET.fromstring(xml_out)
+    assert root.tag == "RSLogix5000Content"

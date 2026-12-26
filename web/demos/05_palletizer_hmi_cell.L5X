@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<RSLogix5000Content SchemaRevision="1.0" SoftwareRevision="33.00" TargetName="Palletizer_HMI" TargetType="Controller" ContainsContext="false">
+  <Controller Name="Palletizer_HMI" ProcessorType="2711P-T10C4D8" MajorRev="33" MinorRev="00">
+    <DataTypes/>
+    <Modules>
+      <Module Name="Palletizer_HMI" CatalogNumber="2711P-T10C4D8" Vendor="Rockwell Automation">
+        <Description><![CDATA[PanelView Plus ME (2 screen(s))]]></Description>
+      </Module>
+      <Module Name="Infeed_VFD" CatalogNumber="PowerFlex 40P" Vendor="Rockwell Automation">
+        <Description><![CDATA[480V 5.0HP]]></Description>
+        <Ports>
+          <Port Id="1" Address="192.168.30.31" Type="Ethernet" Upstream="false"/>
+        </Ports>
+      </Module>
+    </Modules>
+    <Tags/>
+    <Programs/>
+    <Tasks/>
+  </Controller>
+</RSLogix5000Content>

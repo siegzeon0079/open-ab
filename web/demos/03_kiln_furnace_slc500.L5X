@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<RSLogix5000Content SchemaRevision="1.0" SoftwareRevision="33.00" TargetName="KILN_FURNACE_SLC505" TargetType="Controller" ContainsContext="false">
+  <Controller Name="KILN_FURNACE_SLC505" ProcessorType="1747-L552" MajorRev="33" MinorRev="00">
+    <DataTypes/>
+    <Modules>
+      <Module Name="KILN_FURNACE_SLC505" CatalogNumber="1747-L552" Vendor="Rockwell Automation">
+        <Ports>
+          <Port Id="1" Address="0" Type="ICP" Upstream="false"/>
+        </Ports>
+      </Module>
+    </Modules>
+    <Tags>
+      <Tag Name="Start_PB" TagType="Base">
+        <Description><![CDATA[Kiln operator start button]]></Description>
+      </Tag>
+      <Tag Name="Stop_PB" TagType="Base">
+        <Description><![CDATA[Kiln operator stop button]]></Description>
+      </Tag>
+      <Tag Name="Kiln_Running" TagType="Base">
+        <Description><![CDATA[Kiln active run latch]]></Description>
+      </Tag>
+      <Tag Name="Kiln_AutoPermissive" TagType="Base">
+        <Description><![CDATA[Auto mode permissive bit]]></Description>
+      </Tag>
+      <Tag Name="Preheat_TON" TagType="Base">
+        <Description><![CDATA[0.01s preheat timer]]></Description>
+      </Tag>
+      <Tag Name="Purge_TOF" TagType="Base">
+        <Description><![CDATA[1.0s post-purge cooldown timer]]></Description>
+      </Tag>
+      <Tag Name="Burner_RTO" TagType="Base">
+        <Description><![CDATA[0.01s retentive burner runtime timer]]></Description>
+      </Tag>
+      <Tag Name="Kiln_Temp_C" TagType="Base">
+        <Description><![CDATA[Scaled kiln temperature in degrees C]]></Description>
+      </Tag>
+      <Tag Name="Batch_Counter" TagType="Base">
+        <Description><![CDATA[Completed kiln firing batch counter]]></Description>
+      </Tag>
+      <Tag Name="Seq_Control" TagType="Base">
+        <Description><![CDATA[Kiln zone sequencer control]]></Description>
+      </Tag>
+      <Tag Name="Heater_Bank_Out" TagType="Base">
+        <Description><![CDATA[Zone heater output word]]></Description>
+      </Tag>
+    </Tags>
+    <Programs>
+      <Program Name="LAD 2" Class="Standard" MainRoutineName="MAIN">
+        <Tags/>
+        <Routines>
+          <Routine Name="MAIN" Type="RLL">
+            <RLLContent>
+              <Rung Number="0" Type="N">
+                <Text><![CDATA[SOR XIC I:0/0 BST XIC B3:0/0 NXB XIC B3:0/1 BND XIO I:0/1 OTE B3:0/0 EOR]]></Text>
+              </Rung>
+              <Rung Number="1" Type="N">
+                <Text><![CDATA[SOR XIC B3:0/0 TON T4:0 0.01 1200 0 EOR]]></Text>
+              </Rung>
+              <Rung Number="2" Type="N">
+                <Text><![CDATA[SOR XIC T4:0/DN BST TOF T4:1 1.0 60 0 NXB RTO T4:2 0.01 3000 0 BND EOR]]></Text>
+              </Rung>
+              <Rung Number="3" Type="N">
+                <Text><![CDATA[SOR XIC T4:0/DN BST SCP I:1.0 0 32767 0 1200 N7:0 NXB SQO #B3:10 00FF O:2.0 R6:0 4 0 BND EOR]]></Text>
+              </Rung>
+              <Rung Number="4" Type="N">
+                <Text><![CDATA[SOR XIC T4:0/DN CTU C5:0 100 0 EOR]]></Text>
+              </Rung>
+            </RLLContent>
+          </Routine>
+        </Routines>
+      </Program>
+    </Programs>
+    <Tasks/>
+  </Controller>
+</RSLogix5000Content>

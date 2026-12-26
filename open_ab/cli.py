@@ -23,6 +23,7 @@ from open_ab.exporters.bundle_export import export_zip_bundle
 from open_ab.exporters.csv_export import export_csv_bundle
 from open_ab.exporters.html_dossier import export_html_dossier
 from open_ab.exporters.json_export import export_json
+from open_ab.exporters.l5x_export import export_l5x
 from open_ab.exporters.plcopen_xml import export_plcopen_xml
 from open_ab.parsers.detector import parse_file
 
@@ -81,6 +82,9 @@ def _cmd_export(args: argparse.Namespace) -> int:
     elif fmt == "plcopen":
         export_plcopen_xml(ir, out)
         print(f"Wrote PLCopen XML: {out}")
+    elif fmt == "l5x":
+        export_l5x(ir, out)
+        print(f"Wrote L5X XML: {out}")
     elif fmt == "zip":
         export_zip_bundle(ir, out)
         print(f"Wrote export bundle: {out}")
@@ -140,12 +144,12 @@ def _build_parser() -> argparse.ArgumentParser:
     p_inspect.add_argument("file", help="Path to .L5X, .ACD, .L5K, .RSS, .SLC, or .zip archive.")
     p_inspect.set_defaults(func=_cmd_inspect)
 
-    p_export = sub.add_parser("export", help="Export dossier HTML, JSON IR, PLCopen XML, CSV, or zip bundle.")
+    p_export = sub.add_parser("export", help="Export dossier HTML, JSON IR, L5X XML, PLCopen XML, CSV, or zip bundle.")
     p_export.add_argument("file", help="Input archive path.")
     p_export.add_argument("-o", "--output", required=True, help="Output file or directory.")
     p_export.add_argument(
         "--format",
-        choices=["html", "json", "csv", "plcopen", "zip"],
+        choices=["html", "json", "csv", "l5x", "plcopen", "zip"],
         default="html",
         help="Export format (default: html).",
     )

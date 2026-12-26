@@ -1,6 +1,6 @@
 {
-  "build_hash": "2d00fa98",
-  "pkg_hash": "849ac93e",
+  "build_hash": "c0afd29e",
+  "pkg_hash": "cf8083c9",
   "pkg_zip": "demos/open_ab.zip",
   "demos": [
     {
@@ -10,6 +10,7 @@
       "archive": "demos/01_bottling_line_logix.L5X",
       "html": "demos/01_bottling_line_logix.html",
       "json": "demos/01_bottling_line_logix.json",
+      "l5x": "demos/01_bottling_line_logix.L5X",
       "plcopen": "demos/01_bottling_line_logix.plcopen.xml",
       "export_zip": "demos/01_bottling_line_logix_export.zip"
     },
@@ -20,6 +21,7 @@
       "archive": "demos/02_water_treatment_optix.zip",
       "html": "demos/02_water_treatment_optix.html",
       "json": "demos/02_water_treatment_optix.json",
+      "l5x": "demos/02_water_treatment_optix.L5X",
       "plcopen": "demos/02_water_treatment_optix.plcopen.xml",
       "export_zip": "demos/02_water_treatment_optix_export.zip"
     },
@@ -30,6 +32,7 @@
       "archive": "demos/03_kiln_furnace_slc500.zip",
       "html": "demos/03_kiln_furnace_slc500.html",
       "json": "demos/03_kiln_furnace_slc500.json",
+      "l5x": "demos/03_kiln_furnace_slc500.L5X",
       "plcopen": "demos/03_kiln_furnace_slc500.plcopen.xml",
       "export_zip": "demos/03_kiln_furnace_slc500_export.zip"
     },
@@ -40,6 +43,7 @@
       "archive": "demos/04_grain_silo_micro850.ccwarc",
       "html": "demos/04_grain_silo_micro850.html",
       "json": "demos/04_grain_silo_micro850.json",
+      "l5x": "demos/04_grain_silo_micro850.L5X",
       "plcopen": "demos/04_grain_silo_micro850.plcopen.xml",
       "export_zip": "demos/04_grain_silo_micro850_export.zip"
     },
@@ -50,6 +54,7 @@
       "archive": "demos/05_palletizer_hmi_cell.zip",
       "html": "demos/05_palletizer_hmi_cell.html",
       "json": "demos/05_palletizer_hmi_cell.json",
+      "l5x": "demos/05_palletizer_hmi_cell.L5X",
       "plcopen": "demos/05_palletizer_hmi_cell.plcopen.xml",
       "export_zip": "demos/05_palletizer_hmi_cell_export.zip"
     }

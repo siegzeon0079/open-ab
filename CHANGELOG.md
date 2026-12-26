@@ -3,6 +3,16 @@
 All notable changes to `open-ab` are documented in this file.
 This project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.20] - 2026-12-26
+
+### Added
+- Clean-room pure-stdlib `.L5X` exporter (`open_ab.exporters.l5x_export`):
+  - Emits strictly valid, XML-1.0-sanitized `RSLogix5000Content` (controller, optional UDT `<DataTypes>`, `<Modules>` with CIP identity/ports, controller/program-scoped `<Tags>`, `<Programs>` with `RLLContent`/`STContent`/`FBDContent`, and `<Tasks>`), stripping illegal control characters and escaping `]]>`.
+  - Wired into `open_ab.exporters.__init__`, `export_zip_bundle` (`project.L5X`), `open-ab export --format l5x`, `scripts/build_demos.py` (`.L5X` demo export + manifest entry), and the Web UI Export `<select>` (`Export L5X (.L5X)` / `Exportar L5X (.L5X)`).
+- `.ACD` `MapDevice` (`cls=0x0069`) CIP Identity enrichment (`open_ab.parsers.logix_acd`):
+  - Added `_extract_mapdevice_hardware` reading `<HHH (VendorID, ProductType, ProductCode)` at verified payload offsets (`+0xB6` on `v12-v20`/`v21`, `+0xEC` on `v24-v37`) and mapping standard ODVA CIP `ProductType` codes (`2`, `7`, `10`, `12`, `14`, `37`).
+- Added synthetic regression tests `test_acd_to_l5x_roundtrip_preserves_controller_tags_rungs_and_fbd` and `test_l5x_export_strips_illegal_xml_control_chars` in `tests/test_regression_hardening.py`.
+
 ## [0.3.19] - 2026-12-26
 
 ### Fixed

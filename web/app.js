@@ -12,6 +12,7 @@
       demosLabel: "DEMOS",
       demoPlaceholder: "Instant Demos...",
       exportPlaceholder: "Export...",
+      exportL5x: "Export L5X (.L5X)",
       dropTitle: "Drop an Allen-Bradley archive (.L5X, .ACD, .RSS, .ccwarc, .apa, .zip), or click to select",
       footer: "open-ab is an independent clean-room MIT project not affiliated with Rockwell Automation, Red Lion, or PLCopen. All trademarks belong to their respective owners."
     },
@@ -23,6 +24,7 @@
       demosLabel: "DEMOS",
       demoPlaceholder: "Demos rápidos...",
       exportPlaceholder: "Exportar...",
+      exportL5x: "Exportar L5X (.L5X)",
       dropTitle: "Arrastra un archivo Allen-Bradley (.L5X, .ACD, .RSS, .ccwarc, .apa, .zip), o haz clic",
       footer: "open-ab es un proyecto independiente MIT (clean-room) sin afiliación con Rockwell Automation, Red Lion ni PLCopen. Todas las marcas pertenecen a sus dueños."
     }
@@ -162,6 +164,7 @@
       urls: {
         html: entry.html + "?v=" + v,
         json: entry.json + "?v=" + v,
+        l5x: (entry.l5x || ("demos/" + entry.id + ".L5X")) + "?v=" + v,
         plcopen: entry.plcopen + "?v=" + v,
         zip: entry.export_zip + "?v=" + v
       }
@@ -220,12 +223,14 @@ from pathlib import Path
 from open_ab.parsers.detector import parse_file
 from open_ab.exporters.html_dossier import export_html_dossier
 from open_ab.exporters.json_export import export_json
+from open_ab.exporters.l5x_export import export_l5x
 from open_ab.exporters.plcopen_xml import export_plcopen_xml
 from open_ab.exporters.bundle_export import export_zip_bundle
 
 ir = parse_file(Path(INPUT_PATH))
 html_doc = export_html_dossier(ir)
 json_doc = export_json(ir)
+l5x_doc = export_l5x(ir)
 plcopen_doc = export_plcopen_xml(ir)
 zip_path = Path("/out_export.zip")
 export_zip_bundle(ir, zip_path)
@@ -233,6 +238,7 @@ json.dumps({
     "name": Path(INPUT_PATH).stem,
     "html": html_doc,
     "json": json_doc,
+    "l5x": l5x_doc,
     "plcopen": plcopen_doc,
     "zipB64": base64.b64encode(zip_path.read_bytes()).decode("ascii"),
 })
@@ -258,12 +264,14 @@ json.dumps({
         const resp = await fetch(currentExports.urls[kind], { cache: "no-store" });
         if (!resp.ok) throw new Error("Download failed: " + resp.status);
         const blob = await resp.blob();
-        const extMap = { html: "_dossier.html", json: ".json", plcopen: ".plcopen.xml", zip: "_export.zip" };
+        const extMap = { html: "_dossier.html", json: ".json", l5x: ".L5X", plcopen: ".plcopen.xml", zip: "_export.zip" };
         downloadBlob(blob, base + (extMap[kind] || ""));
       } else if (kind === "html" && currentExports.html) {
         downloadBlob(new Blob([currentExports.html], { type: "text/html;charset=utf-8" }), base + "_dossier.html");
       } else if (kind === "json" && currentExports.json) {
         downloadBlob(new Blob([currentExports.json], { type: "application/json;charset=utf-8" }), base + ".json");
+      } else if (kind === "l5x" && currentExports.l5x) {
+        downloadBlob(new Blob([currentExports.l5x], { type: "application/xml;charset=utf-8" }), base + ".L5X");
       } else if (kind === "plcopen" && currentExports.plcopen) {
         downloadBlob(new Blob([currentExports.plcopen], { type: "application/xml;charset=utf-8" }), base + ".plcopen.xml");
       } else if (kind === "zip" && currentExports.zipB64) {

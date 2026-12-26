@@ -10,6 +10,7 @@ from pathlib import Path
 from open_ab.exporters.csv_export import export_csv_bundle
 from open_ab.exporters.html_dossier import export_html_dossier
 from open_ab.exporters.json_export import export_json
+from open_ab.exporters.l5x_export import export_l5x
 from open_ab.exporters.plcopen_xml import export_plcopen_xml
 from open_ab.ir.model import ProjectIR
 from open_ab.ladder.svg_fbd import render_fbd_svg
@@ -38,11 +39,13 @@ def export_zip_bundle(ir: ProjectIR, out_path: Path) -> Path:
     html_doc = export_html_dossier(ir)
     json_doc = export_json(ir)
     plcopen_doc = export_plcopen_xml(ir)
+    l5x_doc = export_l5x(ir)
 
     with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED) as zf:
         _write_entry(zf, "dossier.html", html_doc.encode("utf-8"))
         _write_entry(zf, "project.json", (json_doc + "\n").encode("utf-8"))
         _write_entry(zf, "plcopen.xml", plcopen_doc.encode("utf-8"))
+        _write_entry(zf, "project.L5X", l5x_doc.encode("utf-8"))
 
         with tempfile.TemporaryDirectory() as tmpdir:
             csv_files = export_csv_bundle(ir, Path(tmpdir))

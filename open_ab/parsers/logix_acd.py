@@ -211,6 +211,90 @@ def _parse_taginfo_xml(xml_bytes: bytes) -> tuple[str, list[TagInfo]]:
     return ctrl_name, tags
 
 
+_CIP_PRODUCT_TYPES: dict[int, str] = {
+    2: "AC Drive",
+    7: "General Purpose Discrete I/O",
+    10: "Analog I/O",
+    12: "Communications Adapter",
+    14: "Programmable Logic Controller",
+    37: "CIP Motion Drive",
+}
+
+
+def _cip_category_for_product_type(product_type: int, name: str) -> str:
+    low = name.lower()
+    if "safety" in low or "guard" in low:
+        return "SAFETY"
+    if product_type == 14:
+        return "CPU"
+    if product_type == 12:
+        return "CP"
+    if product_type in (7, 10):
+        return "I/O"
+    if product_type in (2, 37):
+        return "DRIVE"
+    return "I/O" if low == "local" else "DEVICE"
+
+
+def _extract_mapdevice_hardware(
+    comps_data: bytes,
+    schema: str,
+    existing_hardware: list[HardwareNode],
+) -> None:
+    """Enrich ``HardwareNode`` list with cleartext CIP Identity from ``cls=0x0069`` records.
+
+    Verified offsets:
+    - ``v12-v20`` / ``v21``: ``<HHH (VendorID, ProductType, ProductCode)`` at payload ``+0xB6``
+    - ``v24-v37``: ``<HHH (VendorID, ProductType, ProductCode)`` at payload ``+0xEC``
+    """
+    existing_by_name = {h.name.lower(): h for h in existing_hardware}
+    id_off = 0xEC if schema == "v24-v37" else 0xB6
+    name_off = 0x14 if schema == "v24-v37" else 0x10
+    cls_off = 0x9A if schema == "v24-v37" else 0x64
+    mir_off = 0xCA if schema == "v24-v37" else 0x64
+
+    for rec in iter_fafa_records(comps_data):
+        p = rec.payload
+        if len(p) < id_off + 6:
+            continue
+        cid = struct.unpack_from("<H", p, cls_off)[0]
+        if cid != 0x0069:
+            continue
+        mir = struct.unpack_from("<H", p, mir_off)[0] if len(p) >= mir_off + 2 else cid
+        name = _read_utf16_cstr(p, name_off, 128 if schema == "v24-v37" else 84)
+        if not name or _is_internal_comp_name(name) or _is_collection_name(name):
+            continue
+        vendor_id, product_type, product_code = struct.unpack_from("<HHH", p, id_off)
+        if vendor_id == 0 or product_code == 0:
+            continue
+        pt_label = _CIP_PRODUCT_TYPES.get(product_type, "")
+        cip_parts = [f"VendorID={vendor_id}"]
+        cip_parts.append(
+            f"ProductType={product_type} ({pt_label})" if pt_label else f"ProductType={product_type}"
+        )
+        cip_parts.append(f"ProductCode={product_code}")
+        cip_str = " ".join(cip_parts)
+
+        existing = existing_by_name.get(name.lower())
+        if existing is not None:
+            if "VendorID=" not in existing.details:
+                existing.details = f"{existing.details}; {cip_str}".strip("; ")
+            if not existing.vendor:
+                existing.vendor = str(vendor_id)
+            if existing.category in ("DEVICE", "I/O"):
+                existing.category = _cip_category_for_product_type(product_type, name)
+        else:
+            node = HardwareNode(
+                name=name,
+                category=_cip_category_for_product_type(product_type, name),
+                vendor=str(vendor_id),
+                is_safety=("safety" in name.lower() or "guard" in name.lower()),
+                details=f"Comps.Dat class=0x{cid:04x}/0x{mir:04x}; {cip_str}",
+            )
+            existing_hardware.append(node)
+            existing_by_name[name.lower()] = node
+
+
 def _extract_v21_ports(comps_data: bytes) -> list[HardwareNode]:
     nodes: list[HardwareNode] = []
     for idx, match in enumerate(_PORT_XML_RE.finditer(comps_data)):
@@ -1183,6 +1267,10 @@ def parse_acd(data: bytes, source_name: str = "") -> ProjectIR:
             tags=tags,
             hardware=hardware,
         )
+
+    # Enrich hardware modules with cleartext CIP Identity from MapDevice (cls=0x0069) records
+    if comps_data:
+        _extract_mapdevice_hardware(comps_data, schema, hardware)
 
     programs = list(programs_by_name.values())
 
