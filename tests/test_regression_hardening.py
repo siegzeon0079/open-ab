@@ -644,9 +644,68 @@ def test_html_dossier_es_i18n_covers_static_headers(tmp_path) -> None:
         for tag_html in re.findall(r'<div class="compact-section-head"[^>]*>', doc):
             assert "data-i18n=" in tag_html, f"Missing data-i18n in {demo.name}: {tag_html}"
 
-        # Extract ES dictionary keys and verify every referenced data-i18n key exists
-        es_block = doc.split("es: {", 1)[1].split("}", 1)[0]
+        # Extract ES dictionary keys and verify every referenced data-i18n / data-i18n-tpl key exists
+        es_block = doc.split("es: {", 1)[1].split("\n    }\n  };", 1)[0]
         es_keys = set(re.findall(r"\b([a-zA-Z0-9_]+)\s*:", es_block))
-        used_keys = set(re.findall(r'data-i18n="([^"]+)"', doc))
+        used_keys = set(re.findall(r'data-i18n(?:-tpl)?="([^"]+)"', doc))
         missing = sorted(used_keys - es_keys)
         assert not missing, f"Missing ES keys in {demo.name}: {missing}"
+
+
+# ---------------------------------------------------------------------------
+# 9. v0.3.5 visual/UX fixes: oval labels, 0-widget empty state, P&ID dedup
+# ---------------------------------------------------------------------------
+
+
+def test_hmi_oval_labels_empty_state_and_pid_dedup(tmp_path) -> None:
+    import xml.etree.ElementTree as ET
+
+    from open_ab.demos.generator import generate_all_demos
+    from open_ab.exporters.html_dossier import export_html_dossier
+    from open_ab.ladder.svg_hmi import render_hmi_svg
+    from open_ab.parsers.detector import parse_file
+
+    demo_dir = tmp_path / "demos_v035"
+    demos = {p.name: p for p in generate_all_demos(demo_dir)}
+
+    # Demo 3: "Kiln Running" must not be truncated
+    ir3 = parse_file(demos["03_kiln_furnace_slc500.zip"])
+    svg3 = render_hmi_svg(ir3.hmi_screens[0])
+    ET.fromstring(svg3)
+    assert "Kiln Ru…" not in svg3
+    assert "Kiln Running" in svg3
+
+    # Demo 5: oval indicators must not clip to 7 chars + ellipsis
+    ir5 = parse_file(demos["05_palletizer_hmi_cell.zip"])
+    overview5 = next(s for s in ir5.hmi_screens if s.name == "Overview")
+    svg5 = render_hmi_svg(overview5)
+    ET.fromstring(svg5)
+    for expected in ("Cycle", "Active", "Auto Mode", "Palletizer", "Ready", "Safety OK"):
+        assert expected in svg5
+    for truncated in ("Cycle A…", "Auto Mo…", "Palleti…", "Safety …"):
+        assert truncated not in svg5
+
+    # Demo 4: 0-widget PV800 HMI renders OA004 metadata-only card
+    ir4 = parse_file(demos["04_grain_silo_micro850.ccwarc"])
+    svg4 = render_hmi_svg(ir4.hmi_screens[0])
+    ET.fromstring(svg4)
+    assert "hmi-empty-state" in svg4
+    assert "OA004" in svg4
+    assert "Metadata-Only HMI Screen" in svg4
+
+    # Demo 2: P-201 and AT-301 rendered only once as SVG text nodes, and explorer links to HMI tab
+    ir2 = parse_file(demos["02_water_treatment_optix.zip"])
+    svg2 = render_hmi_svg(ir2.hmi_screens[0])
+    root2 = ET.fromstring(svg2)
+    text_vals = [
+        "".join(t.itertext()).strip()
+        for t in root2.iter()
+        if t.tag.split("}", 1)[-1] == "text"
+    ]
+    assert text_vals.count("P-201") == 1
+    assert text_vals.count("AT-301") == 1
+
+    doc2 = export_html_dossier(ir2)
+    assert 'data-hmi-target="hmi-screen-0"' in doc2
+    assert 'id="hmi-screen-0"' in doc2
+    assert "repeat(auto-fit, minmax(155px, 1fr))" in doc2

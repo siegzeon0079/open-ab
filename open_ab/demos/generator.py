@@ -238,7 +238,7 @@ _DEMO_3_CD3_XML = """<?xml version="1.0" encoding="utf-8"?>
   <Pages>
     <Page name="Kiln_Overview" width="800" height="480">
       <Widget name="TempGauge" type="NumericDisplay" x="120" y="90" w="180" h="48" caption="Kiln Temp (C)" tag="N7:0"/>
-      <Widget name="RunIndicator" type="Indicator" x="340" y="90" w="140" h="48" caption="Kiln Running" tag="B3:0/0"/>
+      <Widget name="RunIndicator" type="Indicator" x="340" y="90" w="150" h="48" caption="Kiln Running" tag="B3:0/0"/>
       <Widget name="BatchDisplay" type="NumericDisplay" x="520" y="90" w="160" h="48" caption="Batch Count" tag="C5:0"/>
     </Page>
   </Pages>
@@ -481,9 +481,9 @@ _DEMO_2_PID_SVG = """<svg xmlns="http://www.w3.org/2000/svg" width="1280" height
     <rect id="Tank_Coagulant" x="220" y="390" width="120" height="90" data-kind="Vessel" data-label="Coagulant Tank"/>
   </g>
   <g id="Layer_03_Instruments" data-layer="Layer_03_Instruments">
-    <polygon id="FV_101" points="180,242 220,278 220,242 180,278" data-kind="Valve" data-tag="Inlet_Valve_Open" data-label="FV-101"/>
-    <circle id="P_201" cx="280" cy="340" r="22" data-kind="Pump" data-tag="Dosing_Pump_Run" data-label="P-201"/>
-    <circle id="AT_301" cx="960" cy="210" r="22" data-kind="Instrument" data-tag="Clarifier_Turbidity_NTU" data-label="AT-301"/>
+    <polygon id="FV_101" points="180,242 220,278 220,242 180,278" data-kind="Valve" data-tag="Inlet_Valve_Open"/>
+    <circle id="P_201" cx="280" cy="340" r="22" data-kind="Pump" data-tag="Dosing_Pump_Run"/>
+    <circle id="AT_301" cx="960" cy="210" r="22" data-kind="Instrument" data-tag="Clarifier_Turbidity_NTU"/>
   </g>
   <g id="Layer_04_Annotations" data-layer="Layer_04_Annotations">
     <text id="Lbl_Influent" x="80" y="232">RAW INFLUENT</text>

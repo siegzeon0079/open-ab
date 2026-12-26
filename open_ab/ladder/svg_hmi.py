@@ -171,6 +171,16 @@ def _render_styles() -> str:
         f".hmi-pill-txt{{font-family:{FONT_MONO};font-size:11px;font-weight:700;fill:#FFFFFF;}}"
         ".hmi-canvas-bg{fill:var(--svg-bg,#FFFFFF);}"
         ".hmi-frame{fill:var(--bg-surface,#F7F8FA);stroke:var(--border,#CFD5DE);stroke-width:1;}"
+        ".hmi-empty-card{fill:var(--bg-elevated,#FFFFFF);stroke:var(--border,#CFD5DE);"
+        "stroke-width:1.2;stroke-dasharray:5 4;}"
+        f".hmi-empty-title{{font-family:{FONT_UI};font-size:13px;font-weight:700;"
+        "fill:var(--ink-primary,#1E242B);}"
+        f".hmi-empty-sub{{font-family:{FONT_UI};font-size:11.5px;font-weight:400;"
+        "fill:var(--ink-secondary,#525D6B);}"
+        ".hmi-oa-pill{fill:var(--accent-info-bg,#E0F2FE);stroke:var(--accent-info,#0369A1);"
+        "stroke-width:1;}"
+        f".hmi-oa-txt{{font-family:{FONT_MONO};font-size:10.5px;font-weight:700;"
+        "fill:var(--accent-info-ink,#0369A1);}"
         ".hmi-pipe{fill:none;stroke:var(--svg-wire,#525D6B);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;}"
         ".hmi-vessel{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.6;}"
         ".hmi-valve{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-sym,#1E242B);stroke-width:1.5;}"
@@ -198,6 +208,13 @@ def layout_hmi_screen(screen: HmiScreenInfo) -> HmiLayout:
         w.layer and "pipe" in w.layer.lower() for w in widgets
     )
     pill_label = "P&ID" if is_pid else "HMI"
+
+    # Collect explicit annotation captions so P&ID symbols don't double-render identical labels
+    annot_labels = {
+        " ".join((w.caption or w.name).split()).lower()
+        for w in widgets
+        if w.widget_type.strip().lower() == "annotation" and (w.caption or w.name).strip()
+    }
 
     # Group widgets by layer (default single layer if unspecified)
     layered: dict[str, list[HmiWidgetInfo]] = defaultdict(list)
@@ -276,14 +293,41 @@ def layout_hmi_screen(screen: HmiScreenInfo) -> HmiLayout:
                     f'rx="{rx:.1f}" ry="{ry:.1f}" fill="var(--svg-box, #FFFFFF)" '
                     'stroke="var(--accent-active, #2563EB)" stroke-width="1.5"/>'
                 )
-                if w.caption and bw >= 28 and bh >= 24:
+                cap_norm = " ".join(w.caption.split()).lower()
+                is_dup_annot = bool(cap_norm and cap_norm in annot_labels and w.layer)
+                if w.caption and not is_dup_annot and bw >= 28 and bh >= 24:
                     font_sz = 9.5 if bh < 30 else 11.0
-                    short = w.caption if len(w.caption) <= 8 else w.caption[:7] + "…"
-                    elems.append(
-                        f'<text class="hmi-lbl" x="{cx:.1f}" y="{cy + 3.5:.1f}" '
-                        f'text-anchor="middle" font-size="{font_sz:.1f}" '
-                        f'fill="var(--svg-var-lbl, #1E242B)">{_xml_text(short)}</text>'
-                    )
+                    max_lines = 2 if bh >= 36 else 1
+                    usable_w = bw * (0.84 if max_lines == 1 else 0.78)
+                    wrapped = _wrap_caption(w.caption, usable_w, font_sz, max_lines=max_lines)
+                    # If single line fits cleanly inside a wide oval, keep single line; else wrap
+                    if len(wrapped) == 1 and len(wrapped[0]) * font_sz * 0.56 > usable_w and max_lines > 1:
+                        wrapped = _wrap_caption(w.caption, usable_w, font_sz, max_lines=max_lines)
+                    if wrapped:
+                        clip_idx += 1
+                        cid = f"hmi-clip-{clip_idx}"
+                        defs_parts.append(
+                            f'<clipPath id="{cid}"><ellipse cx="{cx:.1f}" cy="{cy:.1f}" '
+                            f'rx="{max(2.0, rx - 3.0):.1f}" ry="{max(2.0, ry - 2.0):.1f}"/></clipPath>'
+                        )
+                        line_h = font_sz * 1.22
+                        start_y = cy - (len(wrapped) - 1) * line_h / 2.0 + font_sz * 0.35
+                        tspans = "".join(
+                            f'<tspan x="{cx:.1f}" dy="{0.0 if i == 0 else line_h:.1f}">'
+                            f"{_xml_text(ln)}</tspan>"
+                            for i, ln in enumerate(wrapped)
+                        )
+                        elems.append(
+                            f'<text class="hmi-lbl" x="{cx:.1f}" y="{start_y:.1f}" '
+                            f'text-anchor="middle" font-size="{font_sz:.1f}" '
+                            f'clip-path="url(#{cid})" fill="var(--svg-var-lbl, #1E242B)">'
+                            f"{tspans}</text>"
+                        )
+                        tw = min(usable_w, max(len(ln) for ln in wrapped) * font_sz * 0.56)
+                        th = len(wrapped) * line_h
+                        text_boxes.append(
+                            HmiBoxRect(cx - tw / 2.0, start_y - font_sz, tw, th, w.caption, "label")
+                        )
                 if bw > 0 and bh > 0 and wtype_low not in ("pump", "instrument"):
                     boxes.append(HmiBoxRect(x, y, bw, bh, w.name, w.widget_type))
             elif wtype_low == "vessel":
@@ -365,6 +409,38 @@ def layout_hmi_screen(screen: HmiScreenInfo) -> HmiLayout:
             elems.append("</g>")
         elems.append("</g>")
         layer_parts.append("\n".join(elems))
+
+    if not widgets:
+        card_w = min(480.0, max(260.0, float(vw) - 80.0))
+        card_h = 132.0
+        card_x = ox + (float(vw) - card_w) / 2.0
+        card_y = oy + (float(vh) - card_h) / 2.0
+        mid_x = card_x + card_w / 2.0
+        meta_txt = (
+            screen.details.strip()
+            if screen.details.strip()
+            else f"{screen.hmi_family or 'HMI'} metadata only"
+        )
+        max_sub_chars = max(24, int((card_w - 40.0) / 6.4))
+        if len(meta_txt) > max_sub_chars:
+            meta_txt = meta_txt[: max_sub_chars - 1].rstrip() + "…"
+        note_txt = "Only screen metadata is available (no display widgets decoded)."
+        layer_parts.append(
+            '<g class="hmi-empty-state">'
+            f'<rect class="hmi-empty-card" x="{card_x:.1f}" y="{card_y:.1f}" '
+            f'width="{card_w:.1f}" height="{card_h:.1f}" rx="6"/>'
+            f'<rect class="hmi-oa-pill" x="{mid_x - 32.0:.1f}" y="{card_y + 18.0:.1f}" '
+            'width="64" height="22" rx="4"/>'
+            f'<text class="hmi-oa-txt" x="{mid_x:.1f}" y="{card_y + 33.0:.1f}" '
+            'text-anchor="middle">OA004</text>'
+            f'<text class="hmi-empty-title" x="{mid_x:.1f}" y="{card_y + 66.0:.1f}" '
+            'text-anchor="middle">Metadata-Only HMI Screen</text>'
+            f'<text class="hmi-empty-sub" x="{mid_x:.1f}" y="{card_y + 88.0:.1f}" '
+            f'text-anchor="middle">{_xml_text(meta_txt)}</text>'
+            f'<text class="hmi-empty-sub" x="{mid_x:.1f}" y="{card_y + 109.0:.1f}" '
+            f'text-anchor="middle">{_xml_text(note_txt)}</text>'
+            "</g>"
+        )
 
     w_int = round(canvas_w)
     h_int = round(canvas_h)

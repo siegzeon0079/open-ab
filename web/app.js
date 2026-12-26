@@ -12,7 +12,7 @@
       demosLabel: "DEMOS",
       demoPlaceholder: "Instant Demos...",
       exportPlaceholder: "Export...",
-      dropTitle: "Drop an Allen-Bradley archive (.L5X, .ACD, .RSS, .ccwarc, .apa, .PBA, .cd3, .iuux, .zip), or click to select",
+      dropTitle: "Drop an Allen-Bradley archive (.L5X, .ACD, .RSS, .ccwarc, .apa, .zip), or click to select",
       footer: "open-ab is an independent clean-room MIT project not affiliated with Rockwell Automation, Red Lion, or PLCopen. All trademarks belong to their respective owners."
     },
     es: {
@@ -23,7 +23,7 @@
       demosLabel: "DEMOS",
       demoPlaceholder: "Demos rápidos...",
       exportPlaceholder: "Exportar...",
-      dropTitle: "Arrastra un archivo Allen-Bradley (.L5X, .ACD, .RSS, .ccwarc, .apa, .PBA, .cd3, .iuux, .zip), o haz clic",
+      dropTitle: "Arrastra un archivo Allen-Bradley (.L5X, .ACD, .RSS, .ccwarc, .apa, .zip), o haz clic",
       footer: "open-ab es un proyecto independiente MIT (clean-room) sin afiliación con Rockwell Automation, Red Lion ni PLCopen. Todas las marcas pertenecen a sus dueños."
     }
   };

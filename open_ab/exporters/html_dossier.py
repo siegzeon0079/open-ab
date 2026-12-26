@@ -524,9 +524,12 @@ html.embedded #compact-theme-toggle {
 .compact-overview-head h1 { margin: 0; font-size: 20px; }
 .kpi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
   gap: 10px;
-  margin-bottom: 18px;
+  margin-bottom: 22px;
+}
+@media (max-width: 900px) {
+  .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 .kpi-card {
   background: var(--bg-elevated);
@@ -592,7 +595,36 @@ _DOSSIER_JS = """
       overview: "Overview",
       tasks: "Tasks",
       routines: "Routines",
+      tags: "Tags",
       axes: "Axes",
+      drivesAxes: "Drives / Axes",
+      hmiScreens: "HMI Screens",
+      lintFindings: "Lint Findings",
+      safetyBadge: "Safety",
+      modeReplace: "Replace",
+      modeOnTop: "On-Top",
+      kpiTasks: "{n} Tasks",
+      kpiRoutines: "{n} Routines",
+      kpiTags: "{n} Tags",
+      kpiAxes: "{n} Axes",
+      kpiHmi: "{n} HMI",
+      kpiErrors: "! {n} Errors",
+      kpiWarnings: "▲ {n} Warnings",
+      kpiInfo: "◆ {n} Info",
+      hmiMetaWidgets: "{n} widget(s)",
+      noRoutinesTitle: "No Routines",
+      noRoutinesMsg: "No PLC logic routines were found in this archive.",
+      noRoutineBody: "No rungs, ST lines, or FBD elements extracted for this routine.",
+      noTagsMsg: "No tags extracted.",
+      noXrefMsg: "No cross-references found.",
+      noLintMsg: "No lint diagnostics.",
+      noHwMsg: "No hardware modules recorded for this archive.",
+      noHmiMsg: "No HMI screens found.",
+      tbTags: "Tags & Symbols",
+      tbXref: "Cross-Reference",
+      tbLint: "Static Diagnostics (OA001–OA006)",
+      tbHardware: "Hardware, Motion & Drive Inventory",
+      tbHmi: "HMI Screens & Tag Links",
       subFbdElements: "FBD Elements",
       subDrivesAxes: "Drives, Axes & Technology Objects",
       subVfdDiffs: "VFD Changed-From-Default Parameter Diffs",
@@ -663,7 +695,36 @@ _DOSSIER_JS = """
       overview: "Resumen",
       tasks: "Tareas",
       routines: "Rutinas",
+      tags: "Etiquetas",
       axes: "Ejes",
+      drivesAxes: "Variadores / Ejes",
+      hmiScreens: "Pantallas HMI",
+      lintFindings: "Hallazgos Lint",
+      safetyBadge: "Seguridad",
+      modeReplace: "Reemplazar",
+      modeOnTop: "Superpuesta",
+      kpiTasks: "{n} Tareas",
+      kpiRoutines: "{n} Rutinas",
+      kpiTags: "{n} Etiquetas",
+      kpiAxes: "{n} Ejes",
+      kpiHmi: "{n} HMI",
+      kpiErrors: "! {n} Errores",
+      kpiWarnings: "▲ {n} Advertencias",
+      kpiInfo: "◆ {n} Info",
+      hmiMetaWidgets: "{n} componente(s)",
+      noRoutinesTitle: "Sin Rutinas",
+      noRoutinesMsg: "No se encontraron rutinas de lógica PLC en este archivo.",
+      noRoutineBody: "No se extrajeron escalones, líneas ST ni elementos FBD para esta rutina.",
+      noTagsMsg: "No se extrajeron etiquetas.",
+      noXrefMsg: "No se encontraron referencias cruzadas.",
+      noLintMsg: "Sin diagnósticos de lint.",
+      noHwMsg: "No hay módulos de hardware registrados para este archivo.",
+      noHmiMsg: "No se encontraron pantallas HMI.",
+      tbTags: "Etiquetas y Símbolos",
+      tbXref: "Referencias Cruzadas",
+      tbLint: "Diagnósticos Estáticos (OA001–OA006)",
+      tbHardware: "Inventario de Hardware, Movimiento y Variadores",
+      tbHmi: "Pantallas HMI y Vínculos de Etiquetas",
       subFbdElements: "Elementos FBD",
       subDrivesAxes: "Variadores, Ejes y Objetos Tecnológicos",
       subVfdDiffs: "Diferencias de Parámetros VFD respecto al Valor por Defecto",
@@ -754,6 +815,11 @@ _DOSSIER_JS = """
       var k = el.getAttribute("data-i18n");
       var suffix = el.getAttribute("data-count") || "";
       if (d[k]) el.textContent = d[k] + suffix;
+    });
+    document.querySelectorAll("[data-i18n-tpl]").forEach(function(el) {
+      var k = el.getAttribute("data-i18n-tpl");
+      var n = el.getAttribute("data-n") || "0";
+      if (d[k]) el.textContent = d[k].replace("{n}", n);
     });
     var fi = document.getElementById("global-filter");
     if (fi) fi.placeholder = d.filterPh;
@@ -859,6 +925,17 @@ _DOSSIER_JS = """
   });
   document.querySelectorAll(".explorer-item").forEach(function(btn) {
     btn.addEventListener("click", function() {
+      var hmiTarget = btn.getAttribute("data-hmi-target");
+      if (hmiTarget) {
+        document.querySelectorAll(".explorer-item").forEach(function(b) { b.classList.remove("active"); });
+        btn.classList.add("active");
+        switchTab("hmi");
+        var hmiEl = document.getElementById(hmiTarget);
+        if (hmiEl) {
+          hmiEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+        return;
+      }
       var target = btn.getAttribute("data-routine");
       if (!target) return;
       document.querySelectorAll(".explorer-item").forEach(function(b) { b.classList.remove("active"); });
@@ -982,7 +1059,7 @@ def _render_rung_html(neutral_text: str, rung_number: int, comment: str) -> str:
     )
 
 
-def _render_hmi_card(screen: HmiScreenInfo) -> str:
+def _render_hmi_card(screen: HmiScreenInfo, card_id: str = "") -> str:
     dims = f"{screen.width}x{screen.height}" if screen.width or screen.height else "auto"
     badge_txt = "P&ID" if screen.display_mode.upper() == "P&ID" else "HMI"
     try:
@@ -990,19 +1067,30 @@ def _render_hmi_card(screen: HmiScreenInfo) -> str:
 
         svg = render_hmi_svg(screen)
         body = f'<div class="rung-svg-wrap">{svg}</div>'
-        copy_btn = '<button type="button" class="btn btn-copy-png">Copy PNG</button>'
+        copy_btn = '<button type="button" class="btn btn-copy-png" data-i18n="copyPng">Copy PNG</button>'
     except (ImportError, ValueError, RuntimeError):
         body = f'<div class="pane-body"><p class="muted">{_esc(screen.details)}</p></div>'
         copy_btn = ""
-    meta = f"{dims} · {len(screen.widgets)} widget(s)"
+    meta_parts = [
+        f"{_esc(dims)}",
+        f'<span data-i18n-tpl="hmiMetaWidgets" data-n="{len(screen.widgets)}">{len(screen.widgets)} widget(s)</span>',
+    ]
     if screen.display_mode:
-        meta += f" · {screen.display_mode}"
+        dm_low = screen.display_mode.strip().lower()
+        if dm_low == "replace":
+            meta_parts.append('<span data-i18n="modeReplace">Replace</span>')
+        elif dm_low == "on-top":
+            meta_parts.append('<span data-i18n="modeOnTop">On-Top</span>')
+        else:
+            meta_parts.append(_esc(screen.display_mode))
     if screen.update_rate_ms is not None:
-        meta += f" · {screen.update_rate_ms} ms"
+        meta_parts.append(f"{screen.update_rate_ms} ms")
+    meta_html = " · ".join(meta_parts)
+    id_attr = f' id="{_esc(card_id)}"' if card_id else ""
     return (
-        '<div class="rung-card">'
+        f'<div class="rung-card"{id_attr}>'
         f'<div class="rung-head"><span><strong>{_esc(screen.name)}</strong>'
-        f'<span class="rung-comment">{_esc(meta)}</span></span>'
+        f'<span class="rung-comment">{meta_html}</span></span>'
         f'<span class="rung-head-actions"><span class="badge">{badge_txt}</span>{copy_btn}</span></div>'
         f"{body}</div>"
     )
@@ -1066,7 +1154,7 @@ def _render_routine_detail(routine: RoutineInfo, owner: str, is_safety: bool) ->
             f"<tbody>{''.join(rows)}</tbody></table></div></div>"
         )
     if not blocks:
-        blocks.append('<p class="muted">No rungs, ST lines, or FBD elements extracted for this routine.</p>')
+        blocks.append('<p class="muted" data-i18n="noRoutineBody">No rungs, ST lines, or FBD elements extracted for this routine.</p>')
 
     return (
         '<div class="pane-head">'
@@ -1106,7 +1194,7 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
 
     for prog in ir.programs:
         is_safety = prog.is_safety or task_safety.get(prog.task, False)
-        safety_tag = ' <span class="badge badge-safety">Safety</span>' if is_safety else ""
+        safety_tag = ' <span class="badge badge-safety" data-i18n="safetyBadge">Safety</span>' if is_safety else ""
         explorer_parts.append(f'<div class="explorer-group"><span>{_esc(prog.name)}</span>{safety_tag}</div>')
         for r_idx, routine in enumerate(prog.routines):
             rid = f"rt-p-{prog.name}-{routine.name}-{r_idx}".replace(" ", "_").replace(":", "_")
@@ -1139,17 +1227,19 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
             compact_logic_blocks.append(f'<div class="card">{detail_html}</div>')
             first_routine = False
 
-    # Include HMI screens in Block Explorer so HMI-only archives (e.g. Demo 5) render visually immediately
+    # Include HMI screens in Block Explorer; clicking switches to the HMI tab and scrolls to screen
     if ir.hmi_screens:
         explorer_parts.append(
-            '<div class="explorer-group"><span>HMI Screens</span>'
+            '<div class="explorer-group"><span data-i18n="hmiScreens">HMI Screens</span>'
             '<span class="badge">HMI</span></div>'
         )
         for s_idx, screen in enumerate(ir.hmi_screens):
             rid = f"rt-h-{s_idx}-{screen.name}".replace(" ", "_").replace(":", "_")
+            hmi_card_id = f"hmi-screen-{s_idx}"
             active_cls = " active" if first_routine else ""
             explorer_parts.append(
-                f'<button type="button" class="explorer-item{active_cls}" data-routine="{_esc(rid)}">'
+                f'<button type="button" class="explorer-item{active_cls}" '
+                f'data-routine="{_esc(rid)}" data-hmi-target="{_esc(hmi_card_id)}">'
                 f"<span>{_esc(screen.name)}</span>"
                 '<span class="lang-badge">HMI</span></button>'
             )
@@ -1165,14 +1255,15 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
     if not routine_views:
         routine_views.append(
             '<div class="routine-view active"><div class="pane-head">'
-            '<span class="pane-title">No Routines</span></div>'
-            '<div class="pane-body"><p class="muted">No PLC logic routines were found in this archive.</p></div></div>'
+            '<span class="pane-title" data-i18n="noRoutinesTitle">No Routines</span></div>'
+            '<div class="pane-body"><p class="muted" data-i18n="noRoutinesMsg">'
+            'No PLC logic routines were found in this archive.</p></div></div>'
         )
 
     # Tags table
     tag_rows: list[str] = []
     for tag in ir.tags:
-        sbadge = ' <span class="badge badge-safety">Safety</span>' if tag.is_safety else ""
+        sbadge = ' <span class="badge badge-safety" data-i18n="safetyBadge">Safety</span>' if tag.is_safety else ""
         search = f"{tag.name} {tag.data_type} {tag.scope} {tag.address} {tag.description}"
         tag_rows.append(
             f'<tr data-search="{_esc(search)}">'
@@ -1182,7 +1273,7 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
             f'<td class="mono">{_esc(tag.address or tag.alias_for or "-")}</td>'
             f"<td>{_esc(tag.description)}</td></tr>"
         )
-    tags_tbody = "".join(tag_rows) or '<tr><td colspan="5" class="muted">No tags extracted.</td></tr>'
+    tags_tbody = "".join(tag_rows) or '<tr><td colspan="5" class="muted" data-i18n="noTagsMsg">No tags extracted.</td></tr>'
 
     # XRef table
     xref_rows: list[str] = []
@@ -1196,7 +1287,7 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
             f'<td class="mono">{_esc(entry.instruction)}</td>'
             f"<td>{_esc(entry.source)}</td></tr>"
         )
-    xref_tbody = "".join(xref_rows) or '<tr><td colspan="5" class="muted">No cross-references found.</td></tr>'
+    xref_tbody = "".join(xref_rows) or '<tr><td colspan="5" class="muted" data-i18n="noXrefMsg">No cross-references found.</td></tr>'
 
     # Lint table
     lint_rows: list[str] = []
@@ -1210,12 +1301,12 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
             f'<td class="mono">{_esc(diag.location or "-")}</td>'
             f"<td>{_esc(diag.message)}</td></tr>"
         )
-    lint_tbody = "".join(lint_rows) or '<tr><td colspan="5" class="muted">No lint diagnostics.</td></tr>'
+    lint_tbody = "".join(lint_rows) or '<tr><td colspan="5" class="muted" data-i18n="noLintMsg">No lint diagnostics.</td></tr>'
 
     # Hardware Section 3g
     dev_rows: list[str] = []
     for node in ir.hardware:
-        sbadge = ' <span class="badge badge-safety">Safety</span>' if node.is_safety else ""
+        sbadge = ' <span class="badge badge-safety" data-i18n="safetyBadge">Safety</span>' if node.is_safety else ""
         search = f"{node.name} {node.catalog_number} {node.category} {node.rack_slot_addr} {node.details}"
         dev_rows.append(
             f'<tr data-search="{_esc(search)}">'
@@ -1226,7 +1317,7 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
             f"<td>{_esc(node.firmware)} {_esc(node.details)}</td></tr>"
         )
     dev_tbody = "".join(dev_rows) or (
-        '<tr><td colspan="5" class="muted">No hardware modules recorded for this archive.</td></tr>'
+        '<tr><td colspan="5" class="muted" data-i18n="noHwMsg">No hardware modules recorded for this archive.</td></tr>'
     )
 
     hw_extra_sections: list[str] = []
@@ -1307,7 +1398,10 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
         )
 
     # HMI cards + summary table
-    hmi_cards_html = "".join(_render_hmi_card(screen) for screen in ir.hmi_screens)
+    hmi_cards_html = "".join(
+        _render_hmi_card(screen, card_id=f"hmi-screen-{s_idx}")
+        for s_idx, screen in enumerate(ir.hmi_screens)
+    )
     hmi_rows: list[str] = []
     for screen in ir.hmi_screens:
         dims = f"{screen.width}x{screen.height}" if screen.width or screen.height else "-"
@@ -1321,7 +1415,7 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
             f'<td class="num">{len(screen.widgets)}</td>'
             f'<td class="mono">{_esc(refs)}</td></tr>'
         )
-    hmi_tbody = "".join(hmi_rows) or '<tr><td colspan="5" class="muted">No HMI screens found.</td></tr>'
+    hmi_tbody = "".join(hmi_rows) or '<tr><td colspan="5" class="muted" data-i18n="noHmiMsg">No HMI screens found.</td></tr>'
     if ir.hmi_screens:
         hw_extra_sections.append(
             '<div class="sub-band spaced" data-i18n="subHmiInventory">HMI Inventory</div>'
@@ -1340,14 +1434,14 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
     total_routines = sum(len(p.routines) for p in ir.programs) + sum(len(a.routines) for a in ir.aois)
     summary = hw_inv["summary"]
 
-    err_pill = f'<span class="kpi-pill kpi-err">! {err_count} Errors</span>' if err_count else ""
-    warn_pill = f'<span class="kpi-pill kpi-warn">▲ {warn_count} Warnings</span>' if warn_count else ""
-    info_pill = f'<span class="kpi-pill kpi-info">◆ {info_count} Info</span>' if info_count else ""
+    err_pill = f'<span class="kpi-pill kpi-err" data-i18n-tpl="kpiErrors" data-n="{err_count}">! {err_count} Errors</span>' if err_count else ""
+    warn_pill = f'<span class="kpi-pill kpi-warn" data-i18n-tpl="kpiWarnings" data-n="{warn_count}">▲ {warn_count} Warnings</span>' if warn_count else ""
+    info_pill = f'<span class="kpi-pill kpi-info" data-i18n-tpl="kpiInfo" data-n="{info_count}">◆ {info_count} Info</span>' if info_count else ""
 
     hmi_cards_block = f'<div class="hmi-grid">{hmi_cards_html}</div>' if hmi_cards_html else ""
     compact_logic_html = (
         "".join(compact_logic_blocks)
-        or '<p class="muted">No PLC logic routines were found in this archive.</p>'
+        or '<p class="muted" data-i18n="noRoutinesMsg">No PLC logic routines were found in this archive.</p>'
     )
     compact_hmi_html = (
         f'<section id="c-hmi" class="compact-section">'
@@ -1382,11 +1476,11 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
       <div class="header-meta">{_esc(meta_line)}</div>
     </div>
     <div class="kpi-strip">
-      <span class="kpi-pill">{len(ir.tasks)} Tasks</span>
-      <span class="kpi-pill">{total_routines} Routines</span>
-      <span class="kpi-pill">{len(ir.tags)} Tags</span>
-      <span class="kpi-pill">{summary["motion_axis_count"]} Axes</span>
-      <span class="kpi-pill">{summary["hmi_screen_count"]} HMI</span>
+      <span class="kpi-pill" data-i18n-tpl="kpiTasks" data-n="{len(ir.tasks)}">{len(ir.tasks)} Tasks</span>
+      <span class="kpi-pill" data-i18n-tpl="kpiRoutines" data-n="{total_routines}">{total_routines} Routines</span>
+      <span class="kpi-pill" data-i18n-tpl="kpiTags" data-n="{len(ir.tags)}">{len(ir.tags)} Tags</span>
+      <span class="kpi-pill" data-i18n-tpl="kpiAxes" data-n="{summary["motion_axis_count"]}">{summary["motion_axis_count"]} Axes</span>
+      <span class="kpi-pill" data-i18n-tpl="kpiHmi" data-n="{summary["hmi_screen_count"]}">{summary["hmi_screen_count"]} HMI</span>
       {err_pill}{warn_pill}{info_pill}
     </div>
     <div class="header-actions">
@@ -1415,7 +1509,7 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
 
     <section id="tab-tags" class="tab-panel">
       <div class="card">
-        <div class="table-toolbar"><strong>Tags &amp; Symbols</strong><span class="muted">{len(ir.tags)} total</span></div>
+        <div class="table-toolbar"><strong data-i18n="tbTags">Tags &amp; Symbols</strong><span class="muted">{len(ir.tags)} total</span></div>
         <div class="table-wrap">
           <table class="data-table">
             <thead><tr><th data-i18n="thName">Name</th><th data-i18n="thType">Type</th><th data-i18n="thScope">Scope</th><th data-i18n="thAddressAlias">Address / Alias</th><th data-i18n="thDescription">Description</th></tr></thead>
@@ -1427,7 +1521,7 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
 
     <section id="tab-xref" class="tab-panel">
       <div class="card">
-        <div class="table-toolbar"><strong>Cross-Reference</strong><span class="muted">{len(xref)} references</span></div>
+        <div class="table-toolbar"><strong data-i18n="tbXref">Cross-Reference</strong><span class="muted">{len(xref)} references</span></div>
         <div class="table-wrap">
           <table class="data-table">
             <thead><tr><th data-i18n="thTag">Tag</th><th data-i18n="thLocation">Location</th><th data-i18n="thAccess">Access</th><th data-i18n="thInstruction">Instruction</th><th data-i18n="thSource">Source</th></tr></thead>
@@ -1439,7 +1533,7 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
 
     <section id="tab-lint" class="tab-panel">
       <div class="card">
-        <div class="table-toolbar"><strong>Static Diagnostics (OA001–OA006)</strong><span class="muted">{len(diagnostics)} findings</span></div>
+        <div class="table-toolbar"><strong data-i18n="tbLint">Static Diagnostics (OA001–OA006)</strong><span class="muted">{len(diagnostics)} findings</span></div>
         <div class="table-wrap">
           <table class="data-table">
             <thead><tr><th data-i18n="thCode">Code</th><th data-i18n="thSeverity">Severity</th><th data-i18n="thTag">Tag</th><th data-i18n="thLocation">Location</th><th data-i18n="thMessage">Message</th></tr></thead>
@@ -1451,7 +1545,7 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
 
     <section id="tab-hardware" class="tab-panel">
       <div class="card">
-        <div class="table-toolbar"><strong>Hardware, Motion &amp; Drive Inventory</strong><span class="muted">{summary["safety_count"]} safety module(s)</span></div>
+        <div class="table-toolbar"><strong data-i18n="tbHardware">Hardware, Motion &amp; Drive Inventory</strong><span class="muted">{summary["safety_count"]} safety module(s)</span></div>
         <div class="sub-band" data-i18n="subDevicesModules">Devices &amp; Modules</div>
         <div class="table-wrap">
           <table class="data-table">
@@ -1465,7 +1559,7 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
 
     <section id="tab-hmi" class="tab-panel">
       <div class="card">
-        <div class="table-toolbar"><strong>HMI Screens &amp; Tag Links</strong><span class="muted">{summary["hmi_screen_count"]} screen(s)</span></div>
+        <div class="table-toolbar"><strong data-i18n="tbHmi">HMI Screens &amp; Tag Links</strong><span class="muted">{summary["hmi_screen_count"]} screen(s)</span></div>
         {hmi_cards_block}
         <div class="sub-band" data-i18n="subHmiSummary">HMI Summary Table</div>
         <div class="table-wrap">
@@ -1519,12 +1613,12 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
           <span class="muted">{_esc(meta_line)}</span>
         </div>
         <div class="kpi-grid">
-          <div class="kpi-card"><div class="kpi-card-label">Tasks</div><div class="kpi-card-value">{len(ir.tasks)}</div></div>
-          <div class="kpi-card"><div class="kpi-card-label">Routines</div><div class="kpi-card-value">{total_routines}</div></div>
-          <div class="kpi-card"><div class="kpi-card-label">Tags</div><div class="kpi-card-value">{len(ir.tags)}</div></div>
-          <div class="kpi-card"><div class="kpi-card-label">Drives / Axes</div><div class="kpi-card-value">{summary["drive_count"]} / {summary["motion_axis_count"]}</div></div>
-          <div class="kpi-card"><div class="kpi-card-label">HMI Screens</div><div class="kpi-card-value">{summary["hmi_screen_count"]}</div></div>
-          <div class="kpi-card"><div class="kpi-card-label">Lint Findings</div><div class="kpi-card-value">{len(diagnostics)}</div></div>
+          <div class="kpi-card"><div class="kpi-card-label" data-i18n="tasks">Tasks</div><div class="kpi-card-value">{len(ir.tasks)}</div></div>
+          <div class="kpi-card"><div class="kpi-card-label" data-i18n="routines">Routines</div><div class="kpi-card-value">{total_routines}</div></div>
+          <div class="kpi-card"><div class="kpi-card-label" data-i18n="tags">Tags</div><div class="kpi-card-value">{len(ir.tags)}</div></div>
+          <div class="kpi-card"><div class="kpi-card-label" data-i18n="drivesAxes">Drives / Axes</div><div class="kpi-card-value">{summary["drive_count"]} / {summary["motion_axis_count"]}</div></div>
+          <div class="kpi-card"><div class="kpi-card-label" data-i18n="hmiScreens">HMI Screens</div><div class="kpi-card-value">{summary["hmi_screen_count"]}</div></div>
+          <div class="kpi-card"><div class="kpi-card-label" data-i18n="lintFindings">Lint Findings</div><div class="kpi-card-value">{len(diagnostics)}</div></div>
         </div>
       </section>
       <section id="c-logic" class="compact-section">

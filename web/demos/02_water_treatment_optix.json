@@ -470,7 +470,7 @@
           "y": 242.0,
           "width": 40.0,
           "height": 36.0,
-          "caption": "FV-101",
+          "caption": "",
           "tag_refs": [
             "Inlet_Valve_Open"
           ],
@@ -502,7 +502,7 @@
           "y": 318.0,
           "width": 44.0,
           "height": 44.0,
-          "caption": "P-201",
+          "caption": "",
           "tag_refs": [
             "Dosing_Pump_Run"
           ],
@@ -517,7 +517,7 @@
           "y": 188.0,
           "width": 44.0,
           "height": 44.0,
-          "caption": "AT-301",
+          "caption": "",
           "tag_refs": [
             "Clarifier_Turbidity_NTU"
           ],

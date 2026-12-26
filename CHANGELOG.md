@@ -3,6 +3,15 @@
 All notable changes to `open-ab` are documented in this file.
 This project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.5] - 2026-12-26
+
+### Fixed & Polished
+- HMI oval/ellipse indicator labels (`open_ab.ladder.svg_hmi`, `open_ab.demos.generator`): replaced hardcoded 8-character truncation with inscribed-width wrapping + `<ellipse>` `<clipPath>` so Demo 3 (`Kiln Running`) and Demo 5 (`Cycle Active`, `Auto Mode`, `Palletizer Ready`, `Safety OK`) render cleanly without clipping.
+- Metadata-only / 0-widget HMI screens (`open_ab.ladder.svg_hmi`): render a centered ISA-101.01 empty-state card (`OA004` pill + screen metadata notice) using `--bg-elevated` / `--border` / `--ink-secondary` tokens instead of a blank box (e.g., encrypted PV800 `.cha` `GrainSilo_HMI`).
+- Demo 2 P&ID & Block Explorer (`open_ab.demos.generator`, `open_ab.ladder.svg_hmi`, `open_ab.exporters.html_dossier`): deduplicated `P-201` and `AT-301` labels in `Clarifier_Overview`, and updated the `BLOCK EXPLORER` click handler so clicking any HMI screen activates the `HMI` tab and scrolls directly to that screen.
+- Compact KPI 6-card grid (`open_ab.exporters.html_dossier`): updated `.kpi-grid` to `repeat(auto-fit, minmax(155px, 1fr))` (with `repeat(3, minmax(0, 1fr))` under `900px`) so all 6 cards lay out evenly at `1368×768` with no `5+1` orphan wrap.
+- Spanish (`ES`) localization (`web/index.html`, `web/app.js`, `open_ab.exporters.html_dossier`): tightened EN/ES drop-zone prompt so neither clips inside the `44px` subbar, and added `data-i18n` / `data-i18n-tpl` ES translations for Classic/Compact KPI pills and cards, `HMI Screens` sidebar heading, `widget(s)` / `Replace` / `On-Top` / `Safety` badges, tab toolbars, and empty-state notices.
+
 ## [0.3.4] - 2026-12-26
 
 ### Fixed & Hardened

@@ -503,9 +503,12 @@ html.embedded #compact-theme-toggle {
 .compact-overview-head h1 { margin: 0; font-size: 20px; }
 .kpi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
   gap: 10px;
-  margin-bottom: 18px;
+  margin-bottom: 22px;
+}
+@media (max-width: 900px) {
+  .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 .kpi-card {
   background: var(--bg-elevated);
@@ -566,11 +569,11 @@ html.embedded #compact-theme-toggle {
       <div class="header-meta">slc · 1747-L552</div>
     </div>
     <div class="kpi-strip">
-      <span class="kpi-pill">0 Tasks</span>
-      <span class="kpi-pill">1 Routines</span>
-      <span class="kpi-pill">11 Tags</span>
-      <span class="kpi-pill">0 Axes</span>
-      <span class="kpi-pill">1 HMI</span>
+      <span class="kpi-pill" data-i18n-tpl="kpiTasks" data-n="0">0 Tasks</span>
+      <span class="kpi-pill" data-i18n-tpl="kpiRoutines" data-n="1">1 Routines</span>
+      <span class="kpi-pill" data-i18n-tpl="kpiTags" data-n="11">11 Tags</span>
+      <span class="kpi-pill" data-i18n-tpl="kpiAxes" data-n="0">0 Axes</span>
+      <span class="kpi-pill" data-i18n-tpl="kpiHmi" data-n="1">1 HMI</span>
       
     </div>
     <div class="header-actions">
@@ -592,7 +595,7 @@ html.embedded #compact-theme-toggle {
   <main>
     <section id="tab-logic" class="tab-panel active">
       <div class="explorer-grid">
-        <aside class="card"><div class="explorer-title" data-i18n="explorerTitle">Block Explorer</div><div class="explorer-group"><span>LAD 2</span></div><button type="button" class="explorer-item active" data-routine="rt-p-LAD_2-MAIN-0"><span>MAIN</span><span class="lang-badge">RLL</span></button><div class="explorer-group"><span>HMI Screens</span><span class="badge">HMI</span></div><button type="button" class="explorer-item" data-routine="rt-h-0-Kiln_Overview"><span>Kiln_Overview</span><span class="lang-badge">HMI</span></button></aside>
+        <aside class="card"><div class="explorer-title" data-i18n="explorerTitle">Block Explorer</div><div class="explorer-group"><span>LAD 2</span></div><button type="button" class="explorer-item active" data-routine="rt-p-LAD_2-MAIN-0"><span>MAIN</span><span class="lang-badge">RLL</span></button><div class="explorer-group"><span data-i18n="hmiScreens">HMI Screens</span><span class="badge">HMI</span></div><button type="button" class="explorer-item" data-routine="rt-h-0-Kiln_Overview" data-hmi-target="hmi-screen-0"><span>Kiln_Overview</span><span class="lang-badge">HMI</span></button></aside>
         <div class="card"><div id="rt-p-LAD_2-MAIN-0" class="routine-view active"><div class="pane-head"><div><span class="pane-title">LAD 2.MAIN</span> <span class="badge">RLL</span></div><span class="muted"></span></div><div class="pane-body"><div class="rung-card"><div class="rung-head"><span><strong>Rung 0</strong></span><span class="rung-head-actions"><span class="badge">RLL</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="202" viewBox="0 0 960 202" class="logic-svg lad-svg" role="img" aria-label="Rung 0">
 <style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.rung-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.lad-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.rail{stroke:var(--svg-rail,#1E242B);stroke-width:2.5;stroke-linecap:square;}.wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;}.sym{stroke:var(--svg-sym,#1E242B);stroke-width:2;fill:none;stroke-linecap:round;}.sym-accent{stroke:var(--svg-sym-accent,#2563EB);stroke-width:2;fill:none;stroke-linecap:round;}.sym-mod{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-sym-accent,#2563EB);}.var-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1;}.fn-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.pin-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.inst-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-inst-lbl,#525D6B);}.param-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-var-lbl,#1E242B);}</style>
 <g class="svg-hdr">
@@ -801,9 +804,9 @@ html.embedded #compact-theme-toggle {
 <text class="param-lbl" x="218.0" y="150.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">0</text>
 <line class="wire" x1="138.0" y1="112.0" x2="154.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
 <line class="wire" x1="282.0" y1="112.0" x2="918.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
-</svg></div></div></div></div><div id="rt-h-0-Kiln_Overview" class="routine-view"><div class="pane-head"><span class="pane-title">Kiln_Overview</span><span class="muted">Crimson 3.0</span></div><div class="pane-body"><div class="rung-card"><div class="rung-head"><span><strong>Kiln_Overview</strong><span class="rung-comment">800x480 · 3 widget(s)</span></span><span class="rung-head-actions"><span class="badge">HMI</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="848" height="564" viewBox="0 0 848 564" class="logic-svg hmi-svg" role="img" aria-label="Kiln_Overview">
-<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.hmi-hdr-title{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.hmi-pill-txt{font-family:ui-monospace, "Cascadia Code", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.hmi-canvas-bg{fill:var(--svg-bg,#FFFFFF);}.hmi-frame{fill:var(--bg-surface,#F7F8FA);stroke:var(--border,#CFD5DE);stroke-width:1;}.hmi-pipe{fill:none;stroke:var(--svg-wire,#525D6B);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;}.hmi-vessel{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.6;}.hmi-valve{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-sym,#1E242B);stroke-width:1.5;}.hmi-btn{fill:var(--svg-box,#FFFFFF);stroke:var(--accent-active,#2563EB);stroke-width:1.5;}.hmi-io{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.4;}.hmi-other{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.2;}.hmi-frame-box{fill:none;stroke:var(--border,#94A3B8);stroke-width:1;stroke-dasharray:4 3;}.hmi-circle{fill:var(--svg-box,#FFFFFF);stroke:var(--accent-active,#2563EB);stroke-width:1.5;}.hmi-lbl{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.hmi-annot{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:11px;font-weight:600;fill:var(--svg-pin-lbl,#525D6B);}.hmi-tag{font-family:ui-monospace, "Cascadia Code", Consolas, monospace;font-size:9px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}</style>
-<defs><clipPath id="hmi-clip-1"><rect x="146.0" y="156.0" width="176.0" height="44.0"/></clipPath><clipPath id="hmi-clip-2"><rect x="546.0" y="156.0" width="156.0" height="44.0"/></clipPath></defs>
+</svg></div></div></div></div><div id="rt-h-0-Kiln_Overview" class="routine-view"><div class="pane-head"><span class="pane-title">Kiln_Overview</span><span class="muted">Crimson 3.0</span></div><div class="pane-body"><div class="rung-card"><div class="rung-head"><span><strong>Kiln_Overview</strong><span class="rung-comment">800x480 · <span data-i18n-tpl="hmiMetaWidgets" data-n="3">3 widget(s)</span></span></span><span class="rung-head-actions"><span class="badge">HMI</span><button type="button" class="btn btn-copy-png" data-i18n="copyPng">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="848" height="564" viewBox="0 0 848 564" class="logic-svg hmi-svg" role="img" aria-label="Kiln_Overview">
+<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.hmi-hdr-title{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.hmi-pill-txt{font-family:ui-monospace, "Cascadia Code", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.hmi-canvas-bg{fill:var(--svg-bg,#FFFFFF);}.hmi-frame{fill:var(--bg-surface,#F7F8FA);stroke:var(--border,#CFD5DE);stroke-width:1;}.hmi-empty-card{fill:var(--bg-elevated,#FFFFFF);stroke:var(--border,#CFD5DE);stroke-width:1.2;stroke-dasharray:5 4;}.hmi-empty-title{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:13px;font-weight:700;fill:var(--ink-primary,#1E242B);}.hmi-empty-sub{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:11.5px;font-weight:400;fill:var(--ink-secondary,#525D6B);}.hmi-oa-pill{fill:var(--accent-info-bg,#E0F2FE);stroke:var(--accent-info,#0369A1);stroke-width:1;}.hmi-oa-txt{font-family:ui-monospace, "Cascadia Code", Consolas, monospace;font-size:10.5px;font-weight:700;fill:var(--accent-info-ink,#0369A1);}.hmi-pipe{fill:none;stroke:var(--svg-wire,#525D6B);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;}.hmi-vessel{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.6;}.hmi-valve{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-sym,#1E242B);stroke-width:1.5;}.hmi-btn{fill:var(--svg-box,#FFFFFF);stroke:var(--accent-active,#2563EB);stroke-width:1.5;}.hmi-io{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.4;}.hmi-other{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.2;}.hmi-frame-box{fill:none;stroke:var(--border,#94A3B8);stroke-width:1;stroke-dasharray:4 3;}.hmi-circle{fill:var(--svg-box,#FFFFFF);stroke:var(--accent-active,#2563EB);stroke-width:1.5;}.hmi-lbl{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.hmi-annot{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:11px;font-weight:600;fill:var(--svg-pin-lbl,#525D6B);}.hmi-tag{font-family:ui-monospace, "Cascadia Code", Consolas, monospace;font-size:9px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}</style>
+<defs><clipPath id="hmi-clip-1"><rect x="146.0" y="156.0" width="176.0" height="44.0"/></clipPath><clipPath id="hmi-clip-2"><ellipse cx="439.0" cy="178.0" rx="72.0" ry="22.0"/></clipPath><clipPath id="hmi-clip-3"><rect x="546.0" y="156.0" width="156.0" height="44.0"/></clipPath></defs>
 <g class="svg-hdr">
 <rect class="svg-hdr-bg" x="0" y="0" width="848" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
 <line class="svg-hdr-line" x1="0" y1="44" x2="848" y2="44" stroke="var(--svg-hdr-border, #CBD5E1)" stroke-width="1"/>
@@ -821,13 +824,13 @@ html.embedded #compact-theme-toggle {
 </g>
 <g>
 <title>"Kiln Running" — RunIndicator (Indicator) — Tags: B3:0/0</title>
-<ellipse class="hmi-circle" cx="434.0" cy="178.0" rx="70.0" ry="24.0" fill="var(--svg-box, #FFFFFF)" stroke="var(--accent-active, #2563EB)" stroke-width="1.5"/>
-<text class="hmi-lbl" x="434.0" y="181.5" text-anchor="middle" font-size="11.0" fill="var(--svg-var-lbl, #1E242B)">Kiln Ru…</text>
+<ellipse class="hmi-circle" cx="439.0" cy="178.0" rx="75.0" ry="24.0" fill="var(--svg-box, #FFFFFF)" stroke="var(--accent-active, #2563EB)" stroke-width="1.5"/>
+<text class="hmi-lbl" x="439.0" y="181.8" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-2)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="439.0" dy="0.0">Kiln Running</tspan></text>
 </g>
 <g>
 <title>"Batch Count" — BatchDisplay (NumericDisplay) — Tags: C5:0</title>
 <rect class="hmi-io" x="544.0" y="154.0" width="160.0" height="48.0" rx="2"/>
-<text class="hmi-lbl" x="624.0" y="181.8" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-2)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="624.0" dy="0.0">Batch Count</tspan></text>
+<text class="hmi-lbl" x="624.0" y="181.8" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-3)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="624.0" dy="0.0">Batch Count</tspan></text>
 </g>
 </g>
 </svg></div></div></div></div></div>
@@ -836,7 +839,7 @@ html.embedded #compact-theme-toggle {
 
     <section id="tab-tags" class="tab-panel">
       <div class="card">
-        <div class="table-toolbar"><strong>Tags &amp; Symbols</strong><span class="muted">11 total</span></div>
+        <div class="table-toolbar"><strong data-i18n="tbTags">Tags &amp; Symbols</strong><span class="muted">11 total</span></div>
         <div class="table-wrap">
           <table class="data-table">
             <thead><tr><th data-i18n="thName">Name</th><th data-i18n="thType">Type</th><th data-i18n="thScope">Scope</th><th data-i18n="thAddressAlias">Address / Alias</th><th data-i18n="thDescription">Description</th></tr></thead>
@@ -848,7 +851,7 @@ html.embedded #compact-theme-toggle {
 
     <section id="tab-xref" class="tab-panel">
       <div class="card">
-        <div class="table-toolbar"><strong>Cross-Reference</strong><span class="muted">17 references</span></div>
+        <div class="table-toolbar"><strong data-i18n="tbXref">Cross-Reference</strong><span class="muted">17 references</span></div>
         <div class="table-wrap">
           <table class="data-table">
             <thead><tr><th data-i18n="thTag">Tag</th><th data-i18n="thLocation">Location</th><th data-i18n="thAccess">Access</th><th data-i18n="thInstruction">Instruction</th><th data-i18n="thSource">Source</th></tr></thead>
@@ -860,11 +863,11 @@ html.embedded #compact-theme-toggle {
 
     <section id="tab-lint" class="tab-panel">
       <div class="card">
-        <div class="table-toolbar"><strong>Static Diagnostics (OA001–OA006)</strong><span class="muted">0 findings</span></div>
+        <div class="table-toolbar"><strong data-i18n="tbLint">Static Diagnostics (OA001–OA006)</strong><span class="muted">0 findings</span></div>
         <div class="table-wrap">
           <table class="data-table">
             <thead><tr><th data-i18n="thCode">Code</th><th data-i18n="thSeverity">Severity</th><th data-i18n="thTag">Tag</th><th data-i18n="thLocation">Location</th><th data-i18n="thMessage">Message</th></tr></thead>
-            <tbody><tr><td colspan="5" class="muted">No lint diagnostics.</td></tr></tbody>
+            <tbody><tr><td colspan="5" class="muted" data-i18n="noLintMsg">No lint diagnostics.</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -872,7 +875,7 @@ html.embedded #compact-theme-toggle {
 
     <section id="tab-hardware" class="tab-panel">
       <div class="card">
-        <div class="table-toolbar"><strong>Hardware, Motion &amp; Drive Inventory</strong><span class="muted">0 safety module(s)</span></div>
+        <div class="table-toolbar"><strong data-i18n="tbHardware">Hardware, Motion &amp; Drive Inventory</strong><span class="muted">0 safety module(s)</span></div>
         <div class="sub-band" data-i18n="subDevicesModules">Devices &amp; Modules</div>
         <div class="table-wrap">
           <table class="data-table">
@@ -886,10 +889,10 @@ html.embedded #compact-theme-toggle {
 
     <section id="tab-hmi" class="tab-panel">
       <div class="card">
-        <div class="table-toolbar"><strong>HMI Screens &amp; Tag Links</strong><span class="muted">1 screen(s)</span></div>
-        <div class="hmi-grid"><div class="rung-card"><div class="rung-head"><span><strong>Kiln_Overview</strong><span class="rung-comment">800x480 · 3 widget(s)</span></span><span class="rung-head-actions"><span class="badge">HMI</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="848" height="564" viewBox="0 0 848 564" class="logic-svg hmi-svg" role="img" aria-label="Kiln_Overview">
-<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.hmi-hdr-title{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.hmi-pill-txt{font-family:ui-monospace, "Cascadia Code", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.hmi-canvas-bg{fill:var(--svg-bg,#FFFFFF);}.hmi-frame{fill:var(--bg-surface,#F7F8FA);stroke:var(--border,#CFD5DE);stroke-width:1;}.hmi-pipe{fill:none;stroke:var(--svg-wire,#525D6B);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;}.hmi-vessel{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.6;}.hmi-valve{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-sym,#1E242B);stroke-width:1.5;}.hmi-btn{fill:var(--svg-box,#FFFFFF);stroke:var(--accent-active,#2563EB);stroke-width:1.5;}.hmi-io{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.4;}.hmi-other{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.2;}.hmi-frame-box{fill:none;stroke:var(--border,#94A3B8);stroke-width:1;stroke-dasharray:4 3;}.hmi-circle{fill:var(--svg-box,#FFFFFF);stroke:var(--accent-active,#2563EB);stroke-width:1.5;}.hmi-lbl{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.hmi-annot{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:11px;font-weight:600;fill:var(--svg-pin-lbl,#525D6B);}.hmi-tag{font-family:ui-monospace, "Cascadia Code", Consolas, monospace;font-size:9px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}</style>
-<defs><clipPath id="hmi-clip-1"><rect x="146.0" y="156.0" width="176.0" height="44.0"/></clipPath><clipPath id="hmi-clip-2"><rect x="546.0" y="156.0" width="156.0" height="44.0"/></clipPath></defs>
+        <div class="table-toolbar"><strong data-i18n="tbHmi">HMI Screens &amp; Tag Links</strong><span class="muted">1 screen(s)</span></div>
+        <div class="hmi-grid"><div class="rung-card" id="hmi-screen-0"><div class="rung-head"><span><strong>Kiln_Overview</strong><span class="rung-comment">800x480 · <span data-i18n-tpl="hmiMetaWidgets" data-n="3">3 widget(s)</span></span></span><span class="rung-head-actions"><span class="badge">HMI</span><button type="button" class="btn btn-copy-png" data-i18n="copyPng">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="848" height="564" viewBox="0 0 848 564" class="logic-svg hmi-svg" role="img" aria-label="Kiln_Overview">
+<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.hmi-hdr-title{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.hmi-pill-txt{font-family:ui-monospace, "Cascadia Code", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.hmi-canvas-bg{fill:var(--svg-bg,#FFFFFF);}.hmi-frame{fill:var(--bg-surface,#F7F8FA);stroke:var(--border,#CFD5DE);stroke-width:1;}.hmi-empty-card{fill:var(--bg-elevated,#FFFFFF);stroke:var(--border,#CFD5DE);stroke-width:1.2;stroke-dasharray:5 4;}.hmi-empty-title{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:13px;font-weight:700;fill:var(--ink-primary,#1E242B);}.hmi-empty-sub{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:11.5px;font-weight:400;fill:var(--ink-secondary,#525D6B);}.hmi-oa-pill{fill:var(--accent-info-bg,#E0F2FE);stroke:var(--accent-info,#0369A1);stroke-width:1;}.hmi-oa-txt{font-family:ui-monospace, "Cascadia Code", Consolas, monospace;font-size:10.5px;font-weight:700;fill:var(--accent-info-ink,#0369A1);}.hmi-pipe{fill:none;stroke:var(--svg-wire,#525D6B);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;}.hmi-vessel{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.6;}.hmi-valve{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-sym,#1E242B);stroke-width:1.5;}.hmi-btn{fill:var(--svg-box,#FFFFFF);stroke:var(--accent-active,#2563EB);stroke-width:1.5;}.hmi-io{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.4;}.hmi-other{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.2;}.hmi-frame-box{fill:none;stroke:var(--border,#94A3B8);stroke-width:1;stroke-dasharray:4 3;}.hmi-circle{fill:var(--svg-box,#FFFFFF);stroke:var(--accent-active,#2563EB);stroke-width:1.5;}.hmi-lbl{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.hmi-annot{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:11px;font-weight:600;fill:var(--svg-pin-lbl,#525D6B);}.hmi-tag{font-family:ui-monospace, "Cascadia Code", Consolas, monospace;font-size:9px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}</style>
+<defs><clipPath id="hmi-clip-1"><rect x="146.0" y="156.0" width="176.0" height="44.0"/></clipPath><clipPath id="hmi-clip-2"><ellipse cx="439.0" cy="178.0" rx="72.0" ry="22.0"/></clipPath><clipPath id="hmi-clip-3"><rect x="546.0" y="156.0" width="156.0" height="44.0"/></clipPath></defs>
 <g class="svg-hdr">
 <rect class="svg-hdr-bg" x="0" y="0" width="848" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
 <line class="svg-hdr-line" x1="0" y1="44" x2="848" y2="44" stroke="var(--svg-hdr-border, #CBD5E1)" stroke-width="1"/>
@@ -907,13 +910,13 @@ html.embedded #compact-theme-toggle {
 </g>
 <g>
 <title>"Kiln Running" — RunIndicator (Indicator) — Tags: B3:0/0</title>
-<ellipse class="hmi-circle" cx="434.0" cy="178.0" rx="70.0" ry="24.0" fill="var(--svg-box, #FFFFFF)" stroke="var(--accent-active, #2563EB)" stroke-width="1.5"/>
-<text class="hmi-lbl" x="434.0" y="181.5" text-anchor="middle" font-size="11.0" fill="var(--svg-var-lbl, #1E242B)">Kiln Ru…</text>
+<ellipse class="hmi-circle" cx="439.0" cy="178.0" rx="75.0" ry="24.0" fill="var(--svg-box, #FFFFFF)" stroke="var(--accent-active, #2563EB)" stroke-width="1.5"/>
+<text class="hmi-lbl" x="439.0" y="181.8" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-2)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="439.0" dy="0.0">Kiln Running</tspan></text>
 </g>
 <g>
 <title>"Batch Count" — BatchDisplay (NumericDisplay) — Tags: C5:0</title>
 <rect class="hmi-io" x="544.0" y="154.0" width="160.0" height="48.0" rx="2"/>
-<text class="hmi-lbl" x="624.0" y="181.8" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-2)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="624.0" dy="0.0">Batch Count</tspan></text>
+<text class="hmi-lbl" x="624.0" y="181.8" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-3)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="624.0" dy="0.0">Batch Count</tspan></text>
 </g>
 </g>
 </svg></div></div></div>
@@ -941,7 +944,7 @@ html.embedded #compact-theme-toggle {
         </div>
         <textarea class="raw-source hidden" aria-hidden="true">&lt;?xml version=&#x27;1.0&#x27; encoding=&#x27;utf-8&#x27;?&gt;
 &lt;project xmlns=&quot;http://www.plcopen.org/xml/tc6_0201&quot; xmlns:xhtml=&quot;http://www.w3.org/1999/xhtml&quot;&gt;
-  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.3.4&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
+  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.3.5&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
   &lt;contentHeader name=&quot;KILN_FURNACE_SLC505&quot;&gt;
     &lt;coordinateInfo&gt;
       &lt;fbd&gt;
@@ -1239,7 +1242,7 @@ html.embedded #compact-theme-toggle {
 </textarea>
         <pre class="code-well">&lt;?xml version=&#x27;1.0&#x27; encoding=&#x27;utf-8&#x27;?&gt;
 &lt;project xmlns=&quot;http://www.plcopen.org/xml/tc6_0201&quot; xmlns:xhtml=&quot;http://www.w3.org/1999/xhtml&quot;&gt;
-  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.3.4&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
+  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.3.5&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
   &lt;contentHeader name=&quot;KILN_FURNACE_SLC505&quot;&gt;
     &lt;coordinateInfo&gt;
       &lt;fbd&gt;
@@ -1563,12 +1566,12 @@ html.embedded #compact-theme-toggle {
           <span class="muted">slc · 1747-L552</span>
         </div>
         <div class="kpi-grid">
-          <div class="kpi-card"><div class="kpi-card-label">Tasks</div><div class="kpi-card-value">0</div></div>
-          <div class="kpi-card"><div class="kpi-card-label">Routines</div><div class="kpi-card-value">1</div></div>
-          <div class="kpi-card"><div class="kpi-card-label">Tags</div><div class="kpi-card-value">11</div></div>
-          <div class="kpi-card"><div class="kpi-card-label">Drives / Axes</div><div class="kpi-card-value">0 / 0</div></div>
-          <div class="kpi-card"><div class="kpi-card-label">HMI Screens</div><div class="kpi-card-value">1</div></div>
-          <div class="kpi-card"><div class="kpi-card-label">Lint Findings</div><div class="kpi-card-value">0</div></div>
+          <div class="kpi-card"><div class="kpi-card-label" data-i18n="tasks">Tasks</div><div class="kpi-card-value">0</div></div>
+          <div class="kpi-card"><div class="kpi-card-label" data-i18n="routines">Routines</div><div class="kpi-card-value">1</div></div>
+          <div class="kpi-card"><div class="kpi-card-label" data-i18n="tags">Tags</div><div class="kpi-card-value">11</div></div>
+          <div class="kpi-card"><div class="kpi-card-label" data-i18n="drivesAxes">Drives / Axes</div><div class="kpi-card-value">0 / 0</div></div>
+          <div class="kpi-card"><div class="kpi-card-label" data-i18n="hmiScreens">HMI Screens</div><div class="kpi-card-value">1</div></div>
+          <div class="kpi-card"><div class="kpi-card-label" data-i18n="lintFindings">Lint Findings</div><div class="kpi-card-value">0</div></div>
         </div>
       </section>
       <section id="c-logic" class="compact-section">
@@ -1783,9 +1786,9 @@ html.embedded #compact-theme-toggle {
 <line class="wire" x1="282.0" y1="112.0" x2="918.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
 </svg></div></div></div></div></div>
       </section>
-      <section id="c-hmi" class="compact-section"><div class="compact-section-head" data-i18n="tabHmi" data-count=" (1)">HMI (1)</div><div class="compact-section-body"><div class="rung-card"><div class="rung-head"><span><strong>Kiln_Overview</strong><span class="rung-comment">800x480 · 3 widget(s)</span></span><span class="rung-head-actions"><span class="badge">HMI</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="848" height="564" viewBox="0 0 848 564" class="logic-svg hmi-svg" role="img" aria-label="Kiln_Overview">
-<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.hmi-hdr-title{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.hmi-pill-txt{font-family:ui-monospace, "Cascadia Code", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.hmi-canvas-bg{fill:var(--svg-bg,#FFFFFF);}.hmi-frame{fill:var(--bg-surface,#F7F8FA);stroke:var(--border,#CFD5DE);stroke-width:1;}.hmi-pipe{fill:none;stroke:var(--svg-wire,#525D6B);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;}.hmi-vessel{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.6;}.hmi-valve{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-sym,#1E242B);stroke-width:1.5;}.hmi-btn{fill:var(--svg-box,#FFFFFF);stroke:var(--accent-active,#2563EB);stroke-width:1.5;}.hmi-io{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.4;}.hmi-other{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.2;}.hmi-frame-box{fill:none;stroke:var(--border,#94A3B8);stroke-width:1;stroke-dasharray:4 3;}.hmi-circle{fill:var(--svg-box,#FFFFFF);stroke:var(--accent-active,#2563EB);stroke-width:1.5;}.hmi-lbl{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.hmi-annot{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:11px;font-weight:600;fill:var(--svg-pin-lbl,#525D6B);}.hmi-tag{font-family:ui-monospace, "Cascadia Code", Consolas, monospace;font-size:9px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}</style>
-<defs><clipPath id="hmi-clip-1"><rect x="146.0" y="156.0" width="176.0" height="44.0"/></clipPath><clipPath id="hmi-clip-2"><rect x="546.0" y="156.0" width="156.0" height="44.0"/></clipPath></defs>
+      <section id="c-hmi" class="compact-section"><div class="compact-section-head" data-i18n="tabHmi" data-count=" (1)">HMI (1)</div><div class="compact-section-body"><div class="rung-card" id="hmi-screen-0"><div class="rung-head"><span><strong>Kiln_Overview</strong><span class="rung-comment">800x480 · <span data-i18n-tpl="hmiMetaWidgets" data-n="3">3 widget(s)</span></span></span><span class="rung-head-actions"><span class="badge">HMI</span><button type="button" class="btn btn-copy-png" data-i18n="copyPng">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="848" height="564" viewBox="0 0 848 564" class="logic-svg hmi-svg" role="img" aria-label="Kiln_Overview">
+<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.hmi-hdr-title{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.hmi-pill-txt{font-family:ui-monospace, "Cascadia Code", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.hmi-canvas-bg{fill:var(--svg-bg,#FFFFFF);}.hmi-frame{fill:var(--bg-surface,#F7F8FA);stroke:var(--border,#CFD5DE);stroke-width:1;}.hmi-empty-card{fill:var(--bg-elevated,#FFFFFF);stroke:var(--border,#CFD5DE);stroke-width:1.2;stroke-dasharray:5 4;}.hmi-empty-title{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:13px;font-weight:700;fill:var(--ink-primary,#1E242B);}.hmi-empty-sub{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:11.5px;font-weight:400;fill:var(--ink-secondary,#525D6B);}.hmi-oa-pill{fill:var(--accent-info-bg,#E0F2FE);stroke:var(--accent-info,#0369A1);stroke-width:1;}.hmi-oa-txt{font-family:ui-monospace, "Cascadia Code", Consolas, monospace;font-size:10.5px;font-weight:700;fill:var(--accent-info-ink,#0369A1);}.hmi-pipe{fill:none;stroke:var(--svg-wire,#525D6B);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;}.hmi-vessel{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.6;}.hmi-valve{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-sym,#1E242B);stroke-width:1.5;}.hmi-btn{fill:var(--svg-box,#FFFFFF);stroke:var(--accent-active,#2563EB);stroke-width:1.5;}.hmi-io{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.4;}.hmi-other{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.2;}.hmi-frame-box{fill:none;stroke:var(--border,#94A3B8);stroke-width:1;stroke-dasharray:4 3;}.hmi-circle{fill:var(--svg-box,#FFFFFF);stroke:var(--accent-active,#2563EB);stroke-width:1.5;}.hmi-lbl{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.hmi-annot{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:11px;font-weight:600;fill:var(--svg-pin-lbl,#525D6B);}.hmi-tag{font-family:ui-monospace, "Cascadia Code", Consolas, monospace;font-size:9px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}</style>
+<defs><clipPath id="hmi-clip-1"><rect x="146.0" y="156.0" width="176.0" height="44.0"/></clipPath><clipPath id="hmi-clip-2"><ellipse cx="439.0" cy="178.0" rx="72.0" ry="22.0"/></clipPath><clipPath id="hmi-clip-3"><rect x="546.0" y="156.0" width="156.0" height="44.0"/></clipPath></defs>
 <g class="svg-hdr">
 <rect class="svg-hdr-bg" x="0" y="0" width="848" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
 <line class="svg-hdr-line" x1="0" y1="44" x2="848" y2="44" stroke="var(--svg-hdr-border, #CBD5E1)" stroke-width="1"/>
@@ -1803,13 +1806,13 @@ html.embedded #compact-theme-toggle {
 </g>
 <g>
 <title>"Kiln Running" — RunIndicator (Indicator) — Tags: B3:0/0</title>
-<ellipse class="hmi-circle" cx="434.0" cy="178.0" rx="70.0" ry="24.0" fill="var(--svg-box, #FFFFFF)" stroke="var(--accent-active, #2563EB)" stroke-width="1.5"/>
-<text class="hmi-lbl" x="434.0" y="181.5" text-anchor="middle" font-size="11.0" fill="var(--svg-var-lbl, #1E242B)">Kiln Ru…</text>
+<ellipse class="hmi-circle" cx="439.0" cy="178.0" rx="75.0" ry="24.0" fill="var(--svg-box, #FFFFFF)" stroke="var(--accent-active, #2563EB)" stroke-width="1.5"/>
+<text class="hmi-lbl" x="439.0" y="181.8" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-2)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="439.0" dy="0.0">Kiln Running</tspan></text>
 </g>
 <g>
 <title>"Batch Count" — BatchDisplay (NumericDisplay) — Tags: C5:0</title>
 <rect class="hmi-io" x="544.0" y="154.0" width="160.0" height="48.0" rx="2"/>
-<text class="hmi-lbl" x="624.0" y="181.8" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-2)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="624.0" dy="0.0">Batch Count</tspan></text>
+<text class="hmi-lbl" x="624.0" y="181.8" text-anchor="middle" font-size="11.0" clip-path="url(#hmi-clip-3)" fill="var(--svg-var-lbl, #1E242B)"><tspan x="624.0" dy="0.0">Batch Count</tspan></text>
 </g>
 </g>
 </svg></div></div></div></section>
@@ -1831,14 +1834,14 @@ html.embedded #compact-theme-toggle {
         <div class="compact-section-head" data-i18n="tabLint" data-count=" (0)">Lint (0)</div>
         <div class="table-wrap"><table class="data-table">
           <thead><tr><th data-i18n="thCode">Code</th><th data-i18n="thSeverity">Severity</th><th data-i18n="thTag">Tag</th><th data-i18n="thLocation">Location</th><th data-i18n="thMessage">Message</th></tr></thead>
-          <tbody><tr><td colspan="5" class="muted">No lint diagnostics.</td></tr></tbody>
+          <tbody><tr><td colspan="5" class="muted" data-i18n="noLintMsg">No lint diagnostics.</td></tr></tbody>
         </table></div>
       </section>
       <section id="c-plcopen" class="compact-section">
         <div class="compact-section-head" data-i18n="tabPlcopen">PLCopen XML</div>
         <pre class="code-well">&lt;?xml version=&#x27;1.0&#x27; encoding=&#x27;utf-8&#x27;?&gt;
 &lt;project xmlns=&quot;http://www.plcopen.org/xml/tc6_0201&quot; xmlns:xhtml=&quot;http://www.w3.org/1999/xhtml&quot;&gt;
-  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.3.4&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
+  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.3.5&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
   &lt;contentHeader name=&quot;KILN_FURNACE_SLC505&quot;&gt;
     &lt;coordinateInfo&gt;
       &lt;fbd&gt;
@@ -2139,7 +2142,7 @@ html.embedded #compact-theme-toggle {
   </div>
 
   <footer class="footer">
-    Generated offline by <strong>open-ab 0.3.4</strong> (clean-room MIT). Not affiliated with Rockwell Automation or Allen-Bradley.
+    Generated offline by <strong>open-ab 0.3.5</strong> (clean-room MIT). Not affiliated with Rockwell Automation or Allen-Bradley.
   </footer>
   <script>
 (function() {
@@ -2163,7 +2166,36 @@ html.embedded #compact-theme-toggle {
       overview: "Overview",
       tasks: "Tasks",
       routines: "Routines",
+      tags: "Tags",
       axes: "Axes",
+      drivesAxes: "Drives / Axes",
+      hmiScreens: "HMI Screens",
+      lintFindings: "Lint Findings",
+      safetyBadge: "Safety",
+      modeReplace: "Replace",
+      modeOnTop: "On-Top",
+      kpiTasks: "{n} Tasks",
+      kpiRoutines: "{n} Routines",
+      kpiTags: "{n} Tags",
+      kpiAxes: "{n} Axes",
+      kpiHmi: "{n} HMI",
+      kpiErrors: "! {n} Errors",
+      kpiWarnings: "▲ {n} Warnings",
+      kpiInfo: "◆ {n} Info",
+      hmiMetaWidgets: "{n} widget(s)",
+      noRoutinesTitle: "No Routines",
+      noRoutinesMsg: "No PLC logic routines were found in this archive.",
+      noRoutineBody: "No rungs, ST lines, or FBD elements extracted for this routine.",
+      noTagsMsg: "No tags extracted.",
+      noXrefMsg: "No cross-references found.",
+      noLintMsg: "No lint diagnostics.",
+      noHwMsg: "No hardware modules recorded for this archive.",
+      noHmiMsg: "No HMI screens found.",
+      tbTags: "Tags & Symbols",
+      tbXref: "Cross-Reference",
+      tbLint: "Static Diagnostics (OA001–OA006)",
+      tbHardware: "Hardware, Motion & Drive Inventory",
+      tbHmi: "HMI Screens & Tag Links",
       subFbdElements: "FBD Elements",
       subDrivesAxes: "Drives, Axes & Technology Objects",
       subVfdDiffs: "VFD Changed-From-Default Parameter Diffs",
@@ -2234,7 +2266,36 @@ html.embedded #compact-theme-toggle {
       overview: "Resumen",
       tasks: "Tareas",
       routines: "Rutinas",
+      tags: "Etiquetas",
       axes: "Ejes",
+      drivesAxes: "Variadores / Ejes",
+      hmiScreens: "Pantallas HMI",
+      lintFindings: "Hallazgos Lint",
+      safetyBadge: "Seguridad",
+      modeReplace: "Reemplazar",
+      modeOnTop: "Superpuesta",
+      kpiTasks: "{n} Tareas",
+      kpiRoutines: "{n} Rutinas",
+      kpiTags: "{n} Etiquetas",
+      kpiAxes: "{n} Ejes",
+      kpiHmi: "{n} HMI",
+      kpiErrors: "! {n} Errores",
+      kpiWarnings: "▲ {n} Advertencias",
+      kpiInfo: "◆ {n} Info",
+      hmiMetaWidgets: "{n} componente(s)",
+      noRoutinesTitle: "Sin Rutinas",
+      noRoutinesMsg: "No se encontraron rutinas de lógica PLC en este archivo.",
+      noRoutineBody: "No se extrajeron escalones, líneas ST ni elementos FBD para esta rutina.",
+      noTagsMsg: "No se extrajeron etiquetas.",
+      noXrefMsg: "No se encontraron referencias cruzadas.",
+      noLintMsg: "Sin diagnósticos de lint.",
+      noHwMsg: "No hay módulos de hardware registrados para este archivo.",
+      noHmiMsg: "No se encontraron pantallas HMI.",
+      tbTags: "Etiquetas y Símbolos",
+      tbXref: "Referencias Cruzadas",
+      tbLint: "Diagnósticos Estáticos (OA001–OA006)",
+      tbHardware: "Inventario de Hardware, Movimiento y Variadores",
+      tbHmi: "Pantallas HMI y Vínculos de Etiquetas",
       subFbdElements: "Elementos FBD",
       subDrivesAxes: "Variadores, Ejes y Objetos Tecnológicos",
       subVfdDiffs: "Diferencias de Parámetros VFD respecto al Valor por Defecto",
@@ -2325,6 +2386,11 @@ html.embedded #compact-theme-toggle {
       var k = el.getAttribute("data-i18n");
       var suffix = el.getAttribute("data-count") || "";
       if (d[k]) el.textContent = d[k] + suffix;
+    });
+    document.querySelectorAll("[data-i18n-tpl]").forEach(function(el) {
+      var k = el.getAttribute("data-i18n-tpl");
+      var n = el.getAttribute("data-n") || "0";
+      if (d[k]) el.textContent = d[k].replace("{n}", n);
     });
     var fi = document.getElementById("global-filter");
     if (fi) fi.placeholder = d.filterPh;
@@ -2430,6 +2496,17 @@ html.embedded #compact-theme-toggle {
   });
   document.querySelectorAll(".explorer-item").forEach(function(btn) {
     btn.addEventListener("click", function() {
+      var hmiTarget = btn.getAttribute("data-hmi-target");
+      if (hmiTarget) {
+        document.querySelectorAll(".explorer-item").forEach(function(b) { b.classList.remove("active"); });
+        btn.classList.add("active");
+        switchTab("hmi");
+        var hmiEl = document.getElementById(hmiTarget);
+        if (hmiEl) {
+          hmiEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+        return;
+      }
       var target = btn.getAttribute("data-routine");
       if (!target) return;
       document.querySelectorAll(".explorer-item").forEach(function(b) { b.classList.remove("active"); });
