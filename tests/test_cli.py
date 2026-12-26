@@ -14,7 +14,7 @@ def test_cli_version(capsys: pytest.CaptureFixture[str]) -> None:
     with pytest.raises(SystemExit) as exc:
         main(["--version"])
     assert exc.value.code == 0
-    assert capsys.readouterr().out.strip() == "open-ab 0.3.3"
+    assert capsys.readouterr().out.strip() == "open-ab 0.3.4"
 
 
 def test_cli_demos_inspect_export_lint(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -52,6 +52,15 @@ def test_cli_demos_inspect_export_lint(tmp_path: Path, capsys: pytest.CaptureFix
     assert (csv_dir / "tags.csv").exists()
     assert (csv_dir / "hardware.csv").exists()
     assert (csv_dir / "xref.csv").exists()
+    assert (csv_dir / "lint.csv").exists()
+    assert (csv_dir / "lint.csv").read_text(encoding="utf-8").splitlines()[0] == (
+        "code,severity,location,tag,message"
+    )
+
+    for demo_with_lint in (demo4, demo5):
+        sub_csv = tmp_path / f"csv_{demo_with_lint.stem}"
+        assert main(["export", str(demo_with_lint), "-o", str(sub_csv), "--format", "csv"]) == 0
+        assert (sub_csv / "lint.csv").exists()
 
     plcopen_out = tmp_path / "project.plcopen.xml"
     assert main(["export", str(demo1), "-o", str(plcopen_out), "--format", "plcopen"]) == 0
@@ -68,8 +77,51 @@ def test_cli_demos_inspect_export_lint(tmp_path: Path, capsys: pytest.CaptureFix
         assert any(n.startswith("svg/fbd/") for n in names)
         assert any(n.startswith("svg/hmi/") for n in names)
 
+    bundle_d1 = tmp_path / "export_d1.zip"
+    assert main(["export", str(demo1), "-o", str(bundle_d1), "--format", "zip"]) == 0
+    with zipfile.ZipFile(bundle_d1) as zf:
+        assert "csv/lint.csv" in zf.namelist()
+
     capsys.readouterr()
     assert main(["lint", str(demo1), "--format", "json"]) == 0
     diags = json.loads(capsys.readouterr().out)
     assert isinstance(diags, list)
     assert any(d["code"] == "OA003" for d in diags)
+
+
+def test_cli_graceful_errors_no_traceback(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    empty_l5x = tmp_path / "empty.l5x"
+    empty_l5x.write_bytes(b"")
+    empty_acd = tmp_path / "empty.acd"
+    empty_acd.write_bytes(b"")
+    corrupt_zip = tmp_path / "corrupt.zip"
+    corrupt_zip.write_bytes(b"PK\x03\x04corrupt")
+    corrupt_7z = tmp_path / "corrupt.7z"
+    corrupt_7z.write_bytes(b"7z\xbc\xaf\x27\x1cbad")
+    corrupt_rss = tmp_path / "corrupt.rss"
+    corrupt_rss.write_bytes(b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1bad")
+    corrupt_cd3 = tmp_path / "corrupt.cd3"
+    corrupt_cd3.write_bytes(b"LZ2short")
+    garbage_bin = tmp_path / "garbage.bin"
+    garbage_bin.write_bytes(b"\x01\x02\x03\x04not_an_archive")
+    missing_l5x = tmp_path / "missing.l5x"
+
+    for target in (
+        missing_l5x,
+        empty_l5x,
+        empty_acd,
+        corrupt_zip,
+        corrupt_7z,
+        corrupt_rss,
+        corrupt_cd3,
+        garbage_bin,
+    ):
+        rc = main(["inspect", str(target)])
+        captured = capsys.readouterr()
+        assert rc == 1
+        assert "Traceback" not in captured.err
+        assert "Traceback" not in captured.out
+        assert captured.err.startswith("open-ab: error: ")
+        assert len(captured.err.strip().splitlines()) == 1

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 CRIMSON3_MAGIC = b"LZ2"
 CRIMSON3_PREFIX_LEN = 22
+DEFAULT_MAX_OUTPUT_BYTES = 64 * 1024 * 1024
 _HASH_LOG = 14
 _HASH_SIZE = 1 << _HASH_LOG
 _MAX_OFF = 1 << 13  # 8192
@@ -11,8 +12,15 @@ _MAX_LIT = 32
 _MAX_REF = 264  # 7 + 255 + 2
 
 
-def decompress_lzf(data: bytes, *, initial_output: bytes = b"") -> bytes:
+def decompress_lzf(
+    data: bytes,
+    *,
+    initial_output: bytes = b"",
+    max_bytes: int | None = DEFAULT_MAX_OUTPUT_BYTES,
+) -> bytes:
     """Decompress a standard LZF-compressed byte stream."""
+    if max_bytes is not None and len(initial_output) > max_bytes:
+        raise ValueError(f"LZF decompressed output exceeds max_bytes limit ({max_bytes})")
     out = bytearray(initial_output)
     ip = 0
     n = len(data)
@@ -23,6 +31,8 @@ def decompress_lzf(data: bytes, *, initial_output: bytes = b"") -> bytes:
             length = ctrl + 1
             if ip + length > n:
                 raise ValueError("Truncated LZF literal run")
+            if max_bytes is not None and len(out) + length > max_bytes:
+                raise ValueError(f"LZF decompressed output exceeds max_bytes limit ({max_bytes})")
             out.extend(data[ip : ip + length])
             ip += length
         else:
@@ -40,6 +50,8 @@ def decompress_lzf(data: bytes, *, initial_output: bytes = b"") -> bytes:
             length += 2
             if ref < 0:
                 raise ValueError("Invalid LZF back-reference before start of output")
+            if max_bytes is not None and len(out) + length > max_bytes:
+                raise ValueError(f"LZF decompressed output exceeds max_bytes limit ({max_bytes})")
             if ref + length <= len(out):
                 out.extend(out[ref : ref + length])
             else:
@@ -49,7 +61,11 @@ def decompress_lzf(data: bytes, *, initial_output: bytes = b"") -> bytes:
     return bytes(out)
 
 
-def decompress_crimson3_cd3(data: bytes) -> bytes:
+def decompress_crimson3_cd3(
+    data: bytes,
+    *,
+    max_bytes: int | None = DEFAULT_MAX_OUTPUT_BYTES,
+) -> bytes:
     """Decompress a Crimson 3 CD3 payload.
 
     Real Crimson 3 ``.cd3`` files begin with the 3-byte ``LZ2`` magic followed
@@ -65,8 +81,9 @@ def decompress_crimson3_cd3(data: bytes) -> bytes:
         return decompress_lzf(
             data[CRIMSON3_PREFIX_LEN:],
             initial_output=data[len(CRIMSON3_MAGIC) : CRIMSON3_PREFIX_LEN],
+            max_bytes=max_bytes,
         )
-    return decompress_lzf(data[CRIMSON3_PREFIX_LEN:])
+    return decompress_lzf(data[CRIMSON3_PREFIX_LEN:], max_bytes=max_bytes)
 
 
 def _lzf_hash(raw: bytes, pos: int) -> int:

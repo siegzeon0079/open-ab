@@ -441,3 +441,212 @@ def test_svg_ladder_and_fbd_strip_illegal_xml_control_chars() -> None:
     assert "\x0b" not in fbd_svg
     assert "\x0c" not in fbd_svg
     assert "\x1e" not in fbd_svg
+
+
+# ---------------------------------------------------------------------------
+# 5. RSLogix 500 OLE2 .RSS MFC ObjectData decoding & OA004 fallback
+# ---------------------------------------------------------------------------
+
+
+def _wrap_rss_object_data(payload: bytes, *, compressed: bool = True) -> bytes:
+    if compressed:
+        comp = zlib.compress(payload)
+        return struct.pack("<4I", 2, 16, len(comp), len(payload)) + comp
+    return struct.pack("<4I", 0, 16, len(payload), len(payload)) + payload
+
+
+def _mfc_cins_record(pid: bytes, operands: list[str], opcode: int) -> bytes:
+    buf = bytearray(pid)
+    buf.extend(struct.pack("<H", len(operands)))
+    for op in operands:
+        enc = op.encode("ascii")
+        buf.append(len(enc))
+        buf.extend(enc)
+    buf.extend(struct.pack("<HHI", 1, opcode, 0))
+    return bytes(buf)
+
+
+def test_rss_mfc_objectdata_program_files_decoded() -> None:
+    import xml.etree.ElementTree as ET
+
+    from open_ab.ladder.neutral_ladder import parse_neutral_ladder
+    from open_ab.ladder.svg_ladder import render_rung_svg
+    from open_ab.parsers.slc_rss import parse_rss
+
+    # Synthetic MFC CArchive stream: CProgHolder -> CLadFile -> CRung -> CBranchLeg -> CIns
+    cins_pid = b"\x0b\x80"
+    prog_raw = bytearray()
+    prog_raw.extend(b"\xff\xff\x80\x00\x0b\x00CProgHolder\x01\x00")
+    prog_raw.extend(b"\xff\xff\x80\x00\x08\x00CLadFile")
+    prog_raw.extend(b"\x03\x80\x04\x00\x01\x00MAIN_CTRL\x00\x02\x00\x00\x02\x00")
+    prog_raw.extend(b"\xff\xff\x80\x00\x05\x00CRung")
+    prog_raw.extend(b"\xff\xff\x80\x00\x0a\x00CBranchLeg\x03\x00")
+    prog_raw.extend(b"\xff\xff\x80\x00\x04\x00CIns\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00")
+    prog_raw.extend(_mfc_cins_record(cins_pid, ["I:0/0"], 0x39))  # XIC
+    prog_raw.extend(_mfc_cins_record(cins_pid, ["T4:0", "0.01", "500", "0"], 0x0F))  # TON
+    prog_raw.extend(b"\x07\x80\x09\x80\x02\x00")
+    prog_raw.extend(_mfc_cins_record(cins_pid, ["T4:0/DN"], 0x39))  # XIC
+    prog_raw.extend(_mfc_cins_record(cins_pid, ["O:0/0"], 0x2F))  # OTE
+
+    rss_bytes = write_ole2_bytes(
+        {
+            "Contents": b"\x80\x00\x00\x00\x00\x00\x00\x00",
+            "PROCESSOR/ObjectData": _wrap_rss_object_data(
+                b"\xff\xff\x80\x00\x05\x00CProc 1747-L552", compressed=False
+            ),
+            "PROGRAM FILES/ObjectData": _wrap_rss_object_data(bytes(prog_raw), compressed=True),
+        }
+    )
+
+    ir = parse_rss(rss_bytes, source_name="SyntheticLine.RSS")
+    assert ir.controller.processor_type == "1747-L552"
+    assert len(ir.programs) == 1
+    assert ir.programs[0].name == "MAIN_CTRL"
+    rungs = ir.programs[0].routines[0].rungs
+    assert len(rungs) == 2
+    assert "XIC I:0/0" in rungs[0].neutral_text
+    assert "TON T4:0 0.01 500 0" in rungs[0].neutral_text
+    assert "OTE O:0/0" in rungs[1].neutral_text
+    assert set(ir.metadata["opcodes_seen"]) >= {"XIC", "TON", "OTE"}
+    assert {t.address for t in ir.tags} >= {"I:0/0", "T4:0", "T4:0/DN", "O:0/0"}
+    assert not any(d.code == "OA004" for d in ir.diagnostics)
+
+    for rung in rungs:
+        parse_neutral_ladder(rung.neutral_text)
+        svg = render_rung_svg(rung.neutral_text, rung_number=rung.number)
+        ET.fromstring(svg)
+
+
+def test_rss_minimal_ole2_emits_oa004() -> None:
+    from open_ab.parsers.slc_rss import parse_rss
+
+    minimal_rss = write_ole2_bytes(
+        {
+            "Contents": b"\x80\x00\x00\x00\x00\x00\x00\x00",
+            "PROCESSOR/ObjectData": _wrap_rss_object_data(b"CProc empty", compressed=False),
+            "CHANNEL CONFIGURATION/ObjectData": _wrap_rss_object_data(b"\x00\x00", compressed=False),
+        }
+    )
+    ir = parse_rss(minimal_rss, source_name="EmptyCtrl.RSS")
+    assert ir.format_id == "rss"
+    assert ir.programs == []
+    assert any(d.code == "OA004" for d in ir.diagnostics)
+
+
+# ---------------------------------------------------------------------------
+# 6. Nested .ccwarc & unpacked CCW project .zip bundles
+# ---------------------------------------------------------------------------
+
+
+def test_zip_bundle_nested_ccwarc_with_docs(tmp_path) -> None:
+    import io
+    import zipfile
+
+    from open_ab.parsers.detector import parse_file
+
+    ccwarc_buf = io.BytesIO()
+    with zipfile.ZipFile(ccwarc_buf, "w") as zf:
+        zf.writestr("Project.ccwsln", 'Project("{00000000-0000-0000-0000-000000000001}") = "SynthCCW"')
+        zf.writestr("controller/Controller/Micro850/Micro850/MainProg.stf", "OutBit := InBit;\n")
+        zf.writestr("LogicalValues.csv", "InBit,BOOL,FALSE,Input\nOutBit,BOOL,FALSE,Output\n")
+
+    outer_path = tmp_path / "SynthBundle.zip"
+    with zipfile.ZipFile(outer_path, "w") as zf:
+        zf.writestr("Manual.docx", b"PK-stub-doc")
+        zf.writestr("IO_List.pdf", b"%PDF-1.4 stub")
+        zf.writestr("Archive/SynthApp.ccwarc", ccwarc_buf.getvalue())
+
+    ir = parse_file(outer_path)
+    assert ir.format_id == "ccwarc"
+    assert ir.controller.name == "SynthCCW"
+    assert len(ir.all_routines()) == 1
+    assert len(ir.tags) == 2
+
+
+def test_zip_bundle_unpacked_ccw_project_with_acfproj_and_stf(tmp_path) -> None:
+    import zipfile
+
+    from open_ab.parsers.detector import parse_file
+
+    outer_path = tmp_path / "UnpackedCCW.zip"
+    with zipfile.ZipFile(outer_path, "w") as zf:
+        zf.writestr("Controller/Controller.acfproj", "<Project/>")
+        zf.writestr("Controller/Micro850/App_Main.stf", "RunOut := StartIn;\n")
+        zf.writestr("Controller/Micro850/App_Seq.stf", "#info= QLD\nXIC(StartIn)OTE(RunOut);\n")
+        zf.writestr("Notes.txt", "Synthetic unpacked CCW project")
+
+    ir = parse_file(outer_path)
+    assert ir.format_id == "ccwarc"
+    assert len(ir.all_routines()) == 2
+    assert {r.language for r in ir.all_routines()} == {"ST", "RLL"}
+
+
+# ---------------------------------------------------------------------------
+# 7. Decompression size caps (lzf, lzss_ftview, sevenzip)
+# ---------------------------------------------------------------------------
+
+
+def test_decompression_max_bytes_caps() -> None:
+    from open_ab.containers.lzss_ftview import (
+        compress_ftview_lzss,
+        decompress_ftview_lzss,
+        decompress_ftview_lzss_chunked,
+    )
+    from open_ab.containers.sevenzip import build_7z_bytes
+
+    payload = b"SYNTH_CAP_TEST_DATA_" * 50  # 1000 bytes
+
+    lzf_comp = compress_lzf(payload)
+    assert decompress_lzf(lzf_comp, max_bytes=2000) == payload
+    with pytest.raises(ValueError, match="max_bytes"):
+        decompress_lzf(lzf_comp, max_bytes=128)
+
+    cd3_blob = CRIMSON3_MAGIC + b"19_BYTE_PREFIX_TEST" + lzf_comp
+    with pytest.raises(ValueError, match="max_bytes"):
+        decompress_crimson3_cd3(cd3_blob, max_bytes=128)
+
+    lzss_comp = compress_ftview_lzss(payload)
+    assert decompress_ftview_lzss(lzss_comp, max_bytes=2000) == payload
+    with pytest.raises(ValueError, match="max_bytes"):
+        decompress_ftview_lzss(lzss_comp, max_bytes=128)
+    with pytest.raises(ValueError, match="max_bytes"):
+        decompress_ftview_lzss_chunked(lzss_comp + lzss_comp, max_bytes=1500)
+
+    sz_blob = build_7z_bytes({"a.txt": payload, "b.txt": payload}, codec="lzma2")
+    assert len(read_7z_files(sz_blob, max_bytes=3000)) == 2
+    with pytest.raises(ValueError, match="max_bytes"):
+        read_7z_files(sz_blob, max_bytes=500)
+
+
+# ---------------------------------------------------------------------------
+# 8. Spanish (ES) i18n coverage for static headers in HTML dossiers
+# ---------------------------------------------------------------------------
+
+
+def test_html_dossier_es_i18n_covers_static_headers(tmp_path) -> None:
+    import re
+
+    from open_ab.demos.generator import generate_all_demos
+    from open_ab.exporters.html_dossier import export_html_dossier
+    from open_ab.parsers.detector import parse_file
+
+    demo_dir = tmp_path / "demos"
+    demo_paths = generate_all_demos(demo_dir)
+    for demo in demo_paths:
+        ir = parse_file(demo)
+        doc = export_html_dossier(ir)
+
+        # Ensure every <th>, .sub-band, and .compact-section-head carries data-i18n
+        for tag_html in re.findall(r"<th\b[^>]*>", doc):
+            assert "data-i18n=" in tag_html, f"Missing data-i18n in {demo.name}: {tag_html}"
+        for tag_html in re.findall(r'<div class="sub-band[^"]*"[^>]*>', doc):
+            assert "data-i18n=" in tag_html, f"Missing data-i18n in {demo.name}: {tag_html}"
+        for tag_html in re.findall(r'<div class="compact-section-head"[^>]*>', doc):
+            assert "data-i18n=" in tag_html, f"Missing data-i18n in {demo.name}: {tag_html}"
+
+        # Extract ES dictionary keys and verify every referenced data-i18n key exists
+        es_block = doc.split("es: {", 1)[1].split("}", 1)[0]
+        es_keys = set(re.findall(r"\b([a-zA-Z0-9_]+)\s*:", es_block))
+        used_keys = set(re.findall(r'data-i18n="([^"]+)"', doc))
+        missing = sorted(used_keys - es_keys)
+        assert not missing, f"Missing ES keys in {demo.name}: {missing}"

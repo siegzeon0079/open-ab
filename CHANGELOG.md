@@ -3,6 +3,19 @@
 All notable changes to `open-ab` are documented in this file.
 This project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.4] - 2026-12-26
+
+### Fixed & Hardened
+- RSLogix 500 `.RSS` OLE2 parser (`open_ab.parsers.slc_rss`): unwrapped 16-byte `ObjectData` headers (`flags=2` zlib with `max_bytes` cap / `flags=0` raw), decoded MFC `CArchive` `CProgHolder` -> `CLadFile` -> `CRung` -> `CIns` instructions with `RSS_CINS_OPCODES`, and emitted `OA004` when a valid OLE2 `.RSS` archive genuinely has no decodable program stream.
+- ZIP bundle detector (`open_ab.parsers.detector`): added support for nested `.ccwarc` archives (even alongside docs) and unpacked CCW project `.zip` archives containing `.acfproj` / `.stf` / `.isaxml` directly without a `.ccwarc` wrapper.
+- CLI error handling (`open_ab.cli`): caught expected file/archive/parse errors and emitted a clean single-line `open-ab: error: <message>` to `stderr` with exit code `1` and zero raw Python tracebacks.
+- Decompression safety caps (`open_ab.containers.{lzf,lzss_ftview,sevenzip}`): added `DEFAULT_MAX_OUTPUT_BYTES = 64 * 1024 * 1024` (overridable via `max_bytes`) raising `ValueError` on overflow.
+
+### Added
+- CSV & bundle exports (`open_ab.exporters.csv_export` / `bundle_export`): emit `lint.csv` (`code,severity,location,tag,message`) whenever diagnostics exist.
+- Complete Spanish (`ES`) i18n coverage (`open_ab.exporters.html_dossier`): added `data-i18n` attributes and ES translations for all 44 static `<th>` headers, all 6 `.sub-band` headers, and all 6 `.compact-section-head` headings.
+- Added synthetic clean-room regression tests covering all fixes in `tests/test_regression_hardening.py` and `tests/test_cli.py`.
+
 ## [0.3.3] - 2026-12-26
 
 ### Fixed & Improved

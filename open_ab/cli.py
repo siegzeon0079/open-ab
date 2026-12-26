@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import lzma
 import sys
+import xml.etree.ElementTree as ET
+import zipfile
 from pathlib import Path
 
 from open_ab import __version__
@@ -166,10 +169,27 @@ def _build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+_EXPECTED_ERRORS = (
+    FileNotFoundError,
+    IsADirectoryError,
+    PermissionError,
+    ValueError,
+    OSError,
+    zipfile.BadZipFile,
+    lzma.LZMAError,
+    ET.ParseError,
+)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = _build_parser()
     args = parser.parse_args(argv)
-    return int(args.func(args))
+    try:
+        return int(args.func(args))
+    except _EXPECTED_ERRORS as exc:
+        msg = " ".join(str(exc).splitlines()).strip() or type(exc).__name__
+        print(f"open-ab: error: {msg}", file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":

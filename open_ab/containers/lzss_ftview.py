@@ -6,11 +6,16 @@ import struct
 
 FTVIEW_LZSS_MAGIC = b"\x00\x00\x42\x00"
 FTVIEW_LZSS_HEADER_SIZE = 8
+DEFAULT_MAX_OUTPUT_BYTES = 64 * 1024 * 1024
 _MAX_DIST = 4095
 _MAX_LEN = 16
 
 
-def decompress_ftview_lzss(data: bytes) -> bytes:
+def decompress_ftview_lzss(
+    data: bytes,
+    *,
+    max_bytes: int | None = DEFAULT_MAX_OUTPUT_BYTES,
+) -> bytes:
     """Decompress a FactoryTalk View LZSS stream.
 
     Format: ``<u32 comp_sz> + 00 00 42 00`` followed by 16-bit LE flag words
@@ -37,6 +42,10 @@ def decompress_ftview_lzss(data: bytes) -> bytes:
             if pos >= end:
                 break
             if (flags >> bit) & 1:
+                if max_bytes is not None and len(out) + 1 > max_bytes:
+                    raise ValueError(
+                        f"FTView LZSS decompressed output exceeds max_bytes limit ({max_bytes})"
+                    )
                 out.append(data[pos])
                 pos += 1
             else:
@@ -52,6 +61,10 @@ def decompress_ftview_lzss(data: bytes) -> bytes:
                 ref = len(out) - dist
                 if ref < 0:
                     raise ValueError(f"Invalid LZSS back-reference distance {dist}")
+                if max_bytes is not None and len(out) + length > max_bytes:
+                    raise ValueError(
+                        f"FTView LZSS decompressed output exceeds max_bytes limit ({max_bytes})"
+                    )
                 for _ in range(length):
                     out.append(out[ref])
                     ref += 1
@@ -59,7 +72,11 @@ def decompress_ftview_lzss(data: bytes) -> bytes:
     return bytes(out)
 
 
-def decompress_ftview_lzss_chunked(data: bytes) -> bytes:
+def decompress_ftview_lzss_chunked(
+    data: bytes,
+    *,
+    max_bytes: int | None = DEFAULT_MAX_OUTPUT_BYTES,
+) -> bytes:
     """Decompress one or more concatenated FactoryTalk View LZSS chunks.
 
     Each chunk starts with ``<u32 comp_sz> + 00 00 42 00`` followed by
@@ -67,7 +84,7 @@ def decompress_ftview_lzss_chunked(data: bytes) -> bytes:
     :func:`decompress_ftview_lzss` when only one chunk is present.
     """
     if len(data) < FTVIEW_LZSS_HEADER_SIZE or data[4:8] != FTVIEW_LZSS_MAGIC:
-        return decompress_ftview_lzss(data)
+        return decompress_ftview_lzss(data, max_bytes=max_bytes)
 
     out = bytearray()
     pos = 0
@@ -81,14 +98,19 @@ def decompress_ftview_lzss_chunked(data: bytes) -> bytes:
         chunk_end = pos + FTVIEW_LZSS_HEADER_SIZE + comp_sz
         if chunk_end > total:
             if chunks == 0:
-                return decompress_ftview_lzss(data[pos:])
+                return decompress_ftview_lzss(data[pos:], max_bytes=max_bytes)
             break
-        out.extend(decompress_ftview_lzss(data[pos:chunk_end]))
+        remaining = None if max_bytes is None else max_bytes - len(out)
+        if remaining is not None and remaining < 0:
+            raise ValueError(
+                f"FTView LZSS decompressed output exceeds max_bytes limit ({max_bytes})"
+            )
+        out.extend(decompress_ftview_lzss(data[pos:chunk_end], max_bytes=remaining))
         pos = chunk_end
         chunks += 1
 
     if chunks == 0:
-        return decompress_ftview_lzss(data)
+        return decompress_ftview_lzss(data, max_bytes=max_bytes)
     return bytes(out)
 
 

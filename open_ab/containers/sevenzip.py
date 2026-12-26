@@ -9,6 +9,7 @@ from dataclasses import dataclass
 
 SEVENZ_SIGNATURE = b"7z\xbc\xaf\x27\x1c"
 SEVENZ_HEADER_SIZE = 32
+DEFAULT_MAX_OUTPUT_BYTES = 64 * 1024 * 1024
 
 # 7z header property IDs
 _K_END = 0x00
@@ -332,34 +333,63 @@ def _parse_files_info(r: _Reader) -> tuple[list[str], list[bool]]:
     return names, empty_streams
 
 
-def _decompress_lzma(packed_data: bytes, flt: dict[str, int], expected: int | None) -> bytes:
+def _decompress_lzma(
+    packed_data: bytes,
+    flt: dict[str, int],
+    expected: int | None,
+    *,
+    max_bytes: int | None = DEFAULT_MAX_OUTPUT_BYTES,
+) -> bytes:
     if expected is not None:
+        if max_bytes is not None and expected > max_bytes:
+            raise ValueError(f"7z decompressed output exceeds max_bytes limit ({max_bytes})")
         if expected == 0:
             return b""
         decomp = lzma.LZMADecompressor(format=lzma.FORMAT_RAW, filters=[flt])
         return decomp.decompress(packed_data, max_length=expected)
+    if max_bytes is not None:
+        decomp = lzma.LZMADecompressor(format=lzma.FORMAT_RAW, filters=[flt])
+        out = decomp.decompress(packed_data, max_length=max_bytes + 1)
+        if len(out) > max_bytes:
+            raise ValueError(f"7z decompressed output exceeds max_bytes limit ({max_bytes})")
+        return out
     return lzma.decompress(packed_data, format=lzma.FORMAT_RAW, filters=[flt])
 
 
-def _decompress_folder(packed_data: bytes, folder: _Folder) -> bytes:
+def _decompress_folder(
+    packed_data: bytes,
+    folder: _Folder,
+    *,
+    max_bytes: int | None = DEFAULT_MAX_OUTPUT_BYTES,
+) -> bytes:
     if len(folder.coders) != 1:
         raise ValueError(f"Unsupported multi-coder 7z folder ({len(folder.coders)} coders)")
     coder = folder.coders[0]
     expected = folder.unpack_sizes[-1] if folder.unpack_sizes else None
 
+    if expected is not None and max_bytes is not None and expected > max_bytes:
+        raise ValueError(f"7z decompressed output exceeds max_bytes limit ({max_bytes})")
     if coder.codec_id == CODEC_COPY:
-        return packed_data[:expected] if expected is not None else packed_data
+        out = packed_data[:expected] if expected is not None else packed_data
+        if max_bytes is not None and len(out) > max_bytes:
+            raise ValueError(f"7z decompressed output exceeds max_bytes limit ({max_bytes})")
+        return out
     if coder.codec_id == CODEC_LZMA1:
         flt = _decode_lzma1_props(coder.properties)
-        return _decompress_lzma(packed_data, flt, expected)
+        return _decompress_lzma(packed_data, flt, expected, max_bytes=max_bytes)
     if coder.codec_id == CODEC_LZMA2:
         dict_size = _decode_lzma2_dict_size(coder.properties[0]) if coder.properties else (1 << 20)
         flt = {"id": lzma.FILTER_LZMA2, "dict_size": dict_size}
-        return _decompress_lzma(packed_data, flt, expected)
+        return _decompress_lzma(packed_data, flt, expected, max_bytes=max_bytes)
     raise ValueError(f"Unsupported 7z codec ID: {coder.codec_id.hex()}")
 
 
-def _extract_streams(archive_body: bytes, info: _StreamsInfo) -> list[bytes]:
+def _extract_streams(
+    archive_body: bytes,
+    info: _StreamsInfo,
+    *,
+    max_bytes: int | None = DEFAULT_MAX_OUTPUT_BYTES,
+) -> list[bytes]:
     folders = info.folders or []
     pack_sizes = info.pack_sizes or []
     counts = info.substream_counts or [1] * len(folders)
@@ -367,6 +397,7 @@ def _extract_streams(archive_body: bytes, info: _StreamsInfo) -> list[bytes]:
 
     pack_cursor = info.pack_pos
     size_cursor = 0
+    total_out = 0
     results: list[bytes] = []
 
     for folder, count in zip(folders, counts):
@@ -375,7 +406,13 @@ def _extract_streams(archive_body: bytes, info: _StreamsInfo) -> list[bytes]:
         packed = archive_body[pack_cursor : pack_cursor + total_pack]
         pack_cursor += total_pack
 
-        unpacked = _decompress_folder(packed, folder)
+        remaining = None if max_bytes is None else max_bytes - total_out
+        if remaining is not None and remaining < 0:
+            raise ValueError(f"7z decompressed output exceeds max_bytes limit ({max_bytes})")
+        unpacked = _decompress_folder(packed, folder, max_bytes=remaining)
+        total_out += len(unpacked)
+        if max_bytes is not None and total_out > max_bytes:
+            raise ValueError(f"7z decompressed output exceeds max_bytes limit ({max_bytes})")
         if count == 1 and not sizes:
             results.append(unpacked)
             continue
@@ -390,7 +427,11 @@ def _extract_streams(archive_body: bytes, info: _StreamsInfo) -> list[bytes]:
     return results
 
 
-def read_7z_files(data: bytes) -> dict[str, bytes]:
+def read_7z_files(
+    data: bytes,
+    *,
+    max_bytes: int | None = DEFAULT_MAX_OUTPUT_BYTES,
+) -> dict[str, bytes]:
     """Read all files from a 7-Zip archive using pure stdlib ``lzma``.
 
     Supports Copy (``00``), LZMA1 (``03 01 01``), LZMA2 (``21``),
@@ -415,7 +456,7 @@ def read_7z_files(data: bytes) -> dict[str, bytes]:
 
     if nid == _K_ENCODED_HEADER:
         enc_info = _parse_streams_info(r)
-        decoded_list = _extract_streams(archive_body, enc_info)
+        decoded_list = _extract_streams(archive_body, enc_info, max_bytes=max_bytes)
         if not decoded_list:
             raise ValueError("Empty encoded 7z header")
         r = _Reader(decoded_list[0])
@@ -448,7 +489,7 @@ def read_7z_files(data: bytes) -> dict[str, bytes]:
         else:
             raise ValueError(f"Unsupported 7z Header property: {sec_id:#x}")
 
-    extracted = _extract_streams(archive_body, streams_info) if streams_info else []
+    extracted = _extract_streams(archive_body, streams_info, max_bytes=max_bytes) if streams_info else []
     files: dict[str, bytes] = {}
     stream_idx = 0
     for i, name in enumerate(names):

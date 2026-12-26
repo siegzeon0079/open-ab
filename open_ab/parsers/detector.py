@@ -131,8 +131,11 @@ def _parse_zip_bundle(data: bytes, source_name: str) -> ProjectIR:
     has_optix = False
     other_member: tuple[str, str, bytes] | None = None
     has_ccwsln = False
+    has_acfproj = False
+    stf_count = 0
     has_summary = False
     has_isaxml = False
+    nested_ccwarc_entries: list[tuple[str, bytes]] = []
 
     with zipfile.ZipFile(io.BytesIO(data), "r") as zf:
         for info in zf.infolist():
@@ -144,6 +147,12 @@ def _parse_zip_bundle(data: bytes, source_name: str) -> ProjectIR:
             raw = zf.read(info.filename)
             if low.endswith(".ccwsln"):
                 has_ccwsln = True
+            elif ext == ".ccwarc":
+                nested_ccwarc_entries.append((info.filename, raw))
+            elif ext == ".acfproj":
+                has_acfproj = True
+            elif ext == ".stf":
+                stf_count += 1
             elif low == "summary.xml":
                 has_summary = True
             elif ext == ".isaxml":
@@ -196,6 +205,20 @@ def _parse_zip_bundle(data: bytes, source_name: str) -> ProjectIR:
             ir = parse_acd(raw, source_name=mname)
         else:
             ir = parse_rss(raw, source_name=mname)
+    elif nested_ccwarc_entries:
+        ir = parse_ccw_ccwarc(nested_ccwarc_entries[0][1], source_name=nested_ccwarc_entries[0][0])
+        for ccw_name, ccw_raw in nested_ccwarc_entries[1:]:
+            try:
+                sub = parse_ccw_ccwarc(ccw_raw, source_name=ccw_name)
+                ir.programs.extend(sub.programs)
+                ir.aois.extend(sub.aois)
+                ir.tags.extend(sub.tags)
+                ir.hardware.extend(sub.hardware)
+                ir.drives.extend(sub.drives)
+                ir.hmi_screens.extend(sub.hmi_screens)
+                ir.diagnostics.extend(sub.diagnostics)
+            except (zipfile.BadZipFile, ValueError, OSError) as exc:
+                _LOG.debug("Skipping unreadable nested .ccwarc entry %s: %s", ccw_name, exc)
     elif apa_entries:
         ir = parse_pvplus_project(apa_entries[0][1], source_name=apa_entries[0][0])
         apa_entries = apa_entries[1:]
@@ -223,6 +246,8 @@ def _parse_zip_bundle(data: bytes, source_name: str) -> ProjectIR:
     elif csf_entries:
         ir = parse_pf40p_project(csf_entries[0][1], source_name=csf_entries[0][0])
         csf_entries = csf_entries[1:]
+    elif has_acfproj or stf_count > 0 or has_isaxml:
+        ir = parse_ccw_ccwarc(data, source_name=source_name)
     else:
         raise ValueError(f"Unsupported .zip bundle with no recognized PLC/HMI payload: {source_name}")
 

@@ -1,4 +1,4 @@
-"""CSV bundle exporter: tags.csv, hardware.csv, xref.csv, and drives_diff.csv."""
+"""CSV bundle exporter: tags.csv, hardware.csv, xref.csv, lint.csv, and drives_diff.csv."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from open_ab.ir.model import ProjectIR
 
 
 def export_csv_bundle(ir: ProjectIR, out_dir: Path) -> list[Path]:
-    """Write tags.csv, hardware.csv, xref.csv, and (if drives present) drives_diff.csv."""
+    """Write tags.csv, hardware.csv, xref.csv, and (when present) lint.csv & drives_diff.csv."""
     target_dir = Path(out_dir)
     target_dir.mkdir(parents=True, exist_ok=True)
     written: list[Path] = []
@@ -145,6 +145,16 @@ def export_csv_bundle(ir: ProjectIR, out_dir: Path) -> list[Path]:
         for entry in xref_entries:
             writer.writerow([entry.tag, entry.location, entry.access, entry.instruction, entry.source])
     written.append(xref_path)
+
+    # lint.csv (only when diagnostics present)
+    if ir.diagnostics:
+        lint_path = target_dir / "lint.csv"
+        with lint_path.open("w", encoding="utf-8", newline="") as fh:
+            writer = csv.writer(fh)
+            writer.writerow(["code", "severity", "location", "tag", "message"])
+            for diag in ir.diagnostics:
+                writer.writerow([diag.code, diag.severity, diag.location, diag.tag, diag.message])
+        written.append(lint_path)
 
     # drives_diff.csv (only when drives present)
     if ir.drives:

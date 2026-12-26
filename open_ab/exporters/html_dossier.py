@@ -592,7 +592,57 @@ _DOSSIER_JS = """
       overview: "Overview",
       tasks: "Tasks",
       routines: "Routines",
-      axes: "Axes"
+      axes: "Axes",
+      subFbdElements: "FBD Elements",
+      subDrivesAxes: "Drives, Axes & Technology Objects",
+      subVfdDiffs: "VFD Changed-From-Default Parameter Diffs",
+      subHmiInventory: "HMI Inventory",
+      subDevicesModules: "Devices & Modules",
+      subHmiSummary: "HMI Summary Table",
+      thIndex: "#",
+      thAccess: "Access",
+      thAddr: "Addr",
+      thAddress: "Address",
+      thAddressAlias: "Address / Alias",
+      thBusAddress: "Bus / Address",
+      thCategory: "Category",
+      thCode: "Code",
+      thConfigured: "Configured",
+      thDefault: "Default",
+      thDescription: "Description",
+      thDetails: "Details",
+      thDetailsParams: "Details / Parameters",
+      thDimensions: "Dimensions",
+      thDrive: "Drive",
+      thEnglishName: "English Name",
+      thFamily: "Family",
+      thFirmwareDetails: "Firmware / Details",
+      thGroup: "Group",
+      thIpAddr: "IP / Addr",
+      thInstruction: "Instruction",
+      thLocation: "Location",
+      thMessage: "Message",
+      thModel: "Model",
+      thModelCatalog: "Model / Catalog",
+      thModelRating: "Model / Rating",
+      thName: "Name",
+      thNameOperand: "Name / Operand",
+      thNameScreen: "Name / Screen",
+      thNameStation: "Name / Station",
+      thParamNum: "Param #",
+      thRackSlotAddr: "Rack / Slot / Addr",
+      thScope: "Scope",
+      thScreen: "Screen",
+      thSeverity: "Severity",
+      thSize: "Size",
+      thSource: "Source",
+      thTag: "Tag",
+      thTagReferences: "Tag References",
+      thTagRefs: "Tag Refs",
+      thType: "Type",
+      thTypeModel: "Type / Model",
+      thUnits: "Units",
+      thWidgets: "Widgets"
     },
     es: {
       tabLogic: "Lógica",
@@ -613,7 +663,57 @@ _DOSSIER_JS = """
       overview: "Resumen",
       tasks: "Tareas",
       routines: "Rutinas",
-      axes: "Ejes"
+      axes: "Ejes",
+      subFbdElements: "Elementos FBD",
+      subDrivesAxes: "Variadores, Ejes y Objetos Tecnológicos",
+      subVfdDiffs: "Diferencias de Parámetros VFD respecto al Valor por Defecto",
+      subHmiInventory: "Inventario HMI",
+      subDevicesModules: "Dispositivos y Módulos",
+      subHmiSummary: "Tabla Resumen HMI",
+      thIndex: "#",
+      thAccess: "Acceso",
+      thAddr: "Dir.",
+      thAddress: "Dirección",
+      thAddressAlias: "Dirección / Alias",
+      thBusAddress: "Bus / Dirección",
+      thCategory: "Categoría",
+      thCode: "Código",
+      thConfigured: "Configurado",
+      thDefault: "Por Defecto",
+      thDescription: "Descripción",
+      thDetails: "Detalles",
+      thDetailsParams: "Detalles / Parámetros",
+      thDimensions: "Dimensiones",
+      thDrive: "Variador",
+      thEnglishName: "Nombre",
+      thFamily: "Familia",
+      thFirmwareDetails: "Firmware / Detalles",
+      thGroup: "Grupo",
+      thIpAddr: "IP / Dir.",
+      thInstruction: "Instrucción",
+      thLocation: "Ubicación",
+      thMessage: "Mensaje",
+      thModel: "Modelo",
+      thModelCatalog: "Modelo / Catálogo",
+      thModelRating: "Modelo / Capacidad",
+      thName: "Nombre",
+      thNameOperand: "Nombre / Operando",
+      thNameScreen: "Nombre / Pantalla",
+      thNameStation: "Nombre / Estación",
+      thParamNum: "Parám. #",
+      thRackSlotAddr: "Bastidor / Ranura / Dir.",
+      thScope: "Ámbito",
+      thScreen: "Pantalla",
+      thSeverity: "Severidad",
+      thSize: "Tamaño",
+      thSource: "Origen",
+      thTag: "Etiqueta",
+      thTagReferences: "Referencias de Etiqueta",
+      thTagRefs: "Ref. de Etiquetas",
+      thType: "Tipo",
+      thTypeModel: "Tipo / Modelo",
+      thUnits: "Unidades",
+      thWidgets: "Componentes"
     }
   };
 
@@ -957,9 +1057,12 @@ def _render_routine_detail(routine: RoutineInfo, owner: str, is_safety: bool) ->
                 f'<td class="muted">{_esc(json.dumps(elem, sort_keys=True))}</td></tr>'
             )
         blocks.append(
-            '<div class="card"><div class="sub-band">FBD Elements</div>'
+            '<div class="card"><div class="sub-band" data-i18n="subFbdElements">FBD Elements</div>'
             '<div class="table-wrap"><table class="data-table">'
-            '<thead><tr><th class="num">#</th><th>Type</th><th>Name / Operand</th><th>Details</th></tr></thead>'
+            '<thead><tr><th class="num" data-i18n="thIndex">#</th>'
+            '<th data-i18n="thType">Type</th>'
+            '<th data-i18n="thNameOperand">Name / Operand</th>'
+            '<th data-i18n="thDetails">Details</th></tr></thead>'
             f"<tbody>{''.join(rows)}</tbody></table></div></div>"
         )
     if not blocks:
@@ -1159,10 +1262,12 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
                 f"<td>{_esc(diff_summary)}</td></tr>"
             )
         hw_extra_sections.append(
-            '<div class="sub-band spaced">Drives, Axes &amp; Technology Objects</div>'
+            '<div class="sub-band spaced" data-i18n="subDrivesAxes">Drives, Axes &amp; Technology Objects</div>'
             '<div class="table-wrap"><table class="data-table">'
-            "<thead><tr><th>Name</th><th>Type / Model</th>"
-            '<th class="num">Bus / Address</th><th>Details / Parameters</th></tr></thead>'
+            '<thead><tr><th data-i18n="thName">Name</th>'
+            '<th data-i18n="thTypeModel">Type / Model</th>'
+            '<th class="num" data-i18n="thBusAddress">Bus / Address</th>'
+            '<th data-i18n="thDetailsParams">Details / Parameters</th></tr></thead>'
             f"<tbody>{''.join(motion_rows)}</tbody></table></div>"
         )
 
@@ -1187,11 +1292,17 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
                 f'<td class="mono">{_esc(diff["units"] or "-")}</td></tr>'
             )
         hw_extra_sections.append(
-            '<div class="sub-band spaced">VFD Changed-From-Default Parameter Diffs</div>'
+            '<div class="sub-band spaced" data-i18n="subVfdDiffs">VFD Changed-From-Default Parameter Diffs</div>'
             '<div class="table-wrap"><table class="data-table">'
-            '<thead><tr><th>Drive</th><th>Model / Rating</th><th class="num">IP / Addr</th>'
-            "<th>Param #</th><th>English Name</th><th>Group</th>"
-            "<th>Default</th><th>Configured</th><th>Units</th></tr></thead>"
+            '<thead><tr><th data-i18n="thDrive">Drive</th>'
+            '<th data-i18n="thModelRating">Model / Rating</th>'
+            '<th class="num" data-i18n="thIpAddr">IP / Addr</th>'
+            '<th data-i18n="thParamNum">Param #</th>'
+            '<th data-i18n="thEnglishName">English Name</th>'
+            '<th data-i18n="thGroup">Group</th>'
+            '<th data-i18n="thDefault">Default</th>'
+            '<th data-i18n="thConfigured">Configured</th>'
+            '<th data-i18n="thUnits">Units</th></tr></thead>'
             f"<tbody>{''.join(diff_rows)}</tbody></table></div>"
         )
 
@@ -1213,10 +1324,13 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
     hmi_tbody = "".join(hmi_rows) or '<tr><td colspan="5" class="muted">No HMI screens found.</td></tr>'
     if ir.hmi_screens:
         hw_extra_sections.append(
-            '<div class="sub-band spaced">HMI Inventory</div>'
+            '<div class="sub-band spaced" data-i18n="subHmiInventory">HMI Inventory</div>'
             '<div class="table-wrap"><table class="data-table">'
-            "<thead><tr><th>Name / Screen</th><th>Type</th>"
-            '<th class="num">Size</th><th class="num">Widgets</th><th>Tag Refs</th></tr></thead>'
+            '<thead><tr><th data-i18n="thNameScreen">Name / Screen</th>'
+            '<th data-i18n="thType">Type</th>'
+            '<th class="num" data-i18n="thSize">Size</th>'
+            '<th class="num" data-i18n="thWidgets">Widgets</th>'
+            '<th data-i18n="thTagRefs">Tag Refs</th></tr></thead>'
             f"<tbody>{hmi_tbody}</tbody></table></div>"
         )
 
@@ -1237,7 +1351,7 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
     )
     compact_hmi_html = (
         f'<section id="c-hmi" class="compact-section">'
-        f'<div class="compact-section-head">HMI ({summary["hmi_screen_count"]})</div>'
+        f'<div class="compact-section-head" data-i18n="tabHmi" data-count=" ({summary["hmi_screen_count"]})">HMI ({summary["hmi_screen_count"]})</div>'
         f'<div class="compact-section-body">{hmi_cards_html}</div></section>'
         if hmi_cards_html
         else ""
@@ -1304,7 +1418,7 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
         <div class="table-toolbar"><strong>Tags &amp; Symbols</strong><span class="muted">{len(ir.tags)} total</span></div>
         <div class="table-wrap">
           <table class="data-table">
-            <thead><tr><th>Name</th><th>Type</th><th>Scope</th><th>Address / Alias</th><th>Description</th></tr></thead>
+            <thead><tr><th data-i18n="thName">Name</th><th data-i18n="thType">Type</th><th data-i18n="thScope">Scope</th><th data-i18n="thAddressAlias">Address / Alias</th><th data-i18n="thDescription">Description</th></tr></thead>
             <tbody>{tags_tbody}</tbody>
           </table>
         </div>
@@ -1316,7 +1430,7 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
         <div class="table-toolbar"><strong>Cross-Reference</strong><span class="muted">{len(xref)} references</span></div>
         <div class="table-wrap">
           <table class="data-table">
-            <thead><tr><th>Tag</th><th>Location</th><th>Access</th><th>Instruction</th><th>Source</th></tr></thead>
+            <thead><tr><th data-i18n="thTag">Tag</th><th data-i18n="thLocation">Location</th><th data-i18n="thAccess">Access</th><th data-i18n="thInstruction">Instruction</th><th data-i18n="thSource">Source</th></tr></thead>
             <tbody>{xref_tbody}</tbody>
           </table>
         </div>
@@ -1328,7 +1442,7 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
         <div class="table-toolbar"><strong>Static Diagnostics (OA001–OA006)</strong><span class="muted">{len(diagnostics)} findings</span></div>
         <div class="table-wrap">
           <table class="data-table">
-            <thead><tr><th>Code</th><th>Severity</th><th>Tag</th><th>Location</th><th>Message</th></tr></thead>
+            <thead><tr><th data-i18n="thCode">Code</th><th data-i18n="thSeverity">Severity</th><th data-i18n="thTag">Tag</th><th data-i18n="thLocation">Location</th><th data-i18n="thMessage">Message</th></tr></thead>
             <tbody>{lint_tbody}</tbody>
           </table>
         </div>
@@ -1338,10 +1452,10 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
     <section id="tab-hardware" class="tab-panel">
       <div class="card">
         <div class="table-toolbar"><strong>Hardware, Motion &amp; Drive Inventory</strong><span class="muted">{summary["safety_count"]} safety module(s)</span></div>
-        <div class="sub-band">Devices &amp; Modules</div>
+        <div class="sub-band" data-i18n="subDevicesModules">Devices &amp; Modules</div>
         <div class="table-wrap">
           <table class="data-table">
-            <thead><tr><th>Name / Station</th><th>Model / Catalog</th><th>Category</th><th class="num">Rack / Slot / Addr</th><th>Firmware / Details</th></tr></thead>
+            <thead><tr><th data-i18n="thNameStation">Name / Station</th><th data-i18n="thModelCatalog">Model / Catalog</th><th data-i18n="thCategory">Category</th><th class="num" data-i18n="thRackSlotAddr">Rack / Slot / Addr</th><th data-i18n="thFirmwareDetails">Firmware / Details</th></tr></thead>
             <tbody>{dev_tbody}</tbody>
           </table>
         </div>
@@ -1353,10 +1467,10 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
       <div class="card">
         <div class="table-toolbar"><strong>HMI Screens &amp; Tag Links</strong><span class="muted">{summary["hmi_screen_count"]} screen(s)</span></div>
         {hmi_cards_block}
-        <div class="sub-band">HMI Summary Table</div>
+        <div class="sub-band" data-i18n="subHmiSummary">HMI Summary Table</div>
         <div class="table-wrap">
           <table class="data-table">
-            <thead><tr><th>Screen</th><th>Family</th><th class="num">Dimensions</th><th class="num">Widgets</th><th>Tag References</th></tr></thead>
+            <thead><tr><th data-i18n="thScreen">Screen</th><th data-i18n="thFamily">Family</th><th class="num" data-i18n="thDimensions">Dimensions</th><th class="num" data-i18n="thWidgets">Widgets</th><th data-i18n="thTagReferences">Tag References</th></tr></thead>
             <tbody>{hmi_tbody}</tbody>
           </table>
         </div>
@@ -1414,33 +1528,33 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
         </div>
       </section>
       <section id="c-logic" class="compact-section">
-        <div class="compact-section-head">Logic ({total_routines})</div>
+        <div class="compact-section-head" data-i18n="tabLogic" data-count=" ({total_routines})">Logic ({total_routines})</div>
         <div class="compact-section-body">{compact_logic_html}</div>
       </section>
       {compact_hmi_html}
       <section id="c-hardware" class="compact-section">
-        <div class="compact-section-head">Hardware &amp; Motion ({summary["device_count"]})</div>
+        <div class="compact-section-head" data-i18n="tabHardware" data-count=" ({summary["device_count"]})">Hardware &amp; Motion ({summary["device_count"]})</div>
         <div class="table-wrap"><table class="data-table">
-          <thead><tr><th>Name</th><th>Model</th><th>Category</th><th class="num">Addr</th><th>Details</th></tr></thead>
+          <thead><tr><th data-i18n="thName">Name</th><th data-i18n="thModel">Model</th><th data-i18n="thCategory">Category</th><th class="num" data-i18n="thAddr">Addr</th><th data-i18n="thDetails">Details</th></tr></thead>
           <tbody>{dev_tbody}</tbody>
         </table></div>
       </section>
       <section id="c-tags" class="compact-section">
-        <div class="compact-section-head">Tags ({len(ir.tags)})</div>
+        <div class="compact-section-head" data-i18n="tabTags" data-count=" ({len(ir.tags)})">Tags ({len(ir.tags)})</div>
         <div class="table-wrap"><table class="data-table">
-          <thead><tr><th>Name</th><th>Type</th><th>Scope</th><th>Address</th><th>Description</th></tr></thead>
+          <thead><tr><th data-i18n="thName">Name</th><th data-i18n="thType">Type</th><th data-i18n="thScope">Scope</th><th data-i18n="thAddress">Address</th><th data-i18n="thDescription">Description</th></tr></thead>
           <tbody>{tags_tbody}</tbody>
         </table></div>
       </section>
       <section id="c-lint" class="compact-section">
-        <div class="compact-section-head">Lint ({len(diagnostics)})</div>
+        <div class="compact-section-head" data-i18n="tabLint" data-count=" ({len(diagnostics)})">Lint ({len(diagnostics)})</div>
         <div class="table-wrap"><table class="data-table">
-          <thead><tr><th>Code</th><th>Severity</th><th>Tag</th><th>Location</th><th>Message</th></tr></thead>
+          <thead><tr><th data-i18n="thCode">Code</th><th data-i18n="thSeverity">Severity</th><th data-i18n="thTag">Tag</th><th data-i18n="thLocation">Location</th><th data-i18n="thMessage">Message</th></tr></thead>
           <tbody>{lint_tbody}</tbody>
         </table></div>
       </section>
       <section id="c-plcopen" class="compact-section">
-        <div class="compact-section-head">PLCopen XML</div>
+        <div class="compact-section-head" data-i18n="tabPlcopen">PLCopen XML</div>
         <pre class="code-well">{html.escape(plcopen_xml)}</pre>
       </section>
     </div>

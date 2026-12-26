@@ -203,7 +203,7 @@ def test_hardware_inventory_and_exporters(tmp_path: Path) -> None:
 
     csv_files = export_csv_bundle(ir, tmp_path / "csv")
     csv_names = {p.name for p in csv_files}
-    assert {"tags.csv", "hardware.csv", "xref.csv", "drives_diff.csv"} == csv_names
+    assert {"tags.csv", "hardware.csv", "xref.csv", "lint.csv", "drives_diff.csv"} == csv_names
     diff_header = (tmp_path / "csv" / "drives_diff.csv").read_text(encoding="utf-8").splitlines()[0]
     assert diff_header == "drive,model,rating,address,param_number,name,group,default_value,actual_value,units,category"
 
