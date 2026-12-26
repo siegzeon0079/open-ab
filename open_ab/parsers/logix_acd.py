@@ -222,6 +222,273 @@ _REGNLINK_DATA_OFFSET = 0x906
 _DELETED_ROUTINE_CLASS = 0x806D
 _SENTINEL_ID = 0xFFFFFFFF
 
+_TEMP_WIRE_RE = re.compile(r"^__[lL][0-9a-fA-F]+$")
+_MOV_CALL_RE = re.compile(r"\bMOVE?\(\s*([^,()]+?)\s*,\s*([^,()]+?)\s*\)")
+_BOOL_WIRE_RE = re.compile(r"\bXIC\(\s*([^()]+?)\s*\)\s*OTE\(\s*([^()]+?)\s*\)(?:\s*ATI\(\))?")
+_ENABLEIN_BLOCK_RE = re.compile(
+    r"\bXIC\(\s*([^().]+?)\.EnableIn\s*\)\s*([A-Za-z][A-Za-z0-9_]*)\(\s*([^,()]+?)(?:\s*,[^()]*)?\)"
+)
+_START_BLOCK_RE = re.compile(
+    r"\bstart_block\(\s*([^().]+?)\.[^()]+?\)\s*([A-Za-z][A-Za-z0-9_]*)"
+    r"\(\s*([^,()]+?)(?:\s*,[^()]*)?\)\s*end_block\d*\(\s*[^()]+\s*\)"
+)
+_SW_VER_RE = re.compile(r"\bv(\d+(?:\.\d+)*)", re.IGNORECASE)
+_DOTTED_VER_RE = re.compile(r"\b(\d+\.\d+(?:\.\d+)*)\b")
+_COLLECTION_NAME_RE = re.compile(r"^(?:Rx.*)?Collection$", re.IGNORECASE)
+
+
+def _is_collection_name(name: str) -> bool:
+    return bool(name and _COLLECTION_NAME_RE.match(name))
+
+
+def _resolve_program_name(
+    comp: _CompEntry | None,
+    comps: dict[int, _CompEntry],
+    ctrl_name: str,
+) -> str:
+    """Walk up ``Comps.Dat`` parent links past collection containers to the owning Program."""
+    if comp is None:
+        return "MainProgram"
+    visited: set[int] = {comp.obj_id}
+    pid = comp.parent_id
+    while pid and pid not in visited:
+        visited.add(pid)
+        parent = comps.get(pid)
+        if parent is None:
+            break
+        if parent.name and not _is_collection_name(parent.name):
+            if parent.name == ctrl_name:
+                break
+            return parent.name
+        pid = parent.parent_id
+    return "MainProgram"
+
+
+def _parse_quickinfo_version(xml_bytes: bytes) -> tuple[str, str]:
+    """Extract ``(software_version, major_rev)`` from ``QuickInfo.XML``.
+
+    Prefers ``<SWVersion String="..."/>`` (e.g. ``"RSLogix 5000 v13.03"`` ->
+    ``("v13.03", "13")``), falling back to ``<DeviceIdentity MajorRevision MinorRevision/>``.
+    """
+    if not xml_bytes:
+        return "", ""
+    try:
+        if xml_bytes.startswith((b"\xff\xfe", b"\xfe\xff")):
+            text = xml_bytes.decode("utf-16", errors="replace")
+        else:
+            text = xml_bytes.decode("utf-8-sig", errors="replace")
+        root = ET.fromstring(text.strip("\x00"))
+    except (ET.ParseError, UnicodeDecodeError):
+        return "", ""
+
+    sw_str = ""
+    maj_rev = ""
+    min_rev = ""
+    for el in root.iter():
+        tag = el.tag.split("}", 1)[-1]
+        if tag == "SWVersion" and not sw_str:
+            sw_str = el.attrib.get("String", "").strip()
+        elif tag == "DeviceIdentity":
+            maj_rev = maj_rev or el.attrib.get("MajorRevision", "").strip()
+            min_rev = min_rev or el.attrib.get("MinorRevision", "").strip()
+
+    if sw_str:
+        m = _SW_VER_RE.search(sw_str) or _DOTTED_VER_RE.search(sw_str)
+        if m:
+            ver_num = m.group(1)
+            major = ver_num.split(".", 1)[0]
+            return f"v{ver_num}", major
+        return sw_str, maj_rev
+
+    if maj_rev:
+        ver_num = f"{maj_rev}.{min_rev}" if min_rev else maj_rev
+        return f"v{ver_num}", maj_rev
+
+    return "", ""
+
+
+def _resolve_alias(src: str, alias_map: dict[str, str]) -> str:
+    curr = src.strip()
+    for _ in range(16):
+        mapped = alias_map.get(curr.lower())
+        if mapped is None or mapped.lower() == curr.lower():
+            break
+        curr = mapped.strip()
+    return curr
+
+
+def _parse_fbd_region_nt_records(region_texts: list[str]) -> list[dict[str, Any]]:
+    """Reconstruct real FBD blocks, IRefs, ORefs, and wires from ``REGION NT`` statements.
+
+    Runs four clean passes so forward references and feedback loops resolve:
+    (a) temp-wire alias pass (``__lXXXX`` / ``__LXXXX``),
+    (b) block identification + input assignment pass,
+    (c) standalone ORef pass,
+    (d) wire & IRef resolution pass.
+    Only falls back to a ``REGION_NT`` placeholder when a text yields zero recognized items.
+    """
+    alias_map: dict[str, str] = {}
+    consumed: set[int] = set()
+
+    # Pass (a): temp-wire alias pass
+    for idx, text in enumerate(region_texts):
+        stripped = text.strip().rstrip(";").strip()
+        if not stripped:
+            consumed.add(idx)
+            continue
+        is_block_like = bool(_ENABLEIN_BLOCK_RE.search(stripped) or _START_BLOCK_RE.search(stripped))
+        if not is_block_like:
+            m_mov = _MOV_CALL_RE.fullmatch(stripped)
+            if m_mov and _TEMP_WIRE_RE.match(m_mov.group(2).strip()):
+                alias_map[m_mov.group(2).strip().lower()] = m_mov.group(1).strip()
+                consumed.add(idx)
+                continue
+            m_bool = _BOOL_WIRE_RE.fullmatch(stripped)
+            if m_bool and _TEMP_WIRE_RE.match(m_bool.group(2).strip()):
+                alias_map[m_bool.group(2).strip().lower()] = m_bool.group(1).strip()
+                consumed.add(idx)
+                continue
+        # Also capture inline temp assignments inside compound statements
+        for pat in (_MOV_CALL_RE, _BOOL_WIRE_RE):
+            for m in pat.finditer(stripped):
+                dst = m.group(2).strip()
+                if _TEMP_WIRE_RE.match(dst):
+                    alias_map[dst.lower()] = m.group(1).strip()
+
+    # Pass (b): block identification pass (register all blocks first for forward/feedback edges)
+    block_by_inst: dict[str, str] = {}
+    block_by_inst_low: dict[str, str] = {}
+    blocks: list[dict[str, Any]] = []
+    block_region_idxs: set[int] = set()
+    pending_wires: list[tuple[str, str, str]] = []  # (raw_src, dst_node_id, dst_param)
+
+    def _register_block(opcode: str, inst_name: str) -> str:
+        inst = inst_name.strip()
+        key = inst.lower()
+        if key in block_by_inst_low:
+            return block_by_inst_low[key]
+        blk_id = f"blk_{len(blocks)}"
+        block_by_inst[inst] = blk_id
+        block_by_inst_low[key] = blk_id
+        blocks.append(
+            {
+                "kind": "BLOCK",
+                "id": blk_id,
+                "type": opcode.strip(),
+                "operand": inst,
+            }
+        )
+        return blk_id
+
+    for idx, text in enumerate(region_texts):
+        if idx in consumed:
+            continue
+        found_blk = False
+        for m in _ENABLEIN_BLOCK_RE.finditer(text):
+            opcode = m.group(2)
+            inst = m.group(3).strip() or m.group(1).strip()
+            _register_block(opcode, inst)
+            found_blk = True
+        for m in _START_BLOCK_RE.finditer(text):
+            inst = m.group(1).strip()
+            opcode = m.group(2)
+            _register_block(opcode, inst)
+            found_blk = True
+        if found_blk:
+            block_region_idxs.add(idx)
+            consumed.add(idx)
+
+    # Capture input assignments targeting registered block instances
+    for idx in sorted(block_region_idxs):
+        text = region_texts[idx]
+        for pat in (_MOV_CALL_RE, _BOOL_WIRE_RE):
+            for m in pat.finditer(text):
+                src = m.group(1).strip()
+                dst = m.group(2).strip()
+                if _TEMP_WIRE_RE.match(dst):
+                    continue
+                if "." in dst:
+                    dst_inst, dst_param = dst.split(".", 1)
+                    blk_id = block_by_inst_low.get(dst_inst.lower())
+                    if blk_id is not None and dst_param:
+                        pending_wires.append((src, blk_id, dst_param))
+
+    # Pass (c): standalone ORef pass (or standalone assignment targeting a known block pin)
+    orefs: list[dict[str, Any]] = []
+    oref_by_operand: dict[str, str] = {}
+
+    for idx, text in enumerate(region_texts):
+        if idx in consumed:
+            continue
+        stripped = text.strip().rstrip(";").strip()
+        m = _MOV_CALL_RE.fullmatch(stripped) or _BOOL_WIRE_RE.fullmatch(stripped)
+        if not m:
+            continue
+        src = m.group(1).strip()
+        dst = m.group(2).strip()
+        if _TEMP_WIRE_RE.match(dst):
+            consumed.add(idx)
+            continue
+        if "." in dst:
+            dst_inst, dst_param = dst.split(".", 1)
+            blk_id = block_by_inst_low.get(dst_inst.lower())
+            if blk_id is not None and dst_param:
+                pending_wires.append((src, blk_id, dst_param))
+                consumed.add(idx)
+                continue
+        oref_id = oref_by_operand.get(dst.lower())
+        if oref_id is None:
+            oref_id = f"oref_{len(orefs)}"
+            oref_by_operand[dst.lower()] = oref_id
+            orefs.append({"kind": "OREF", "id": oref_id, "operand": dst})
+        pending_wires.append((src, oref_id, ""))
+        consumed.add(idx)
+
+    # Pass (d): wire & IRef resolution pass
+    irefs: list[dict[str, Any]] = []
+    iref_by_operand: dict[str, str] = {}
+    wires: list[dict[str, Any]] = []
+    seen_wires: set[tuple[str, str, str, str]] = set()
+
+    for raw_src, dst_id, dst_param in pending_wires:
+        src = _resolve_alias(raw_src, alias_map)
+        from_id = ""
+        from_param = ""
+        if "." in src:
+            src_inst, src_param = src.split(".", 1)
+            cand_id = block_by_inst_low.get(src_inst.lower())
+            if cand_id is not None and src_param:
+                from_id = cand_id
+                from_param = src_param
+        if not from_id:
+            iref_id = iref_by_operand.get(src.lower())
+            if iref_id is None:
+                iref_id = f"iref_{len(irefs)}"
+                iref_by_operand[src.lower()] = iref_id
+                irefs.append({"kind": "IREF", "id": iref_id, "operand": src})
+            from_id = iref_id
+        wkey = (from_id, from_param, dst_id, dst_param)
+        if wkey not in seen_wires:
+            seen_wires.add(wkey)
+            wires.append(
+                {
+                    "kind": "WIRE",
+                    "from_id": from_id,
+                    "from_param": from_param,
+                    "to_id": dst_id,
+                    "to_param": dst_param,
+                }
+            )
+
+    elements: list[dict[str, Any]] = [*irefs, *blocks, *orefs, *wires]
+
+    # Pass (e): fallback placeholder only for unrecognized REGION NT records
+    for idx, text in enumerate(region_texts):
+        if idx not in consumed:
+            elements.append({"kind": "REGION_NT", "text": text})
+
+    return elements
+
 
 def _decode_rung_nt_record(p: bytes) -> tuple[int, str] | None:
     """Decode an active ``0xFAFA`` ``SbRegion.Dat`` ``Rung NT`` record payload.
@@ -303,6 +570,7 @@ def _extract_sbregion_rll_and_fbd(
     rung_by_id: dict[int, str] = {}
     rungs: list[RungInfo] = []
     fbd_elements: list[dict[str, Any]] = []
+    region_nt_texts: list[str] = []
     seen_rungs: set[str] = set()
 
     rung_nt_u16 = "Rung NT".encode("utf-16le")
@@ -338,7 +606,7 @@ def _extract_sbregion_rll_and_fbd(
                 raw = raw[:-1]
             decoded = raw.decode("utf-16le", errors="ignore").rstrip("\x00").strip()
             if decoded:
-                fbd_elements.append({"kind": "REGION_NT", "text": _resolve_obj_refs(decoded, comps)})
+                region_nt_texts.append(_resolve_obj_refs(decoded, comps))
             continue
 
         # Check for structured FBD record types in SbRegion.Dat
@@ -362,7 +630,7 @@ def _extract_sbregion_rll_and_fbd(
             for s in _extract_utf16_strings(p):
                 if "REGION NT" in s:
                     continue
-                fbd_elements.append({"kind": "REGION_NT", "text": _resolve_obj_refs(s, comps)})
+                region_nt_texts.append(_resolve_obj_refs(s, comps))
             continue
 
         # Path B: UTF-16LE "Rung NT" marker (synthetic / legacy format)
@@ -398,6 +666,9 @@ def _extract_sbregion_rll_and_fbd(
                             dialect="logix",
                         )
                     )
+
+    if region_nt_texts:
+        fbd_elements.extend(_parse_fbd_region_nt_records(region_nt_texts))
 
     return rung_by_id, rungs, fbd_elements
 
@@ -458,6 +729,7 @@ def parse_acd(data: bytes, source_name: str = "") -> ProjectIR:
     rl_data = streams.get("RegnLink.Dat", b"")
     nameless_data = streams.get("Nameless.Dat", b"")
     taginfo_data = streams.get("TagInfo.XML", b"")
+    quickinfo_data = streams.get("QuickInfo.XML", b"")
 
     schema = _detect_comps_schema(build_ver, comps_data)
     comps = _parse_comps(comps_data, schema) if comps_data else {}
@@ -509,11 +781,7 @@ def parse_acd(data: bytes, source_name: str = "") -> ProjectIR:
         if comp is not None and comp.class_id == _DELETED_ROUTINE_CLASS:
             continue
         rtn_name = comp.name if comp is not None else f"Routine_{routine_id:08x}"
-        prog_name = "MainProgram"
-        if comp is not None and comp.parent_id in comps:
-            parent_comp = comps[comp.parent_id]
-            if parent_comp.name and parent_comp.name != ctrl_name:
-                prog_name = parent_comp.name
+        prog_name = _resolve_program_name(comp, comps, ctrl_name)
 
         rtn_rungs = [
             RungInfo(
@@ -597,11 +865,15 @@ def parse_acd(data: bytes, source_name: str = "") -> ProjectIR:
 
     programs = list(programs_by_name.values())
 
+    qi_sw_ver, qi_major_rev = _parse_quickinfo_version(quickinfo_data)
+    sw_ver = qi_sw_ver or (f"v{build_ver}" if build_ver else "")
+    major_rev = qi_major_rev or (str(build_ver) if build_ver else "")
+
     controller = ControllerInfo(
         name=ctrl_name,
         family="Logix 5000",
-        software_version=f"v{build_ver}" if build_ver else "",
-        major_rev=str(build_ver) if build_ver else "",
+        software_version=sw_ver,
+        major_rev=major_rev,
     )
 
     metadata: dict[str, Any] = {

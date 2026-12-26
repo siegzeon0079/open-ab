@@ -968,3 +968,118 @@ def test_zip_wrapped_v15_acd_parses_via_detector_and_cli(tmp_path: Path) -> None
     total_rungs = sum(len(r.rungs) for p in ir.programs for r in p.routines)
     assert total_rungs == 3
     assert main(["inspect", str(zip_path)]) == 0
+
+
+# ---------------------------------------------------------------------------
+# 13. ACD REGION NT FBD graph, RxRoutineCollection parenting, QuickInfo.XML
+# ---------------------------------------------------------------------------
+
+
+def test_acd_region_nt_fbd_graph_reconstruction() -> None:
+    import xml.etree.ElementTree as ET
+
+    from open_ab.ir.model import RoutineInfo
+    from open_ab.ladder.svg_fbd import assert_no_fbd_overlaps, layout_fbd
+    from open_ab.parsers.logix_acd import _parse_fbd_region_nt_records
+
+    region_texts = [
+        # Temp-wire IRef alias
+        "MOV(FlowIn,__l00001234);",
+        # PIDE block with temp alias on SP and feedback wire from HLL_01.Out
+        "OTL(PIDE_01.EnableIn)MOV(__l00001234,PIDE_01.SP)MOV(HLL_01.Out,PIDE_01.PV)XIC(PIDE_01.EnableIn)PIDE(PIDE_01,0);",
+        # start_block SUB reading from PIDE_01.CVEU and literal 20
+        "OTL(SUB_01.EnableIn)MOV(PIDE_01.CVEU,SUB_01.SourceA)MOV(20,SUB_01.SourceB)start_block(SUB_01.ulBoolInput1)SUB(SUB_01.SourceA,SUB_01.SourceB,SUB_01.Dest)end_block1(SUB_01.ulBoolInput1);",
+        # HLL_01 feeding back to PIDE_01.PV
+        "OTL(HLL_01.EnableIn)MOV(SUB_01.Dest,HLL_01.In)XIC(HLL_01.EnableIn)HLL(HLL_01);",
+        # start_block GRT comparing HLL_01.Out with literal 20
+        "OTL(GRT_01.EnableIn)MOV(HLL_01.Out,GRT_01.SourceA)MOV(20,GRT_01.SourceB)start_block(GRT_01.ulBoolInput1)GRT(GRT_01.SourceA,GRT_01.SourceB,GRT_01.Dest)end_block1(GRT_01.ulBoolInput1);",
+        # Boolean wire into D2SD actuator block
+        "OTL(Actuator.EnableIn)XIC(GRT_01.Dest)OTE(Actuator.ProgCommand)ATI()XIC(Actuator.EnableIn)D2SD(Actuator);",
+        # Standalone ORef output
+        "MOV(SUB_01.Dest,OutputCV);",
+    ]
+
+    elements = _parse_fbd_region_nt_records(region_texts)
+    kinds = [e["kind"] for e in elements]
+    assert "REGION_NT" not in kinds
+
+    blocks = [e for e in elements if e["kind"] == "BLOCK"]
+    irefs = [e for e in elements if e["kind"] == "IREF"]
+    orefs = [e for e in elements if e["kind"] == "OREF"]
+    wires = [e for e in elements if e["kind"] == "WIRE"]
+
+    assert {(b["type"], b["operand"]) for b in blocks} == {
+        ("PIDE", "PIDE_01"),
+        ("SUB", "SUB_01"),
+        ("HLL", "HLL_01"),
+        ("GRT", "GRT_01"),
+        ("D2SD", "Actuator"),
+    }
+    # FlowIn (resolved through __l00001234) and literal 20 (reused across SUB & GRT)
+    assert {r["operand"] for r in irefs} == {"FlowIn", "20"}
+    assert {r["operand"] for r in orefs} == {"OutputCV"}
+    assert len(wires) == 9
+
+    # Verify feedback wire HLL_01.Out -> PIDE_01.PV exists
+    id_to_op = {e["id"]: e["operand"] for e in [*blocks, *irefs, *orefs]}
+    wire_edges = {
+        (id_to_op[w["from_id"]], w["from_param"], id_to_op[w["to_id"]], w["to_param"])
+        for w in wires
+    }
+    assert ("HLL_01", "Out", "PIDE_01", "PV") in wire_edges
+    assert ("FlowIn", "", "PIDE_01", "SP") in wire_edges
+    assert ("GRT_01", "Dest", "Actuator", "ProgCommand") in wire_edges
+    assert ("SUB_01", "Dest", "OutputCV", "") in wire_edges
+
+    # Verify valid, non-overlapping FBD SVG rendering
+    rtn = RoutineInfo(name="ControlLoop_FBD", language="FBD", fbd_elements=elements)
+    layout = layout_fbd(rtn)
+    assert_no_fbd_overlaps(layout)
+    ET.fromstring(layout.svg)
+
+
+def test_acd_rx_routine_collection_parenting_and_quickinfo_version() -> None:
+    from open_ab.containers.faircom import build_acd_bytes
+    from open_ab.parsers.logix_acd import parse_acd
+
+    prog_id = 0x00001001
+    coll_id = 0x00001002
+    rtn_id = 0x00002001
+    rung_id = 0x10000001
+
+    comps = (
+        _pack_v15_comp(prog_id, 0, "MainProgram", 0x0002)
+        + _pack_v15_comp(coll_id, prog_id, "RxRoutineCollection", 0x0009)
+        + _pack_v15_comp(rtn_id, coll_id, "LoopControl", 0x0003)
+    )
+    sb_region = _pack_v15_rung_nt(rung_id, "XIC(Start)OTE(Run);")
+    regnlink = _build_fixed_regnlink(
+        [
+            (rtn_id, rtn_id, rung_id),
+            (rtn_id, rung_id, 0xFFFFFFFF),
+        ]
+    )
+    quickinfo = (
+        b'<?xml version="1.0" encoding="utf-8"?>'
+        b"<LogixQuickInfo>"
+        b'<SWVersion String="RSLogix 5000 v13.03"/>'
+        b'<DeviceIdentity MajorRevision="13" MinorRevision="15"/>'
+        b"</LogixQuickInfo>"
+    )
+
+    acd_bytes = build_acd_bytes(
+        {
+            "Comps.Dat": comps,
+            "SbRegion.Dat": sb_region,
+            "RegnLink.Dat": regnlink,
+            "QuickInfo.XML": quickinfo,
+        },
+        build_ver=3213,
+        compress=True,
+    )
+    ir = parse_acd(acd_bytes, source_name="SyntheticV13.acd")
+    assert ir.controller.software_version == "v13.03"
+    assert ir.controller.major_rev == "13"
+    assert [p.name for p in ir.programs] == ["MainProgram"]
+    assert ir.programs[0].routines[0].name == "LoopControl"
+    assert ir.programs[0].routines[0].program == "MainProgram"

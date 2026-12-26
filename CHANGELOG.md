@@ -3,6 +3,14 @@
 All notable changes to `open-ab` are documented in this file.
 This project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.14] - 2026-12-26
+
+### Fixed
+- ACD `REGION NT` FBD graph reconstruction (`open_ab.parsers.logix_acd`): added 4-pass `_parse_fbd_region_nt_records` decoder converting compiled `REGION NT` statements (temp-wire `__lXXXX` aliases, `XIC(...EnableIn)OPCODE(...)` / `start_block(...)OPCODE(...)end_block(...)` blocks, `MOV`/`MOVE` & `XIC+OTE[+ATI]` wires, standalone ORefs, and feedback loops) into real FBD blocks, IRefs, ORefs, and wires, falling back to `REGION_NT` placeholders only for unrecognized records.
+- ACD `RxRoutineCollection` program parenting (`open_ab.parsers.logix_acd`): added `_resolve_program_name` walking upward past `Rx*Collection` containers in `Comps.Dat` so routines group under their real owning `Program`.
+- ACD `QuickInfo.XML` version extraction (`open_ab.parsers.logix_acd`): added `_parse_quickinfo_version` preferring `<SWVersion String="..."/>` (and `<DeviceIdentity MajorRevision MinorRevision/>`) over the raw footer `build_ver`.
+- Added synthetic clean-room tests covering `REGION NT` FBD graph reconstruction, `RxRoutineCollection` parenting, and `QuickInfo.XML` version override in `tests/test_regression_hardening.py`.
+
 ## [0.3.13] - 2026-12-26
 
 ### Fixed
