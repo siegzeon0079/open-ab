@@ -757,3 +757,67 @@ def test_import_and_parse_l5x_without_lzma(
         monkeypatch.undo()
         importlib.reload(sevenzip)
         importlib.reload(cli_mod)
+
+
+# ---------------------------------------------------------------------------
+# 11. FBD shared-trunk fan-out routing with ISA-101 junction dots
+# ---------------------------------------------------------------------------
+
+
+def test_fbd_fanout_single_shared_trunk_and_junction_dots() -> None:
+    import re
+    import xml.etree.ElementTree as ET
+
+    from open_ab.ir.model import RoutineInfo
+    from open_ab.ladder.svg_fbd import assert_no_fbd_overlaps, layout_fbd
+
+    elements: list[dict[str, object]] = [
+        {"kind": "IREF", "id": "src_ref", "operand": "Master_Enable", "x": 0, "y": 100},
+    ]
+    for i in range(7):
+        elements.append(
+            {
+                "kind": "ADD_BLOCK",
+                "id": f"blk_{i}",
+                "operand": f"Add_{i}",
+                "x": 200,
+                "y": i * 60,
+            }
+        )
+        elements.append(
+            {
+                "kind": "WIRE",
+                "from_id": "src_ref",
+                "from_param": "",
+                "to_id": f"blk_{i}",
+                "to_param": "EnableIn",
+            }
+        )
+
+    routine = RoutineInfo(name="FanOut_FBD", language="FBD", fbd_elements=elements)
+    layout = layout_fbd(routine)
+    assert_no_fbd_overlaps(layout)
+    root = ET.fromstring(layout.svg)
+
+    # All vertical wire segments in the 1-to-7 fan-out must share exactly ONE trunk_x
+    vert_xs: set[str] = set()
+    for path_el in root.iter():
+        if path_el.tag.split("}", 1)[-1] != "path":
+            continue
+        m = re.fullmatch(
+            r"M ([0-9.]+) ([0-9.]+) L ([0-9.]+) ([0-9.]+)",
+            path_el.attrib.get("d", "").strip(),
+        )
+        if m and m.group(1) == m.group(3) and m.group(2) != m.group(4):
+            vert_xs.add(m.group(1))
+    assert len(vert_xs) == 1, f"Expected 1 shared trunk_x, got {vert_xs}"
+
+    # ISA-101 junction dots must be present at intermediate tees along the shared trunk
+    dots = [
+        el
+        for el in root.iter()
+        if el.tag.split("}", 1)[-1] == "circle" and el.attrib.get("class") == "wire-dot"
+    ]
+    assert len(dots) >= 5
+    trunk_x = next(iter(vert_xs))
+    assert {d.attrib.get("cx") for d in dots} == {trunk_x}

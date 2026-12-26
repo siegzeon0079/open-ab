@@ -304,6 +304,7 @@ def _render_styles() -> str:
         f".fbd-pill-txt{{font-family:{FONT_STACK};font-size:11px;font-weight:700;fill:#FFFFFF;}}"
         ".canvas-bg{fill:var(--svg-bg,#FFFFFF);}"
         ".wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;fill:none;}"
+        ".wire-dot{fill:var(--svg-wire,#525D6B);}"
         ".fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);"
         "stroke-width:1.5;}"
         ".fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);"
@@ -378,35 +379,116 @@ def layout_fbd(routine: RoutineInfo) -> FbdLayout:
         width = float(max(MIN_FBD_WIDTH, round(natural_w)))
         height = float(round(max_bottom + CANVAS_PAD_BOTTOM))
 
-        # 1. Orthogonal Manhattan wires (drawn behind boxes)
-        lane_counters: dict[tuple[int, int], int] = defaultdict(int)
+        # 1. Orthogonal Manhattan wires with shared-trunk fan-out (drawn behind boxes)
+        # Group outgoing wires by source port (from_id, from_param) so fan-outs share
+        # a single vertical trunk with ISA-101 junction dots instead of crossing.
+        fwd_by_port: dict[tuple[str, str], list[tuple[float, float, float, float, int, int]]] = defaultdict(list)
+        fb_wires: list[tuple[_FbdNode, _FbdNode, float, float, float, float]] = []
         for w in wires:
             src = nodes.get(w.from_id)
             dst = nodes.get(w.to_id)
             if src is None or dst is None:
                 continue
+            from_pin = w.from_param or "ENO"
+            to_pin = w.to_param or "EN"
             sx = src.x + src.width
-            sy = _pin_y(src, "out", w.from_param or "ENO")
+            sy = _pin_y(src, "out", from_pin)
             dx = dst.x
-            dy = _pin_y(dst, "in", w.to_param or "EN")
-
-            pair_key = (src.col, dst.col)
-            lane = lane_counters[pair_key]
-            lane_counters[pair_key] += 1
-
+            dy = _pin_y(dst, "in", to_pin)
             if dx > sx + 8.0:
-                base_mx = (sx + dx) / 2.0
-                offset = ((lane % 5) - 2) * 8.0
-                mx = max(sx + 8.0, min(dx - 8.0, base_mx + offset))
-                d_attr = f"M {sx:.1f} {sy:.1f} L {mx:.1f} {sy:.1f} L {mx:.1f} {dy:.1f} L {dx:.1f} {dy:.1f}"
+                fwd_by_port[(w.from_id, from_pin)].append((sx, sy, dx, dy, src.col, dst.col))
             else:
-                # Feedback / same-column wire routed safely beneath the lower node
-                mid_y = max(src.y + src.height, dst.y + dst.height) + 12.0 + (lane % 3) * 6.0
-                d_attr = (
-                    f"M {sx:.1f} {sy:.1f} L {sx + 14.0:.1f} {sy:.1f} "
-                    f"L {sx + 14.0:.1f} {mid_y:.1f} L {dx - 14.0:.1f} {mid_y:.1f} "
-                    f"L {dx - 14.0:.1f} {dy:.1f} L {dx:.1f} {dy:.1f}"
+                fb_wires.append((src, dst, sx, sy, dx, dy))
+
+        # Assign one distinct trunk_x lane per forward source port inside each column gap.
+        ports_by_gap: dict[tuple[int, int], list[tuple[str, str]]] = defaultdict(list)
+        for port_key, segs in fwd_by_port.items():
+            # Group by the source col and earliest destination col for clean lane spacing.
+            src_col = segs[0][4]
+            dst_col = min(s[5] for s in segs)
+            ports_by_gap[(src_col, dst_col)].append(port_key)
+
+        trunk_x_map: dict[tuple[str, str], float] = {}
+        for port_keys in ports_by_gap.values():
+            port_keys_sorted = sorted(port_keys, key=lambda pk: (fwd_by_port[pk][0][1], pk))
+            k = len(port_keys_sorted)
+            gap_l = max(fwd_by_port[pk][0][0] for pk in port_keys_sorted) + 12.0
+            gap_r = min(min(s[2] for s in fwd_by_port[pk]) for pk in port_keys_sorted) - 12.0
+            if gap_r >= gap_l:
+                center = (gap_l + gap_r) / 2.0
+                if k == 1:
+                    trunk_x_map[port_keys_sorted[0]] = center
+                else:
+                    step = min(14.0, (gap_r - gap_l) / (k - 1))
+                    start_x = center - step * (k - 1) / 2.0
+                    for idx, pk in enumerate(port_keys_sorted):
+                        trunk_x_map[pk] = start_x + idx * step
+            else:
+                for idx, pk in enumerate(port_keys_sorted):
+                    segs = fwd_by_port[pk]
+                    sx0 = segs[0][0]
+                    min_dx = min(s[2] for s in segs)
+                    frac = (idx + 1) / (k + 1)
+                    trunk_x_map[pk] = max(sx0 + 8.0, min(min_dx - 8.0, sx0 + (min_dx - sx0) * frac))
+
+        for port_key, segs in fwd_by_port.items():
+            sx = segs[0][0]
+            sy = segs[0][1]
+            mx = trunk_x_map[port_key]
+
+            if len(segs) == 1:
+                _, _, dx, dy, _, _ = segs[0]
+                d_attr = f"M {sx:.1f} {sy:.1f} L {mx:.1f} {sy:.1f} L {mx:.1f} {dy:.1f} L {dx:.1f} {dy:.1f}"
+                svg_body.append(
+                    f'<path class="wire" d="{d_attr}" fill="none" '
+                    f'stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>'
                 )
+                continue
+
+            # Fan-out (2+ targets): single stem + single shared vertical trunk + horizontal stubs
+            all_ys = [sy] + [s[3] for s in segs]
+            y_min = min(all_ys)
+            y_max = max(all_ys)
+
+            svg_body.append(
+                f'<path class="wire" d="M {sx:.1f} {sy:.1f} L {mx:.1f} {sy:.1f}" fill="none" '
+                f'stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>'
+            )
+            if y_max > y_min:
+                svg_body.append(
+                    f'<path class="wire" d="M {mx:.1f} {y_min:.1f} L {mx:.1f} {y_max:.1f}" '
+                    f'fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>'
+                )
+            for _, _, dx, dy, _, _ in segs:
+                svg_body.append(
+                    f'<path class="wire" d="M {mx:.1f} {dy:.1f} L {dx:.1f} {dy:.1f}" '
+                    f'fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>'
+                )
+
+            # ISA-101 junction dots at intermediate tees/crosses along the shared trunk
+            if y_max > y_min:
+                sy_r = round(sy, 1)
+                target_ys_r = {round(s[3], 1) for s in segs}
+                y_min_r = round(y_min, 1)
+                y_max_r = round(y_max, 1)
+                unique_ys = sorted({round(y, 1) for y in all_ys})
+                for jy in unique_ys:
+                    is_interior = y_min_r < jy < y_max_r
+                    is_shared_endpoint = jy == sy_r and jy in target_ys_r
+                    if is_interior or is_shared_endpoint:
+                        svg_body.append(
+                            f'<circle class="wire-dot" cx="{mx:.1f}" cy="{jy:.1f}" r="3" '
+                            f'fill="var(--svg-wire, #525D6B)"/>'
+                        )
+
+        # Feedback / same-column wires routed safely beneath the lower node
+        for lane, (src, dst, sx, sy, dx, dy) in enumerate(fb_wires):
+            mid_y = max(src.y + src.height, dst.y + dst.height) + 12.0 + (lane % 3) * 6.0
+            d_attr = (
+                f"M {sx:.1f} {sy:.1f} L {sx + 14.0:.1f} {sy:.1f} "
+                f"L {sx + 14.0:.1f} {mid_y:.1f} L {dx - 14.0:.1f} {mid_y:.1f} "
+                f"L {dx - 14.0:.1f} {dy:.1f} L {dx:.1f} {dy:.1f}"
+            )
             svg_body.append(
                 f'<path class="wire" d="{d_attr}" fill="none" '
                 f'stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>'

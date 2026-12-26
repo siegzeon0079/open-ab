@@ -3,6 +3,12 @@
 All notable changes to `open-ab` are documented in this file.
 This project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.11] - 2026-12-26
+
+### Fixed
+- FBD same-source fan-out wire routing (`open_ab.ladder.svg_fbd`): grouped outgoing forward wires by source port `(from_id, from_param)` so `2+` target fan-outs share a single vertical trunk `trunk_x` with crisp ISA-101 junction dots (`<circle class="wire-dot" r="3" />`) at intermediate tees instead of staggered self-crossing wires. Distinct source ports keep separate lane `trunk_x` positions.
+- Added synthetic regression test `test_fbd_fanout_single_shared_trunk_and_junction_dots` (1-to-7 fan-out) in `tests/test_regression_hardening.py`.
+
 ## [0.3.10] - 2026-12-26
 
 ### Polished

@@ -701,7 +701,7 @@ High_Turbidity_Alarm := Clarifier_Turbidity_NTU &gt; Turbidity_Limit_NTU;</texta
   Coagulant_Dose_mL <span class="hl-op">:=</span> <span class="hl-num">0.0</span>;
 <span class="hl-kw">END_IF</span>;
 High_Turbidity_Alarm <span class="hl-op">:=</span> Clarifier_Turbidity_NTU <span class="hl-op">&gt;</span> Turbidity_Limit_NTU;</pre></div></div></div><div id="rt-p-ClarifierProgram-LevelLoop-2" class="routine-view"><div class="pane-head"><div><span class="pane-title">ClarifierProgram.LevelLoop</span> <span class="badge">FBD</span></div><span class="muted"></span></div><div class="pane-body"><div class="rung-card"><div class="rung-head"><span><strong>Function Block Diagram</strong></span><span class="rung-head-actions"><span class="badge">FBD</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="720" height="174" viewBox="0 0 720 174" class="logic-svg fbd-svg" role="img" aria-label="LevelLoop">
-<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.rung-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.fbd-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;fill:none;}.fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1;}.ref-box{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.var-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.pin-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.inst-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-inst-lbl,#525D6B);}.empty-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}</style>
+<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.rung-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.fbd-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;fill:none;}.wire-dot{fill:var(--svg-wire,#525D6B);}.fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1;}.ref-box{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.var-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.pin-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.inst-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-inst-lbl,#525D6B);}.empty-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}</style>
 <g class="svg-hdr">
 <rect class="svg-hdr-bg" x="0" y="0" width="720" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
 <line class="svg-hdr-line" x1="0" y1="44" x2="720" y2="44" stroke="var(--svg-hdr-border, #CBD5E1)" stroke-width="1"/>
@@ -710,9 +710,9 @@ High_Turbidity_Alarm <span class="hl-op">:=</span> Clarifier_Turbidity_NTU <span
 <text class="fbd-pill-txt" x="684.0" y="26.0" text-anchor="middle" fill="#FFFFFF">FBD</text>
 </g>
 <rect class="canvas-bg" x="0" y="44" width="720" height="130" fill="var(--svg-bg, #FFFFFF)"/>
-<path class="wire" d="M 200.0 82.0 L 222.0 82.0 L 222.0 119.0 L 276.0 119.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
-<path class="wire" d="M 166.7 134.0 L 213.3 134.0 L 213.3 137.0 L 276.0 137.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
-<path class="wire" d="M 404.0 119.0 L 426.0 119.0 L 426.0 82.0 L 480.0 82.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="wire" d="M 200.0 82.0 L 231.0 82.0 L 231.0 119.0 L 276.0 119.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="wire" d="M 166.7 134.0 L 245.0 134.0 L 245.0 137.0 L 276.0 137.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="wire" d="M 404.0 119.0 L 442.0 119.0 L 442.0 82.0 L 480.0 82.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
 <rect class="ref-box" x="28.0" y="68.0" width="172.0" height="28.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
 <text class="var-lbl" x="114.0" y="86.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">Clarifier_Inflow_GPM</text>
 <rect class="ref-box" x="61.3" y="120.0" width="105.4" height="28.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
@@ -1040,7 +1040,7 @@ High_Turbidity_Alarm <span class="hl-op">:=</span> Clarifier_Turbidity_NTU <span
         </div>
         <textarea class="raw-source hidden" aria-hidden="true">&lt;?xml version=&#x27;1.0&#x27; encoding=&#x27;utf-8&#x27;?&gt;
 &lt;project xmlns=&quot;http://www.plcopen.org/xml/tc6_0201&quot; xmlns:xhtml=&quot;http://www.w3.org/1999/xhtml&quot;&gt;
-  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.3.10&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
+  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.3.11&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
   &lt;contentHeader name=&quot;WaterPlant_PLC&quot;&gt;
     &lt;coordinateInfo&gt;
       &lt;fbd&gt;
@@ -1284,7 +1284,7 @@ High_Turbidity_Alarm := Clarifier_Turbidity_NTU &amp;gt; Turbidity_Limit_NTU;&lt
 </textarea>
         <pre class="code-well">&lt;?xml version=&#x27;1.0&#x27; encoding=&#x27;utf-8&#x27;?&gt;
 &lt;project xmlns=&quot;http://www.plcopen.org/xml/tc6_0201&quot; xmlns:xhtml=&quot;http://www.w3.org/1999/xhtml&quot;&gt;
-  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.3.10&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
+  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.3.11&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
   &lt;contentHeader name=&quot;WaterPlant_PLC&quot;&gt;
     &lt;coordinateInfo&gt;
       &lt;fbd&gt;
@@ -1650,7 +1650,7 @@ High_Turbidity_Alarm := Clarifier_Turbidity_NTU &gt; Turbidity_Limit_NTU;</texta
   Coagulant_Dose_mL <span class="hl-op">:=</span> <span class="hl-num">0.0</span>;
 <span class="hl-kw">END_IF</span>;
 High_Turbidity_Alarm <span class="hl-op">:=</span> Clarifier_Turbidity_NTU <span class="hl-op">&gt;</span> Turbidity_Limit_NTU;</pre></div></div></div><div class="card"><div class="pane-head"><div><span class="pane-title">ClarifierProgram.LevelLoop</span> <span class="badge">FBD</span></div><span class="muted"></span></div><div class="pane-body"><div class="rung-card"><div class="rung-head"><span><strong>Function Block Diagram</strong></span><span class="rung-head-actions"><span class="badge">FBD</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="720" height="174" viewBox="0 0 720 174" class="logic-svg fbd-svg" role="img" aria-label="LevelLoop">
-<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.rung-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.fbd-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;fill:none;}.fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1;}.ref-box{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.var-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.pin-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.inst-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-inst-lbl,#525D6B);}.empty-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}</style>
+<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.rung-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.fbd-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;fill:none;}.wire-dot{fill:var(--svg-wire,#525D6B);}.fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1;}.ref-box{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.var-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.pin-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.inst-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-inst-lbl,#525D6B);}.empty-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}</style>
 <g class="svg-hdr">
 <rect class="svg-hdr-bg" x="0" y="0" width="720" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
 <line class="svg-hdr-line" x1="0" y1="44" x2="720" y2="44" stroke="var(--svg-hdr-border, #CBD5E1)" stroke-width="1"/>
@@ -1659,9 +1659,9 @@ High_Turbidity_Alarm <span class="hl-op">:=</span> Clarifier_Turbidity_NTU <span
 <text class="fbd-pill-txt" x="684.0" y="26.0" text-anchor="middle" fill="#FFFFFF">FBD</text>
 </g>
 <rect class="canvas-bg" x="0" y="44" width="720" height="130" fill="var(--svg-bg, #FFFFFF)"/>
-<path class="wire" d="M 200.0 82.0 L 222.0 82.0 L 222.0 119.0 L 276.0 119.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
-<path class="wire" d="M 166.7 134.0 L 213.3 134.0 L 213.3 137.0 L 276.0 137.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
-<path class="wire" d="M 404.0 119.0 L 426.0 119.0 L 426.0 82.0 L 480.0 82.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="wire" d="M 200.0 82.0 L 231.0 82.0 L 231.0 119.0 L 276.0 119.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="wire" d="M 166.7 134.0 L 245.0 134.0 L 245.0 137.0 L 276.0 137.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="wire" d="M 404.0 119.0 L 442.0 119.0 L 442.0 82.0 L 480.0 82.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
 <rect class="ref-box" x="28.0" y="68.0" width="172.0" height="28.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
 <text class="var-lbl" x="114.0" y="86.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">Clarifier_Inflow_GPM</text>
 <rect class="ref-box" x="61.3" y="120.0" width="105.4" height="28.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
@@ -1819,7 +1819,7 @@ High_Turbidity_Alarm <span class="hl-op">:=</span> Clarifier_Turbidity_NTU <span
         <div class="compact-section-head" data-i18n="tabPlcopen">PLCopen XML</div>
         <pre class="code-well">&lt;?xml version=&#x27;1.0&#x27; encoding=&#x27;utf-8&#x27;?&gt;
 &lt;project xmlns=&quot;http://www.plcopen.org/xml/tc6_0201&quot; xmlns:xhtml=&quot;http://www.w3.org/1999/xhtml&quot;&gt;
-  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.3.10&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
+  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.3.11&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
   &lt;contentHeader name=&quot;WaterPlant_PLC&quot;&gt;
     &lt;coordinateInfo&gt;
       &lt;fbd&gt;
@@ -2066,7 +2066,7 @@ High_Turbidity_Alarm := Clarifier_Turbidity_NTU &amp;gt; Turbidity_Limit_NTU;&lt
   </div>
 
   <footer class="footer">
-    Generated offline by <strong>open-ab 0.3.10</strong> (clean-room MIT). Not affiliated with Rockwell Automation or Allen-Bradley.
+    Generated offline by <strong>open-ab 0.3.11</strong> (clean-room MIT). Not affiliated with Rockwell Automation or Allen-Bradley.
   </footer>
   <script>
 (function() {
