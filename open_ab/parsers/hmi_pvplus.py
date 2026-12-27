@@ -30,6 +30,7 @@ from open_ab.containers.lzss_ftview import (
 from open_ab.containers.ole2 import OLE2_SIGNATURE, Ole2File, write_ole2_bytes
 from open_ab.ir.model import (
     ControllerInfo,
+    CrossRefEntry,
     HardwareNode,
     HmiScreenInfo,
     HmiWidgetInfo,
@@ -380,6 +381,14 @@ def _extract_widgets(contents: bytes, captions: dict[int, str]) -> list[HmiWidge
             w.caption = unmatched[u_idx]
             u_idx += 1
 
+    # Extract embedded FactoryTalk View ME tag expression bindings from widget captions
+    # (e.g. /*S:0 {[PLC]Recipe.Name}*/ or /*N:9 {::[PLC]Program:Station1.Val} NOFILL DP:3*/).
+    for w in widgets:
+        if w.caption:
+            for ref in _extract_tag_refs(w.caption):
+                if ref not in w.tag_refs:
+                    w.tag_refs.append(ref)
+
     return widgets
 
 
@@ -415,6 +424,10 @@ def parse_pvplus_gfx(
     screen_tags: list[str] = []
     for w in widgets:
         for ref in w.tag_refs:
+            if ref not in screen_tags:
+                screen_tags.append(ref)
+    for caption in merged_captions.values():
+        for ref in _extract_tag_refs(caption):
             if ref not in screen_tags:
                 screen_tags.append(ref)
 
@@ -516,6 +529,27 @@ def parse_pvplus_apa(
     return screens, hmi_tags, hardware
 
 
+def _build_hmi_xref(screens: list[HmiScreenInfo]) -> list[CrossRefEntry]:
+    xref: list[CrossRefEntry] = []
+    seen: set[tuple[str, str]] = set()
+    for screen in screens:
+        for ref in screen.tag_refs:
+            key = (screen.name, ref)
+            if key in seen:
+                continue
+            seen.add(key)
+            xref.append(
+                CrossRefEntry(
+                    tag=ref,
+                    location=f"HMI:{screen.name}",
+                    access="READ",
+                    instruction="HMI",
+                    source="HMI",
+                )
+            )
+    return xref
+
+
 def parse_pvplus_project(data: bytes, source_name: str = "") -> ProjectIR:
     """Parse a standalone ``.apa`` or ``.gfx`` file into a :class:`ProjectIR`."""
     suffix = Path(source_name).suffix.lower()
@@ -540,6 +574,7 @@ def parse_pvplus_project(data: bytes, source_name: str = "") -> ProjectIR:
                 )
             ],
             hmi_screens=[screen],
+            xref=_build_hmi_xref([screen]),
         )
 
     screens, hmi_tags, hardware = parse_pvplus_apa(data, source_name=source_name)
@@ -556,6 +591,7 @@ def parse_pvplus_project(data: bytes, source_name: str = "") -> ProjectIR:
         tags=hmi_tags,
         hardware=hardware,
         hmi_screens=screens,
+        xref=_build_hmi_xref(screens),
     )
 
 

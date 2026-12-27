@@ -30,6 +30,7 @@ from open_ab.parsers.hmi_pb32 import (
     parse_pv800_cha_project,
 )
 from open_ab.parsers.hmi_pvplus import parse_pvplus_apa, parse_pvplus_gfx, parse_pvplus_project
+from open_ab.parsers.hmi_vpd import is_vpd_path, is_vpd_zip, parse_vpd_project
 from open_ab.parsers.logix_acd import parse_acd
 from open_ab.parsers.logix_l5k import parse_l5k
 from open_ab.parsers.logix_l5x import parse_l5x
@@ -63,6 +64,7 @@ _EXT_MAP = {
     ".pba": "pba",
     ".pva": "pva",
     ".cha": "cha",
+    ".vpd": "vpd",
 }
 
 
@@ -105,6 +107,10 @@ def detect_format(path: Path, data: bytes | None = None) -> str:
                 return "iuux"
             if ext in (".apa", ".mer"):
                 return "apa"
+            if ext == ".vpd":
+                return "vpd"
+            if is_vpd_zip(data) or is_vpd_path(path):
+                return "vpd"
             return "zip"
         if b"<RSLogix5000Content" in head:
             return "l5x"
@@ -435,6 +441,8 @@ def parse_file(path: str | Path) -> ProjectIR:
         ir = parse_pv800_cha_project(data, source_name=source_name)
     elif fmt == "cd3":
         ir = parse_crimson3_project(data, source_name=source_name)
+    elif fmt == "vpd":
+        ir = parse_vpd_project(data, source_name=source_name)
     elif fmt == "zip":
         ir = _parse_zip_bundle(data, source_name=source_name)
     else:

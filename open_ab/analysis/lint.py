@@ -80,20 +80,50 @@ def _collect_known_tag_keys(ir: ProjectIR) -> set[str]:
     return keys
 
 
-def _run_oa001(xref: list[CrossRefEntry]) -> list[LintDiagnostic]:
-    """OA001: Duplicate destructive OTE coil on the same tag."""
-    ote_locs: dict[str, list[str]] = defaultdict(list)
+def _run_oa001(ir: ProjectIR, xref: list[CrossRefEntry]) -> list[LintDiagnostic]:
+    """OA001: Duplicate destructive OTE coil on the same scoped tag."""
+    ctrl_tags: set[str] = set()
+    prog_tags: dict[str, set[str]] = defaultdict(set)
+    for tag in ir.tags:
+        if not tag.name:
+            continue
+        base = _normalize_base_tag(tag.name).lower()
+        scope_low = tag.scope.strip().lower()
+        if scope_low in ("controller", "global", ""):
+            ctrl_tags.add(base)
+        else:
+            if scope_low.startswith("program:"):
+                scope_low = scope_low.split(":", 1)[1].strip()
+            prog_tags[scope_low].add(base)
+    aoi_names: set[str] = {a.name.lower() for a in ir.aois if a.name}
+
+    ote_locs: dict[tuple[str, str], list[str]] = defaultdict(list)
     for entry in xref:
-        if (
-            entry.instruction.upper() == "OTE"
-            and entry.access == "WRITE"
-            and entry.location not in ote_locs[entry.tag]
-        ):
-            ote_locs[entry.tag].append(entry.location)
+        if entry.instruction.upper() != "OTE" or entry.access != "WRITE":
+            continue
+        base = _normalize_base_tag(entry.tag).lower()
+        loc = entry.location
+        if loc.startswith("AOI:"):
+            rest = loc[4:]
+            aoi_owner = rest.split(".", 1)[0].split(":", 1)[0]
+            scope_key = (f"AOI:{aoi_owner}", entry.tag)
+        else:
+            owner = loc.split(".", 1)[0] if "." in loc else ""
+            owner_low = owner.lower()
+            if owner and (
+                owner_low in aoi_names
+                or base in prog_tags.get(owner_low, set())
+                or (bool(ctrl_tags) and base not in ctrl_tags)
+            ):
+                scope_key = (owner, entry.tag)
+            else:
+                scope_key = ("Controller", entry.tag)
+        if loc not in ote_locs[scope_key]:
+            ote_locs[scope_key].append(loc)
 
     diags: list[LintDiagnostic] = []
-    for tag in sorted(ote_locs):
-        locs = ote_locs[tag]
+    for (scope, tag) in sorted(ote_locs):
+        locs = ote_locs[(scope, tag)]
         if len(locs) > 1:
             diags.append(
                 LintDiagnostic(
@@ -289,7 +319,7 @@ def run_lint(ir: ProjectIR) -> list[LintDiagnostic]:
     """Run static diagnostics OA001-OA006 and return a sorted diagnostic list."""
     xref = ir.xref if ir.xref else build_xref(ir)
     diagnostics: list[LintDiagnostic] = []
-    diagnostics.extend(_run_oa001(xref))
+    diagnostics.extend(_run_oa001(ir, xref))
     diagnostics.extend(_run_oa002(xref))
     diagnostics.extend(_run_oa003(ir, xref))
     diagnostics.extend(_run_oa004(ir))

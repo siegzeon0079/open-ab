@@ -33,6 +33,7 @@ from open_ab.parsers.hmi_pvplus import (
     parse_pvplus_gfx,
     parse_pvplus_project,
 )
+from open_ab.parsers.hmi_vpd import is_vpd_zip, parse_vpd_manifest, parse_vpd_project
 from open_ab.parsers.logix_acd import parse_acd
 from open_ab.parsers.logix_l5k import parse_l5k
 from open_ab.parsers.logix_l5x import parse_l5x
@@ -48,6 +49,7 @@ __all__ = [
     "build_pf525_iuux_bytes",
     "build_pvplus_apa_bytes",
     "detect_format",
+    "is_vpd_zip",
     "parse_acd",
     "parse_ccw_ccwarc",
     "parse_ccw_udfb_7z",
@@ -75,4 +77,6 @@ __all__ = [
     "parse_rss",
     "parse_slc_text",
     "parse_sy5_symbols",
+    "parse_vpd_manifest",
+    "parse_vpd_project",
 ]

@@ -3,6 +3,15 @@
 All notable changes to `open-ab` are documented in this file.
 This project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.1] - 2026-12-27
+
+### Added
+- **Clean-room Studio 5000 View Designer `.vpd` metadata parser (`open_ab/parsers/hmi_vpd.py`):** detects `.vpd` archives by extension or ZIP contents (`ViewProject.h2.db` + `META-INF/MANIFEST.MF`), extracts cleartext manifest metadata (`Release-Version`, `Encryption`, `Schema-Version`, entry inventory), optional `META-INF/DIGEST.DF`, and cleartext asset inventory (`Documents/*.pdf`, `Images/res/*.vg`), and emits an `OA004` WARNING when AES-GCM encryption is present (without embedding or implementing vendor decryption keys). Added `.vpd` to `detector.py`, `web/index.html`, and `web/app.js`.
+- **PanelView Plus `.apa`/`.mer` embedded tag expression extraction (`open_ab/parsers/hmi_pvplus.py`):** scans widget and localized captions for FactoryTalk View ME bindings (`{[Shortcut]Tag}`, `{::[Shortcut]Program:Prog.Tag}`, `/*S:0 ...*/`, `/*N:...*/`), populates deduplicated `widget.tag_refs` and `screen.tag_refs`, and emits `CrossRefEntry` records (`instruction="HMI"`, `access="READ"`, `location="HMI:<screen>"`) into `ProjectIR.xref`.
+
+### Fixed
+- **Scope-aware `OA001` duplicate destructive `OTE` check (`open_ab/analysis/lint.py`):** tracks controller-scoped tags, program-scoped tags, and AOI scopes so identically named local tags written in sibling Programs or sibling AOIs no longer trigger false positives, while genuine duplicate `OTE` writes to the same controller tag or within the same Program/AOI are still flagged.
+
 ## [0.6.0] - 2026-12-26
 
 ### Refactored
