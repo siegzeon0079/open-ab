@@ -3,6 +3,18 @@
 All notable changes to `open-ab` are documented in this file.
 This project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.8] - 2026-12-26
+
+### Fixed
+- **CCW Micro800 `.isaxml` `<PouBody>` & UDFB archive extraction** in `open_ab/parsers/ccw_micro800.py`:
+  - Extract `<PouBody>` (plus case-insensitive `bodytext`/`st`/`ld`/`source`/`code` nodes), `.stf` files, and POU `.xml` files inside `udfb_7z`/`udfb_zip` packages.
+  - Skip creating empty `AoiInfo`/`RoutineInfo` stubs for non-POU `.isaxml` metadata files (`Project`, `Configuration`, `Resource`) while still harvesting project names, variable comments, and initial values.
+  - Strip `FUNCTION_BLOCK` / `END_FUNCTION_BLOCK` wrapper lines in QuickLD normalization.
+  - Eliminated all empty routine stubs across CCW Micro800 archives (pure Python stdlib, lazy `lzma` preserved for Pyodide).
+- **Target-pin-aware upstream row ordering in FBD SVG layout** in `open_ab/ladder/svg_fbd.py`:
+  - Propagate destination input pin offsets upstream through single-input/single-output chain blocks (e.g., `NOT` feeding `AND.In2`) during the Sugiyama backward barycenter sweep.
+  - Allow inter-row corridor routing strictly above obstacles (`oy0 - 7.0`) and rank clear candidates by crossing count against adjacent wires, eliminating wire crossings on `XIC(A)XIO(B)OTE(C)` (and reducing total crossings across the 5 demos from 8 to 2 with 0 wire-box crossings).
+
 ## [0.4.7] - 2026-12-26
 
 ### Added

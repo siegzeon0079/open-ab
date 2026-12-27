@@ -154,7 +154,11 @@ def _split_and_normalize_qld_rungs(text: str, source_name: str) -> list[RungInfo
     for ln in text.replace("\r\n", "\n").replace("\r", "\n").splitlines():
         st = ln.strip()
         up = st.upper()
-        if not st or up in ("BOF", "EOF", "END_PROGRAM") or up.startswith(("PROGRAM ", "#")):
+        if (
+            not st
+            or up in ("BOF", "EOF", "END_PROGRAM", "END_FUNCTION_BLOCK")
+            or up.startswith(("PROGRAM ", "FUNCTION_BLOCK ", "#"))
+        ):
             continue
         lines.append(ln)
     body = "\n".join(lines)
@@ -218,36 +222,65 @@ def _parse_logical_values_csv(text: str) -> list[TagInfo]:
     return tags
 
 
-def _parse_isaxml_pou(raw: bytes, fallback_name: str, source_name: str) -> tuple[str, list[TagInfo], RoutineInfo]:
+_ISAXML_BODY_TAGS = frozenset({"body", "poubody", "bodytext", "st", "ld", "source", "code"})
+_ISAXML_POU_TAGS = frozenset({"pou", "functionblock", "program"})
+
+
+def _parse_isaxml_entry(
+    raw: bytes, fallback_name: str, source_name: str
+) -> tuple[bool, str, str, list[TagInfo], RoutineInfo]:
+    """Parse an ISaGRAF/CCW ``.isaxml`` (or XML POU) file.
+
+    Returns ``(is_pou, root_tag, name, params, routine)``. Non-POU metadata files
+    (such as ``Project``, ``Configuration``, or ``Resource`` without a body) return
+    ``is_pou=False`` so callers can harvest project names/variables without emitting
+    empty routine stubs.
+    """
     text = _decode_text(raw)
     name = fallback_name
     lang = "ST"
+    root_tag = ""
+    is_pou = False
     params: list[TagInfo] = []
     body_text = ""
     try:
         root = ET.fromstring(text.strip("\x00"))
+        root_tag = root.tag.split("}", 1)[-1]
         name = root.attrib.get("Name", name) or name
         lang = root.attrib.get("Language", lang).upper() or lang
+        if root_tag.lower() in _ISAXML_POU_TAGS:
+            is_pou = True
         for el in root.iter():
             tag = el.tag.split("}", 1)[-1]
-            if tag in ("Pou", "POU", "FunctionBlock"):
-                name = el.attrib.get("Name", name) or name
-                lang = el.attrib.get("Language", lang).upper() or lang
+            tag_low = tag.lower()
+            if tag_low in _ISAXML_POU_TAGS and root_tag.lower() in _ISAXML_POU_TAGS:
+                if not name or tag_low == "pou":
+                    name = el.attrib.get("Name", name) or name
+                if el.attrib.get("Language"):
+                    lang = el.attrib.get("Language", lang).upper() or lang
             elif tag in ("Variable", "Parameter", "LocalVar"):
                 vname = el.attrib.get("Name", "").strip()
                 if vname:
+                    desc = (
+                        el.attrib.get("Description")
+                        or el.attrib.get("Comment")
+                        or ""
+                    ).strip()
                     params.append(
                         TagInfo(
                             name=vname,
                             data_type=el.attrib.get("DataType", el.attrib.get("Type", "")).strip(),
                             scope=name,
-                            description=el.attrib.get("Description", "").strip(),
+                            value=el.attrib.get("InitialValue", "").strip(),
+                            description=desc,
                         )
                     )
-            elif tag in ("Body", "ST", "LD", "Source", "Code") and (el.text or "").strip():
+            elif tag_low in _ISAXML_BODY_TAGS and (el.text or "").strip():
                 body_text = el.text.strip()
+                is_pou = True
     except ET.ParseError:
         body_text = text.strip()
+        is_pou = bool(body_text)
 
     if lang == "LD" or ("#info=" in body_text and "QLD" in body_text.upper()):
         routine = _parse_stf_routine(name, body_text, program_name=name, source_name=source_name)
@@ -258,6 +291,11 @@ def _parse_isaxml_pou(raw: bytes, fallback_name: str, source_name: str) -> tuple
             program=name,
             st_lines=[ln.rstrip() for ln in body_text.splitlines() if ln.strip()],
         )
+    return is_pou, root_tag, name, params, routine
+
+
+def _parse_isaxml_pou(raw: bytes, fallback_name: str, source_name: str) -> tuple[str, list[TagInfo], RoutineInfo]:
+    _is_pou, _root_tag, name, params, routine = _parse_isaxml_entry(raw, fallback_name, source_name)
     return name, params, routine
 
 
@@ -272,6 +310,7 @@ def _parse_pvc_metadata(raw: bytes, member_name: str) -> tuple[str, str]:
 
 def _parse_udfb_files(files: dict[str, bytes], source_name: str, format_id: str) -> ProjectIR:
     ctrl_name = Path(source_name).stem if source_name else "CCW_UDFB"
+    summary_has_name = False
     aois: list[AoiInfo] = []
     tags: list[TagInfo] = []
     desc = ""
@@ -282,21 +321,47 @@ def _parse_udfb_files(files: dict[str, bytes], source_name: str, format_id: str)
             text = _decode_text(raw)
             try:
                 root = ET.fromstring(text.strip("\x00"))
-                ctrl_name = root.attrib.get("Name", ctrl_name) or ctrl_name
+                if root.attrib.get("Name"):
+                    ctrl_name = root.attrib["Name"]
+                    summary_has_name = True
                 desc = root.attrib.get("Description", "")
             except ET.ParseError:
                 pass
         elif low.endswith(".isaxml"):
-            pou_name, pou_params, pou_rout = _parse_isaxml_pou(raw, Path(fname).stem, source_name)
-            aois.append(
-                AoiInfo(
-                    name=pou_name,
-                    description=desc,
-                    parameters=pou_params,
-                    routines=[pou_rout],
-                )
+            is_pou, root_tag, pou_name, pou_params, pou_rout = _parse_isaxml_entry(
+                raw, Path(fname).stem, source_name
             )
+            if root_tag.lower() == "project" and not summary_has_name and pou_name:
+                ctrl_name = pou_name
             tags.extend(pou_params)
+            if is_pou:
+                aois.append(
+                    AoiInfo(
+                        name=pou_name,
+                        description=desc,
+                        parameters=pou_params,
+                        routines=[pou_rout],
+                    )
+                )
+        elif low.endswith(".stf"):
+            rname = Path(fname).stem
+            pou_rout = _parse_stf_routine(rname, _decode_text(raw), "UDFB_Package", source_name)
+            if pou_rout.rungs or pou_rout.st_lines:
+                aois.append(AoiInfo(name=rname, description=desc, routines=[pou_rout]))
+        elif low.endswith(".xml") and low != "summary.xml":
+            is_pou, _root_tag, pou_name, pou_params, pou_rout = _parse_isaxml_entry(
+                raw, Path(fname).stem, source_name
+            )
+            if is_pou and (pou_rout.rungs or pou_rout.st_lines):
+                aois.append(
+                    AoiInfo(
+                        name=pou_name,
+                        description=desc,
+                        parameters=pou_params,
+                        routines=[pou_rout],
+                    )
+                )
+                tags.extend(pou_params)
 
     programs: list[ProgramInfo] = []
     if aois:
@@ -370,9 +435,12 @@ def parse_ccw_ccwarc(data: bytes, source_name: str = "") -> ProjectIR:
                 rname = Path(member).stem
                 routines.append(_parse_stf_routine(rname, _decode_text(raw), "MainProgram", member))
             elif low.endswith(".isaxml"):
-                pou_name, pou_params, pou_rout = _parse_isaxml_pou(raw, Path(member).stem, member)
-                aois.append(AoiInfo(name=pou_name, parameters=pou_params, routines=[pou_rout]))
+                is_pou, _root_tag, pou_name, pou_params, pou_rout = _parse_isaxml_entry(
+                    raw, Path(member).stem, member
+                )
                 tags.extend(pou_params)
+                if is_pou:
+                    aois.append(AoiInfo(name=pou_name, parameters=pou_params, routines=[pou_rout]))
             elif low.endswith("logicalvalues.csv"):
                 tags.extend(_parse_logical_values_csv(_decode_text(raw)))
             elif low.endswith("library.pvc"):

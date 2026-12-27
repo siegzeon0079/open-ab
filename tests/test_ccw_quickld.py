@@ -241,3 +241,111 @@ END_PROGRAM
     )
     ir_bom = parse_l5x(bom_l5x, "bom.L5X")
     assert ir_bom.controller.name == "BomCtrl"
+
+
+def test_ccw_udfb_7z_and_zip_poubody_extraction_no_empty_stubs() -> None:
+    from open_ab.containers.sevenzip import build_7z_bytes
+    from open_ab.parsers.ccw_micro800 import parse_ccw_udfb_7z, parse_ccw_udfb_zip
+
+    summary_xml = (
+        b'<?xml version="1.0" encoding="utf-8"?>'
+        b'<Summary Version="1.0" ProjectFile="SynthUdfb.isaxml">'
+        b'<RootElement FullName="SynthUdfb" OnlyVariables="false"/>'
+        b"</Summary>"
+    )
+    project_isaxml = (
+        b'<?xml version="1.0" encoding="utf-8"?>'
+        b'<Project Name="SynthUdfbProj">'
+        b'<Variable Name="Global_Flag" DataType="BOOL" Comment="Global flag" InitialValue="FALSE"/>'
+        b"</Project>"
+    )
+    config_isaxml = b'<?xml version="1.0" encoding="utf-8"?><Configuration Name="Cfg1"/>'
+    resource_isaxml = b'<?xml version="1.0" encoding="utf-8"?><Resource Name="Res1"/>'
+    st_pou_isaxml = (
+        b'<?xml version="1.0" encoding="utf-8"?>'
+        b'<Pou Name="ScaleCalc" Language="ST">'
+        b"<LocalVars>"
+        b'<Variable Name="RawVal" DataType="REAL" Comment="Raw input"/>'
+        b'<Variable Name="OutVal" DataType="REAL" InitialValue="0.0"/>'
+        b"</LocalVars>"
+        b"<PouBody>FUNCTION_BLOCK ScaleCalc\n"
+        b"IF RawVal &gt; 0.0 THEN\n"
+        b"  OutVal := RawVal * 2.0;\n"
+        b"END_IF;\n"
+        b"END_FUNCTION_BLOCK</PouBody>"
+        b"</Pou>"
+    )
+
+    archive_7z = build_7z_bytes(
+        {
+            "Summary.xml": summary_xml,
+            "Project.isaxml": project_isaxml,
+            "Configuration.isaxml": config_isaxml,
+            "Resource.isaxml": resource_isaxml,
+            "ScaleCalc.isaxml": st_pou_isaxml,
+        },
+        codec="lzma2",
+    )
+    ir_7z = parse_ccw_udfb_7z(archive_7z, "synth_udfb.7z")
+    assert ir_7z.format_id == "udfb_7z"
+    assert ir_7z.controller.name == "SynthUdfbProj"
+    assert len(ir_7z.aois) == 1
+    routs_7z = ir_7z.programs[0].routines
+    assert len(routs_7z) == 1
+    assert routs_7z[0].language == "ST"
+    assert len(routs_7z[0].st_lines) == 5
+    assert any("OutVal := RawVal * 2.0;" in ln for ln in routs_7z[0].st_lines)
+    assert any(t.name == "Global_Flag" and t.description == "Global flag" for t in ir_7z.tags)
+    assert any(t.name == "OutVal" and t.value == "0.0" for t in ir_7z.tags)
+
+    ld_pou_isaxml = (
+        b'<?xml version="1.0" encoding="utf-8"?>'
+        b'<Pou Name="LatchGate" Language="LD">'
+        b"<LocalVars>"
+        b'<Variable Name="StartBtn" DataType="BOOL"/>'
+        b'<Variable Name="RunCoil" DataType="BOOL"/>'
+        b"</LocalVars>"
+        b"<PouBody>FUNCTION_BLOCK LatchGate\n"
+        b"#info= QLD\n"
+        b"BOF\n"
+        b"(* Enable coil *)\n"
+        b"SOR [0,0] (**) (**)\n"
+        b"  XIC [1,0] (*StartBtn*) (**)\n"
+        b"  OTE [2,0] (*RunCoil*) (**)\n"
+        b"EOR [3,0]\n"
+        b"EOF\n"
+        b"#end_info\n"
+        b"END_FUNCTION_BLOCK</PouBody>"
+        b"</Pou>"
+    )
+
+    stf_helper = b"OutAux := InAux + 1;\n"
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as zf:
+        zf.writestr("Summary.xml", summary_xml)
+        zf.writestr("Project.isaxml", project_isaxml)
+        zf.writestr("Configuration.isaxml", config_isaxml)
+        zf.writestr("Resource.isaxml", resource_isaxml)
+        zf.writestr("LatchGate.isaxml", ld_pou_isaxml)
+        zf.writestr("Helper.stf", stf_helper)
+
+    ir_zip = parse_ccw_udfb_zip(buf.getvalue(), "synth_udfb.zip")
+    assert ir_zip.format_id == "udfb_zip"
+    assert len(ir_zip.aois) == 2
+    routs_zip = ir_zip.programs[0].routines
+    assert len(routs_zip) == 2
+    assert all(r.rungs or r.st_lines for r in routs_zip)
+
+    rll_rtn = next(r for r in routs_zip if r.language == "RLL")
+    assert len(rll_rtn.rungs) == 1
+    nt = rll_rtn.rungs[0].neutral_text
+    assert "XIC(StartBtn)" in nt
+    assert "OTE(RunCoil)" in nt
+    for leaked in ("FUNCTION_BLOCK", "END_FUNCTION_BLOCK", "SOR", "EOR", "BOF", "EOF"):
+        assert leaked not in nt
+    ET.fromstring(render_rung_svg(nt, rung_number=0, comment=rll_rtn.rungs[0].comment))
+    fbd_rtn = rung_to_fbd_routine(nt, rung_number=0, comment=rll_rtn.rungs[0].comment)
+    ET.fromstring(render_fbd_svg(fbd_rtn))
+
+    st_rtn = next(r for r in routs_zip if r.language == "ST")
+    assert st_rtn.st_lines == ["OutAux := InAux + 1;"]

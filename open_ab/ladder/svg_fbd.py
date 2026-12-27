@@ -420,20 +420,33 @@ def _order_columns_barycenter(
             keyed.sort(key=lambda item: (item[0], item[1]))
             col_groups[col_idx] = [item[2] for item in keyed]
 
-        # Backward sweep (right -> left)
+        # Backward sweep (right -> left) with target-pin offset propagation
+        # through single-input/single-output chain blocks (e.g. NOT feeding AND.In2).
         pos = _positions()
+        eff_pos: dict[str, float] = dict(pos)
         for col_idx in reversed(sorted_cols[:-1]):
             group = col_groups[col_idx]
             keyed = []
+            bary_by_id: dict[str, float] = {}
             for idx, node in enumerate(group):
                 nbrs = succs.get(node.node_id)
                 if nbrs:
-                    bary = sum(pos[nid] + frac for nid, frac in nbrs) / len(nbrs)
+                    bary = sum(eff_pos[nid] + frac for nid, frac in nbrs) / len(nbrs)
                 else:
                     bary = pos[node.node_id]
+                bary_by_id[node.node_id] = bary
                 keyed.append((bary, idx, node))
             keyed.sort(key=lambda item: (item[0], item[1]))
             col_groups[col_idx] = [item[2] for item in keyed]
+            for rank, node in enumerate(col_groups[col_idx]):
+                pos[node.node_id] = float(rank)
+                is_chain_block = (
+                    node.kind == "block"
+                    and len(node.in_pins) == 1
+                    and len(node.out_pins) == 1
+                    and len(succs.get(node.node_id, ())) == 1
+                )
+                eff_pos[node.node_id] = bary_by_id[node.node_id] if is_chain_block else float(rank)
 
 
 def _pin_y(node: _FbdNode, side: str, pin_name: str) -> float:
@@ -675,11 +688,38 @@ def layout_fbd(routine: RoutineInfo) -> FbdLayout:
             step = enter_span / (n_enter - 1) if n_enter > 1 else 0.0
             return start_x + idx * step
 
+        # Precompute horizontal/vertical extents of adjacent wires so corridor routing
+        # can pick the clear top or bottom gutter that minimizes wire crossings.
+        adj_hsegs: list[tuple[float, float, float]] = []  # (y, x_lo, x_hi)
+        adj_vsegs: list[tuple[float, float, float]] = []  # (x, y_lo, y_hi)
+        for pk, entries in port_wires.items():
+            src = entries[0][0]
+            sx_a = src.x + src.width
+            sy_a = _pin_y(src, "out", pk[1])
+            x_ex_a = exit_x_map[pk]
+            adj_ys = [_pin_y(dst, "in", tp) for _s, dst, _fp, tp, is_adj in entries if is_adj]
+            if not adj_ys:
+                continue
+            adj_hsegs.append((sy_a, min(sx_a, x_ex_a), max(sx_a, x_ex_a)))
+            for _s, dst, _fp, tp, is_adj in entries:
+                if is_adj:
+                    dy_a = _pin_y(dst, "in", tp)
+                    adj_hsegs.append((dy_a, min(x_ex_a, dst.x), max(x_ex_a, dst.x)))
+            ys_all = [sy_a, *adj_ys]
+            if max(ys_all) - min(ys_all) >= 0.2:
+                adj_vsegs.append((x_ex_a, min(ys_all), max(ys_all)))
+
         # Candidate inter-row horizontal corridors (between adjacent obstacles vertically)
         used_corridor_ys: list[tuple[float, float, float]] = []  # (y, min_x, max_x)
         bottom_bus_lane = 0
 
-        def _pick_corridor_y(x_a: float, x_b: float, prefer_y: float) -> float:
+        def _pick_corridor_y(
+            x_a: float,
+            x_b: float,
+            prefer_y: float,
+            sy: float | None = None,
+            dy: float | None = None,
+        ) -> float:
             nonlocal bottom_bus_lane
             lo_x = min(x_a, x_b)
             hi_x = max(x_a, x_b)
@@ -693,14 +733,39 @@ def layout_fbd(routine: RoutineInfo) -> FbdLayout:
                         return False
                 return True
 
-            # Try tight inter-row gutters strictly below obstacles first
+            def _crossing_score(yc: float) -> int:
+                cross = 0
+                # Horizontal corridor crossing precomputed vertical adjacent segments
+                for vx, vy0, vy1 in adj_vsegs:
+                    if lo_x + 0.5 < vx < hi_x - 0.5 and vy0 + 0.5 < yc < vy1 - 0.5:
+                        cross += 1
+                # Entry/exit vertical legs crossing precomputed horizontal adjacent segments
+                if sy is not None:
+                    yl, yh = min(sy, yc), max(sy, yc)
+                    for hy, hx0, hx1 in adj_hsegs:
+                        if hx0 + 0.5 < x_a < hx1 - 0.5 and yl + 0.5 < hy < yh - 0.5:
+                            cross += 1
+                if dy is not None:
+                    yl, yh = min(dy, yc), max(dy, yc)
+                    for hy, hx0, hx1 in adj_hsegs:
+                        if hx0 + 0.5 < x_b < hx1 - 0.5 and yl + 0.5 < hy < yh - 0.5:
+                            cross += 1
+                return cross
+
+            # Try tight inter-row gutters strictly above and below obstacles first
             candidates: list[float] = []
-            for ox0, _oy0, ox1, oy1 in all_obstacles:
+            for ox0, oy0, ox1, oy1 in all_obstacles:
                 if ox1 >= lo_x and ox0 <= hi_x:
-                    cand = oy1 + 7.0
-                    if HEADER_HEIGHT + 8.0 < cand < max_bottom + 4.0:
-                        candidates.append(cand)
-            candidates = sorted(set(candidates), key=lambda yc: abs(yc - prefer_y))
+                    cand_above = oy0 - 7.0
+                    cand_below = oy1 + 7.0
+                    if HEADER_HEIGHT + 8.0 <= cand_above < max_bottom + 4.0:
+                        candidates.append(cand_above)
+                    if HEADER_HEIGHT + 8.0 < cand_below < max_bottom + 4.0:
+                        candidates.append(cand_below)
+            candidates = sorted(
+                set(candidates),
+                key=lambda yc: (_crossing_score(yc), abs(yc - prefer_y)),
+            )
             for cand in candidates:
                 if _is_clear(cand):
                     used_corridor_ys.append((cand, lo_x, hi_x))
@@ -777,7 +842,7 @@ def layout_fbd(routine: RoutineInfo) -> FbdLayout:
             for dst, dx, dy, is_fb in corridor_targets:
                 x_enter = _alloc_enter_x(dst.col)
                 prefer_y = (sy + dy) / 2.0
-                y_corr = _pick_corridor_y(x_exit, x_enter, prefer_y)
+                y_corr = _pick_corridor_y(x_exit, x_enter, prefer_y, sy=sy, dy=dy)
                 trunk_ys.append(y_corr)
                 corridor_ys_at_exit.append(y_corr)
                 target_ys_on_trunk.add(round(y_corr, 1))

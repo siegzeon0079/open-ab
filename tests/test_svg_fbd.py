@@ -193,3 +193,71 @@ class TestSvgFbdRenderer:
         assert any("Overlapping FBD text boxes" in m for m in issues)
         with pytest.raises(AssertionError):
             assert_no_fbd_overlaps(bad)
+
+    def test_target_pin_aware_upstream_ordering_zero_crossings(self) -> None:
+        import re
+
+        from open_ab.ladder.lang_convert import rung_to_fbd_routine
+
+        # Intentionally pick labels where the direct In1 input sorts alphabetically
+        # AFTER the inverted In2 input so pin-aware barycenter propagation is proven.
+        fbd_rtn = rung_to_fbd_routine("XIC(Z_Start)XIO(A_High)OTE(Out_Cmd)", rung_number=0)
+        layout = layout_fbd(fbd_rtn)
+        ET.fromstring(layout.svg)
+        assert_no_fbd_overlaps(layout)
+
+        by_label = {b.label: b for b in layout.boxes}
+        assert by_label["Z_Start"].y < by_label["A_High"].y
+
+        segs: list[tuple[tuple[float, float], tuple[float, float]]] = []
+        for d in re.findall(r'<path class="wire[^"]*" d="([^"]+)"', layout.svg):
+            pts = [
+                (float(x), float(y))
+                for x, y in re.findall(r"[ML]\s*([-\d.]+)\s+([-\d.]+)", d)
+            ]
+            for i in range(len(pts) - 1):
+                segs.append((pts[i], pts[i + 1]))
+
+        eps = 0.5
+        wire_crossings = 0
+        for i, ((ax1, ay1), (ax2, ay2)) in enumerate(segs):
+            a_h = abs(ay1 - ay2) < eps
+            a_v = abs(ax1 - ax2) < eps
+            for (bx1, by1), (bx2, by2) in segs[i + 1 :]:
+                b_h = abs(by1 - by2) < eps
+                b_v = abs(bx1 - bx2) < eps
+                if a_h and b_v:
+                    if (
+                        min(ax1, ax2) + eps < bx1 < max(ax1, ax2) - eps
+                        and min(by1, by2) + eps < ay1 < max(by1, by2) - eps
+                    ):
+                        wire_crossings += 1
+                elif (
+                    a_v
+                    and b_h
+                    and min(bx1, bx2) + eps < ax1 < max(bx1, bx2) - eps
+                    and min(ay1, ay2) + eps < by1 < max(ay1, ay2) - eps
+                ):
+                    wire_crossings += 1
+
+        assert wire_crossings == 0
+
+        box_crossings = 0
+        for (x1, y1), (x2, y2) in segs:
+            if abs(y1 - y2) < eps:
+                lo, hi = min(x1, x2), max(x1, x2)
+                for b in layout.boxes:
+                    if (
+                        b.y + eps < y1 < b.y + b.height - eps
+                        and lo < b.x + b.width - eps
+                        and hi > b.x + eps
+                        and not (abs(hi - b.x) <= eps or abs(lo - (b.x + b.width)) <= eps)
+                    ):
+                        box_crossings += 1
+            elif abs(x1 - x2) < eps:
+                lo, hi = min(y1, y2), max(y1, y2)
+                for b in layout.boxes:
+                    if b.x + eps < x1 < b.x + b.width - eps and lo < b.y + b.height - eps and hi > b.y + eps:
+                        box_crossings += 1
+
+        assert box_crossings == 0
