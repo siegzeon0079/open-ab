@@ -5,7 +5,7 @@
 `open-ab` is designed for **offline, read-only** inspection of Allen-Bradley / Rockwell Automation PLC, HMI, Motion, Safety, and Drive archives:
 
 - **Zero network calls:** The CLI and Python library never contact external servers, send telemetry, or auto-update.
-- **Zero writes to source archives:** Input files (`.ACD`, `.L5X`, `.L5K`, `.RSS`, `.SLC`, `.SY5`, `.ccwarc`, `.zip`, `.7z`, `.apa`, `.mer`, `.gfx`, `.pba`, `.pva`, `.cha`, `.cd3`, `.csf`, `.iuux`) are opened strictly read-only.
+- **Zero writes to source archives:** Input files (`.ACD`, `.L5X`, `.L5K`, `.RSS`, `.SLC`, `.SY5`, `.ccwarc`, `.zip`, `.7z`, `.apa`, `.mer`, `.gfx`, `.vpd`, `.pba`, `.pva`, `.cha`, `.cd3`, `.csf`, `.iuux`) are opened strictly read-only.
 - **100% client-side browser app:** The live GitHub Pages inspector executes inside Pyodide WebAssembly directly in your browser. Uploaded files **never leave your device**, and temporary `/input/` files written to Pyodide's virtual filesystem are unlinked in a `finally` block after parsing.
 - **Bounded archive decompression (`open_ab/containers/limits.py`):** To protect against decompression bombs and zip-flood inputs, gzip and ZIP extraction enforce strict caps:
   - `128 MiB` maximum per decompressed stream or ZIP member (`MAX_DECOMPRESSED_BYTES`)
