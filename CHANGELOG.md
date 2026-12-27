@@ -3,6 +3,14 @@
 All notable changes to `open-ab` are documented in this file.
 This project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.21] - 2026-12-26
+
+### Added
+- Clean-room smoke test suite (`scripts/smoke_test.py`):
+  - CLI smoke tests across synthetic `.L5X` (LAD+FBD), `.ACD` v15, CCW `.ccwarc`, and PowerFlex 40P `.csf` fixtures verifying `--version` and `--format html|l5x|plcopen|zip` exports (strict XML validation).
+  - Local Pyodide drop-zone smoke test (headless Chromium via stdlib CDP) verifying cache-busting tags, `demos/manifest.json`, live in-browser `.L5X` + `.ACD` parsing, rendered `<svg>` elements, `#export-select` `.L5X` reset, and zero console/page errors.
+  - Optional `--live` flag verifying `https://siegzeon0079.github.io/open-ab/`, `demos/manifest.json`, and all 5 demo dossiers return HTTP `200`.
+
 ## [0.3.20] - 2026-12-26
 
 ### Added
