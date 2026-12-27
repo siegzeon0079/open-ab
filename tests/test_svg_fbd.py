@@ -261,3 +261,108 @@ class TestSvgFbdRenderer:
                         box_crossings += 1
 
         assert box_crossings == 0
+
+    def test_acd_fbd_conditional_blocks_and_scaffolding_suppression(self) -> None:
+        import re
+
+        from open_ab.parsers.logix_acd import _parse_fbd_region_nt_records
+
+        region_texts = [
+            "RECON(519,0,2589,16#2A);",
+            "OTL(SCL_01.EnableIn)MOV(Raw_PV,SCL_01.In)XIC(SCL_01.EnableIn)SCL(SCL_01);",
+            # Double-guard conditional (v_false=1, v_true=0) -> LEQ(src, 0) -> Flag_LEQ
+            "NEQ(SCL_01.Out,0) GRT(SCL_01.Out,0) IRD() JMP(@00000001@);",
+            "MOV(1,Flag_LEQ);",
+            "JMP(@00000002@);",
+            "LBL(@00000001@) NOP();",
+            "MOV(0,Flag_LEQ);",
+            "LBL(@00000002@) NOP( );",
+            # Inverted polarity double-guard (v_false=0, v_true=1) -> GRT(src, 0) -> Flag_GRT
+            "NEQ(Raw_PV,0) GRT(Raw_PV,0) IRD() JMP(@00000003@);",
+            "MOV(0,Flag_GRT);",
+            "JMP(@00000004@);",
+            "LBL(@00000003@) NOP();",
+            "MOV(1,Flag_GRT);",
+            "LBL(@00000004@) NOP( );",
+            # Single-comparison inverted guard (LES with v_false=1, v_true=0) -> GEQ
+            "LES(Temp_PV,50) IRD() JMP(@00000005@);",
+            "MOV(1,Flag_GEQ);",
+            "JMP(@00000006@);",
+            "LBL(@00000005@) NOP();",
+            "MOV(0,Flag_GEQ);",
+            "LBL(@00000006@) NOP();",
+            # Standalone compiler scaffolding that must be suppressed
+            "JMP(@00000007@);",
+            "LBL(@00000007@) NOP( );",
+            "RECON(280,0,550,16#04B);",
+        ]
+
+        elements = _parse_fbd_region_nt_records(region_texts)
+        assert not any(e.get("kind") == "REGION_NT" for e in elements)
+
+        blocks = [e for e in elements if e.get("kind") == "BLOCK"]
+        block_types = [b["type"] for b in blocks]
+        assert "SCL" in block_types
+        assert "LEQ" in block_types
+        assert "GRT" in block_types
+        assert "GEQ" in block_types
+
+        # No spurious literal "1" IREF created from consumed MOV(1, ...) branches
+        iref_ops = {e["operand"] for e in elements if e.get("kind") == "IREF"}
+        assert "1" not in iref_ops
+        assert {"Raw_PV", "0", "Temp_PV", "50"} <= iref_ops
+
+        # Verify LEQ/GRT/GEQ output wires target the expected ORefs
+        id_to_op = {
+            e["id"]: e.get("operand", e.get("type", ""))
+            for e in elements
+            if e.get("kind") in ("BLOCK", "IREF", "OREF")
+        }
+        edges = {
+            (id_to_op[w["from_id"]], w["from_param"], id_to_op[w["to_id"]], w["to_param"])
+            for w in elements
+            if w.get("kind") == "WIRE"
+        }
+        assert ("Raw_PV", "", "SCL_01", "In") in edges
+        assert ("SCL_01", "Out", "LEQ_Cond1", "In1") in edges
+        assert ("0", "", "LEQ_Cond1", "In2") in edges
+        assert ("LEQ_Cond1", "Out", "Flag_LEQ", "") in edges
+        assert ("GRT_Cond2", "Out", "Flag_GRT", "") in edges
+        assert ("GEQ_Cond3", "Out", "Flag_GEQ", "") in edges
+
+        rtn = RoutineInfo(name="SynthCond_FBD", language="FBD", fbd_elements=elements)
+        layout = layout_fbd(rtn)
+        ET.fromstring(layout.svg)
+        assert_no_fbd_overlaps(layout)
+        for forbidden in ("RECON", "JMP", "LBL"):
+            assert forbidden not in layout.svg
+
+        segs: list[tuple[tuple[float, float], tuple[float, float]]] = []
+        for d in re.findall(r'<path class="wire[^"]*" d="([^"]+)"', layout.svg):
+            pts = [
+                (float(x), float(y))
+                for x, y in re.findall(r"[ML]\s*([-\d.]+)\s+([-\d.]+)", d)
+            ]
+            for i in range(len(pts) - 1):
+                segs.append((pts[i], pts[i + 1]))
+
+        eps = 0.5
+        box_crossings = 0
+        for (x1, y1), (x2, y2) in segs:
+            if abs(y1 - y2) < eps:
+                lo, hi = min(x1, x2), max(x1, x2)
+                for b in layout.boxes:
+                    if (
+                        b.y + eps < y1 < b.y + b.height - eps
+                        and lo < b.x + b.width - eps
+                        and hi > b.x + eps
+                        and not (abs(hi - b.x) <= eps or abs(lo - (b.x + b.width)) <= eps)
+                    ):
+                        box_crossings += 1
+            elif abs(x1 - x2) < eps:
+                lo, hi = min(y1, y2), max(y1, y2)
+                for b in layout.boxes:
+                    if b.x + eps < x1 < b.x + b.width - eps and lo < b.y + b.height - eps and hi > b.y + eps:
+                        box_crossings += 1
+
+        assert box_crossings == 0

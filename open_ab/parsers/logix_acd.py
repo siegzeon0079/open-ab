@@ -334,6 +334,32 @@ _START_BLOCK_RE = re.compile(
     r"\bstart_block\(\s*([^().]+?)\.[^()]+?\)\s*([A-Za-z][A-Za-z0-9_]*)"
     r"\(\s*([^,()]+?)(?:\s*,[^()]*)?\)\s*end_block\d*\(\s*[^()]+\s*\)"
 )
+_RECON_SCAFFOLD_RE = re.compile(r"^RECON\s*\(.*\)$", re.IGNORECASE | re.DOTALL)
+_JMP_SCAFFOLD_RE = re.compile(r"^JMP\s*\(\s*@[A-Za-z0-9_]+@\s*\)$", re.IGNORECASE)
+_LBL_NOP_SCAFFOLD_RE = re.compile(
+    r"^LBL\s*\(\s*@[A-Za-z0-9_]+@\s*\)\s*NOP\s*\(\s*\)$",
+    re.IGNORECASE,
+)
+_COND_DBL_GUARD_RE = re.compile(
+    r"^NEQ\(\s*([^,()]+?)\s*,\s*0\s*\)\s+GRT\(\s*([^,()]+?)\s*,\s*0\s*\)\s+"
+    r"IRD\(\s*\)\s+JMP\(\s*@([A-Za-z0-9_]+)@\s*\)$",
+    re.IGNORECASE,
+)
+_COND_SINGLE_GUARD_RE = re.compile(
+    r"^(EQU|NEQ|GRT|GEQ|LES|LEQ)\(\s*([^,()]+?)\s*,\s*([^,()]+?)\s*\)\s+"
+    r"IRD\(\s*\)\s+JMP\(\s*@([A-Za-z0-9_]+)@\s*\)$",
+    re.IGNORECASE,
+)
+_LBL_ONLY_RE = re.compile(r"^LBL\s*\(\s*@([A-Za-z0-9_]+)@\s*\)\s*NOP\s*\(\s*\)$", re.IGNORECASE)
+_JMP_LABEL_RE = re.compile(r"^JMP\s*\(\s*@([A-Za-z0-9_]+)@\s*\)$", re.IGNORECASE)
+_CMP_INVERT = {
+    "EQU": "NEQ",
+    "NEQ": "EQU",
+    "GRT": "LEQ",
+    "LEQ": "GRT",
+    "GEQ": "LES",
+    "LES": "GEQ",
+}
 _SW_VER_RE = re.compile(r"\bv(\d+(?:\.\d+)*)", re.IGNORECASE)
 _DOTTED_VER_RE = re.compile(r"\b(\d+\.\d+(?:\.\d+)*)\b")
 _COLLECTION_NAME_RE = re.compile(r"^(?:Rx.*)?Collection$", re.IGNORECASE)
@@ -431,11 +457,113 @@ def _parse_fbd_region_nt_records(region_texts: list[str]) -> list[dict[str, Any]
     """
     alias_map: dict[str, str] = {}
     consumed: set[int] = set()
+    block_by_inst: dict[str, str] = {}
+    block_by_inst_low: dict[str, str] = {}
+    blocks: list[dict[str, Any]] = []
+    block_region_idxs: set[int] = set()
+    pending_wires: list[tuple[str, str, str]] = []  # (raw_src, dst_node_id, dst_param)
+    cond_outputs: list[tuple[str, str]] = []  # (syn_blk_id, raw_dst)
 
-    # Pass (a): temp-wire alias pass
+    def _register_block(opcode: str, inst_name: str) -> str:
+        inst = inst_name.strip()
+        key = inst.lower()
+        if key in block_by_inst_low:
+            return block_by_inst_low[key]
+        blk_id = f"blk_{len(blocks)}"
+        block_by_inst[inst] = blk_id
+        block_by_inst_low[key] = blk_id
+        blocks.append(
+            {
+                "kind": "BLOCK",
+                "id": blk_id,
+                "type": opcode.strip(),
+                "operand": inst,
+            }
+        )
+        return blk_id
+
+    # Pass (0): reconstruct 6-record Studio 5000 FBD conditional-branch blocks
+    # BEFORE temp-wire alias / ORef passes steal the inner MOV(v_false/v_true, dst).
+    n_regions = len(region_texts)
+    i = 0
+    cond_seq = 0
+    while i + 5 < n_regions:
+        s0 = region_texts[i].strip().rstrip(";").strip()
+        s1 = region_texts[i + 1].strip().rstrip(";").strip()
+        s2 = region_texts[i + 2].strip().rstrip(";").strip()
+        s3 = region_texts[i + 3].strip().rstrip(";").strip()
+        s4 = region_texts[i + 4].strip().rstrip(";").strip()
+        s5 = region_texts[i + 5].strip().rstrip(";").strip()
+
+        m_dbl = _COND_DBL_GUARD_RE.fullmatch(s0)
+        m_sgl = None if m_dbl else _COND_SINGLE_GUARD_RE.fullmatch(s0)
+        if not (m_dbl or m_sgl):
+            i += 1
+            continue
+
+        m_mov1 = _MOV_CALL_RE.fullmatch(s1)
+        m_jmp2 = _JMP_LABEL_RE.fullmatch(s2)
+        m_lbl1 = _LBL_ONLY_RE.fullmatch(s3)
+        m_mov2 = _MOV_CALL_RE.fullmatch(s4)
+        m_lbl2 = _LBL_ONLY_RE.fullmatch(s5)
+        if not (m_mov1 and m_jmp2 and m_lbl1 and m_mov2 and m_lbl2):
+            i += 1
+            continue
+
+        l1_src = m_dbl.group(3) if m_dbl else m_sgl.group(4)  # type: ignore[union-attr]
+        if (
+            l1_src.lower() != m_lbl1.group(1).lower()
+            or m_jmp2.group(1).lower() != m_lbl2.group(1).lower()
+        ):
+            i += 1
+            continue
+
+        v_false, dst1 = m_mov1.group(1).strip(), m_mov1.group(2).strip()
+        v_true, dst2 = m_mov2.group(1).strip(), m_mov2.group(2).strip()
+        if dst1.lower() != dst2.lower():
+            i += 1
+            continue
+
+        if m_dbl:
+            src_a = m_dbl.group(1).strip()
+            src_b = m_dbl.group(2).strip()
+            if src_a.lower() != src_b.lower():
+                i += 1
+                continue
+            lhs, rhs = src_a, "0"
+            op = "LEQ" if (v_false == "1" and v_true == "0") else "GRT"
+        else:
+            raw_cmp = m_sgl.group(1).upper()  # type: ignore[union-attr]
+            lhs = m_sgl.group(2).strip()  # type: ignore[union-attr]
+            rhs = m_sgl.group(3).strip()  # type: ignore[union-attr]
+            op = _CMP_INVERT[raw_cmp] if (v_false == "1" and v_true == "0") else raw_cmp
+
+        cond_seq += 1
+        syn_inst = f"{op}_Cond{cond_seq}"
+        syn_blk_id = _register_block(op, syn_inst)
+        pending_wires.append((lhs, syn_blk_id, "In1"))
+        pending_wires.append((rhs, syn_blk_id, "In2"))
+        if _TEMP_WIRE_RE.match(dst1):
+            alias_map[dst1.lower()] = f"{syn_inst}.Out"
+        else:
+            cond_outputs.append((syn_blk_id, dst1))
+        for k in range(6):
+            consumed.add(i + k)
+        i += 6
+
+    # Pass (a): temp-wire alias pass + compiler scaffolding suppression
     for idx, text in enumerate(region_texts):
+        if idx in consumed:
+            continue
         stripped = text.strip().rstrip(";").strip()
         if not stripped:
+            consumed.add(idx)
+            continue
+        if (
+            _RECON_SCAFFOLD_RE.fullmatch(stripped)
+            or _JMP_SCAFFOLD_RE.fullmatch(stripped)
+            or _LBL_NOP_SCAFFOLD_RE.fullmatch(stripped)
+        ):
             consumed.add(idx)
             continue
         is_block_like = bool(_ENABLEIN_BLOCK_RE.search(stripped) or _START_BLOCK_RE.search(stripped))
@@ -458,29 +586,6 @@ def _parse_fbd_region_nt_records(region_texts: list[str]) -> list[dict[str, Any]
                     alias_map[dst.lower()] = m.group(1).strip()
 
     # Pass (b): block identification pass (register all blocks first for forward/feedback edges)
-    block_by_inst: dict[str, str] = {}
-    block_by_inst_low: dict[str, str] = {}
-    blocks: list[dict[str, Any]] = []
-    block_region_idxs: set[int] = set()
-    pending_wires: list[tuple[str, str, str]] = []  # (raw_src, dst_node_id, dst_param)
-
-    def _register_block(opcode: str, inst_name: str) -> str:
-        inst = inst_name.strip()
-        key = inst.lower()
-        if key in block_by_inst_low:
-            return block_by_inst_low[key]
-        blk_id = f"blk_{len(blocks)}"
-        block_by_inst[inst] = blk_id
-        block_by_inst_low[key] = blk_id
-        blocks.append(
-            {
-                "kind": "BLOCK",
-                "id": blk_id,
-                "type": opcode.strip(),
-                "operand": inst,
-            }
-        )
-        return blk_id
 
     for idx, text in enumerate(region_texts):
         if idx in consumed:
@@ -518,6 +623,21 @@ def _parse_fbd_region_nt_records(region_texts: list[str]) -> list[dict[str, Any]
     # Pass (c): standalone ORef pass (or standalone assignment targeting a known block pin)
     orefs: list[dict[str, Any]] = []
     oref_by_operand: dict[str, str] = {}
+
+    for syn_blk_id, dst in cond_outputs:
+        syn_inst = next(b["operand"] for b in blocks if b["id"] == syn_blk_id)
+        if "." in dst:
+            dst_inst, dst_param = dst.split(".", 1)
+            blk_id = block_by_inst_low.get(dst_inst.lower())
+            if blk_id is not None and dst_param:
+                pending_wires.append((f"{syn_inst}.Out", blk_id, dst_param))
+                continue
+        oref_id = oref_by_operand.get(dst.lower())
+        if oref_id is None:
+            oref_id = f"oref_{len(orefs)}"
+            oref_by_operand[dst.lower()] = oref_id
+            orefs.append({"kind": "OREF", "id": oref_id, "operand": dst})
+        pending_wires.append((f"{syn_inst}.Out", oref_id, ""))
 
     for idx, text in enumerate(region_texts):
         if idx in consumed:

@@ -3,6 +3,14 @@
 All notable changes to `open-ab` are documented in this file.
 This project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.9] - 2026-12-26
+
+### Fixed
+- **Studio 5000 FBD compiler-scaffolding cleanup & 6-record conditional block reconstruction** in `open_ab/parsers/logix_acd.py`:
+  - Reconstruct 6-record `REGION NT` conditional-branch blocks (`<CMP> IRD() JMP(@L1@) / MOV(v_false, dst) / JMP(@L2@) / LBL(@L1@) NOP() / MOV(v_true, dst) / LBL(@L2@) NOP()`) ahead of the alias/ORef passes so no spurious `1 -> dst` wires are emitted.
+  - Map double-guard `NEQ(src,0) GRT(src,0)` with `v_false=1, v_true=0` to `LEQ(src, 0)` (inverted `0/1` to `GRT(src, 0)`), and single-comparison guards (`EQU`/`NEQ`/`GRT`/`GEQ`/`LES`/`LEQ`) to their matching (or inverted) FBD block.
+  - Suppress internal compiler scaffolding (`RECON(...)`, standalone `JMP(@...@);`, and standalone `LBL(@...@) NOP( );`) so no fallback `REGION_NT` boxes leak into FBD SVGs.
+
 ## [0.4.8] - 2026-12-26
 
 ### Fixed
