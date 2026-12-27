@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <project xmlns="http://www.plcopen.org/xml/tc6_0201" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-  <fileHeader companyName="open-ab" productName="open-ab" productVersion="0.4.2" creationDateTime="2026-01-15T00:00:00" />
+  <fileHeader companyName="open-ab" productName="open-ab" productVersion="0.4.3" creationDateTime="2026-01-15T00:00:00" />
   <contentHeader name="GrainSilo_M850">
     <coordinateInfo>
       <fbd>
@@ -63,15 +63,15 @@ END_IF;</xhtml:p>
               <variable>Auger_Run_Cmd</variable>
             </coil>
             <contact localId="5" negated="false">
-              <position x="420" y="40" />
+              <position x="60" y="100" />
               <connectionPointIn>
-                <connection refLocalId="4" />
+                <connection refLocalId="1" />
               </connectionPointIn>
               <connectionPointOut />
               <variable>Auger_Run_Cmd</variable>
             </contact>
             <contact localId="6" negated="false">
-              <position x="540" y="40" />
+              <position x="180" y="100" />
               <connectionPointIn>
                 <connection refLocalId="5" />
               </connectionPointIn>
@@ -79,7 +79,7 @@ END_IF;</xhtml:p>
               <variable>Elevator_Ready</variable>
             </contact>
             <coil localId="7" negated="false">
-              <position x="660" y="40" />
+              <position x="300" y="100" />
               <connectionPointIn>
                 <connection refLocalId="6" />
               </connectionPointIn>

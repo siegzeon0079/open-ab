@@ -99,6 +99,8 @@ _COIL_MODIFIERS: dict[str, str] = {
     "OTE": "",
     "OTL": "L",
     "OTU": "U",
+    "OTS": "S",
+    "OTR": "R",
     "SET": "S",
     "S": "S",
     "RST": "R",

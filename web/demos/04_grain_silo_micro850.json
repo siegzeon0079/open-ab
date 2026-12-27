@@ -28,7 +28,14 @@
           "rungs": [
             {
               "number": 0,
-              "neutral_text": "SOR XIC(Silo_Start_PB) XIO(Silo_High_Level) OTE(Auger_Run_Cmd) EOR\nSOR XIC(Auger_Run_Cmd) XIC(Elevator_Ready) OTE(Elevator_Run_Cmd) EOR",
+              "neutral_text": "SOR XIC(Silo_Start_PB) XIO(Silo_High_Level) OTE(Auger_Run_Cmd)",
+              "comment": "",
+              "source": "controller/Controller/Micro850/Micro850/SiloFill_LD.stf",
+              "dialect": "ccw"
+            },
+            {
+              "number": 1,
+              "neutral_text": "SOR XIC(Auger_Run_Cmd) XIC(Elevator_Ready) OTE(Elevator_Run_Cmd)",
               "comment": "",
               "source": "controller/Controller/Micro850/Micro850/SiloFill_LD.stf",
               "dialect": "ccw"
@@ -361,21 +368,21 @@
     },
     {
       "tag": "Auger_Run_Cmd",
-      "location": "MainProgram.SiloFill_LD:Rung 0",
+      "location": "MainProgram.SiloFill_LD:Rung 1",
       "access": "READ",
       "instruction": "XIC",
       "source": "RLL"
     },
     {
       "tag": "Elevator_Ready",
-      "location": "MainProgram.SiloFill_LD:Rung 0",
+      "location": "MainProgram.SiloFill_LD:Rung 1",
       "access": "READ",
       "instruction": "XIC",
       "source": "RLL"
     },
     {
       "tag": "Elevator_Run_Cmd",
-      "location": "MainProgram.SiloFill_LD:Rung 0",
+      "location": "MainProgram.SiloFill_LD:Rung 1",
       "access": "WRITE",
       "instruction": "OTE",
       "source": "RLL"

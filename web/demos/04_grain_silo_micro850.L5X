@@ -54,8 +54,10 @@
           <Routine Name="SiloFill_LD" Type="RLL">
             <RLLContent>
               <Rung Number="0" Type="N">
-                <Text><![CDATA[SOR XIC(Silo_Start_PB) XIO(Silo_High_Level) OTE(Auger_Run_Cmd) EOR
-SOR XIC(Auger_Run_Cmd) XIC(Elevator_Ready) OTE(Elevator_Run_Cmd) EOR]]></Text>
+                <Text><![CDATA[SOR XIC(Silo_Start_PB) XIO(Silo_High_Level) OTE(Auger_Run_Cmd)]]></Text>
+              </Rung>
+              <Rung Number="1" Type="N">
+                <Text><![CDATA[SOR XIC(Auger_Run_Cmd) XIC(Elevator_Ready) OTE(Elevator_Run_Cmd)]]></Text>
               </Rung>
             </RLLContent>
           </Routine>

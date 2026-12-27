@@ -3,6 +3,13 @@
 All notable changes to `open-ab` are documented in this file.
 This project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.3] - 2026-12-26
+
+### Fixed
+- **CCW Micro800 QuickLD (`#info= QLD`) parsing** in `open_ab/parsers/ccw_micro800.py`: split `.stf` files into one `RungInfo` per `SOR ... EOR` block, preserve preceding `(* ... *)` comments, strip `BOF`/`EOF`/`#info`/`SOR`/`EOR`/`[col,row]`/`(*...*)` artifacts, normalize `FB (*1 gain*)` to `MOV(src,dst)`, and emit compact connected-pin UDFB/FB calls skipping `EN:EN`/`ENO:ENO`.
+- **`OTS`/`OTR` coils & nested `BST` flattening** in `open_ab/ladder/{neutral_ladder,svg_ladder,lang_convert}.py`: render `OTS`/`OTR` as `(S)`/`(R)` coils and flatten right-nested binary `BST ... NXB BST ... BND BND` branch trees into flat multi-way branches.
+- **LAD → FBD wiring** in `open_ab/ladder/lang_convert.py`: wire conditional `OTS`/`OTR`/`OTL`/`OTU` coils through `IN`/`Q` to `OREF` targets, wire `MOV`/`FB` pins directly with `IREF`/`OREF` nodes, and handle unconditional parallel `MOV` rungs with zero orphan blocks.
+
 ## [0.4.2] - 2026-12-26
 
 ### Fixed

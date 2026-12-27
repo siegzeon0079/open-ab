@@ -23,7 +23,6 @@ from open_ab.ir.model import (
     RungInfo,
     TagInfo,
 )
-from open_ab.ladder.neutral_ladder import LadderSyntaxError, parse_neutral_ladder
 from open_ab.parsers.drive_pf525 import parse_pf525_iuux
 
 _LOG = logging.getLogger(__name__)
@@ -39,20 +38,123 @@ def _decode_text(raw: bytes) -> str:
     return raw.decode("utf-8-sig", errors="replace")
 
 
+_QLD_COMMENT_RE = re.compile(r"\(\*(.*?)\*\)", re.DOTALL)
+_QLD_SOR_HDR_RE = re.compile(r"\bSOR\s*\[\s*\d+\s*,\s*\d+\s*\](?:\s*\(\*(?:.*?)\*\))*", re.IGNORECASE | re.DOTALL)
+_QLD_EOR_RE = re.compile(r"\bEOR(?:\s*\[\s*\d+\s*,\s*\d+\s*\])?", re.IGNORECASE)
+_QLD_FB_RE = re.compile(
+    r"\bFB\s*\[\s*\d+\s*,\s*\d+\s*\]\s*\(\*([^*]*)\*\)\s*\(\*([^*]*)\*\)\s*\(((?:\(\*.*?\*\)|[^)])*)\)",
+    re.IGNORECASE | re.DOTALL,
+)
+_QLD_OP_RE = re.compile(
+    r"\b([A-Za-z_][A-Za-z0-9_]*)\s*\[\s*\d+\s*,\s*\d+\s*\]\s*\(\*([^*]*)\*\)(?:\s*\(\*[^*]*\*\))*",
+    re.DOTALL,
+)
+_QLD_PIN_BIND_RE = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)\s*:\s*([^,;()]+)")
+
+
+def _convert_qld_fb(match: re.Match[str]) -> str:
+    fb_type = match.group(1).strip()
+    fb_inst = match.group(2).strip()
+    pin_blob = match.group(3)
+
+    # Strip empty (**) placeholders before reading pin:arg bindings
+    cleaned_pins = _QLD_COMMENT_RE.sub(lambda m: f" {m.group(1).strip()} " if m.group(1).strip() else " ", pin_blob)
+    in_part, _, out_part = cleaned_pins.partition(";")
+
+    def _extract_pins(segment: str) -> list[tuple[str, str]]:
+        bindings: list[tuple[str, str]] = []
+        for pm in _QLD_PIN_BIND_RE.finditer(segment):
+            pin = pm.group(1).strip()
+            arg = pm.group(2).strip()
+            if not arg or arg == "**":
+                continue
+            if pin.upper() == "EN" and arg.upper() == "EN":
+                continue
+            if pin.upper() == "ENO" and arg.upper() == "ENO":
+                continue
+            bindings.append((pin, arg))
+        return bindings
+
+    in_pins = _extract_pins(in_part)
+    out_pins = _extract_pins(out_part)
+
+    # CCW's "1 gain" block is a Move instruction
+    if fb_type.lower() == "1 gain":
+        src = next((a for p, a in in_pins if p.lower() == "i1"), in_pins[0][1] if in_pins else "?")
+        dst = next((a for p, a in out_pins if p.lower() == "o1"), out_pins[0][1] if out_pins else "?")
+        return f"MOV({src},{dst})"
+
+    safe_type = re.sub(r"\s+", "_", fb_type) or "FB"
+    args: list[str] = []
+    if fb_inst:
+        args.append(fb_inst)
+    for pin, arg in in_pins + out_pins:
+        args.append(f"{pin}={arg}")
+    return f"{safe_type}({','.join(args)})"
+
+
+def _normalize_qld_rung(raw_body: str) -> str:
+    body = _QLD_SOR_HDR_RE.sub(" ", raw_body)
+    body = _QLD_EOR_RE.sub(" ", body)
+    body = _QLD_FB_RE.sub(_convert_qld_fb, body)
+    body = _QLD_OP_RE.sub(lambda m: f"{m.group(1).upper()}({m.group(2).strip()})", body)
+    # Remove any leftover (* ... *) or [c,r] annotations
+    body = _QLD_COMMENT_RE.sub(" ", body)
+    body = re.sub(r"\[\s*\d+\s*,\s*\d+\s*\]", " ", body)
+    tokens = body.split()
+    return " ".join(tokens).strip()
+
+
+def _split_and_normalize_qld_rungs(text: str, source_name: str) -> list[RungInfo]:
+    """Split a CCW QuickLD (``#info= QLD``) ``.stf`` body into one ``RungInfo`` per ``SOR...EOR``."""
+    # Strip BOF/EOF, #info...#end_info, and PROGRAM/END_PROGRAM wrappers
+    cleaned = re.sub(r"(?is)#info\s*=.*?#end_info", "\n", text)
+    lines = []
+    for ln in cleaned.splitlines():
+        st = ln.strip()
+        up = st.upper()
+        if not st or up in ("BOF", "EOF", "END_PROGRAM") or up.startswith(("PROGRAM ", "#")):
+            continue
+        lines.append(ln)
+    body = "\n".join(lines)
+
+    # Locate every SOR ... EOR rung block, capturing any immediately preceding (* comment *)
+    rungs: list[RungInfo] = []
+    sor_pattern = re.compile(r"\bSOR\b.*?\bEOR\b(?:\s*\[\s*\d+\s*,\s*\d+\s*\])?", re.IGNORECASE | re.DOTALL)
+    prev_end = 0
+    for match in sor_pattern.finditer(body):
+        prefix = body[prev_end : match.start()]
+        comment = ""
+        # Pick the last non-empty (* ... *) comment immediately preceding this SOR
+        comments = [c.strip() for c in _QLD_COMMENT_RE.findall(prefix) if c.strip() and c.strip() != "*"]
+        if comments:
+            comment = " ".join(comments[-1].split())
+        normalized = _normalize_qld_rung(match.group(0))
+        if normalized:
+            rungs.append(
+                RungInfo(
+                    number=len(rungs),
+                    neutral_text=normalized,
+                    comment=comment,
+                    source=source_name,
+                    dialect="ccw",
+                )
+            )
+        prev_end = match.end()
+
+    if rungs:
+        return rungs
+
+    # Fallback: single normalized body if SOR/EOR markers were absent
+    fallback = _normalize_qld_rung(body)
+    if fallback:
+        return [RungInfo(number=0, neutral_text=fallback, source=source_name, dialect="ccw")]
+    return []
+
+
 def _parse_stf_routine(name: str, text: str, program_name: str, source_name: str) -> RoutineInfo:
     if "#info=" in text and "QLD" in text.upper():
-        rungs: list[RungInfo] = []
-        raw_rungs = [seg.strip() for seg in text.splitlines() if seg.strip() and not seg.strip().startswith("#")]
-        if not raw_rungs:
-            raw_rungs = [text.strip()]
-        # If the QLD text is a single multi-line rung body, validate cleanly
-        candidate = "\n".join(raw_rungs)
-        try:
-            parse_neutral_ladder(candidate)
-            rungs.append(RungInfo(number=0, neutral_text=candidate, source=source_name, dialect="ccw"))
-        except LadderSyntaxError:
-            for idx, line in enumerate(raw_rungs):
-                rungs.append(RungInfo(number=idx, neutral_text=line, source=source_name, dialect="ccw"))
+        rungs = _split_and_normalize_qld_rungs(text, source_name)
         return RoutineInfo(name=name, language="RLL", program=program_name, rungs=rungs)
 
     st_lines = [ln.rstrip() for ln in text.splitlines() if ln.strip()]

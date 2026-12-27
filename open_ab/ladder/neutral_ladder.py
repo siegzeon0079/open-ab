@@ -30,6 +30,8 @@ COIL_MNEMONICS: frozenset[str] = frozenset(
         "OTE",
         "OTL",
         "OTU",
+        "OTS",
+        "OTR",
         "RES",
         "SET",
         "RST",
@@ -134,6 +136,8 @@ KNOWN_MNEMONICS: frozenset[str] = frozenset(
         "OSR",
         "OTE",
         "OTL",
+        "OTR",
+        "OTS",
         "OTU",
         "PID",
         "PTO",
@@ -308,6 +312,17 @@ def _split_operands(raw_args: str) -> tuple[str, ...]:
     return tuple(p for p in parts if p != "")
 
 
+def _flatten_branches(branches: list[SeriesNode]) -> list[SeriesNode]:
+    """Flatten right-nested binary ``BST ... NXB BST ... BND BND`` branch trees."""
+    flat: list[SeriesNode] = []
+    for leg in branches:
+        if len(leg.elements) == 1 and isinstance(leg.elements[0], BranchNode):
+            flat.extend(_flatten_branches(leg.elements[0].branches))
+        else:
+            flat.append(leg)
+    return flat
+
+
 def _parse_logix(body: str) -> SeriesNode:
     """Parse Logix/L5X/ACD neutral ladder text with ``[ ... , ... ]`` branches."""
     n = len(body)
@@ -361,7 +376,7 @@ def _parse_logix(body: str) -> SeriesNode:
                         f"Expected ',' or ']' inside branch opened at offset {open_pos}, "
                         f"got {sep!r} at offset {pos}"
                     )
-                elements.append(BranchNode(branches=branches))
+                elements.append(BranchNode(branches=_flatten_branches(branches)))
                 continue
 
             # Parse instruction mnemonic (letters, digits, underscore, dot)
@@ -475,7 +490,7 @@ def _parse_slc(body: str) -> SeriesNode:
                 raise LadderSyntaxError(f"Unmatched 'BND' without matching 'BST' at token {i}")
             branch_stack[-1].append(SeriesNode(elements=current_stack.pop()))
             completed_branches = branch_stack.pop()
-            current_stack[-1].append(BranchNode(branches=completed_branches))
+            current_stack[-1].append(BranchNode(branches=_flatten_branches(completed_branches)))
             i += 1
             continue
 

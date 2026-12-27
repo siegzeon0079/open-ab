@@ -831,6 +831,7 @@ B3:<span class="hl-num">0</span><span class="hl-op">/</span><span class="hl-num"
 <text class="fbd-pill-txt" x="684.0" y="26.0" text-anchor="middle" fill="#FFFFFF">FBD</text>
 </g>
 <rect class="canvas-bg" x="0" y="44" width="720" height="113" fill="var(--svg-bg, #FFFFFF)"/>
+<path class="wire" d="M 320.0 119.0 L 396.0 119.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
 <path class="wire" d="M 116.0 119.0 L 192.0 119.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
 <rect class="ref-box" x="28.0" y="105.0" width="88.0" height="28.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
 <text class="var-lbl" x="72.0" y="123.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">B3:0/0</text>
@@ -838,8 +839,10 @@ B3:<span class="hl-num">0</span><span class="hl-op">/</span><span class="hl-num"
 <rect class="fn-box" x="192.0" y="84.0" width="128.0" height="48.0" rx="0" fill="var(--svg-box, #FFFFFF)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
 <rect class="fn-hdr" x="192.0" y="84.0" width="128.0" height="22.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1"/>
 <text class="fn-title" x="256.0" y="99.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">TON</text>
-<text class="pin-lbl" x="198.0" y="122.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">EnableIn</text>
+<text class="pin-lbl" x="198.0" y="122.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">EN</text>
 <text class="pin-lbl" x="314.0" y="122.5" text-anchor="end" fill="var(--svg-pin-lbl, #525D6B)">ENO</text>
+<rect class="ref-box" x="396.0" y="105.0" width="88.0" height="28.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<text class="var-lbl" x="440.0" y="123.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">T4:0</text>
 </svg></div></div><div class="card-view" data-view="st"><pre class="code-well"><span class="hl-cmt">// Rung 1</span>
 <span class="hl-cmt">// Source: SOR XIC B3:0/0 TON T4:0 0.01 1200 0 EOR</span>
 <span class="hl-kw">IF</span> B3:<span class="hl-num">0</span><span class="hl-op">/</span><span class="hl-num">0</span> <span class="hl-kw">THEN</span>
@@ -891,7 +894,7 @@ B3:<span class="hl-num">0</span><span class="hl-op">/</span><span class="hl-num"
 <text class="param-lbl" x="234.0" y="298.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">0</text>
 <line class="wire" x1="138.0" y1="112.0" x2="154.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
 <line class="wire" x1="314.0" y1="112.0" x2="918.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
-</svg></div></div><div class="card-view" data-view="fbd"><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="720" height="244" viewBox="0 0 720 244" class="logic-svg fbd-svg" role="img" aria-label="Rung 2">
+</svg></div></div><div class="card-view" data-view="fbd"><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="720" height="245" viewBox="0 0 720 245" class="logic-svg fbd-svg" role="img" aria-label="Rung 2">
 <style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.rung-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.fbd-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;fill:none;}.wire-dot{fill:var(--svg-wire,#525D6B);}.fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1;}.ref-box{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.var-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.pin-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.inst-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-inst-lbl,#525D6B);}.empty-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}</style>
 <g class="svg-hdr">
 <rect class="svg-hdr-bg" x="0" y="0" width="720" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
@@ -900,26 +903,32 @@ B3:<span class="hl-num">0</span><span class="hl-op">/</span><span class="hl-num"
 <rect x="662.0" y="11.0" width="44.0" height="22.0" rx="4" fill="#2563EB"/>
 <text class="fbd-pill-txt" x="684.0" y="26.0" text-anchor="middle" fill="#FFFFFF">FBD</text>
 </g>
-<rect class="canvas-bg" x="0" y="44" width="720" height="200" fill="var(--svg-bg, #FFFFFF)"/>
+<rect class="canvas-bg" x="0" y="44" width="720" height="201" fill="var(--svg-bg, #FFFFFF)"/>
+<path class="wire" d="M 320.0 119.0 L 396.0 119.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
 <path class="wire" d="M 116.0 163.0 L 154.0 163.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
 <path class="wire" d="M 154.0 119.0 L 192.0 119.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
 <path class="wire" d="M 154.0 207.0 L 192.0 207.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
 <path class="wire" d="M 154.0 119.0 L 154.0 207.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
 <circle class="wire-dot" cx="154.0" cy="163.0" r="3" fill="var(--svg-wire, #525D6B)"/>
+<path class="wire" d="M 320.0 207.0 L 396.0 207.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
 <rect class="ref-box" x="28.0" y="149.0" width="88.0" height="28.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
 <text class="var-lbl" x="72.0" y="167.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">T4:0/DN</text>
 <text class="inst-lbl" x="256.0" y="79.0" text-anchor="middle" fill="var(--svg-inst-lbl, #525D6B)">T4:1</text>
 <rect class="fn-box" x="192.0" y="84.0" width="128.0" height="48.0" rx="0" fill="var(--svg-box, #FFFFFF)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
 <rect class="fn-hdr" x="192.0" y="84.0" width="128.0" height="22.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1"/>
 <text class="fn-title" x="256.0" y="99.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">TOF</text>
-<text class="pin-lbl" x="198.0" y="122.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">EnableIn</text>
+<text class="pin-lbl" x="198.0" y="122.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">EN</text>
 <text class="pin-lbl" x="314.0" y="122.5" text-anchor="end" fill="var(--svg-pin-lbl, #525D6B)">ENO</text>
 <text class="inst-lbl" x="256.0" y="167.0" text-anchor="middle" fill="var(--svg-inst-lbl, #525D6B)">T4:2</text>
 <rect class="fn-box" x="192.0" y="172.0" width="128.0" height="48.0" rx="0" fill="var(--svg-box, #FFFFFF)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
 <rect class="fn-hdr" x="192.0" y="172.0" width="128.0" height="22.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1"/>
 <text class="fn-title" x="256.0" y="187.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">RTO</text>
-<text class="pin-lbl" x="198.0" y="210.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">EnableIn</text>
+<text class="pin-lbl" x="198.0" y="210.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">EN</text>
 <text class="pin-lbl" x="314.0" y="210.5" text-anchor="end" fill="var(--svg-pin-lbl, #525D6B)">ENO</text>
+<rect class="ref-box" x="396.0" y="105.0" width="88.0" height="28.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<text class="var-lbl" x="440.0" y="123.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">T4:1</text>
+<rect class="ref-box" x="396.0" y="193.0" width="88.0" height="28.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<text class="var-lbl" x="440.0" y="211.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">T4:2</text>
 </svg></div></div><div class="card-view" data-view="st"><pre class="code-well"><span class="hl-cmt">// Rung 2</span>
 <span class="hl-cmt">// Source: SOR XIC T4:0/DN BST TOF T4:1 1.0 60 0 NXB RTO T4:2 0.01 3000 0 BND EOR</span>
 <span class="hl-kw">IF</span> T4:<span class="hl-num">0</span><span class="hl-op">/</span>DN <span class="hl-kw">THEN</span>
@@ -976,7 +985,7 @@ B3:<span class="hl-num">0</span><span class="hl-op">/</span><span class="hl-num"
 <text class="param-lbl" x="234.0" y="366.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">0</text>
 <line class="wire" x1="138.0" y1="98.0" x2="154.0" y2="98.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
 <line class="wire" x1="314.0" y1="98.0" x2="918.0" y2="98.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
-</svg></div></div><div class="card-view" data-view="fbd"><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="720" height="244" viewBox="0 0 720 244" class="logic-svg fbd-svg" role="img" aria-label="Rung 3">
+</svg></div></div><div class="card-view" data-view="fbd"><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="720" height="245" viewBox="0 0 720 245" class="logic-svg fbd-svg" role="img" aria-label="Rung 3">
 <style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.rung-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.fbd-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;fill:none;}.wire-dot{fill:var(--svg-wire,#525D6B);}.fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1;}.ref-box{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.var-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.pin-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.inst-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-inst-lbl,#525D6B);}.empty-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}</style>
 <g class="svg-hdr">
 <rect class="svg-hdr-bg" x="0" y="0" width="720" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
@@ -985,26 +994,32 @@ B3:<span class="hl-num">0</span><span class="hl-op">/</span><span class="hl-num"
 <rect x="662.0" y="11.0" width="44.0" height="22.0" rx="4" fill="#2563EB"/>
 <text class="fbd-pill-txt" x="684.0" y="26.0" text-anchor="middle" fill="#FFFFFF">FBD</text>
 </g>
-<rect class="canvas-bg" x="0" y="44" width="720" height="200" fill="var(--svg-bg, #FFFFFF)"/>
+<rect class="canvas-bg" x="0" y="44" width="720" height="201" fill="var(--svg-bg, #FFFFFF)"/>
+<path class="wire" d="M 320.0 119.0 L 396.0 119.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
 <path class="wire" d="M 116.0 163.0 L 154.0 163.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
 <path class="wire" d="M 154.0 207.0 L 192.0 207.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
 <path class="wire" d="M 154.0 119.0 L 192.0 119.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
 <path class="wire" d="M 154.0 119.0 L 154.0 207.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
 <circle class="wire-dot" cx="154.0" cy="163.0" r="3" fill="var(--svg-wire, #525D6B)"/>
+<path class="wire" d="M 320.0 207.0 L 396.0 207.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
 <rect class="ref-box" x="28.0" y="149.0" width="88.0" height="28.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
 <text class="var-lbl" x="72.0" y="167.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">T4:0/DN</text>
 <text class="inst-lbl" x="256.0" y="79.0" text-anchor="middle" fill="var(--svg-inst-lbl, #525D6B)">#B3:10</text>
 <rect class="fn-box" x="192.0" y="84.0" width="128.0" height="48.0" rx="0" fill="var(--svg-box, #FFFFFF)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
 <rect class="fn-hdr" x="192.0" y="84.0" width="128.0" height="22.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1"/>
 <text class="fn-title" x="256.0" y="99.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">SQO</text>
-<text class="pin-lbl" x="198.0" y="122.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">EnableIn</text>
+<text class="pin-lbl" x="198.0" y="122.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">EN</text>
 <text class="pin-lbl" x="314.0" y="122.5" text-anchor="end" fill="var(--svg-pin-lbl, #525D6B)">ENO</text>
 <text class="inst-lbl" x="256.0" y="167.0" text-anchor="middle" fill="var(--svg-inst-lbl, #525D6B)">I:1.0</text>
 <rect class="fn-box" x="192.0" y="172.0" width="128.0" height="48.0" rx="0" fill="var(--svg-box, #FFFFFF)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
 <rect class="fn-hdr" x="192.0" y="172.0" width="128.0" height="22.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1"/>
 <text class="fn-title" x="256.0" y="187.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">SCP</text>
-<text class="pin-lbl" x="198.0" y="210.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">EnableIn</text>
+<text class="pin-lbl" x="198.0" y="210.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">EN</text>
 <text class="pin-lbl" x="314.0" y="210.5" text-anchor="end" fill="var(--svg-pin-lbl, #525D6B)">ENO</text>
+<rect class="ref-box" x="396.0" y="105.0" width="88.0" height="28.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<text class="var-lbl" x="440.0" y="123.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">#B3:10</text>
+<rect class="ref-box" x="396.0" y="193.0" width="88.0" height="28.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<text class="var-lbl" x="440.0" y="211.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">I:1.0</text>
 </svg></div></div><div class="card-view" data-view="st"><pre class="code-well"><span class="hl-cmt">// Rung 3</span>
 <span class="hl-cmt">// Source: SOR XIC T4:0/DN BST SCP I:1.0 0 32767 0 1200 N7:0 NXB SQO #B3:10 00FF O:2.0 R6:0 4 0 BND EOR</span>
 <span class="hl-kw">IF</span> T4:<span class="hl-num">0</span><span class="hl-op">/</span>DN <span class="hl-kw">THEN</span>
@@ -1051,6 +1066,7 @@ B3:<span class="hl-num">0</span><span class="hl-op">/</span><span class="hl-num"
 <text class="fbd-pill-txt" x="684.0" y="26.0" text-anchor="middle" fill="#FFFFFF">FBD</text>
 </g>
 <rect class="canvas-bg" x="0" y="44" width="720" height="113" fill="var(--svg-bg, #FFFFFF)"/>
+<path class="wire" d="M 320.0 119.0 L 396.0 119.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
 <path class="wire" d="M 116.0 119.0 L 192.0 119.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
 <rect class="ref-box" x="28.0" y="105.0" width="88.0" height="28.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
 <text class="var-lbl" x="72.0" y="123.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">T4:0/DN</text>
@@ -1058,8 +1074,10 @@ B3:<span class="hl-num">0</span><span class="hl-op">/</span><span class="hl-num"
 <rect class="fn-box" x="192.0" y="84.0" width="128.0" height="48.0" rx="0" fill="var(--svg-box, #FFFFFF)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
 <rect class="fn-hdr" x="192.0" y="84.0" width="128.0" height="22.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1"/>
 <text class="fn-title" x="256.0" y="99.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">CTU</text>
-<text class="pin-lbl" x="198.0" y="122.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">EnableIn</text>
+<text class="pin-lbl" x="198.0" y="122.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">EN</text>
 <text class="pin-lbl" x="314.0" y="122.5" text-anchor="end" fill="var(--svg-pin-lbl, #525D6B)">ENO</text>
+<rect class="ref-box" x="396.0" y="105.0" width="88.0" height="28.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<text class="var-lbl" x="440.0" y="123.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">C5:0</text>
 </svg></div></div><div class="card-view" data-view="st"><pre class="code-well"><span class="hl-cmt">// Rung 4</span>
 <span class="hl-cmt">// Source: SOR XIC T4:0/DN CTU C5:0 100 0 EOR</span>
 <span class="hl-kw">IF</span> T4:<span class="hl-num">0</span><span class="hl-op">/</span>DN <span class="hl-kw">THEN</span>
@@ -1204,7 +1222,7 @@ B3:<span class="hl-num">0</span><span class="hl-op">/</span><span class="hl-num"
         </div>
         <textarea class="raw-source hidden" aria-hidden="true">&lt;?xml version=&#x27;1.0&#x27; encoding=&#x27;utf-8&#x27;?&gt;
 &lt;project xmlns=&quot;http://www.plcopen.org/xml/tc6_0201&quot; xmlns:xhtml=&quot;http://www.w3.org/1999/xhtml&quot;&gt;
-  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.4.2&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
+  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.4.3&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
   &lt;contentHeader name=&quot;KILN_FURNACE_SLC505&quot;&gt;
     &lt;coordinateInfo&gt;
       &lt;fbd&gt;
@@ -1502,7 +1520,7 @@ B3:<span class="hl-num">0</span><span class="hl-op">/</span><span class="hl-num"
 </textarea>
         <pre class="code-well">&lt;?xml version=&#x27;1.0&#x27; encoding=&#x27;utf-8&#x27;?&gt;
 &lt;project xmlns=&quot;http://www.plcopen.org/xml/tc6_0201&quot; xmlns:xhtml=&quot;http://www.w3.org/1999/xhtml&quot;&gt;
-  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.4.2&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
+  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.4.3&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
   &lt;contentHeader name=&quot;KILN_FURNACE_SLC505&quot;&gt;
     &lt;coordinateInfo&gt;
       &lt;fbd&gt;
@@ -1984,6 +2002,7 @@ B3:<span class="hl-num">0</span><span class="hl-op">/</span><span class="hl-num"
 <text class="fbd-pill-txt" x="684.0" y="26.0" text-anchor="middle" fill="#FFFFFF">FBD</text>
 </g>
 <rect class="canvas-bg" x="0" y="44" width="720" height="113" fill="var(--svg-bg, #FFFFFF)"/>
+<path class="wire" d="M 320.0 119.0 L 396.0 119.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
 <path class="wire" d="M 116.0 119.0 L 192.0 119.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
 <rect class="ref-box" x="28.0" y="105.0" width="88.0" height="28.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
 <text class="var-lbl" x="72.0" y="123.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">B3:0/0</text>
@@ -1991,8 +2010,10 @@ B3:<span class="hl-num">0</span><span class="hl-op">/</span><span class="hl-num"
 <rect class="fn-box" x="192.0" y="84.0" width="128.0" height="48.0" rx="0" fill="var(--svg-box, #FFFFFF)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
 <rect class="fn-hdr" x="192.0" y="84.0" width="128.0" height="22.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1"/>
 <text class="fn-title" x="256.0" y="99.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">TON</text>
-<text class="pin-lbl" x="198.0" y="122.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">EnableIn</text>
+<text class="pin-lbl" x="198.0" y="122.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">EN</text>
 <text class="pin-lbl" x="314.0" y="122.5" text-anchor="end" fill="var(--svg-pin-lbl, #525D6B)">ENO</text>
+<rect class="ref-box" x="396.0" y="105.0" width="88.0" height="28.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<text class="var-lbl" x="440.0" y="123.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">T4:0</text>
 </svg></div></div><div class="card-view" data-view="st"><pre class="code-well"><span class="hl-cmt">// Rung 1</span>
 <span class="hl-cmt">// Source: SOR XIC B3:0/0 TON T4:0 0.01 1200 0 EOR</span>
 <span class="hl-kw">IF</span> B3:<span class="hl-num">0</span><span class="hl-op">/</span><span class="hl-num">0</span> <span class="hl-kw">THEN</span>
@@ -2044,7 +2065,7 @@ B3:<span class="hl-num">0</span><span class="hl-op">/</span><span class="hl-num"
 <text class="param-lbl" x="234.0" y="298.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">0</text>
 <line class="wire" x1="138.0" y1="112.0" x2="154.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
 <line class="wire" x1="314.0" y1="112.0" x2="918.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
-</svg></div></div><div class="card-view" data-view="fbd"><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="720" height="244" viewBox="0 0 720 244" class="logic-svg fbd-svg" role="img" aria-label="Rung 2">
+</svg></div></div><div class="card-view" data-view="fbd"><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="720" height="245" viewBox="0 0 720 245" class="logic-svg fbd-svg" role="img" aria-label="Rung 2">
 <style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.rung-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.fbd-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;fill:none;}.wire-dot{fill:var(--svg-wire,#525D6B);}.fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1;}.ref-box{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.var-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.pin-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.inst-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-inst-lbl,#525D6B);}.empty-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}</style>
 <g class="svg-hdr">
 <rect class="svg-hdr-bg" x="0" y="0" width="720" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
@@ -2053,26 +2074,32 @@ B3:<span class="hl-num">0</span><span class="hl-op">/</span><span class="hl-num"
 <rect x="662.0" y="11.0" width="44.0" height="22.0" rx="4" fill="#2563EB"/>
 <text class="fbd-pill-txt" x="684.0" y="26.0" text-anchor="middle" fill="#FFFFFF">FBD</text>
 </g>
-<rect class="canvas-bg" x="0" y="44" width="720" height="200" fill="var(--svg-bg, #FFFFFF)"/>
+<rect class="canvas-bg" x="0" y="44" width="720" height="201" fill="var(--svg-bg, #FFFFFF)"/>
+<path class="wire" d="M 320.0 119.0 L 396.0 119.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
 <path class="wire" d="M 116.0 163.0 L 154.0 163.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
 <path class="wire" d="M 154.0 119.0 L 192.0 119.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
 <path class="wire" d="M 154.0 207.0 L 192.0 207.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
 <path class="wire" d="M 154.0 119.0 L 154.0 207.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
 <circle class="wire-dot" cx="154.0" cy="163.0" r="3" fill="var(--svg-wire, #525D6B)"/>
+<path class="wire" d="M 320.0 207.0 L 396.0 207.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
 <rect class="ref-box" x="28.0" y="149.0" width="88.0" height="28.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
 <text class="var-lbl" x="72.0" y="167.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">T4:0/DN</text>
 <text class="inst-lbl" x="256.0" y="79.0" text-anchor="middle" fill="var(--svg-inst-lbl, #525D6B)">T4:1</text>
 <rect class="fn-box" x="192.0" y="84.0" width="128.0" height="48.0" rx="0" fill="var(--svg-box, #FFFFFF)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
 <rect class="fn-hdr" x="192.0" y="84.0" width="128.0" height="22.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1"/>
 <text class="fn-title" x="256.0" y="99.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">TOF</text>
-<text class="pin-lbl" x="198.0" y="122.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">EnableIn</text>
+<text class="pin-lbl" x="198.0" y="122.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">EN</text>
 <text class="pin-lbl" x="314.0" y="122.5" text-anchor="end" fill="var(--svg-pin-lbl, #525D6B)">ENO</text>
 <text class="inst-lbl" x="256.0" y="167.0" text-anchor="middle" fill="var(--svg-inst-lbl, #525D6B)">T4:2</text>
 <rect class="fn-box" x="192.0" y="172.0" width="128.0" height="48.0" rx="0" fill="var(--svg-box, #FFFFFF)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
 <rect class="fn-hdr" x="192.0" y="172.0" width="128.0" height="22.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1"/>
 <text class="fn-title" x="256.0" y="187.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">RTO</text>
-<text class="pin-lbl" x="198.0" y="210.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">EnableIn</text>
+<text class="pin-lbl" x="198.0" y="210.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">EN</text>
 <text class="pin-lbl" x="314.0" y="210.5" text-anchor="end" fill="var(--svg-pin-lbl, #525D6B)">ENO</text>
+<rect class="ref-box" x="396.0" y="105.0" width="88.0" height="28.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<text class="var-lbl" x="440.0" y="123.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">T4:1</text>
+<rect class="ref-box" x="396.0" y="193.0" width="88.0" height="28.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<text class="var-lbl" x="440.0" y="211.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">T4:2</text>
 </svg></div></div><div class="card-view" data-view="st"><pre class="code-well"><span class="hl-cmt">// Rung 2</span>
 <span class="hl-cmt">// Source: SOR XIC T4:0/DN BST TOF T4:1 1.0 60 0 NXB RTO T4:2 0.01 3000 0 BND EOR</span>
 <span class="hl-kw">IF</span> T4:<span class="hl-num">0</span><span class="hl-op">/</span>DN <span class="hl-kw">THEN</span>
@@ -2129,7 +2156,7 @@ B3:<span class="hl-num">0</span><span class="hl-op">/</span><span class="hl-num"
 <text class="param-lbl" x="234.0" y="366.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">0</text>
 <line class="wire" x1="138.0" y1="98.0" x2="154.0" y2="98.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
 <line class="wire" x1="314.0" y1="98.0" x2="918.0" y2="98.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
-</svg></div></div><div class="card-view" data-view="fbd"><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="720" height="244" viewBox="0 0 720 244" class="logic-svg fbd-svg" role="img" aria-label="Rung 3">
+</svg></div></div><div class="card-view" data-view="fbd"><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="720" height="245" viewBox="0 0 720 245" class="logic-svg fbd-svg" role="img" aria-label="Rung 3">
 <style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.rung-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.fbd-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;fill:none;}.wire-dot{fill:var(--svg-wire,#525D6B);}.fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1;}.ref-box{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.var-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.pin-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.inst-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-inst-lbl,#525D6B);}.empty-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}</style>
 <g class="svg-hdr">
 <rect class="svg-hdr-bg" x="0" y="0" width="720" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
@@ -2138,26 +2165,32 @@ B3:<span class="hl-num">0</span><span class="hl-op">/</span><span class="hl-num"
 <rect x="662.0" y="11.0" width="44.0" height="22.0" rx="4" fill="#2563EB"/>
 <text class="fbd-pill-txt" x="684.0" y="26.0" text-anchor="middle" fill="#FFFFFF">FBD</text>
 </g>
-<rect class="canvas-bg" x="0" y="44" width="720" height="200" fill="var(--svg-bg, #FFFFFF)"/>
+<rect class="canvas-bg" x="0" y="44" width="720" height="201" fill="var(--svg-bg, #FFFFFF)"/>
+<path class="wire" d="M 320.0 119.0 L 396.0 119.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
 <path class="wire" d="M 116.0 163.0 L 154.0 163.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
 <path class="wire" d="M 154.0 207.0 L 192.0 207.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
 <path class="wire" d="M 154.0 119.0 L 192.0 119.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
 <path class="wire" d="M 154.0 119.0 L 154.0 207.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
 <circle class="wire-dot" cx="154.0" cy="163.0" r="3" fill="var(--svg-wire, #525D6B)"/>
+<path class="wire" d="M 320.0 207.0 L 396.0 207.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
 <rect class="ref-box" x="28.0" y="149.0" width="88.0" height="28.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
 <text class="var-lbl" x="72.0" y="167.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">T4:0/DN</text>
 <text class="inst-lbl" x="256.0" y="79.0" text-anchor="middle" fill="var(--svg-inst-lbl, #525D6B)">#B3:10</text>
 <rect class="fn-box" x="192.0" y="84.0" width="128.0" height="48.0" rx="0" fill="var(--svg-box, #FFFFFF)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
 <rect class="fn-hdr" x="192.0" y="84.0" width="128.0" height="22.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1"/>
 <text class="fn-title" x="256.0" y="99.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">SQO</text>
-<text class="pin-lbl" x="198.0" y="122.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">EnableIn</text>
+<text class="pin-lbl" x="198.0" y="122.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">EN</text>
 <text class="pin-lbl" x="314.0" y="122.5" text-anchor="end" fill="var(--svg-pin-lbl, #525D6B)">ENO</text>
 <text class="inst-lbl" x="256.0" y="167.0" text-anchor="middle" fill="var(--svg-inst-lbl, #525D6B)">I:1.0</text>
 <rect class="fn-box" x="192.0" y="172.0" width="128.0" height="48.0" rx="0" fill="var(--svg-box, #FFFFFF)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
 <rect class="fn-hdr" x="192.0" y="172.0" width="128.0" height="22.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1"/>
 <text class="fn-title" x="256.0" y="187.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">SCP</text>
-<text class="pin-lbl" x="198.0" y="210.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">EnableIn</text>
+<text class="pin-lbl" x="198.0" y="210.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">EN</text>
 <text class="pin-lbl" x="314.0" y="210.5" text-anchor="end" fill="var(--svg-pin-lbl, #525D6B)">ENO</text>
+<rect class="ref-box" x="396.0" y="105.0" width="88.0" height="28.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<text class="var-lbl" x="440.0" y="123.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">#B3:10</text>
+<rect class="ref-box" x="396.0" y="193.0" width="88.0" height="28.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<text class="var-lbl" x="440.0" y="211.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">I:1.0</text>
 </svg></div></div><div class="card-view" data-view="st"><pre class="code-well"><span class="hl-cmt">// Rung 3</span>
 <span class="hl-cmt">// Source: SOR XIC T4:0/DN BST SCP I:1.0 0 32767 0 1200 N7:0 NXB SQO #B3:10 00FF O:2.0 R6:0 4 0 BND EOR</span>
 <span class="hl-kw">IF</span> T4:<span class="hl-num">0</span><span class="hl-op">/</span>DN <span class="hl-kw">THEN</span>
@@ -2204,6 +2237,7 @@ B3:<span class="hl-num">0</span><span class="hl-op">/</span><span class="hl-num"
 <text class="fbd-pill-txt" x="684.0" y="26.0" text-anchor="middle" fill="#FFFFFF">FBD</text>
 </g>
 <rect class="canvas-bg" x="0" y="44" width="720" height="113" fill="var(--svg-bg, #FFFFFF)"/>
+<path class="wire" d="M 320.0 119.0 L 396.0 119.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
 <path class="wire" d="M 116.0 119.0 L 192.0 119.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
 <rect class="ref-box" x="28.0" y="105.0" width="88.0" height="28.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
 <text class="var-lbl" x="72.0" y="123.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">T4:0/DN</text>
@@ -2211,8 +2245,10 @@ B3:<span class="hl-num">0</span><span class="hl-op">/</span><span class="hl-num"
 <rect class="fn-box" x="192.0" y="84.0" width="128.0" height="48.0" rx="0" fill="var(--svg-box, #FFFFFF)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
 <rect class="fn-hdr" x="192.0" y="84.0" width="128.0" height="22.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1"/>
 <text class="fn-title" x="256.0" y="99.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">CTU</text>
-<text class="pin-lbl" x="198.0" y="122.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">EnableIn</text>
+<text class="pin-lbl" x="198.0" y="122.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">EN</text>
 <text class="pin-lbl" x="314.0" y="122.5" text-anchor="end" fill="var(--svg-pin-lbl, #525D6B)">ENO</text>
+<rect class="ref-box" x="396.0" y="105.0" width="88.0" height="28.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<text class="var-lbl" x="440.0" y="123.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">C5:0</text>
 </svg></div></div><div class="card-view" data-view="st"><pre class="code-well"><span class="hl-cmt">// Rung 4</span>
 <span class="hl-cmt">// Source: SOR XIC T4:0/DN CTU C5:0 100 0 EOR</span>
 <span class="hl-kw">IF</span> T4:<span class="hl-num">0</span><span class="hl-op">/</span>DN <span class="hl-kw">THEN</span>
@@ -2274,7 +2310,7 @@ B3:<span class="hl-num">0</span><span class="hl-op">/</span><span class="hl-num"
         <div class="compact-section-head" data-i18n="tabPlcopen">PLCopen XML</div>
         <pre class="code-well">&lt;?xml version=&#x27;1.0&#x27; encoding=&#x27;utf-8&#x27;?&gt;
 &lt;project xmlns=&quot;http://www.plcopen.org/xml/tc6_0201&quot; xmlns:xhtml=&quot;http://www.w3.org/1999/xhtml&quot;&gt;
-  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.4.2&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
+  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.4.3&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
   &lt;contentHeader name=&quot;KILN_FURNACE_SLC505&quot;&gt;
     &lt;coordinateInfo&gt;
       &lt;fbd&gt;
@@ -2575,7 +2611,7 @@ B3:<span class="hl-num">0</span><span class="hl-op">/</span><span class="hl-num"
   </div>
 
   <footer class="footer">
-    Generated offline by <strong>open-ab 0.4.2</strong> (clean-room MIT). Not affiliated with Rockwell Automation or Allen-Bradley.
+    Generated offline by <strong>open-ab 0.4.3</strong> (clean-room MIT). Not affiliated with Rockwell Automation or Allen-Bradley.
   </footer>
   <script>
 (function() {

@@ -83,9 +83,9 @@ def _emit_output_stmt(node: InstructionNode, indent: str = "") -> str:
     ops = node.operands
     if mn == "OTE" and ops:
         return f"{indent}{ops[0]} := TRUE;"
-    if mn in ("OTL", "SET", "S") and ops:
+    if mn in ("OTL", "OTS", "SET", "S") and ops:
         return f"{indent}{ops[0]} := TRUE;"
-    if mn in ("OTU", "RST", "R") and ops:
+    if mn in ("OTU", "OTR", "RST", "R") and ops:
         return f"{indent}{ops[0]} := FALSE;"
     if mn == "RES" and ops:
         return f"{indent}{ops[0]}.ACC := 0;"
@@ -282,24 +282,72 @@ def rung_to_fbd_routine(
                     elements.append(
                         {"kind": "WIRE", "from_id": src_id, "from_param": "", "to_id": out_id, "to_param": ""}
                     )
+            elif mn in ("OTL", "OTU", "OTS", "OTR", "SET", "RST", "S", "R", "RES"):
+                blk_id = _new_id("blk")
+                out_id = _new_id("or")
+                elements.append({"kind": "BLOCK", "id": blk_id, "type": mn, "operand": op})
+                elements.append({"kind": "OREF", "id": out_id, "operand": op})
+                if src_id:
+                    elements.append(
+                        {"kind": "WIRE", "from_id": src_id, "from_param": "", "to_id": blk_id, "to_param": "IN"}
+                    )
+                else:
+                    pwr_id = _new_id("ir")
+                    elements.append({"kind": "IREF", "id": pwr_id, "operand": "TRUE"})
+                    elements.append(
+                        {"kind": "WIRE", "from_id": pwr_id, "from_param": "", "to_id": blk_id, "to_param": "IN"}
+                    )
+                elements.append(
+                    {"kind": "WIRE", "from_id": blk_id, "from_param": "Q", "to_id": out_id, "to_param": ""}
+                )
+            elif mn == "MOV" and len(node.operands) >= 2:
+                blk_id = _new_id("blk")
+                s_id = _new_id("ir")
+                d_id = _new_id("or")
+                elements.append({"kind": "BLOCK", "id": blk_id, "type": "MOV"})
+                elements.append({"kind": "IREF", "id": s_id, "operand": node.operands[0]})
+                elements.append({"kind": "OREF", "id": d_id, "operand": node.operands[1]})
+                if src_id:
+                    elements.append(
+                        {"kind": "WIRE", "from_id": src_id, "from_param": "", "to_id": blk_id, "to_param": "EN"}
+                    )
+                elements.append(
+                    {"kind": "WIRE", "from_id": s_id, "from_param": "", "to_id": blk_id, "to_param": "Source"}
+                )
+                elements.append(
+                    {"kind": "WIRE", "from_id": blk_id, "from_param": "Dest", "to_id": d_id, "to_param": ""}
+                )
             else:
                 blk_id = _new_id("blk")
                 elements.append({"kind": "BLOCK", "id": blk_id, "type": mn, "operand": op})
                 if src_id:
                     elements.append(
-                        {"kind": "WIRE", "from_id": src_id, "from_param": "", "to_id": blk_id, "to_param": "EnableIn"}
+                        {"kind": "WIRE", "from_id": src_id, "from_param": "", "to_id": blk_id, "to_param": "EN"}
                     )
-                if mn in ("MOV",) and len(node.operands) >= 2:
-                    s_id = _new_id("ir")
-                    d_id = _new_id("or")
-                    elements.append({"kind": "IREF", "id": s_id, "operand": node.operands[0]})
-                    elements.append({"kind": "OREF", "id": d_id, "operand": node.operands[1]})
+                bound_in = 0
+                for raw_arg in node.operands[1:] if len(node.operands) > 1 else ():
+                    if "=" in raw_arg:
+                        pin, val = raw_arg.split("=", 1)
+                        pin = pin.strip()
+                        val = val.strip()
+                        if pin and val:
+                            arg_id = _new_id("ir")
+                            elements.append({"kind": "IREF", "id": arg_id, "operand": val})
+                            elements.append(
+                                {"kind": "WIRE", "from_id": arg_id, "from_param": "", "to_id": blk_id, "to_param": pin}
+                            )
+                            bound_in += 1
+                if not src_id and bound_in == 0:
+                    pwr_id = _new_id("ir")
+                    elements.append({"kind": "IREF", "id": pwr_id, "operand": "TRUE"})
                     elements.append(
-                        {"kind": "WIRE", "from_id": s_id, "from_param": "", "to_id": blk_id, "to_param": "Source"}
+                        {"kind": "WIRE", "from_id": pwr_id, "from_param": "", "to_id": blk_id, "to_param": "EN"}
                     )
-                    elements.append(
-                        {"kind": "WIRE", "from_id": blk_id, "from_param": "Dest", "to_id": d_id, "to_param": ""}
-                    )
+                out_id = _new_id("or")
+                elements.append({"kind": "OREF", "id": out_id, "operand": op})
+                elements.append(
+                    {"kind": "WIRE", "from_id": blk_id, "from_param": "ENO", "to_id": out_id, "to_param": ""}
+                )
         elif isinstance(node, SeriesNode):
             for item in node.elements:
                 _wire_output(item, src_id)
