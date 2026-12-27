@@ -12,15 +12,15 @@
   - `256 MiB` maximum total decompressed bytes per ZIP archive (`MAX_ZIP_TOTAL_BYTES`)
   - `10,000` maximum members per ZIP archive (`MAX_ZIP_MEMBERS`)
 - **Strict XML / HTML / SVG escaping:** Control characters illegal in XML 1.0 are stripped and all dynamic text is escaped when emitting SVG diagrams, standalone HTML dossiers, PLCopen TC6 XML, and `.L5X` exports.
-- **Clean-room handling of protected archives:** Studio 5000 v24+ `.ACD` files wrapped with the `aa 96 aa 0a` protected payload envelope and encrypted PanelView 800 `.cha` payloads are **not** decrypted or bypassed; `open-ab` emits an `OA004` diagnostic and extracts only cleartext metadata.
+- **Clean-room handling of protected archives:** Studio 5000 v24+ `.ACD` files wrapped with the `aa 96 aa 0a` protected payload envelope, Studio 5000 View Designer `.vpd` AES-GCM encrypted archives, and encrypted PanelView 800 `.cha` payloads are **not** decrypted or bypassed; `open-ab` emits an `OA004` diagnostic and extracts only cleartext metadata (and, for `.vpd`, the cleartext manifest/asset inventory).
 - **Zero runtime dependencies:** Only the Python 3.11+ standard library is used at runtime (with `lzma` imported lazily for `.7z` support in minimal Pyodide environments), minimizing supply-chain exposure.
 
 ## Supported Versions
 
 | Version | Supported |
 | --- | --- |
-| `0.5.x` | Yes |
-| `< 0.5.0` | No (upgrade to latest release) |
+| `0.6.x` | Yes (latest `0.6.3`) |
+| `< 0.6.0` | No (upgrade to latest release) |
 
 ## Reporting a Vulnerability
 

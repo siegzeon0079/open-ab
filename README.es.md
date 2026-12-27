@@ -19,7 +19,7 @@ Inspector offline *clean-room* en Python 3.11+ sin dependencias externas en tiem
 
 | Familia | Extensiones | Cobertura |
 | --- | --- | --- |
-| **Studio 5000 / RSLogix 5000** | `.ACD`, `.L5X`, `.L5K` | `v12`–`v37` `Comps.Dat`, `SbRegion.Dat`, `Nameless.Dat` (RLL, ST, FBD, SFC), AOIs, UDTs, `IE_VER := 2.2+`, guardia de regiones protegidas (`OA004`) |
+| **Studio 5000 / RSLogix 5000** | `.ACD`, `.ACD_V*`, `.L5X`, `.L5K` | `v12`–`v37` `Comps.Dat`, `SbRegion.Dat`, `Nameless.Dat` (RLL, ST, FBD, SFC), archivos FairCom `.acd_v*` con sufijo de versión, AOIs, UDTs, `IE_VER := 2.2+`, guardia de regiones protegidas (`OA004`) |
 | **GuardLogix Safety** | `.ACD`, `.L5X`, `.L5K` | Inventario de `SafetyTask` / `SafetyProgram`, módulos de E/S de seguridad, firma de seguridad y aislamiento de rutinas |
 | **Kinetix CIP Motion** | `.ACD`, `.L5X`, `.L5K` | Atributos `MotionGroup` / `AXIS_CIP_DRIVE`, árbol de hardware de movimiento y referencias cruzadas de ejes |
 | **RSLogix 500 (SLC 500 / MicroLogix)** | `.RSS`, `.SLC`, `.SY5` | Decodificador OLE2 CFB `CIns` de 57 opcodes (con temporizadores por base de tiempo), texto neutro `.SLC` y tablas de símbolos `.SY5` |
@@ -28,6 +28,7 @@ Inspector offline *clean-room* en Python 3.11+ sin dependencias externas en tiem
 | **PanelView Plus** | `.apa`, `.mer`, `.gfx`, `.ggfx` | Desempaquetado FTView LZSS por bloques, dimensiones `Settings`/`Contents`, widgets afines/`RECT`, textos UTF-16LE `ls00000409` y tabla de enlaces de tags |
 | **FactoryTalk Optix** | `.optix`, `.yaml` | Enlace de etiquetas de 4 saltos `RAEtherNetIPTag` -> `Station` -> `CommDriver` -> PLC, NetLogic C#, `Model`/`Retentivity`/`Alarms`/`Translations` y SVG P&ID de 4 capas |
 | **PanelBuilder32** | `.PBA`, `.PVA` | OLE2 `SUMMARY`, `TAGS_AND_DEVICES`, `MSGTXT`, `SCREENVIEWS`, `OBJECTS`; `.PVA` `HWCFG` y cadenas/alarmas CP850 |
+| **Studio 5000 View Designer** | `.vpd` | Metadatos en texto claro `META-INF/MANIFEST.MF` (versión, estado de cifrado) e inventario de recursos (`Documents/*.pdf`, `Images/res/*.vg`) con `OA004` — sin claves de descifrado AES-GCM |
 | **PanelView 800** | `.cha`, `Library.pvc` | Guardia de cabecera en texto claro de 80 bytes (`OA004`) y metadatos del terminal PV800 dentro de `.ccwarc` |
 | **Red Lion Crimson 3.0** | `.cd3` | Descompresión LZF en Python puro, páginas de visualización, widgets, geometría de pantallas y enlaces a tags de PLC |
 

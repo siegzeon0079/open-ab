@@ -19,7 +19,7 @@ Zero-dependency, clean-room Python 3.11+ offline inspector for Allen-Bradley / R
 
 | Family | Extensions | Coverage |
 | --- | --- | --- |
-| **Studio 5000 / RSLogix 5000** | `.ACD`, `.L5X`, `.L5K` | `v12`–`v37` `Comps.Dat`, `SbRegion.Dat`, `Nameless.Dat` (RLL, ST, FBD), AOIs, UDTs, `IE_VER := 2.2+`, wrapped-region guard (`OA004`) |
+| **Studio 5000 / RSLogix 5000** | `.ACD`, `.ACD_V*`, `.L5X`, `.L5K` | `v12`–`v37` `Comps.Dat`, `SbRegion.Dat`, `Nameless.Dat` (RLL, ST, FBD), version-suffixed `.acd_v*` FairCom archives, AOIs, UDTs, `IE_VER := 2.2+`, wrapped-region guard (`OA004`) |
 | **GuardLogix Safety** | `.ACD`, `.L5X`, `.L5K` | `SafetyTask` / `SafetyProgram` inventory, safety I/O modules, safety signature & routine isolation |
 | **Kinetix CIP Motion** | `.ACD`, `.L5X`, `.L5K` | `MotionGroup` / `AXIS_CIP_DRIVE` attributes, motion hardware tree, axis cross-references |
 | **RSLogix 500 (SLC 500 / MicroLogix)** | `.RSS`, `.SLC`, `.SY5` | OLE2 CFB `CIns` 57-opcode decoder (with timebase-split timers), neutral-text `.SLC`, `.SY5` symbol tables |
@@ -28,6 +28,7 @@ Zero-dependency, clean-room Python 3.11+ offline inspector for Allen-Bradley / R
 | **PanelView Plus** | `.apa`, `.gfx` | Chunked FTView LZSS unpacking, `Settings`/`Contents` screen dimensions, affine/RECT widgets, `ls00000409` UTF-16LE captions |
 | **FactoryTalk Optix** | `.optix`, `.yaml` | 4-hop `RAEtherNetIPTag` -> `Station` -> `CommDriver` -> PLC tag cross-linking + 4-layer ISA-101 SVG P&ID |
 | **PanelBuilder32** | `.PBA`, `.PVA` | OLE2 `SUMMARY`, `TAGS_AND_DEVICES`, `MSGTXT`, `SCREENVIEWS`, `OBJECTS`; `.PVA` `HWCFG` + CP850 runtime strings/alarms |
+| **Studio 5000 View Designer** | `.vpd` | Cleartext `META-INF/MANIFEST.MF` version, encryption status, and embedded asset inventory (`Documents/*.pdf`, `Images/res/*.vg`) with `OA004` — no AES-GCM decryption keys |
 | **PanelView 800** | `.cha`, `Library.pvc` | 80-byte plaintext header guard (`OA004`), PV800 terminal metadata inside `.ccwarc` |
 | **Red Lion Crimson 3.0** | `.cd3` | Pure-Python LZF decompression, display pages, widgets, screen geometry, and PLC tag links |
 
