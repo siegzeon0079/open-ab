@@ -3,6 +3,17 @@
 All notable changes to `open-ab` are documented in this file.
 This project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0] - 2026-12-26
+
+### Refactored
+- **Behavior-preserving modularization of `html_dossier.py` (`2,092L`) into 3 cohesive modules** (100% byte-for-byte identical HTML output verified across all 5 demos):
+  - `open_ab/exporters/html_dossier_assets.py` — `_DOSSIER_CSS` and `_DOSSIER_JS` (`1,184L`).
+  - `open_ab/exporters/html_dossier_sections.py` — `_esc`, `_highlight_st`, `_render_rung_html`, `_render_hmi_card`, `_render_routine_detail`, and `_severity_badge` (`355L`).
+  - `open_ab/exporters/html_dossier.py` — `export_html_dossier()` with full re-exports for backwards compatibility (`571L`).
+- **Behavior-preserving modularization of `svg_fbd.py` (`1,091L`) into 2 cohesive modules** (100% byte-for-byte identical FBD SVG output verified across all 5 demos):
+  - `open_ab/ladder/svg_fbd_graph.py` — constants, `FbdBoxRect`, `FbdLayout`, `_FbdNode`, `_FbdWire`, element parsing, sizing, 3-color DFS column assignment, Sugiyama barycenter ordering, and `_pin_y` (`439L`).
+  - `open_ab/ladder/svg_fbd.py` — SVG rendering, corridor routing, geometry checking, and full re-exports (`693L`).
+
 ## [0.5.2] - 2026-12-26
 
 ### Added & Verified
