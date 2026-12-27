@@ -36,9 +36,38 @@ _TAG_LINE_RE = re.compile(
 )
 _RUNG_LINE_RE = re.compile(r"^(?:N\s*:)?\s*(.+?)\s*;\s*$")
 _KV_RE = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)\s*:=\s*(?:\"([^\"]*)\"|([^,\)]+))")
+_L5K_STR_SEG_RE = re.compile(r'"((?:\$.|[^"])*)"')
+_L5K_ESC_RE = re.compile(r"\$([NnQq'\$RrLlTt])")
+_L5K_ESC_MAP = {
+    "n": "\n",
+    "N": "\n",
+    "q": '"',
+    "Q": '"',
+    "'": "'",
+    "$": "$",
+    "r": "\r",
+    "R": "\r",
+    "l": "\n",
+    "L": "\n",
+    "t": "\t",
+    "T": "\t",
+}
 _FBD_ITEM_RE = re.compile(
     r"^(SHEET|IREF|OREF|ICON|OCON|WIRE|[A-Z0-9_]+_BLOCK)\s*(?:\(([^)]*)\))?"
 )
+
+
+def _decode_l5k_comment(lines: list[str]) -> str:
+    """Extract and join quoted string segments from L5K ``RC:`` comment lines."""
+    raw = "\n".join(lines)
+    segments = _L5K_STR_SEG_RE.findall(raw)
+    if not segments:
+        return ""
+    decoded = [
+        _L5K_ESC_RE.sub(lambda m: _L5K_ESC_MAP.get(m.group(1), m.group(0)), seg)
+        for seg in segments
+    ]
+    return "".join(decoded).strip("\r\n")
 
 
 def _parse_attrs(attr_str: str | None) -> dict[str, str]:
@@ -95,10 +124,27 @@ def parse_l5k(data: bytes | str, source_name: str = "") -> ProjectIR:
     in_tag_block = False
     in_module = False
     in_fbd_sheet = "1"
+    in_rc = False
+    rc_buf: list[str] = []
+    pending_comment = ""
+    rung_buf: list[str] = []
+    in_ctrl_header = False
+    ctrl_buf: list[str] = []
 
     for raw_line in text.splitlines():
         line = raw_line.strip()
         if not line or line.startswith(("//", "(*")):
+            continue
+
+        # Multi-line CONTROLLER (...) header continuation
+        if in_ctrl_header:
+            ctrl_buf.append(line)
+            if ")" in _L5K_STR_SEG_RE.sub("", line):
+                in_ctrl_header = False
+                joined = " ".join(ctrl_buf)
+                close_idx = joined.rfind(")")
+                ctrl_attrs = _parse_attrs(joined[:close_idx] if close_idx >= 0 else joined)
+                ctrl_buf.clear()
             continue
 
         # End markers
@@ -115,6 +161,10 @@ def parse_l5k(data: bytes | str, source_name: str = "") -> ProjectIR:
             if current_routine is not None and current_program is not None:
                 current_program.routines.append(current_routine)
             current_routine = None
+            in_rc = False
+            rc_buf.clear()
+            pending_comment = ""
+            rung_buf.clear()
             continue
         if line == "END_PROGRAM":
             if current_program is not None:
@@ -127,7 +177,42 @@ def parse_l5k(data: bytes | str, source_name: str = "") -> ProjectIR:
         # Routine bodies
         if current_routine is not None:
             if current_routine.language == "RLL":
+                if in_rc:
+                    rc_buf.append(line)
+                    if line.endswith(";"):
+                        in_rc = False
+                        pending_comment = _decode_l5k_comment(rc_buf)
+                        rc_buf.clear()
+                    continue
                 if line.startswith("RC:"):
+                    after = line[3:].strip()
+                    rc_buf = [after]
+                    if after.endswith(";"):
+                        pending_comment = _decode_l5k_comment(rc_buf)
+                        rc_buf.clear()
+                        in_rc = False
+                    else:
+                        in_rc = True
+                    continue
+                if rung_buf or line.startswith("N:"):
+                    part = line[2:].strip() if (not rung_buf and line.startswith("N:")) else line
+                    rung_buf.append(part)
+                    if line.endswith(";"):
+                        nt = " ".join(p for p in rung_buf if p).strip()
+                        if nt and not nt.startswith('"'):
+                            current_routine.rungs.append(
+                                RungInfo(
+                                    number=len(current_routine.rungs),
+                                    neutral_text=nt,
+                                    comment=pending_comment,
+                                    source=source_name,
+                                    dialect="logix",
+                                )
+                            )
+                        pending_comment = ""
+                        rung_buf.clear()
+                    continue
+                if line.startswith('"'):
                     continue
                 rm = _RUNG_LINE_RE.match(line)
                 if rm:
@@ -136,10 +221,12 @@ def parse_l5k(data: bytes | str, source_name: str = "") -> ProjectIR:
                         RungInfo(
                             number=len(current_routine.rungs),
                             neutral_text=nt,
+                            comment=pending_comment,
                             source=source_name,
                             dialect="logix",
                         )
                     )
+                    pending_comment = ""
             elif current_routine.language == "ST":
                 current_routine.st_lines.append(line)
             elif current_routine.language == "FBD":
@@ -252,7 +339,13 @@ def parse_l5k(data: bytes | str, source_name: str = "") -> ProjectIR:
         cm = _CONTROLLER_RE.match(line)
         if cm:
             ctrl_name = cm.group(1)
-            ctrl_attrs = _parse_attrs(cm.group(2))
+            if cm.group(2) is not None:
+                ctrl_attrs = _parse_attrs(cm.group(2))
+            elif "(" in line:
+                ctrl_buf = [line.split("(", 1)[1]]
+                in_ctrl_header = True
+            else:
+                ctrl_attrs = {}
             continue
 
         if line == "TAG":
@@ -329,6 +422,10 @@ def parse_l5k(data: bytes | str, source_name: str = "") -> ProjectIR:
                 program=current_program.name if current_program is not None else "",
                 sfc=SfcChartInfo() if lang == "SFC" else None,
             )
+            in_rc = False
+            rc_buf.clear()
+            pending_comment = ""
+            rung_buf.clear()
             continue
 
     # Link tasks to programs
@@ -343,13 +440,23 @@ def parse_l5k(data: bytes | str, source_name: str = "") -> ProjectIR:
             if task_ref.is_safety:
                 prog.is_safety = True
 
+    major_rev = ctrl_attrs.get("Major", "")
+    minor_rev = ctrl_attrs.get("Minor", "")
+    if major_rev:
+        minor_int = _parse_int(minor_rev)
+        software_version = (
+            f"{major_rev}.{minor_int:02d}" if minor_int is not None else f"{major_rev}.00"
+        )
+    else:
+        software_version = ie_ver
+
     controller = ControllerInfo(
         name=ctrl_name,
         processor_type=ctrl_attrs.get("ProcessorType", ""),
         family="ControlLogix",
-        software_version=ie_ver,
-        major_rev=ctrl_attrs.get("Major", ""),
-        minor_rev=ctrl_attrs.get("Minor", ""),
+        software_version=software_version,
+        major_rev=major_rev,
+        minor_rev=minor_rev,
         description=ctrl_attrs.get("Description", ""),
     )
 

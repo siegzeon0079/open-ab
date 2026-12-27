@@ -3,6 +3,12 @@
 All notable changes to `open-ab` are documented in this file.
 This project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.2] - 2026-12-27
+
+### Fixed
+- **Multi-line `.L5K` `RC:` rung comments & `N:` rungs (`open_ab/parsers/logix_l5k.py`):** buffers multi-line `RC:` comment blocks until the terminating `;`, decodes standard L5K escapes (`$N`, `$Q`, `$'`, `$$`, etc.), attaches comments to the following rung without emitting continuation lines as fake rungs, and buffers multi-line `N:` neutral-text rungs into a single `RungInfo`.
+- **Multi-line `.L5K` `CONTROLLER (...)` header parsing (`open_ab/parsers/logix_l5k.py`):** buffers multi-line `CONTROLLER (...)` attribute blocks until the closing `)` so `ProcessorType`, `Major`, `Minor`, and `Description` are extracted accurately; populates `controller.software_version` from `Major`/`Minor` when present (falling back to `IE_VER`).
+
 ## [0.6.1] - 2026-12-27
 
 ### Added
