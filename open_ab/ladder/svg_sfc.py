@@ -161,18 +161,45 @@ def _step_box_width(step: SfcStepInfo) -> float:
     return max(STEP_MIN_W, _text_w(label, CHAR_W_115) + 28.0)
 
 
+_QUALIFIER_SHORT_MAP = {
+    "nonstored": "N",
+    "stored": "S",
+    "reset": "R",
+    "pulserising": "P1",
+    "pulsefalling": "P0",
+    "timelimited": "L",
+    "timedelayed": "D",
+    "storedandtimedelayed": "SD",
+    "delayedandstored": "DS",
+    "storedandtimelimited": "SL",
+}
+_ACTION_BODY_MAX_LINES = 6
+
+
+def _normalize_qualifier(raw: str) -> str:
+    q = (raw or "").strip()
+    if not q:
+        return "N"
+    return _QUALIFIER_SHORT_MAP.get(q.lower(), q)
+
+
 def _action_dims(action: SfcActionInfo) -> tuple[float, float, float, list[str]]:
-    qual_text = f"{action.qualifier or 'N'} {action.preset}".strip() if action.preset else (action.qualifier or "N")
+    qual_code = _normalize_qualifier(action.qualifier)
+    qual_text = f"{qual_code} {action.preset}".strip() if action.preset else qual_code
     qw = max(QUAL_PRESET_MIN_W if action.preset else QUAL_W, _text_w(qual_text, CHAR_W_105) + 12.0)
 
-    body_lines: list[str] = []
+    non_empty_lines: list[str] = []
     if action.body:
         for raw_ln in action.body.splitlines():
             ln = raw_ln.strip()
             if ln:
-                body_lines.append(ln)
-            if len(body_lines) >= 2:
-                break
+                non_empty_lines.append(ln)
+
+    if len(non_empty_lines) > _ACTION_BODY_MAX_LINES:
+        remaining = len(non_empty_lines) - _ACTION_BODY_MAX_LINES
+        body_lines = [*non_empty_lines[:_ACTION_BODY_MAX_LINES], f"+{remaining} more"]
+    else:
+        body_lines = non_empty_lines
 
     op_label = action.operand or action.id or "Action"
     max_line_w = _text_w(op_label, CHAR_W_105)
@@ -253,17 +280,25 @@ def layout_sfc(routine: RoutineInfo) -> SfcLayout:
             seen_ids.add(nid)
             all_ids.append(nid)
 
-    # Build adjacency from DirectedLinks
+    # Build adjacency from DirectedLinks, resolving Studio 5000 <Branch>/<Leg ID> endpoints
+    leg_to_branch: dict[str, str] = {leg: b.id for b in sfc.branches for leg in b.legs}
     outgoing: dict[str, list[str]] = defaultdict(list)
     incoming: dict[str, list[str]] = defaultdict(list)
     edges: list[tuple[str, str]] = []
+    seen_edges: set[tuple[str, str]] = set()
     for lnk in sfc.links:
-        if lnk.from_id in seen_ids and lnk.to_id in seen_ids:
-            edges.append((lnk.from_id, lnk.to_id))
-            if lnk.to_id not in outgoing[lnk.from_id]:
-                outgoing[lnk.from_id].append(lnk.to_id)
-            if lnk.from_id not in incoming[lnk.to_id]:
-                incoming[lnk.to_id].append(lnk.from_id)
+        u = leg_to_branch.get(lnk.from_id, lnk.from_id)
+        v = leg_to_branch.get(lnk.to_id, lnk.to_id)
+        if u == v or u not in seen_ids or v not in seen_ids:
+            continue
+        if (u, v) in seen_edges:
+            continue
+        seen_edges.add((u, v))
+        edges.append((u, v))
+        if v not in outgoing[u]:
+            outgoing[u].append(v)
+        if u not in incoming[v]:
+            incoming[v].append(u)
 
     # Detect back-edges (feedback loops) via 3-color DFS starting from initial steps
     init_roots = [s.id for s in sfc.steps if s.initial]
@@ -508,11 +543,8 @@ def layout_sfc(routine: RoutineInfo) -> SfcLayout:
             ay = sy
             for aidx, act in enumerate(step.actions):
                 qw, bw, ah, blines = _action_dims(act)
-                qual_text = (
-                    f"{act.qualifier or 'N'} {act.preset}".strip()
-                    if act.preset
-                    else (act.qualifier or "N")
-                )
+                qual_code = _normalize_qualifier(act.qualifier)
+                qual_text = f"{qual_code} {act.preset}".strip() if act.preset else qual_code
                 if aidx > 0:
                     spine_x = act_x - 8.0
                     body.append(

@@ -41,14 +41,14 @@ def _attr(name: str, value: Any) -> str:
 
 def _software_rev(ir: ProjectIR) -> tuple[str, str, str]:
     ctrl = ir.controller
-    raw_sw = ctrl.software_version or ctrl.major_rev or "33.00"
+    raw_sw = str(ctrl.software_version or ctrl.major_rev or "33.00")
     m = _REV_NUM_RE.search(raw_sw)
     if m:
         maj = m.group(1)
-        min_r = m.group(2) if m.group(2) is not None else (ctrl.minor_rev or "00")
+        min_r = m.group(2) if m.group(2) is not None else (str(ctrl.minor_rev) if ctrl.minor_rev else "00")
         sw = f"{maj}.{min_r.zfill(2) if len(min_r) == 1 else min_r}"
-        return sw, ctrl.major_rev or maj, ctrl.minor_rev or min_r
-    return "33.00", ctrl.major_rev or "33", ctrl.minor_rev or "00"
+        return sw, str(ctrl.major_rev or maj), str(ctrl.minor_rev or min_r)
+    return "33.00", str(ctrl.major_rev or "33"), str(ctrl.minor_rev or "00")
 
 
 def _emit_tag(tag: TagInfo, indent: str) -> list[str]:

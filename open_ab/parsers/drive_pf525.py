@@ -8,6 +8,7 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
+from open_ab.containers.limits import read_zip_member_bounded
 from open_ab.ir.model import (
     ControllerInfo,
     DriveParamDiff,
@@ -71,7 +72,7 @@ def _read_xml_from_zip_bytes(raw_zip: bytes, predicate: Any = None) -> list[tupl
                     continue
                 if predicate is not None and not predicate(name):
                     continue
-                blob = inner.read(name)
+                blob = read_zip_member_bounded(inner, name)
                 text = blob.decode("utf-8-sig", errors="replace").strip("\x00")
                 try:
                     results.append((name, ET.fromstring(text)))
@@ -86,7 +87,7 @@ def _parse_header_xml(zf: zipfile.ZipFile) -> dict[str, str]:
     info: dict[str, str] = {}
     for name in zf.namelist():
         if Path(name).name.lower() == "_header.xml":
-            text = zf.read(name).decode("utf-8-sig", errors="replace").strip("\x00")
+            text = read_zip_member_bounded(zf, name).decode("utf-8-sig", errors="replace").strip("\x00")
             try:
                 root = ET.fromstring(text)
             except ET.ParseError:
@@ -110,7 +111,7 @@ def _parse_iudx(zf: zipfile.ZipFile) -> tuple[dict[str, str], dict[int, dict[str
         low = name.lower()
         if not (low.endswith(".iudx") and "databasedata/" in low):
             continue
-        for _, root in _read_xml_from_zip_bytes(zf.read(name)):
+        for _, root in _read_xml_from_zip_bytes(read_zip_member_bounded(zf, name)):
             for el in root.iter():
                 tag = _strip_ns(el.tag)
                 if tag == "DsiDeviceInfo":
@@ -147,7 +148,7 @@ def _parse_dlf(zf: zipfile.ZipFile) -> tuple[dict[int, str], dict[int, str], dic
         low = name.lower()
         if not (low.endswith("l_0.dlf") and "databasedata/" in low):
             continue
-        for _, root in _read_xml_from_zip_bytes(zf.read(name)):
+        for _, root in _read_xml_from_zip_bytes(read_zip_member_bounded(zf, name)):
             for el in root.iter():
                 tag = _strip_ns(el.tag)
                 if tag == "Group":
@@ -174,7 +175,7 @@ def _parse_iucx(zf: zipfile.ZipFile) -> dict[int, int]:
         low = name.lower()
         if not (low.endswith(".iucx") and "moduleconfig/" in low):
             continue
-        for _, root in _read_xml_from_zip_bytes(zf.read(name)):
+        for _, root in _read_xml_from_zip_bytes(read_zip_member_bounded(zf, name)):
             for el in root.iter():
                 tag = _strip_ns(el.tag)
                 if tag == "ParamX" or tag.startswith("Param"):

@@ -21,6 +21,7 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
+from open_ab.containers.limits import read_all_zip_members_bounded
 from open_ab.containers.lzss_ftview import (
     FTVIEW_LZSS_MAGIC,
     compress_ftview_lzss,
@@ -475,11 +476,7 @@ def _iter_apa_members(data: bytes) -> list[tuple[str, bytes]]:
         return [(name, ole.read_stream(name)) for name in ole.list_streams()]
     if data.startswith(b"PK\x03\x04"):
         with zipfile.ZipFile(io.BytesIO(data), "r") as zf:
-            return [
-                (info.filename, zf.read(info.filename))
-                for info in zf.infolist()
-                if not info.is_dir()
-            ]
+            return list(read_all_zip_members_bounded(zf).items())
     raise ValueError("Unsupported .apa container (expected OLE2 CFB or ZIP)")
 
 

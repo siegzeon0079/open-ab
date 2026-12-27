@@ -499,7 +499,7 @@ def sfc_routine_to_st(routine: RoutineInfo) -> str:
         lines.append("END_STEP;")
 
     for tr in sfc.transitions:
-        cond = tr.condition.strip() if tr.condition else "TRUE"
+        cond = tr.condition.strip().rstrip(";").strip() or "TRUE"
         lines.append(f"\nTRANSITION {tr.operand or tr.id}:")
         lines.append(f"  IF {cond} THEN /* advance */; END_IF;")
         lines.append("END_TRANSITION;")

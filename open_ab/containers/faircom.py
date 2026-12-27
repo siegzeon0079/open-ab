@@ -7,6 +7,8 @@ import struct
 from collections.abc import Iterator
 from dataclasses import dataclass
 
+from open_ab.containers.limits import read_gzip_bounded
+
 ACD_TOC_ENTRY_SIZE = 528
 ACD_FOOTER_SIZE = 8
 ACD_NAME_FIELD_SIZE = 512
@@ -67,7 +69,7 @@ def extract_acd_stream(data: bytes, entry: AcdTocEntry) -> bytes:
         raise ValueError(f"ACD stream {entry.name!r} out of bounds")
     raw = data[entry.file_off : end]
     if raw[:2] == b"\x1f\x8b":
-        return gzip.decompress(raw)
+        return read_gzip_bounded(raw)
     return raw
 
 

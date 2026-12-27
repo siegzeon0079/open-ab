@@ -7,6 +7,11 @@ import logging
 import zipfile
 from pathlib import Path
 
+from open_ab.containers.limits import (
+    MAX_ZIP_MEMBERS,
+    MAX_ZIP_TOTAL_BYTES,
+    read_zip_member_bounded,
+)
 from open_ab.containers.ole2 import Ole2File
 from open_ab.ir.model import ControllerInfo, HardwareNode, ProjectIR
 from open_ab.parsers.ccw_micro800 import (
@@ -140,13 +145,22 @@ def _parse_zip_bundle(data: bytes, source_name: str) -> ProjectIR:
     nested_ccwarc_entries: list[tuple[str, bytes]] = []
 
     with zipfile.ZipFile(io.BytesIO(data), "r") as zf:
-        for info in zf.infolist():
-            if info.is_dir():
-                continue
+        infos = [i for i in zf.infolist() if not i.is_dir()]
+        if len(infos) > MAX_ZIP_MEMBERS:
+            raise ValueError(
+                f"ZIP archive contains {len(infos)} members, exceeding limit ({MAX_ZIP_MEMBERS})"
+            )
+        total_read = 0
+        for info in infos:
             member_path = Path(info.filename)
             ext = member_path.suffix.lower()
             low = member_path.name.lower()
-            raw = zf.read(info.filename)
+            raw = read_zip_member_bounded(zf, info)
+            total_read += len(raw)
+            if total_read > MAX_ZIP_TOTAL_BYTES:
+                raise ValueError(
+                    f"ZIP archive exceeds maximum total decompressed size ({MAX_ZIP_TOTAL_BYTES} bytes)"
+                )
             if low.endswith(".ccwsln"):
                 has_ccwsln = True
             elif ext == ".ccwarc":

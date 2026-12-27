@@ -14,7 +14,13 @@
       exportPlaceholder: "Export...",
       exportL5x: "Export L5X (.L5X)",
       dropTitle: "Drop an Allen-Bradley archive (.L5X, .ACD, .RSS, .ccwarc, .apa, .zip), or click to select",
-      footer: "open-ab is an independent clean-room MIT project not affiliated with Rockwell Automation, Red Lion, or PLCopen. All trademarks belong to their respective owners."
+      footer: "open-ab is an independent clean-room MIT project not affiliated with Rockwell Automation, Red Lion, or PLCopen. All trademarks belong to their respective owners.",
+      errLoadManifest: "Failed to load demos/manifest.json",
+      errLoadDemo: "Failed to load demo dossier",
+      errPyodideCdn: "Could not load Pyodide runtime from CDN.",
+      errFetchPkg: "Could not fetch demos/open_ab.zip",
+      errLocalParse: "Local parse failed",
+      errDownload: "Download failed"
     },
     es: {
       privacy: "100% Local en tu Navegador (WebAssembly) — Sin subir archivos",
@@ -26,7 +32,13 @@
       exportPlaceholder: "Exportar...",
       exportL5x: "Exportar L5X (.L5X)",
       dropTitle: "Arrastra un archivo Allen-Bradley (.L5X, .ACD, .RSS, .ccwarc, .apa, .zip), o haz clic",
-      footer: "open-ab es un proyecto independiente MIT (clean-room) sin afiliación con Rockwell Automation, Red Lion ni PLCopen. Todas las marcas pertenecen a sus dueños."
+      footer: "open-ab es un proyecto independiente MIT (clean-room) sin afiliación con Rockwell Automation, Red Lion ni PLCopen. Todas las marcas pertenecen a sus dueños.",
+      errLoadManifest: "No se pudo cargar demos/manifest.json",
+      errLoadDemo: "No se pudo cargar el dossier de demo",
+      errPyodideCdn: "No se pudo cargar el entorno Pyodide desde la CDN.",
+      errFetchPkg: "No se pudo descargar demos/open_ab.zip",
+      errLocalParse: "Error de análisis local",
+      errDownload: "Error de descarga"
     }
   };
 
@@ -141,7 +153,7 @@
 
   async function loadManifest() {
     const resp = await fetch("demos/manifest.json?v=" + Date.now(), { cache: "no-store" });
-    if (!resp.ok) throw new Error("Failed to load demos/manifest.json (" + resp.status + ")");
+    if (!resp.ok) throw new Error(I18N[lang].errLoadManifest + " (" + resp.status + ")");
     manifest = await resp.json();
     populateDemoOptions();
   }
@@ -154,7 +166,7 @@
     const v = encodeURIComponent(manifest.build_hash || "dev");
     const resp = await fetch(entry.html + "?v=" + v, { cache: "no-store" });
     if (!resp.ok) {
-      showError("Failed to load demo dossier: " + entry.html);
+      showError(I18N[lang].errLoadDemo + ": " + entry.html);
       return;
     }
     const htmlText = await resp.text();
@@ -176,82 +188,111 @@
   async function ensurePyodide() {
     if (pyodideReady) return pyodideReady;
     pyodideReady = (async () => {
-      await new Promise((resolve, reject) => {
-        const s = document.createElement("script");
-        s.src = PYODIDE_URL;
-        s.onload = resolve;
-        s.onerror = () => reject(new Error("Could not load Pyodide runtime from CDN."));
-        document.head.appendChild(s);
-      });
-      const py = await window.loadPyodide();
       try {
-        await py.loadPackage("lzma");
-      } catch (err) {
-        console.warn("Optional Pyodide 'lzma' package could not be loaded (.7z archives unavailable):", err);
-      }
-      const pkgHash = manifest ? manifest.pkg_hash : "dev";
-      const pkgResp = await fetch("demos/open_ab.zip?v=" + encodeURIComponent(pkgHash), { cache: "no-store" });
-      if (!pkgResp.ok) throw new Error("Could not fetch demos/open_ab.zip");
-      const pkgBuf = new Uint8Array(await pkgResp.arrayBuffer());
-      py.FS.writeFile("/open_ab.zip", pkgBuf);
-      await py.runPythonAsync(`
+        await new Promise((resolve, reject) => {
+          const s = document.createElement("script");
+          s.src = PYODIDE_URL;
+          s.onload = resolve;
+          s.onerror = () => reject(new Error(I18N[lang].errPyodideCdn));
+          document.head.appendChild(s);
+        });
+        const py = await window.loadPyodide();
+        try {
+          await py.loadPackage("lzma");
+        } catch (err) {
+          console.warn("Optional Pyodide 'lzma' package could not be loaded (.7z archives unavailable):", err);
+        }
+        const pkgHash = manifest ? manifest.pkg_hash : "dev";
+        const pkgResp = await fetch("demos/open_ab.zip?v=" + encodeURIComponent(pkgHash), { cache: "no-store" });
+        if (!pkgResp.ok) throw new Error(I18N[lang].errFetchPkg);
+        const pkgBuf = new Uint8Array(await pkgResp.arrayBuffer());
+        py.FS.writeFile("/open_ab.zip", pkgBuf);
+        await py.runPythonAsync(`
 import sys, zipfile
 with zipfile.ZipFile("/open_ab.zip", "r") as zf:
     zf.extractall("/pkg")
 if "/pkg" not in sys.path:
     sys.path.insert(0, "/pkg")
 `);
-      return py;
+        return py;
+      } catch (err) {
+        pyodideReady = null;
+        throw err;
+      }
     })();
     return pyodideReady;
   }
 
   async function handleUserFile(file) {
     showError("");
+    let py = null;
+    let inPath = null;
     try {
-      const py = await ensurePyodide();
+      py = await ensurePyodide();
       const buf = new Uint8Array(await file.arrayBuffer());
       const safeName = file.name.replace(/[^A-Za-z0-9_.-]+/g, "_");
-      const inPath = "/input/" + safeName;
+      inPath = "/input/" + safeName;
       py.FS.mkdirTree("/input");
       py.FS.writeFile(inPath, buf);
       py.globals.set("INPUT_PATH", inPath);
 
       const resJson = await py.runPythonAsync(`
-import base64, json
+import json
 from pathlib import Path
 from open_ab.parsers.detector import parse_file
 from open_ab.exporters.html_dossier import export_html_dossier
-from open_ab.exporters.json_export import export_json
-from open_ab.exporters.l5x_export import export_l5x
-from open_ab.exporters.plcopen_xml import export_plcopen_xml
-from open_ab.exporters.bundle_export import export_zip_bundle
 
-ir = parse_file(Path(INPUT_PATH))
-html_doc = export_html_dossier(ir)
-json_doc = export_json(ir)
-l5x_doc = export_l5x(ir)
-plcopen_doc = export_plcopen_xml(ir)
-zip_path = Path("/out_export.zip")
-export_zip_bundle(ir, zip_path)
+_CURRENT_IR = parse_file(Path(INPUT_PATH))
+html_doc = export_html_dossier(_CURRENT_IR)
 json.dumps({
     "name": Path(INPUT_PATH).stem,
     "html": html_doc,
-    "json": json_doc,
-    "l5x": l5x_doc,
-    "plcopen": plcopen_doc,
-    "zipB64": base64.b64encode(zip_path.read_bytes()).decode("ascii"),
 })
 `);
       const res = JSON.parse(resJson);
-      currentExports = res;
+      currentExports = { name: res.name, html: res.html, lazyPy: true };
       demoSelect.value = "";
       exportSelect.disabled = false;
       exportSelect.value = "";
       setViewerHtml(res.html);
     } catch (err) {
-      showError("Local parse failed: " + (err && err.message ? err.message : String(err)));
+      showError(I18N[lang].errLocalParse + ": " + (err && err.message ? err.message : String(err)));
+    } finally {
+      if (py && inPath) {
+        try { py.FS.unlink(inPath); } catch (_) {}
+      }
     }
+  }
+
+  async function generateLazyExport(kind) {
+    const py = await ensurePyodide();
+    py.globals.set("EXPORT_KIND", kind);
+    return await py.runPythonAsync(`
+import base64
+from pathlib import Path
+from open_ab.exporters.json_export import export_json
+from open_ab.exporters.l5x_export import export_l5x
+from open_ab.exporters.plcopen_xml import export_plcopen_xml
+from open_ab.exporters.bundle_export import export_zip_bundle
+
+if EXPORT_KIND == "json":
+    _out = export_json(_CURRENT_IR)
+elif EXPORT_KIND == "l5x":
+    _out = export_l5x(_CURRENT_IR)
+elif EXPORT_KIND == "plcopen":
+    _out = export_plcopen_xml(_CURRENT_IR)
+elif EXPORT_KIND == "zip":
+    _zip_path = Path("/out_export.zip")
+    export_zip_bundle(_CURRENT_IR, _zip_path)
+    _out = base64.b64encode(_zip_path.read_bytes()).decode("ascii")
+    try:
+        _zip_path.unlink()
+    except OSError:
+        pass
+else:
+    _out = ""
+_out
+`);
   }
 
   exportSelect.addEventListener("change", async (ev) => {
@@ -262,12 +303,23 @@ json.dumps({
     try {
       if (currentExports.urls && currentExports.urls[kind]) {
         const resp = await fetch(currentExports.urls[kind], { cache: "no-store" });
-        if (!resp.ok) throw new Error("Download failed: " + resp.status);
+        if (!resp.ok) throw new Error(I18N[lang].errDownload + ": " + resp.status);
         const blob = await resp.blob();
         const extMap = { html: "_dossier.html", json: ".json", l5x: ".L5X", plcopen: ".plcopen.xml", zip: "_export.zip" };
         downloadBlob(blob, base + (extMap[kind] || ""));
       } else if (kind === "html" && currentExports.html) {
         downloadBlob(new Blob([currentExports.html], { type: "text/html;charset=utf-8" }), base + "_dossier.html");
+      } else if (currentExports.lazyPy) {
+        const payload = await generateLazyExport(kind);
+        if (kind === "json") {
+          downloadBlob(new Blob([payload], { type: "application/json;charset=utf-8" }), base + ".json");
+        } else if (kind === "l5x") {
+          downloadBlob(new Blob([payload], { type: "application/xml;charset=utf-8" }), base + ".L5X");
+        } else if (kind === "plcopen") {
+          downloadBlob(new Blob([payload], { type: "application/xml;charset=utf-8" }), base + ".plcopen.xml");
+        } else if (kind === "zip") {
+          downloadBase64Zip(payload, base + "_export.zip");
+        }
       } else if (kind === "json" && currentExports.json) {
         downloadBlob(new Blob([currentExports.json], { type: "application/json;charset=utf-8" }), base + ".json");
       } else if (kind === "l5x" && currentExports.l5x) {

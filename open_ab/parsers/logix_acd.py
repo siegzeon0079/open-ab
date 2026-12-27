@@ -1451,14 +1451,32 @@ def parse_acd(data: bytes, source_name: str = "") -> ProjectIR:
         comp = comps[rtn_obj_id]
         prog_name = _resolve_program_name(comp, comps, ctrl_name)
         prog = programs_by_name.setdefault(prog_name, ProgramInfo(name=prog_name, routines=[]))
-        prog.routines.append(
-            RoutineInfo(
-                name=comp.name,
-                language="FBD",
-                program=prog_name,
-                fbd_elements=_parse_fbd_region_nt_records(texts),
+        parsed_els = _parse_fbd_region_nt_records(texts)
+        if (
+            parsed_els
+            and all(el.get("kind") == "REGION_NT" for el in parsed_els)
+            and any("IRD()" in t for t in texts)
+        ):
+            prog.routines.append(
+                RoutineInfo(
+                    name=comp.name,
+                    language="ST",
+                    program=prog_name,
+                    st_lines=[
+                        "// Compiled Studio 5000 REGION NT (export .L5X for original ST/SFC source)",
+                        *texts,
+                    ],
+                )
             )
-        )
+        else:
+            prog.routines.append(
+                RoutineInfo(
+                    name=comp.name,
+                    language="FBD",
+                    program=prog_name,
+                    fbd_elements=parsed_els,
+                )
+            )
         if not prog.main_routine:
             prog.main_routine = comp.name
 

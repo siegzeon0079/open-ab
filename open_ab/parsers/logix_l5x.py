@@ -242,7 +242,7 @@ def _extract_st_content_text(parent: ET.Element | None) -> str:
     indexed: list[tuple[int, str]] = []
     for idx, line_el in enumerate(_find_children(st_el, "Line")):
         lnum = _parse_int(line_el.attrib.get("Number"))
-        indexed.append((idx if lnum is None else lnum, line_el.text or ""))
+        indexed.append((idx if lnum is None else lnum, (line_el.text or "").strip("\r\n")))
     indexed.sort(key=lambda item: item[0])
     return "\n".join(text.rstrip() for _, text in indexed).strip()
 
@@ -360,7 +360,7 @@ def _parse_routine(el: ET.Element, program_name: str, source_name: str) -> Routi
             lnum = _parse_int(line_el.attrib.get("Number"))
             if lnum is None:
                 lnum = idx
-            indexed.append((lnum, line_el.text or ""))
+            indexed.append((lnum, (line_el.text or "").strip("\r\n")))
         indexed.sort(key=lambda item: item[0])
         st_lines = [text for _, text in indexed]
 

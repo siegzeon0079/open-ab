@@ -10,6 +10,12 @@ import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 
+from open_ab.containers.limits import (
+    MAX_ZIP_MEMBERS,
+    MAX_ZIP_TOTAL_BYTES,
+    read_all_zip_members_bounded,
+    read_zip_member_bounded,
+)
 from open_ab.containers.sevenzip import read_7z_files
 from open_ab.ir.model import (
     AoiInfo,
@@ -387,7 +393,7 @@ def _parse_udfb_files(files: dict[str, bytes], source_name: str, format_id: str)
 def parse_ccw_udfb_zip(data: bytes, source_name: str = "") -> ProjectIR:
     """Parse a CCW UDFB .zip package (Summary.xml, *.isaxml, *.annex)."""
     with zipfile.ZipFile(io.BytesIO(data), "r") as zf:
-        files = {info.filename: zf.read(info.filename) for info in zf.infolist() if not info.is_dir()}
+        files = read_all_zip_members_bounded(zf)
     return _parse_udfb_files(files, source_name=source_name, format_id="udfb_zip")
 
 
@@ -411,12 +417,21 @@ def parse_ccw_ccwarc(data: bytes, source_name: str = "") -> ProjectIR:
     cha_guarded: list[str] = []
 
     with zipfile.ZipFile(io.BytesIO(data), "r") as zf:
-        for info in zf.infolist():
-            if info.is_dir():
-                continue
+        infos = [i for i in zf.infolist() if not i.is_dir()]
+        if len(infos) > MAX_ZIP_MEMBERS:
+            raise ValueError(
+                f"CCW archive contains {len(infos)} members, exceeding limit ({MAX_ZIP_MEMBERS})"
+            )
+        total_read = 0
+        for info in infos:
             member = info.filename
             low = member.lower()
-            raw = zf.read(member)
+            raw = read_zip_member_bounded(zf, info)
+            total_read += len(raw)
+            if total_read > MAX_ZIP_TOTAL_BYTES:
+                raise ValueError(
+                    f"CCW archive exceeds maximum total decompressed size ({MAX_ZIP_TOTAL_BYTES} bytes)"
+                )
 
             m_proc = _MICRO8_RE.search(member)
             if m_proc:

@@ -3,6 +3,19 @@
 All notable changes to `open-ab` are documented in this file.
 This project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.1] - 2026-12-26
+
+### Fixed & Hardened
+- **`.L5X` SFC/ST fixes (`svg_sfc.py`, `logix_l5x.py`, `lang_convert.py`):**
+  - Resolved Studio 5000 `<Branch>` `<Leg ID>` endpoints in `DirectedLink` graphs (skipping post-resolution self-loops and duplicate edges) so diverging/converging branches and feedback loops render vertically as one connected graph.
+  - Mapped Studio 5000 SFC qualifier names to IEC 61131-3 short codes (`NonStored → N`, `Stored → S`, `Reset → R`, `PulseRising → P1`, `PulseFalling → P0`, `TimeLimited → L`, `TimeDelayed → D`, `StoredAndTimeDelayed → SD`, `DelayedAndStored → DS`, `StoredAndTimeLimited → SL`).
+  - Raised SFC action body preview from 2 lines to 6 lines with `+{remaining} more` truncation indicator.
+  - Stripped leading/trailing `\r\n` on `<STContent><Line>` CDATA entries in `logix_l5x.py` and trailing `;` from transition conditions in `sfc_routine_to_st()`.
+- **v33 `.ACD` compiled ST/SFC `REGION NT` guard (`logix_acd.py`):** emit routines whose `REGION NT` records are all fallback dicts containing `IRD()` as `language="ST"` with an explanatory header instead of misclassifying them as FBD `REGION_NT` boxes.
+- **Bounded archive decompression caps (`open_ab/containers/limits.py`):** enforced `128 MiB` per-member/stream, `256 MiB` total ZIP, and `10,000` member caps across `faircom.py`, `detector.py`, `ccw_micro800.py`, `hmi_optix.py`, `hmi_pvplus.py`, and `drive_pf525.py`.
+- **Web shell resilience & lazy exports (`web/app.js`):** reset `pyodideReady = null` on CDN/load failure for retry, generate only HTML dossier on upload (computing JSON/L5X/PLCopen/ZIP lazily on demand), unlink `/input/` temp files in `finally`, and localize remaining runtime error strings in EN/ES.
+- **Defensive revision parsing (`l5x_export.py`):** coerce `software_version` / `major_rev` / `minor_rev` to `str` before regex/formatting.
+
 ## [0.5.0] - 2026-12-26
 
 ### Added & Fixed

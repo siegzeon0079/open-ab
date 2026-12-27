@@ -16,6 +16,7 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
+from open_ab.containers.limits import read_all_zip_members_bounded
 from open_ab.ir.model import (
     ControllerInfo,
     HardwareNode,
@@ -694,11 +695,7 @@ def parse_optix_project(data: bytes, source_name: str = "") -> ProjectIR:
     """Parse a standalone ``.optix`` file or zipped Optix project into :class:`ProjectIR`."""
     if data.startswith(b"PK\x03\x04"):
         with zipfile.ZipFile(io.BytesIO(data), "r") as zf:
-            raw_files = {
-                info.filename: zf.read(info.filename)
-                for info in zf.infolist()
-                if not info.is_dir()
-            }
+            raw_files = read_all_zip_members_bounded(zf)
         files = _normalize_zip_files(raw_files)
     else:
         files = {source_name or "Project.optix": data}
