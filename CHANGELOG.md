@@ -3,6 +3,12 @@
 All notable changes to `open-ab` are documented in this file.
 This project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.3] - 2026-12-27
+
+### Fixed
+- **Strict OLE2 → `"rss"` detection (`open_ab/parsers/detector.py`):** `_sniff_ole2_format()` now returns `"rss"` only when OLE2 stream paths match genuine RSLogix 500 signatures (`PROGRAM FILES`, `DATA FILES`, `CONTROLLER`, `LAD `) or the extension is `.rss`, returning `"unknown"` for non-Rockwell Office/OLE2 files (`.xls`, `.doc`, `.ats`, `.ces`). Also recognizes version-suffixed `.acd_v*` FairCom `.ACD` files as `"acd"` and preserves `.mer` / `.ggfx` extension mapping under the OLE2 branch.
+- **Resilient `.apa`/`.mer` screen unpacking (`open_ab/parsers/hmi_pvplus.py`):** skips unreadable or non-OLE2 `.gfx` streams inside `.apa`/`.mer` containers instead of aborting the entire project parse.
+
 ## [0.6.2] - 2026-12-27
 
 ### Fixed

@@ -514,7 +514,10 @@ def parse_pvplus_apa(
 
     screens: list[HmiScreenInfo] = []
     for name, raw in gfx_entries:
-        screens.append(parse_pvplus_gfx(raw, screen_name=name, captions=captions))
+        try:
+            screens.append(parse_pvplus_gfx(raw, screen_name=name, captions=captions))
+        except (ValueError, OSError):
+            continue
 
     app_name = Path(source_name).stem if source_name else "PVPlus_HMI"
     hardware = [

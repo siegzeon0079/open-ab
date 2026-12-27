@@ -70,16 +70,26 @@ _EXT_MAP = {
 
 def _sniff_ole2_format(data: bytes) -> str:
     try:
-        streams = {Path(s).name.lower() for s in Ole2File(data).list_streams()}
+        full_streams = [s.replace("\\", "/").lower() for s in Ole2File(data).list_streams()]
     except (ValueError, KeyError, OSError):
-        return "rss"
+        return "unknown"
+    streams = {Path(s).name for s in full_streams}
     if "summary" in streams and "screenviews" in streams:
         return "pba"
     if "contents" in streams:
         return "gfx"
     if "ls00000409" in streams or any(s.endswith((".gfx", ".ggfx")) for s in streams):
         return "apa"
-    return "rss"
+    if any(
+        "program files" in s
+        or "data files" in s
+        or "controller" in s
+        or s.startswith("lad ")
+        or "/lad " in s
+        for s in full_streams
+    ):
+        return "rss"
+    return "unknown"
 
 
 def detect_format(path: Path, data: bytes | None = None) -> str:
@@ -95,9 +105,13 @@ def detect_format(path: Path, data: bytes | None = None) -> str:
         if data.startswith(_OLE2_MAGIC):
             if ext in (".apa", ".gfx", ".pba", ".rss"):
                 return ext[1:]
+            if ext == ".mer":
+                return "apa"
+            if ext == ".ggfx":
+                return "gfx"
             if len(data) > 512:
                 return _sniff_ole2_format(data)
-            return "rss"
+            return "unknown"
         if data.startswith(_SEVENZ_MAGIC):
             return "udfb_7z"
         if data.startswith(_ZIP_MAGIC):
@@ -116,7 +130,7 @@ def detect_format(path: Path, data: bytes | None = None) -> str:
             return "l5x"
         if b"IE_VER" in head:
             return "l5k"
-        if ext == ".acd":
+        if ext == ".acd" or ext.startswith(".acd_v"):
             return "acd"
         if b"SOR " in head and b"EOR" in data[:8192]:
             return "slc"

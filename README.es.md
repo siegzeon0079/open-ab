@@ -67,7 +67,7 @@ pip install -e ".[dev]"
 ## Uso por Línea de Comandos (CLI)
 
 ```bash
-# Imprimir versión (open-ab 0.6.2)
+# Imprimir versión (open-ab 0.6.3)
 open-ab --version
 python3 -m open_ab --version
 
@@ -128,7 +128,7 @@ ruff check .
 pytest -q
 ```
 
-- **Versión actual:** `v0.6.2` (SemVer 2.0.0 estricto, solo stdlib de Python 3.11+). Consulta [CHANGELOG.md](CHANGELOG.md).
+- **Versión actual:** `v0.6.3` (SemVer 2.0.0 estricto, solo stdlib de Python 3.11+). Consulta [CHANGELOG.md](CHANGELOG.md).
 - [docs/architecture.md](docs/architecture.md) — arquitectura del pipeline, formatos binarios y reconstrucción FBD/SFC.
 - [CONTRIBUTING.md](CONTRIBUTING.md) — configuración local, verificaciones y reglas *clean-room*.
 - [SECURITY.md](SECURITY.md) — modelo de seguridad offline, límites de descompresión y reporte privado.
