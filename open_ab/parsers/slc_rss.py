@@ -9,6 +9,7 @@ import zlib
 from pathlib import Path
 from typing import Any
 
+from open_ab.containers.limits import decompress_zlib_bounded
 from open_ab.containers.ole2 import Ole2File
 from open_ab.ir.model import (
     ControllerInfo,
@@ -145,11 +146,7 @@ def _read_rss_object_data(blob: bytes, max_bytes: int = DEFAULT_MAX_OBJECTDATA_B
     if len(blob) >= 16:
         flags, hdr_len, _pay_len, _orig_len = struct.unpack_from("<4I", blob, 0)
         if hdr_len == 16 and flags == 2:
-            decomp = zlib.decompressobj()
-            out = decomp.decompress(blob[16:], max_bytes + 1)
-            if len(out) > max_bytes:
-                raise ValueError(f"RSS ObjectData stream exceeds max_bytes limit ({max_bytes})")
-            return out
+            return decompress_zlib_bounded(blob[16:], max_bytes=max_bytes)
         if hdr_len == 16 and flags == 0:
             return blob[16:]
     return blob

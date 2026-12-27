@@ -8,7 +8,11 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
-from open_ab.containers.limits import read_zip_member_bounded
+from open_ab.containers.limits import (
+    MAX_ZIP_TOTAL_BYTES,
+    check_zip_limits,
+    read_zip_member_bounded,
+)
 from open_ab.ir.model import (
     ControllerInfo,
     DriveParamDiff,
@@ -67,12 +71,19 @@ def _read_xml_from_zip_bytes(raw_zip: bytes, predicate: Any = None) -> list[tupl
     results: list[tuple[str, ET.Element]] = []
     try:
         with zipfile.ZipFile(io.BytesIO(raw_zip), "r") as inner:
+            check_zip_limits(inner)
+            total_read = 0
             for name in inner.namelist():
                 if not name.lower().endswith(".xml"):
                     continue
                 if predicate is not None and not predicate(name):
                     continue
                 blob = read_zip_member_bounded(inner, name)
+                total_read += len(blob)
+                if total_read > MAX_ZIP_TOTAL_BYTES:
+                    raise ValueError(
+                        f"ZIP archive exceeds maximum total decompressed size ({MAX_ZIP_TOTAL_BYTES} bytes)"
+                    )
                 text = blob.decode("utf-8-sig", errors="replace").strip("\x00")
                 try:
                     results.append((name, ET.fromstring(text)))

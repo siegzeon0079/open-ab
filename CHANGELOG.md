@@ -3,6 +3,12 @@
 All notable changes to `open-ab` are documented in this file.
 This project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.4] - 2026-12-27
+
+### Security
+- **1:1 sibling decompression-bounds parity (`open_ab/containers/limits.py`):** Added `MAX_ZIP_DEPTH = 3`, `check_zip_limits()`, and `decompress_zlib_bounded()` matching `open-awl` (`v0.11.4`), `open-zap` (`v0.11.1`), and `open-smc2` (`v0.11.3`).
+- **Wired into remaining call sites:** Called `check_zip_limits()` with cumulative byte tracking inside `drive_pf525._read_xml_from_zip_bytes()`, and replaced inline `zlib.decompressobj()` in `slc_rss._read_rss_object_data()` with `decompress_zlib_bounded()`.
+
 ## [0.6.3] - 2026-12-27
 
 ### Fixed
