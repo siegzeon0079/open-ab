@@ -21,7 +21,24 @@ from open_ab.ir.model import (
     HardwareNode,
     HmiScreenInfo,
     HmiWidgetInfo,
+    ProgramInfo,
     ProjectIR,
+    RoutineInfo,
+    TagInfo,
+)
+
+_SCREEN_TYPES = frozenset(
+    {
+        "Screen",
+        "ScreenType",
+        "Panel",
+        "PanelType",
+        "MainWindow",
+        "Window",
+        "Dialog",
+        "DialogType",
+        "TabPanel",
+    }
 )
 
 _LINK_PATH_RE = re.compile(r"([A-Za-z0-9_./:-]+)")
@@ -343,7 +360,9 @@ def _collect_optix_nodes(
                 tag_table[nname] = info
             if cur_path:
                 tag_table[cur_path] = info
-        elif ntype in ("Screen", "Panel", "PanelType") and nname:
+        elif nname and (
+            ntype in _SCREEN_TYPES or str(node.get("Supertype", "")).strip() in _SCREEN_TYPES
+        ):
             screens_raw.append(
                 {
                     "name": nname,
@@ -446,8 +465,8 @@ def parse_optix_bundle(
             ctype = str(child.get("Type", "")).strip()
             if not cname or ctype == "BaseDataVariableType":
                 continue
-            x = _to_float(_node_prop(child, "Left", _node_prop(child, "X", "0")))
-            y = _to_float(_node_prop(child, "Top", _node_prop(child, "Y", "0")))
+            x = _to_float(_node_prop(child, "LeftMargin", _node_prop(child, "Left", _node_prop(child, "X", "0"))))
+            y = _to_float(_node_prop(child, "TopMargin", _node_prop(child, "Top", _node_prop(child, "Y", "0"))))
             w = _to_float(_node_prop(child, "Width", "140"), 140)
             h = _to_float(_node_prop(child, "Height", "36"), 36)
             caption = _node_prop(child, "Text", _node_prop(child, "Caption", ""))
@@ -553,19 +572,159 @@ def parse_optix_bundle(
     return screens, hardware, meta
 
 
+def _normalize_zip_files(files: dict[str, bytes]) -> dict[str, bytes]:
+    """Strip a single common root wrapper directory (e.g. ``Repo-main/``) from ZIP paths."""
+    if not files:
+        return files
+    norm = {k.replace("\\", "/").lstrip("/"): v for k, v in files.items()}
+    tops = {p.split("/", 1)[0] for p in norm if "/" in p}
+    if len(tops) == 1 and all("/" in p for p in norm):
+        prefix = next(iter(tops)) + "/"
+        return {p[len(prefix) :]: v for p, v in norm.items()}
+    return norm
+
+
+def _extract_optix_extras(
+    files: dict[str, bytes],
+) -> tuple[str, list[str], list[str], list[TagInfo], list[RoutineInfo], int]:
+    """Extract Optix version/modules/locales, Model/Retentivity/Alarm/Comm tags, and NetLogic `.cs`."""
+    optix_version = ""
+    modules: list[str] = []
+    locales: list[str] = []
+    tags: list[TagInfo] = []
+    routines: list[RoutineInfo] = []
+    translation_count = 0
+    seen_tags: set[tuple[str, str]] = set()
+
+    def _add_tag(name: str, dtype: str, scope: str, val: str = "", desc: str = "") -> None:
+        clean = name.strip()
+        if not clean:
+            return
+        key = (scope.lower(), clean.lower())
+        if key in seen_tags:
+            return
+        seen_tags.add(key)
+        tags.append(TagInfo(name=clean, data_type=dtype, scope=scope, value=val, description=desc))
+
+    def _walk_generic(node: dict[str, Any], scope: str, depth: int = 0) -> None:
+        nonlocal translation_count
+        if depth > 16:
+            return
+        ntype = str(node.get("Type", "")).strip()
+        nname = str(node.get("Name", "")).strip()
+        ndtype = str(node.get("DataType", "")).strip()
+        nval = str(node.get("Value", "")).strip() if not isinstance(node.get("Value"), (dict, list)) else ""
+
+        if scope == "Model" and nname and (
+            ntype in ("BaseDataVariableType", "AnalogItemType") or ndtype
+        ):
+            _add_tag(nname, ndtype or "Variable", "Model", nval)
+        elif scope == "Retentivity" and nname and (
+            "Retentivity" in ntype or "NodePointer" in ntype or nval
+        ):
+            _add_tag(nname, ntype or "Retentivity", "Retentivity", nval)
+        elif scope == "Alarms" and nname and ("Alarm" in ntype or "Alarm" in str(node.get("Supertype", ""))):
+            msg = _node_prop(node, "Message", "")
+            _add_tag(nname, ntype or "Alarm", "Alarms", nval, desc=msg)
+        elif scope == "CommDrivers" and nname and "Tag" in ntype:
+            sym = _node_prop(node, "SymbolName", "")
+            _add_tag(nname, ndtype or ntype, "CommDrivers", nval, desc=sym)
+        elif scope == "Translations" and nname and "LocalizationDictionary" in ntype:
+            translation_count += 1
+
+        for child in node.get("Children", []):
+            if isinstance(child, dict):
+                _walk_generic(child, scope, depth + 1)
+
+    for member_path, raw in sorted(files.items()):
+        low = member_path.lower()
+        if low.endswith(".cs"):
+            code = raw.decode("utf-8-sig", errors="replace").replace("\r\n", "\n").replace("\r", "\n")
+            lines = [ln.rstrip() for ln in code.splitlines()]
+            if any(ln.strip() for ln in lines):
+                routines.append(
+                    RoutineInfo(
+                        name=Path(member_path).stem,
+                        language="ST",
+                        program="NetLogic",
+                        description=member_path,
+                        st_lines=lines,
+                    )
+                )
+            continue
+
+        if low.endswith(".optix"):
+            text = raw.decode("utf-8-sig", errors="replace")
+            ver_m = re.search(r"(?:ProductVersion|CoreVersion|Version)\s*:\s*[\"']?([0-9][0-9A-Za-z._-]*)", text)
+            if ver_m and not optix_version:
+                optix_version = ver_m.group(1).strip()
+            for mod_m in re.finditer(r"Module\s*:\s*[\"']?([A-Za-z0-9_.-]+)", text):
+                mod = mod_m.group(1).strip()
+                if mod and mod not in modules:
+                    modules.append(mod)
+            for loc_m in re.finditer(r"\b([a-z]{2}-[A-Z]{2})\b", text):
+                loc = loc_m.group(1)
+                if loc not in locales:
+                    locales.append(loc)
+            continue
+
+        if not low.endswith((".yaml", ".yml")):
+            continue
+
+        if "nodes/model/" in low:
+            _walk_generic(_parse_yaml_subset(raw.decode("utf-8-sig", errors="replace")), "Model")
+        elif "nodes/retentivity/" in low:
+            _walk_generic(_parse_yaml_subset(raw.decode("utf-8-sig", errors="replace")), "Retentivity")
+        elif "nodes/alarms/" in low:
+            _walk_generic(_parse_yaml_subset(raw.decode("utf-8-sig", errors="replace")), "Alarms")
+        elif "nodes/commdrivers/" in low:
+            _walk_generic(_parse_yaml_subset(raw.decode("utf-8-sig", errors="replace")), "CommDrivers")
+        elif "nodes/translations/" in low:
+            txt = raw.decode("utf-8-sig", errors="replace")
+            _walk_generic(_parse_yaml_subset(txt), "Translations")
+            for loc_m in re.finditer(r"\b([a-z]{2}-[A-Z]{2})\b", txt):
+                loc = loc_m.group(1)
+                if loc not in locales:
+                    locales.append(loc)
+
+    return optix_version, modules, locales, tags, routines, translation_count
+
+
 def parse_optix_project(data: bytes, source_name: str = "") -> ProjectIR:
     """Parse a standalone ``.optix`` file or zipped Optix project into :class:`ProjectIR`."""
     if data.startswith(b"PK\x03\x04"):
         with zipfile.ZipFile(io.BytesIO(data), "r") as zf:
-            files = {
+            raw_files = {
                 info.filename: zf.read(info.filename)
                 for info in zf.infolist()
                 if not info.is_dir()
             }
+        files = _normalize_zip_files(raw_files)
     else:
         files = {source_name or "Project.optix": data}
 
     screens, hardware, meta = parse_optix_bundle(files, source_name=source_name)
+    optix_version, modules, locales, tags, nl_routines, tr_count = _extract_optix_extras(files)
+    programs: list[ProgramInfo] = []
+    if nl_routines:
+        programs.append(
+            ProgramInfo(
+                name="NetLogic",
+                main_routine=nl_routines[0].name,
+                description="FactoryTalk Optix C# NetSolution runtime/design-time logic",
+                routines=nl_routines,
+            )
+        )
+    meta.update(
+        {
+            "optix_version": optix_version,
+            "optix_modules": modules,
+            "optix_locales": locales,
+            "optix_translation_count": tr_count,
+            "optix_netlogic_count": len(nl_routines),
+            "optix_file_count": len(files),
+        }
+    )
     return ProjectIR(
         source_name=source_name,
         format_id="optix",
@@ -573,8 +732,11 @@ def parse_optix_project(data: bytes, source_name: str = "") -> ProjectIR:
             name=str(meta.get("optix_project") or Path(source_name).stem or "Optix_HMI"),
             processor_type="OptixPanel",
             family="FactoryTalk Optix",
+            software_version=optix_version,
             target_type="HMI",
         ),
+        programs=programs,
+        tags=tags,
         hardware=hardware,
         hmi_screens=screens,
         metadata=meta,

@@ -64,7 +64,7 @@ pip install -e ".[dev]"
 ## CLI Usage
 
 ```bash
-# Print version (open-ab 0.4.5)
+# Print version (open-ab 0.4.6)
 open-ab --version
 python3 -m open_ab --version
 
@@ -124,7 +124,7 @@ ruff check .
 pytest -q
 ```
 
-- **Current release:** `v0.4.5` (strict SemVer 2.0.0, pure Python 3.11+ stdlib). See [CHANGELOG.md](CHANGELOG.md).
+- **Current release:** `v0.4.6` (strict SemVer 2.0.0, pure Python 3.11+ stdlib). See [CHANGELOG.md](CHANGELOG.md).
 
 ---
 

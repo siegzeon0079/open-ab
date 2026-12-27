@@ -3,6 +3,17 @@
 All notable changes to `open-ab` are documented in this file.
 This project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.6] - 2026-12-26
+
+### Added
+- **Expanded FactoryTalk Optix project extraction** in `open_ab/parsers/hmi_optix.py`:
+  - Normalized single common root wrapper folders inside GitHub/Optix `.zip` archives.
+  - Extracted `.optix` metadata (`ProductVersion`/`CoreVersion`, `Module` list, `Locales`).
+  - Recognized `MainWindow`, `Window`, `Dialog`, `DialogType`, `ScreenType`, `TabPanel`, and `Supertype` screen nodes plus `LeftMargin`/`TopMargin` widget margins.
+  - Exposed `ProjectFiles/NetSolution/*.cs` (and other `.cs` files) as readable `ST` routines under a `NetLogic` program in the `Logic` tab.
+  - Extracted `Model`, `Retentivity`, `Alarms`, and `CommDrivers` variables/nodes into `TagInfo` and `Translations` dictionaries into metadata.
+  - Added clean-room regression test `tests/test_optix_full.py`.
+
 ## [0.4.5] - 2026-12-26
 
 ### Added
