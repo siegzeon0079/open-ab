@@ -166,3 +166,55 @@ All 5 demos are generated programmatically by `open_ab/demos/generator.py` using
 * **`v0.2.0` (CCW, Motion, Safety & Drives):** `ccw_micro800.py` (`.ccwarc`/`.zip`/`.UDFB.7z`), `drive_pf525.py` (`.iuux` diff), `drive_pf40p.py` (`.csf`), `svg_fbd.py`, Section 3g Hardware/Motion/Safety/VFD Inventory + `hardware.csv`, Demo 4.
 
 * **`v0.3.0` (All 5 HMI Families + GitHub Pages Parity):** `hmi_pvplus.py` (`.apa` LZSS + `ls00000409`), `hmi_optix.py` (4-hop + P&ID SVG), `hmi_pb32.py`, `hmi_crimson3.py` (LZF), `svg_hmi.py`, `xref.py`, `lint.py` (`OA001`–`OA006`), Demos 2 & 5, full `web/` Pyodide shell + headless Chromium visual gate across Light/Dark/ES/Classic/Compact.
+
+## 6. Verified Architecture & Binary-Format Findings (`v0.3.12` – `v0.4.5`)
+
+### 6.1 Studio 5000 `.ACD` (`v12–v20` Cleartext vs. `v24–v37+` Wrapped)
+
+* **Schema Detection & Software Version:**
+  * Structural `Comps.Dat` voting detects legacy `v12–v20` vs. modern `v24–v37+` record layouts directly from binary structure rather than relying on naive footer `build_ver >= 24` heuristics.
+  * Controller revision prefers `QuickInfo.XML` `<SWVersion String="..."/>` (and `<DeviceIdentity>` fallback) over the raw footer `build_ver`.
+* **Cleartext Rung & FBD Extraction (`v12–v20` and unwrapped `v24+`):**
+  * `SbRegion.Dat` decodes active `0xFAFA` `"Rung NT"` records (text length at `+0x39`, UTF-16LE neutral-text payload at odd offset `+0x3d`), ignoring `0xFDFD` free/deleted records.
+  * `RegnLink.Dat` falls back to fixed-length 22-byte FairCom records (`reclen = 0x16` at header `+0x2c`, data starting at `0x906`), walking `(routine_id, curr_id, next_id)` linked lists with cycle guards to attach rungs in exact execution order while filtering deleted routines flagged with `0x806d`.
+  * 4-pass `REGION NT` FBD graph reconstruction decodes compiled temp-wire aliases (`__l<hex>`), `EnableIn` / `start_block`...`end_block` blocks, standalone ORefs, and resolved IRefs/wires, while `_resolve_program_name` walks `parent_id` past collection containers (`RxRoutineCollection`, `RxProgramCollection`, `RxChartCollection`).
+* **`v24+` `aa 96 aa 0a` Binary Envelope & Cleartext Recovery:**
+  * Wrapped `SbRegion.Dat` payloads exhibit `~7.88 / 8.00` bits/byte Shannon entropy and are **never** decrypted or bypassed.
+  * **Strict `OA004` Callout Gating:** `html_dossier.py` renders `.oa004-callout` (explaining the `aa 96 aa 0a` envelope and recommending `.L5X` export) **only** when `ir.format_id.lower() == "acd"` and an `OA004` diagnostic is present. Non-ACD projects always show a neutral EN/ES empty-routine notice.
+  * Around `aa 96 aa 0a` payloads, `logix_acd.py` still recovers cleartext metadata:
+    * `Comps.Dat` fixed headers (`+0x00..+0xe8`): Tasks (`0x0070`), Programs (`0x0068`, `mirror_class_id=0x0068` at `p[0xCA:0xCC]`), Routines (`0x0068/0x006D`), program tags (`0x0068/0x006B`), Hardware modules (`0x0069`), and SFC chart counts (`0x0318` steps, `0x0316` transitions, `0x0319` actions, including internal `$<hex>$` names walked up through `RxChartCollection`).
+    * `XRefs.Dat`: fixed 46-byte FairCom records (`reclen = 0x2E` at header `+0x2c`, data at `0x906`) matching consecutive `(program_id, routine_id)` pairs to recover cleartext `source="XRefs.Dat"` cross-references (preserved by `build_xref()`).
+    * `TagInfo.XML`: recurses through `<Program Name="...">` nodes so program-scoped tags retain their owning program scope instead of `"Controller"`.
+    * `&<hex8>` I/O Module Prefix Resolution: `_resolve_obj_refs` resolves both `@<hex8>@` and `&<hex8>` prefixes (e.g., `&<id>:2:I.Ch0Data` → `Local:2:I.Ch0Data`) against `Comps.Dat`, keeping genuinely missing IDs intact.
+    * `MapDevice` (`cls=0x0069`) CIP Identity Enrichment: extracts `<HHH` `(VendorID, ProductType, ProductCode)` at `+0xB6` (`v12–v21`) and `+0xEC` (`v24–v37` unwrapped) and maps standard ODVA CIP `ProductType` codes (`2`, `7`, `10`, `12`, `14`, `37`).
+
+### 6.2 CCW Micro800 (`.ccwarc` / `.zip`) & PanelView 800 (`.cha`)
+
+* **QuickLD (`#info= QLD`) `.stf` Parsing (`open_ab/parsers/ccw_micro800.py`):**
+  * Real CCW QuickLD exports place `#info= QLD` at the top and `#end_info` at EOF wrapping the entire `SOR ... EOR` body; the parser strips directive lines only (never the span between `#info=` and `#end_info`).
+  * Normalizes CRLF/CR line endings, splits cleanly into one `RungInfo` per `SOR [c,r] (...) (...) ... EOR [c,r]` block (tolerating extra whitespace), and captures the immediately preceding non-empty `(* ... *)` comment as `RungInfo.comment`.
+  * Normalizes `[col,row]`-annotated instructions (`OP [c,r] (*Arg*) (**)` → `OP(Arg)`), supports `OTS`/`OTR` Set/Reset coils and `XIP`/`XIN` edge contacts, and flattens right-nested binary `BST ... NXB BST ... BND BND` branch trees in `neutral_ladder.py`.
+  * Maps QuickLD FB blocks (`_QLD_FB_RE` handles nested `(*...*)` inside pin lists):
+    * `1 gain` → `MOV(i1,o1)`.
+    * Symbolic operators: `=`/`<>`/`<`/`<=`/`>`/`>=` → `EQU`/`NEQ`/`LES`/`LEQ`/`GRT`/`GEQ` (`i1, i2`); `+`/`-`/`*`/`/` → `ADD`/`SUB`/`MUL`/`DIV` (`i1, i2, o1`).
+    * Inline rail FBs (`R_TRIG`, `F_TRIG`, `TON`, `TOF`, `CTU`, `CTD`) drop self-bound rail pins (`CLK`/`Q`/`IN`/`CU`/`CD`); general UDFBs keep only connected non-empty pins and skip `EN:EN`/`ENO:ENO` boilerplate.
+* **PanelView 800 `.cha` Isolation:**
+  * `.cha` archives expose an 80-byte cleartext `cHMIP` header (plus `Library.pvc` model metadata) followed by an encrypted payload starting at `0x50` (`7.997 / 8.000` bits/byte Shannon entropy). They emit an `OA004` metadata-only HMI screen diagnostic isolated strictly from PLC routine rendering.
+
+### 6.3 4/4 IEC 61131-3 Visualizers & Multi-View Switching
+
+* **`svg_ladder.py`:** Standard Logix `_BOX_PARAM_LABELS` (`PRE`/`ACC`, `Source`/`Dest`, `Source A`/`Source B`/`Dest`, `Low`/`Test`/`High`, `Source`/`Dest`/`Length`), `(S)`/`(R)` coil modifiers for `OTS`/`OTR`, and `|P|`/`|N|` contact modifiers for `XIP`/`XIN`.
+* **`svg_fbd.py`:** 3-color DFS cycle-breaking column assignment, 6-sweep Sugiyama barycenter row ordering with single-side `IRef`/`ORef` Y-alignment, shared-trunk fan-out with ISA-101 junction dots, and 5-segment orthogonal corridor routing with dynamic gutters and bottom buses (zero wire-through-box crossings).
+* **`svg_sfc.py` (added in `v0.4.0`):** ISA-101.01 / IEC 61131-3 GRAFCET SVG renderer with theme-aware `--svg-*` variables, `44px` header + `#2563EB` `SFC` pill, double-bordered initial steps, qualifier + operand/ST-body action blocks, `36×4px` transition bars + conditions, Simultaneous (double bar) & Selection (single bar) branches, stop nodes, and left-rail feedback loops. Backed by `.L5X` `<SFCContent>` parsing/export, `.L5K` `SFC_ROUTINE` parsing, `SfcChartInfo` dataclasses, and `xref.py` `source="SFC"` cross-references.
+* **Multi-View Converters & Two-Level Segmented Switcher (`lang_convert.py`, `html_dossier.py`):**
+  * Pure-stdlib converters: `rung_to_st`, `rung_to_fbd_routine` (wiring `OTS`/`OTR`/`OTL`/`OTU` through `IN`/`Q` → `OREF`, `MOV`/`FB` pins directly, `XIP`/`XIN` → `R_TRIG`/`F_TRIG`, and unconditional parallel `MOV` rungs with zero orphan blocks), `fbd_routine_to_st`, and `sfc_routine_to_st`.
+  * Two-level segmented controls synced across **Classic** (`#bulk-view-toggle`) and **Compact** (`#compact-bulk-view-toggle`): global `[ Default | All LAD | All FBD | All ST ]` bar + per-card `[ LAD | FBD | ST ]` / `[ FBD | ST ]` / `[ SFC | ST ]` pills next to `Copy PNG` (auto-hidden in `ST` view, full EN/ES `data-i18n` localization including `sfcCardTitle` and SFC element badges).
+
+### 6.4 Exporters, Web Shell & Verification Pipeline
+
+* **Pure-Stdlib `.L5X` Exporter (`open_ab/exporters/l5x_export.py`):** Exports XML-1.0-sanitized `<RSLogix5000Content>` (`RLL`, `ST`, `FBD`, and `SFC` routines, `<Modules>` with CIP Identity, controller/program-scoped `<Tags>`, and `<Tasks>`), wired into CLI (`--format l5x`), bundle zip (`project.L5X`), and web `#export-select`.
+* **`.L5X` BOM Hardening (`logix_l5x.py`):** Strips leading UTF-8 BOM (`\ufeff`) and whitespace on both `bytes` and `str` inputs before `ET.fromstring()`.
+* **Cache-Busting & Pyodide `lzma`:** `scripts/build_demos.py` stamps deterministic SHA-256 `?v=<hash[:8]>` query strings onto `styles.css` and `app.js` in `web/index.html` and content hashes in `web/demos/manifest.json`. `web/app.js` lazily loads Pyodide's `lzma` package inside `try/catch`, and `open_ab/containers/sevenzip.py` guards `import lzma` so non-`.7z` formats parse cleanly even without `lzma`.
+* **Dual Headless-Chromium Verification Gates:**
+  * `scripts/visual_verify.py`: 25 checks across all 5 synthetic demos × (`Light`, `Dark`, `ES`, `Classic`, `Compact`).
+  * `scripts/smoke_test.py`: 12 checks covering CLI `--version`, multi-family CLI exports (`L5X`, `ACD v15`, `.ccwarc`, `.csf`), web cache-busting tags, live Pyodide `.ACD v15` + `.L5X` drops, segmented toggle switching, `#export-select` `.L5X` reset, and 0 console/page errors (plus optional `--live` GitHub Pages HTTP 200 verification).
