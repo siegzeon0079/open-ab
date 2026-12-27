@@ -3,6 +3,12 @@
 All notable changes to `open-ab` are documented in this file.
 This project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.2] - 2026-12-26
+
+### Added & Verified
+- **1:1 sibling documentation parity with `open-awl`:** added `README.es.md` (with `English | Español` top switcher in both READMEs), `SECURITY.md` (offline privacy guarantee, R1 bounded decompression caps, XML/HTML/SVG escaping, `OA004` protected-archive policy), and `CONTRIBUTING.md` (verification gate, clean-room rules, PR checklist).
+- **Read-only anonymized multi-format sweep across local `Samples/`:** verified `parse_file()`, `export_html_dossier()`, `export_l5x()`, and LAD/FBD/SFC SVG rendering across all supported archives.
+
 ## [0.5.1] - 2026-12-26
 
 ### Fixed & Hardened

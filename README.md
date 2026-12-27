@@ -1,3 +1,5 @@
+English | [Español](README.es.md)
+
 # open-ab
 
 [![CI](https://github.com/siegzeon0079/open-ab/actions/workflows/ci.yml/badge.svg)](https://github.com/siegzeon0079/open-ab/actions/workflows/ci.yml)
@@ -64,7 +66,7 @@ pip install -e ".[dev]"
 ## CLI Usage
 
 ```bash
-# Print version (open-ab 0.5.1)
+# Print version (open-ab 0.5.2)
 open-ab --version
 python3 -m open_ab --version
 
@@ -124,7 +126,7 @@ ruff check .
 pytest -q
 ```
 
-- **Current release:** `v0.5.1` (strict SemVer 2.0.0, pure Python 3.11+ stdlib). See [CHANGELOG.md](CHANGELOG.md).
+- **Current release:** `v0.5.2` (strict SemVer 2.0.0, pure Python 3.11+ stdlib). See [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
