@@ -170,6 +170,84 @@ def _emit_fbd_sheet(routine: RoutineInfo, indent: str) -> list[str]:
     return lines
 
 
+def _emit_sfc_content(routine: RoutineInfo, indent: str) -> list[str]:
+    sfc = routine.sfc
+    if sfc is None or sfc.is_empty:
+        return [f"{indent}<SFCContent/>"]
+    lines = [f"{indent}<SFCContent>"]
+    for step in sfc.steps:
+        s_attrs = [
+            _attr("ID", step.id),
+            _attr("Operand", step.operand),
+            _attr("InitialStep", "true" if step.initial else "false"),
+        ]
+        if not step.actions:
+            lines.append(f"{indent}  <Step{''.join(s_attrs)}/>")
+        else:
+            lines.append(f"{indent}  <Step{''.join(s_attrs)}>")
+            for act in step.actions:
+                a_attrs = [
+                    _attr("ID", act.id),
+                    _attr("Operand", act.operand),
+                    _attr("Qualifier", act.qualifier or "N"),
+                ]
+                if act.preset:
+                    a_attrs.append(_attr("Preset", act.preset))
+                if not act.body:
+                    lines.append(f"{indent}    <Action{''.join(a_attrs)}/>")
+                else:
+                    lines.append(f"{indent}    <Action{''.join(a_attrs)}>")
+                    lines.append(f"{indent}      <Body>")
+                    lines.append(f"{indent}        <STContent>")
+                    for lidx, bline in enumerate(act.body.splitlines()):
+                        lines.append(
+                            f"{indent}          <Line{_attr('Number', lidx)}>{_cdata(bline)}</Line>"
+                        )
+                    lines.append(f"{indent}        </STContent>")
+                    lines.append(f"{indent}      </Body>")
+                    lines.append(f"{indent}    </Action>")
+            lines.append(f"{indent}  </Step>")
+    for tr in sfc.transitions:
+        t_attrs = [
+            _attr("ID", tr.id),
+            _attr("Operand", tr.operand),
+        ]
+        if not tr.condition:
+            lines.append(f"{indent}  <Transition{''.join(t_attrs)}/>")
+        else:
+            lines.append(f"{indent}  <Transition{''.join(t_attrs)}>")
+            lines.append(f"{indent}    <Condition>")
+            lines.append(f"{indent}      <STContent>")
+            for lidx, cline in enumerate(tr.condition.splitlines()):
+                lines.append(
+                    f"{indent}        <Line{_attr('Number', lidx)}>{_cdata(cline)}</Line>"
+                )
+            lines.append(f"{indent}      </STContent>")
+            lines.append(f"{indent}    </Condition>")
+            lines.append(f"{indent}  </Transition>")
+    for br in sfc.branches:
+        b_attrs = [
+            _attr("ID", br.id),
+            _attr("BranchType", br.branch_type or "Selection"),
+            _attr("BranchFlow", br.branch_flow or "Diverge"),
+        ]
+        if not br.legs:
+            lines.append(f"{indent}  <Branch{''.join(b_attrs)}/>")
+        else:
+            lines.append(f"{indent}  <Branch{''.join(b_attrs)}>")
+            for leg_id in br.legs:
+                lines.append(f"{indent}    <Leg{_attr('ID', leg_id)}/>")
+            lines.append(f"{indent}  </Branch>")
+    for st in sfc.stops:
+        lines.append(f"{indent}  <Stop{_attr('ID', st.id)}/>")
+    for lnk in sfc.links:
+        lines.append(
+            f"{indent}  <DirectedLink{_attr('FromID', lnk.from_id)}{_attr('ToID', lnk.to_id)}/>"
+        )
+    lines.append(f"{indent}</SFCContent>")
+    return lines
+
+
 def _emit_routine(routine: RoutineInfo, indent: str) -> list[str]:
     lang = (routine.language or "RLL").upper()
     if lang not in ("RLL", "ST", "FBD", "SFC"):
@@ -197,6 +275,8 @@ def _emit_routine(routine: RoutineInfo, indent: str) -> list[str]:
                 f"{indent}    <Line{_attr('Number', idx)}>{_cdata(st_line)}</Line>"
             )
         lines.append(f"{indent}  </STContent>")
+    elif lang == "SFC" and routine.sfc is not None:
+        lines.extend(_emit_sfc_content(routine, f"{indent}  "))
     elif lang == "FBD" or routine.fbd_elements:
         lines.extend(_emit_fbd_sheet(routine, f"{indent}  "))
 

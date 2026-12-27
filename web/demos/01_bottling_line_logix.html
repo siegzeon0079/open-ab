@@ -614,11 +614,11 @@ html.embedded #compact-theme-toggle {
     </div>
     <div class="kpi-strip">
       <span class="kpi-pill" data-i18n-tpl="kpiTasks" data-n="2">2 Tasks</span>
-      <span class="kpi-pill" data-i18n-tpl="kpiRoutines" data-n="5">5 Routines</span>
+      <span class="kpi-pill" data-i18n-tpl="kpiRoutines" data-n="6">6 Routines</span>
       <span class="kpi-pill" data-i18n-tpl="kpiTags" data-n="23">23 Tags</span>
       <span class="kpi-pill" data-i18n-tpl="kpiAxisSingular" data-n="1">1 Axis</span>
       <span class="kpi-pill" data-i18n-tpl="kpiHmi" data-n="0">0 HMI</span>
-      <span class="kpi-pill kpi-info" data-i18n-tpl="kpiInfo" data-n="3">◆ 3 Info</span>
+      <span class="kpi-pill kpi-info" data-i18n-tpl="kpiInfo" data-n="2">◆ 2 Info</span>
     </div>
     <div class="header-actions">
       <input id="global-filter" class="filter-input" type="search" placeholder="Filter tags, xref, lint, hardware...">
@@ -629,8 +629,8 @@ html.embedded #compact-theme-toggle {
   <nav class="tab-bar" role="tablist">
     <button class="tab-btn active" type="button" data-tab="logic" data-i18n="tabLogic">Logic</button>
     <button class="tab-btn" type="button" data-tab="tags" data-i18n="tabTags" data-count=" (23)">Tags (23)</button>
-    <button class="tab-btn" type="button" data-tab="xref" data-i18n="tabXref" data-count=" (41)">Cross-Reference (41)</button>
-    <button class="tab-btn" type="button" data-tab="lint" data-i18n="tabLint" data-count=" (3)">Lint (3)</button>
+    <button class="tab-btn" type="button" data-tab="xref" data-i18n="tabXref" data-count=" (58)">Cross-Reference (58)</button>
+    <button class="tab-btn" type="button" data-tab="lint" data-i18n="tabLint" data-count=" (2)">Lint (2)</button>
     <button class="tab-btn" type="button" data-tab="hardware" data-i18n="tabHardware" data-count=" (4)">Hardware &amp; Motion (4)</button>
     <button class="tab-btn" type="button" data-tab="hmi" data-i18n="tabHmi" data-count=" (0)">HMI (0)</button>
     <button class="tab-btn" type="button" data-tab="plcopen" data-i18n="tabPlcopen">PLCopen XML</button>
@@ -639,7 +639,7 @@ html.embedded #compact-theme-toggle {
   <main>
     <section id="tab-logic" class="tab-panel active">
       <div class="explorer-grid">
-        <aside class="card"><div class="explorer-title" data-i18n="explorerTitle">Block Explorer</div><div class="explorer-group"><span>MainProgram</span></div><button type="button" class="explorer-item active" data-routine="rt-p-MainProgram-MainRoutine-0"><span>MainRoutine</span><span class="lang-badge">RLL</span></button><button type="button" class="explorer-item" data-routine="rt-p-MainProgram-SpeedCalc-1"><span>SpeedCalc</span><span class="lang-badge">ST</span></button><button type="button" class="explorer-item" data-routine="rt-p-MainProgram-FlowLoop-2"><span>FlowLoop</span><span class="lang-badge">FBD</span></button><div class="explorer-group"><span>SafetyProgram</span> <span class="badge badge-safety" data-i18n="safetyBadge">Safety</span></div><button type="button" class="explorer-item" data-routine="rt-p-SafetyProgram-SafetyMain-0"><span>SafetyMain</span><span class="lang-badge">RLL</span></button><div class="explorer-group"><span>AOI: AOI_ValveInterlock</span><span class="badge">AOI</span></div><button type="button" class="explorer-item" data-routine="rt-a-AOI_ValveInterlock-Logic-0"><span>Logic</span><span class="lang-badge">RLL</span></button></aside>
+        <aside class="card"><div class="explorer-title" data-i18n="explorerTitle">Block Explorer</div><div class="explorer-group"><span>MainProgram</span></div><button type="button" class="explorer-item active" data-routine="rt-p-MainProgram-MainRoutine-0"><span>MainRoutine</span><span class="lang-badge">RLL</span></button><button type="button" class="explorer-item" data-routine="rt-p-MainProgram-SpeedCalc-1"><span>SpeedCalc</span><span class="lang-badge">ST</span></button><button type="button" class="explorer-item" data-routine="rt-p-MainProgram-FlowLoop-2"><span>FlowLoop</span><span class="lang-badge">FBD</span></button><button type="button" class="explorer-item" data-routine="rt-p-MainProgram-BottleSeq-3"><span>BottleSeq</span><span class="lang-badge">SFC</span></button><div class="explorer-group"><span>SafetyProgram</span> <span class="badge badge-safety" data-i18n="safetyBadge">Safety</span></div><button type="button" class="explorer-item" data-routine="rt-p-SafetyProgram-SafetyMain-0"><span>SafetyMain</span><span class="lang-badge">RLL</span></button><div class="explorer-group"><span>AOI: AOI_ValveInterlock</span><span class="badge">AOI</span></div><button type="button" class="explorer-item" data-routine="rt-a-AOI_ValveInterlock-Logic-0"><span>Logic</span><span class="lang-badge">RLL</span></button></aside>
         <div class="card"><div id="rt-p-MainProgram-MainRoutine-0" class="routine-view active"><div class="pane-head"><div><span class="pane-title">MainProgram.MainRoutine</span> <span class="badge">RLL</span></div><span class="muted"></span></div><div class="pane-body"><div class="rung-card"><div class="rung-head"><span><strong>Rung 0</strong><span class="rung-comment">Line start/stop seal-in circuit with GuardLogix safety permissive</span></span><span class="rung-head-actions"><span class="badge">RLL</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="200" viewBox="0 0 960 200" class="logic-svg lad-svg" role="img" aria-label="Rung 0">
 <style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.rung-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:13px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.lad-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.rail{stroke:var(--svg-rail,#1E242B);stroke-width:2.5;stroke-linecap:square;}.wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;}.sym{stroke:var(--svg-sym,#1E242B);stroke-width:2;fill:none;stroke-linecap:round;}.sym-accent{stroke:var(--svg-sym-accent,#2563EB);stroke-width:2;fill:none;stroke-linecap:round;}.sym-mod{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-sym-accent,#2563EB);}.var-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1;}.fn-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.pin-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.inst-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-inst-lbl,#525D6B);}.param-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-var-lbl,#1E242B);}</style>
 <g class="svg-hdr">
@@ -839,7 +839,63 @@ END_IF;</textarea><pre class="code-well"><span class="hl-cmt">// Compute trimmed
 <text class="pin-lbl" x="368.4" y="122.5" text-anchor="end" fill="var(--svg-pin-lbl, #525D6B)">Dest</text>
 <rect class="ref-box" x="450.4" y="105.0" width="142.4" height="28.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
 <text class="var-lbl" x="521.6" y="123.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">Actual_Speed_RPM</text>
-</svg></div></div><div class="card"><div class="sub-band" data-i18n="subFbdElements">FBD Elements</div><div class="table-wrap"><table class="data-table"><thead><tr><th class="num" data-i18n="thIndex">#</th><th data-i18n="thType">Type</th><th data-i18n="thNameOperand">Name / Operand</th><th data-i18n="thDetails">Details</th></tr></thead><tbody><tr><td class="num mono">0</td><td><span class="badge">SHEET</span></td><td class="mono">Elem_0</td><td class="muted">{&quot;kind&quot;: &quot;SHEET&quot;, &quot;number&quot;: &quot;1&quot;}</td></tr><tr><td class="num mono">1</td><td><span class="badge">IREF</span></td><td class="mono">Target_Speed_RPM</td><td class="muted">{&quot;id&quot;: &quot;0&quot;, &quot;kind&quot;: &quot;IREF&quot;, &quot;name&quot;: &quot;&quot;, &quot;operand&quot;: &quot;Target_Speed_RPM&quot;, &quot;sheet&quot;: &quot;1&quot;, &quot;x&quot;: 100.0, &quot;y&quot;: 120.0}</td></tr><tr><td class="num mono">2</td><td><span class="badge">IREF</span></td><td class="mono">Speed_Trim</td><td class="muted">{&quot;id&quot;: &quot;1&quot;, &quot;kind&quot;: &quot;IREF&quot;, &quot;name&quot;: &quot;&quot;, &quot;operand&quot;: &quot;Speed_Trim&quot;, &quot;sheet&quot;: &quot;1&quot;, &quot;x&quot;: 100.0, &quot;y&quot;: 180.0}</td></tr><tr><td class="num mono">3</td><td><span class="badge">ADD</span></td><td class="mono">ADD_01</td><td class="muted">{&quot;id&quot;: &quot;2&quot;, &quot;kind&quot;: &quot;BLOCK&quot;, &quot;operand&quot;: &quot;ADD_01&quot;, &quot;sheet&quot;: &quot;1&quot;, &quot;type&quot;: &quot;ADD&quot;, &quot;x&quot;: 280.0, &quot;y&quot;: 120.0}</td></tr><tr><td class="num mono">4</td><td><span class="badge">OREF</span></td><td class="mono">Actual_Speed_RPM</td><td class="muted">{&quot;id&quot;: &quot;3&quot;, &quot;kind&quot;: &quot;OREF&quot;, &quot;name&quot;: &quot;&quot;, &quot;operand&quot;: &quot;Actual_Speed_RPM&quot;, &quot;sheet&quot;: &quot;1&quot;, &quot;x&quot;: 460.0, &quot;y&quot;: 140.0}</td></tr><tr><td class="num mono">5</td><td><span class="badge">WIRE</span></td><td class="mono">Elem_5</td><td class="muted">{&quot;from_id&quot;: &quot;0&quot;, &quot;from_param&quot;: &quot;&quot;, &quot;kind&quot;: &quot;WIRE&quot;, &quot;sheet&quot;: &quot;1&quot;, &quot;to_id&quot;: &quot;2&quot;, &quot;to_param&quot;: &quot;SourceA&quot;}</td></tr><tr><td class="num mono">6</td><td><span class="badge">WIRE</span></td><td class="mono">Elem_6</td><td class="muted">{&quot;from_id&quot;: &quot;1&quot;, &quot;from_param&quot;: &quot;&quot;, &quot;kind&quot;: &quot;WIRE&quot;, &quot;sheet&quot;: &quot;1&quot;, &quot;to_id&quot;: &quot;2&quot;, &quot;to_param&quot;: &quot;SourceB&quot;}</td></tr><tr><td class="num mono">7</td><td><span class="badge">WIRE</span></td><td class="mono">Elem_7</td><td class="muted">{&quot;from_id&quot;: &quot;2&quot;, &quot;from_param&quot;: &quot;Dest&quot;, &quot;kind&quot;: &quot;WIRE&quot;, &quot;sheet&quot;: &quot;1&quot;, &quot;to_id&quot;: &quot;3&quot;, &quot;to_param&quot;: &quot;&quot;}</td></tr></tbody></table></div></div></div></div><div id="rt-p-SafetyProgram-SafetyMain-0" class="routine-view"><div class="pane-head"><div><span class="pane-title">SafetyProgram.SafetyMain</span> <span class="badge">RLL</span> <span class="badge badge-safety">Safety</span></div><span class="muted"></span></div><div class="pane-body"><div class="rung-card"><div class="rung-head"><span><strong>Rung 0</strong><span class="rung-comment">Evaluate dual-channel E-Stop and CAT4 light curtain</span></span><span class="rung-head-actions"><span class="badge">RLL</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="132" viewBox="0 0 960 132" class="logic-svg lad-svg" role="img" aria-label="Rung 0">
+</svg></div></div><div class="card"><div class="sub-band" data-i18n="subFbdElements">FBD Elements</div><div class="table-wrap"><table class="data-table"><thead><tr><th class="num" data-i18n="thIndex">#</th><th data-i18n="thType">Type</th><th data-i18n="thNameOperand">Name / Operand</th><th data-i18n="thDetails">Details</th></tr></thead><tbody><tr><td class="num mono">0</td><td><span class="badge">SHEET</span></td><td class="mono">Elem_0</td><td class="muted">{&quot;kind&quot;: &quot;SHEET&quot;, &quot;number&quot;: &quot;1&quot;}</td></tr><tr><td class="num mono">1</td><td><span class="badge">IREF</span></td><td class="mono">Target_Speed_RPM</td><td class="muted">{&quot;id&quot;: &quot;0&quot;, &quot;kind&quot;: &quot;IREF&quot;, &quot;name&quot;: &quot;&quot;, &quot;operand&quot;: &quot;Target_Speed_RPM&quot;, &quot;sheet&quot;: &quot;1&quot;, &quot;x&quot;: 100.0, &quot;y&quot;: 120.0}</td></tr><tr><td class="num mono">2</td><td><span class="badge">IREF</span></td><td class="mono">Speed_Trim</td><td class="muted">{&quot;id&quot;: &quot;1&quot;, &quot;kind&quot;: &quot;IREF&quot;, &quot;name&quot;: &quot;&quot;, &quot;operand&quot;: &quot;Speed_Trim&quot;, &quot;sheet&quot;: &quot;1&quot;, &quot;x&quot;: 100.0, &quot;y&quot;: 180.0}</td></tr><tr><td class="num mono">3</td><td><span class="badge">ADD</span></td><td class="mono">ADD_01</td><td class="muted">{&quot;id&quot;: &quot;2&quot;, &quot;kind&quot;: &quot;BLOCK&quot;, &quot;operand&quot;: &quot;ADD_01&quot;, &quot;sheet&quot;: &quot;1&quot;, &quot;type&quot;: &quot;ADD&quot;, &quot;x&quot;: 280.0, &quot;y&quot;: 120.0}</td></tr><tr><td class="num mono">4</td><td><span class="badge">OREF</span></td><td class="mono">Actual_Speed_RPM</td><td class="muted">{&quot;id&quot;: &quot;3&quot;, &quot;kind&quot;: &quot;OREF&quot;, &quot;name&quot;: &quot;&quot;, &quot;operand&quot;: &quot;Actual_Speed_RPM&quot;, &quot;sheet&quot;: &quot;1&quot;, &quot;x&quot;: 460.0, &quot;y&quot;: 140.0}</td></tr><tr><td class="num mono">5</td><td><span class="badge">WIRE</span></td><td class="mono">Elem_5</td><td class="muted">{&quot;from_id&quot;: &quot;0&quot;, &quot;from_param&quot;: &quot;&quot;, &quot;kind&quot;: &quot;WIRE&quot;, &quot;sheet&quot;: &quot;1&quot;, &quot;to_id&quot;: &quot;2&quot;, &quot;to_param&quot;: &quot;SourceA&quot;}</td></tr><tr><td class="num mono">6</td><td><span class="badge">WIRE</span></td><td class="mono">Elem_6</td><td class="muted">{&quot;from_id&quot;: &quot;1&quot;, &quot;from_param&quot;: &quot;&quot;, &quot;kind&quot;: &quot;WIRE&quot;, &quot;sheet&quot;: &quot;1&quot;, &quot;to_id&quot;: &quot;2&quot;, &quot;to_param&quot;: &quot;SourceB&quot;}</td></tr><tr><td class="num mono">7</td><td><span class="badge">WIRE</span></td><td class="mono">Elem_7</td><td class="muted">{&quot;from_id&quot;: &quot;2&quot;, &quot;from_param&quot;: &quot;Dest&quot;, &quot;kind&quot;: &quot;WIRE&quot;, &quot;sheet&quot;: &quot;1&quot;, &quot;to_id&quot;: &quot;3&quot;, &quot;to_param&quot;: &quot;&quot;}</td></tr></tbody></table></div></div></div></div><div id="rt-p-MainProgram-BottleSeq-3" class="routine-view"><div class="pane-head"><div><span class="pane-title">MainProgram.BottleSeq</span> <span class="badge">SFC</span></div><span class="muted">IEC 61131-3 GRAFCET bottling cycle sequence</span></div><div class="pane-body"><div class="rung-card"><div class="rung-head"><span><strong>Sequential Function Chart</strong></span><span class="rung-head-actions"><span class="badge">SFC</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="720" height="462" viewBox="0 0 720 462" class="logic-svg sfc-svg" role="img" aria-label="BottleSeq">
+<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.sfc-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.sfc-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.sfc-wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;fill:none;}.sfc-fb-wire{stroke:var(--accent-info,#2563EB);stroke-width:1.4;fill:none;stroke-dasharray:5 3;}.sfc-step{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.6;}.sfc-step-init-inner{fill:none;stroke:var(--accent-info,#2563EB);stroke-width:1.2;}.sfc-action-qual{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.2;}.sfc-action-body{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.2;}.sfc-trans-bar{fill:var(--svg-wire,#525D6B);stroke:none;}.sfc-branch-bar{stroke:var(--svg-wire,#525D6B);stroke-width:2;fill:none;}.sfc-stop{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.sfc-step-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.sfc-qual-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.sfc-action-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.sfc-action-code{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10px;font-weight:400;fill:var(--svg-pin-lbl,#525D6B);}.sfc-trans-name{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:700;fill:var(--accent-info,#2563EB);}.sfc-trans-cond{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.empty-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}</style>
+<g class="svg-hdr">
+<rect class="svg-hdr-bg" x="0" y="0" width="720" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
+<line class="svg-hdr-line" x1="0" y1="44" x2="720" y2="44" stroke="var(--svg-hdr-border, #CBD5E1)" stroke-width="1"/>
+<text class="sfc-title" x="14" y="26" fill="var(--svg-var-lbl, #1E242B)">BottleSeq — IEC 61131-3 GRAFCET bottling cycle sequence</text>
+<rect x="662.0" y="11.0" width="44.0" height="22.0" rx="4" fill="#2563EB"/>
+<text class="sfc-pill-txt" x="684.0" y="26.0" text-anchor="middle" fill="#FFFFFF">SFC</text>
+</g>
+<rect class="canvas-bg" x="0" y="44" width="720" height="418" fill="var(--svg-bg, #FFFFFF)"/>
+<line class="sfc-wire" x1="140.0" y1="110.0" x2="140.0" y2="136.0"/>
+<line class="sfc-wire" x1="140.0" y1="166.0" x2="140.0" y2="192.0"/>
+<line class="sfc-wire" x1="140.0" y1="258.0" x2="140.0" y2="284.0"/>
+<line class="sfc-wire" x1="140.0" y1="314.0" x2="140.0" y2="340.0"/>
+<line class="sfc-wire" x1="140.0" y1="378.0" x2="140.0" y2="404.0"/>
+<path class="sfc-fb-wire" d="M 140.0 434.0 L 140.0 446.0 L 32.0 446.0 L 32.0 60.0 L 140.0 60.0 L 140.0 72.0"/>
+<polygon points="136.0,66.0 144.0,66.0 140.0,72.0" fill="var(--accent-info, #2563EB)"/>
+<rect class="sfc-step" x="72.0" y="72.0" width="136.0" height="38.0" rx="0"/>
+<rect class="sfc-step-init-inner" x="76.0" y="76.0" width="128.0" height="30.0" rx="0"/>
+<text class="sfc-step-lbl" x="140.0" y="95.0" text-anchor="middle">Step_Idle</text>
+<line class="sfc-wire" x1="208.0" y1="91.0" x2="228.0" y2="91.0"/>
+<rect class="sfc-action-qual" x="228.0" y="72.0" width="32.0" height="36.0" rx="0"/>
+<text class="sfc-qual-lbl" x="244.0" y="93.5" text-anchor="middle">N</text>
+<rect class="sfc-action-body" x="260.0" y="72.0" width="179.8" height="36.0" rx="0"/>
+<text class="sfc-action-lbl" x="268.0" y="86.0" text-anchor="start">Act_ResetCount</text>
+<text class="sfc-action-code" x="268.0" y="100.0" text-anchor="start">Infeed_Valve_Out := FALSE;</text>
+<rect class="sfc-step" x="72.0" y="192.0" width="136.0" height="38.0" rx="0"/>
+<text class="sfc-step-lbl" x="140.0" y="215.0" text-anchor="middle">Step_Fill</text>
+<line class="sfc-wire" x1="208.0" y1="211.0" x2="228.0" y2="211.0"/>
+<rect class="sfc-action-qual" x="228.0" y="192.0" width="32.0" height="36.0" rx="0"/>
+<text class="sfc-qual-lbl" x="244.0" y="213.5" text-anchor="middle">S</text>
+<rect class="sfc-action-body" x="260.0" y="192.0" width="173.5" height="36.0" rx="0"/>
+<text class="sfc-action-lbl" x="268.0" y="206.0" text-anchor="start">Act_OpenValve</text>
+<text class="sfc-action-code" x="268.0" y="220.0" text-anchor="start">Infeed_Valve_Out := TRUE;</text>
+<line class="sfc-wire" x1="220.0" y1="211.0" x2="220.0" y2="245.0"/>
+<line class="sfc-wire" x1="220.0" y1="245.0" x2="228.0" y2="245.0"/>
+<rect class="sfc-action-qual" x="228.0" y="232.0" width="51.6" height="26.0" rx="0"/>
+<text class="sfc-qual-lbl" x="253.8" y="248.5" text-anchor="middle">L T#5s</text>
+<rect class="sfc-action-body" x="279.6" y="232.0" width="152.0" height="26.0" rx="0"/>
+<text class="sfc-action-lbl" x="287.6" y="248.5" text-anchor="start">Act_RunIndex</text>
+<rect class="sfc-step" x="72.0" y="340.0" width="136.0" height="38.0" rx="0"/>
+<text class="sfc-step-lbl" x="140.0" y="363.0" text-anchor="middle">Step_Cap</text>
+<line class="sfc-wire" x1="208.0" y1="359.0" x2="228.0" y2="359.0"/>
+<rect class="sfc-action-qual" x="228.0" y="340.0" width="32.0" height="26.0" rx="0"/>
+<text class="sfc-qual-lbl" x="244.0" y="356.5" text-anchor="middle">R</text>
+<rect class="sfc-action-body" x="260.0" y="340.0" width="152.0" height="26.0" rx="0"/>
+<text class="sfc-action-lbl" x="268.0" y="356.5" text-anchor="start">Act_CloseValve</text>
+<rect class="sfc-trans-bar" x="122.0" y="149.0" width="36.0" height="4.0"/>
+<text class="sfc-trans-name" x="168.0" y="155.0" text-anchor="start">Tr_Start</text>
+<text class="sfc-trans-cond" x="230.8" y="155.0" text-anchor="start">Line_Running AND Safe_Zone_OK</text>
+<rect class="sfc-trans-bar" x="122.0" y="297.0" width="36.0" height="4.0"/>
+<text class="sfc-trans-name" x="168.0" y="303.0" text-anchor="start">Tr_Full</text>
+<text class="sfc-trans-cond" x="224.2" y="303.0" text-anchor="start">Bottle_Count &gt;= 12</text>
+<rect class="sfc-trans-bar" x="122.0" y="417.0" width="36.0" height="4.0"/>
+<text class="sfc-trans-name" x="168.0" y="423.0" text-anchor="start">Tr_CycleDone</text>
+<text class="sfc-trans-cond" x="257.2" y="423.0" text-anchor="start">Filler_Ready AND NOT Filler_Fault</text>
+</svg></div></div><div class="card"><div class="sub-band" data-i18n="subSfcElements">SFC Elements</div><div class="table-wrap"><table class="data-table"><thead><tr><th class="num" data-i18n="thIndex">#</th><th data-i18n="thType">Type</th><th data-i18n="thNameOperand">Name / Operand</th><th data-i18n="thDetails">Details</th></tr></thead><tbody><tr><td class="num mono">0</td><td><span class="badge">Initial Step</span></td><td class="mono">Step_Idle</td><td class="muted">[N] Act_ResetCount</td></tr><tr><td class="num mono">2</td><td><span class="badge">Step</span></td><td class="mono">Step_Fill</td><td class="muted">[S] Act_OpenValve, [L] Act_RunIndex</td></tr><tr><td class="num mono">4</td><td><span class="badge">Step</span></td><td class="mono">Step_Cap</td><td class="muted">[R] Act_CloseValve</td></tr><tr><td class="num mono">1</td><td><span class="badge">Transition</span></td><td class="mono">Tr_Start</td><td class="muted mono">Line_Running AND Safe_Zone_OK</td></tr><tr><td class="num mono">3</td><td><span class="badge">Transition</span></td><td class="mono">Tr_Full</td><td class="muted mono">Bottle_Count &gt;= 12</td></tr><tr><td class="num mono">5</td><td><span class="badge">Transition</span></td><td class="mono">Tr_CycleDone</td><td class="muted mono">Filler_Ready AND NOT Filler_Fault</td></tr></tbody></table></div></div></div></div><div id="rt-p-SafetyProgram-SafetyMain-0" class="routine-view"><div class="pane-head"><div><span class="pane-title">SafetyProgram.SafetyMain</span> <span class="badge">RLL</span> <span class="badge badge-safety">Safety</span></div><span class="muted"></span></div><div class="pane-body"><div class="rung-card"><div class="rung-head"><span><strong>Rung 0</strong><span class="rung-comment">Evaluate dual-channel E-Stop and CAT4 light curtain</span></span><span class="rung-head-actions"><span class="badge">RLL</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="132" viewBox="0 0 960 132" class="logic-svg lad-svg" role="img" aria-label="Rung 0">
 <style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.rung-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:13px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.lad-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.rail{stroke:var(--svg-rail,#1E242B);stroke-width:2.5;stroke-linecap:square;}.wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;}.sym{stroke:var(--svg-sym,#1E242B);stroke-width:2;fill:none;stroke-linecap:round;}.sym-accent{stroke:var(--svg-sym-accent,#2563EB);stroke-width:2;fill:none;stroke-linecap:round;}.sym-mod{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-sym-accent,#2563EB);}.var-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1;}.fn-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.pin-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.inst-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-inst-lbl,#525D6B);}.param-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-var-lbl,#1E242B);}</style>
 <g class="svg-hdr">
 <rect class="svg-hdr-bg" x="0" y="0" width="960" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
@@ -989,11 +1045,11 @@ END_IF;</textarea><pre class="code-well"><span class="hl-cmt">// Compute trimmed
 
     <section id="tab-xref" class="tab-panel">
       <div class="card">
-        <div class="table-toolbar"><strong data-i18n="tbXref">Cross-Reference</strong><span class="muted" data-i18n-tpl="tbCountRefs" data-n="41">41 references</span></div>
+        <div class="table-toolbar"><strong data-i18n="tbXref">Cross-Reference</strong><span class="muted" data-i18n-tpl="tbCountRefs" data-n="58">58 references</span></div>
         <div class="table-wrap">
           <table class="data-table">
             <thead><tr><th data-i18n="thTag">Tag</th><th data-i18n="thLocation">Location</th><th data-i18n="thAccess">Access</th><th data-i18n="thInstruction">Instruction</th><th data-i18n="thSource">Source</th></tr></thead>
-            <tbody><tr data-search="Start_PB MainProgram.MainRoutine:Rung 0 READ XIC RLL"><td class="mono">Start_PB</td><td class="mono">MainProgram.MainRoutine:Rung 0</td><td><span class="badge">READ</span></td><td class="mono">XIC</td><td>RLL</td></tr><tr data-search="Line_Running MainProgram.MainRoutine:Rung 0 READ XIC RLL"><td class="mono">Line_Running</td><td class="mono">MainProgram.MainRoutine:Rung 0</td><td><span class="badge">READ</span></td><td class="mono">XIC</td><td>RLL</td></tr><tr data-search="Stop_PB MainProgram.MainRoutine:Rung 0 READ XIO RLL"><td class="mono">Stop_PB</td><td class="mono">MainProgram.MainRoutine:Rung 0</td><td><span class="badge">READ</span></td><td class="mono">XIO</td><td>RLL</td></tr><tr data-search="Safe_Zone_OK MainProgram.MainRoutine:Rung 0 READ XIC RLL"><td class="mono">Safe_Zone_OK</td><td class="mono">MainProgram.MainRoutine:Rung 0</td><td><span class="badge">READ</span></td><td class="mono">XIC</td><td>RLL</td></tr><tr data-search="Line_Running MainProgram.MainRoutine:Rung 0 WRITE OTE RLL"><td class="mono">Line_Running</td><td class="mono">MainProgram.MainRoutine:Rung 0</td><td><span class="badge">WRITE</span></td><td class="mono">OTE</td><td>RLL</td></tr><tr data-search="Line_Running MainProgram.MainRoutine:Rung 1 READ XIC RLL"><td class="mono">Line_Running</td><td class="mono">MainProgram.MainRoutine:Rung 1</td><td><span class="badge">READ</span></td><td class="mono">XIC</td><td>RLL</td></tr><tr data-search="Filler_Valve_AOI MainProgram.MainRoutine:Rung 1 CALL AOI_ValveInterlock RLL"><td class="mono">Filler_Valve_AOI</td><td class="mono">MainProgram.MainRoutine:Rung 1</td><td><span class="badge">CALL</span></td><td class="mono">AOI_ValveInterlock</td><td>RLL</td></tr><tr data-search="Infeed_Valve_Cmd MainProgram.MainRoutine:Rung 1 CALL AOI_ValveInterlock RLL"><td class="mono">Infeed_Valve_Cmd</td><td class="mono">MainProgram.MainRoutine:Rung 1</td><td><span class="badge">CALL</span></td><td class="mono">AOI_ValveInterlock</td><td>RLL</td></tr><tr data-search="Filler_Ready MainProgram.MainRoutine:Rung 1 CALL AOI_ValveInterlock RLL"><td class="mono">Filler_Ready</td><td class="mono">MainProgram.MainRoutine:Rung 1</td><td><span class="badge">CALL</span></td><td class="mono">AOI_ValveInterlock</td><td>RLL</td></tr><tr data-search="Filler_Fault MainProgram.MainRoutine:Rung 1 CALL AOI_ValveInterlock RLL"><td class="mono">Filler_Fault</td><td class="mono">MainProgram.MainRoutine:Rung 1</td><td><span class="badge">CALL</span></td><td class="mono">AOI_ValveInterlock</td><td>RLL</td></tr><tr data-search="Infeed_Valve_Out MainProgram.MainRoutine:Rung 1 CALL AOI_ValveInterlock RLL"><td class="mono">Infeed_Valve_Out</td><td class="mono">MainProgram.MainRoutine:Rung 1</td><td><span class="badge">CALL</span></td><td class="mono">AOI_ValveInterlock</td><td>RLL</td></tr><tr data-search="Line_Running MainProgram.MainRoutine:Rung 2 READ XIC RLL"><td class="mono">Line_Running</td><td class="mono">MainProgram.MainRoutine:Rung 2</td><td><span class="badge">READ</span></td><td class="mono">XIC</td><td>RLL</td></tr><tr data-search="Axis_RotaryFiller MainProgram.MainRoutine:Rung 2 WRITE MSO RLL"><td class="mono">Axis_RotaryFiller</td><td class="mono">MainProgram.MainRoutine:Rung 2</td><td><span class="badge">WRITE</span></td><td class="mono">MSO</td><td>RLL</td></tr><tr data-search="Filler_MSO_Ctrl MainProgram.MainRoutine:Rung 2 READ MSO RLL"><td class="mono">Filler_MSO_Ctrl</td><td class="mono">MainProgram.MainRoutine:Rung 2</td><td><span class="badge">READ</span></td><td class="mono">MSO</td><td>RLL</td></tr><tr data-search="Axis_RotaryFiller MainProgram.MainRoutine:Rung 2 WRITE MAM RLL"><td class="mono">Axis_RotaryFiller</td><td class="mono">MainProgram.MainRoutine:Rung 2</td><td><span class="badge">WRITE</span></td><td class="mono">MAM</td><td>RLL</td></tr><tr data-search="Filler_MAM_Ctrl MainProgram.MainRoutine:Rung 2 READ MAM RLL"><td class="mono">Filler_MAM_Ctrl</td><td class="mono">MainProgram.MainRoutine:Rung 2</td><td><span class="badge">READ</span></td><td class="mono">MAM</td><td>RLL</td></tr><tr data-search="Axis_RotaryFiller MainProgram.MainRoutine:Rung 2 WRITE MAJ RLL"><td class="mono">Axis_RotaryFiller</td><td class="mono">MainProgram.MainRoutine:Rung 2</td><td><span class="badge">WRITE</span></td><td class="mono">MAJ</td><td>RLL</td></tr><tr data-search="Filler_MAJ_Ctrl MainProgram.MainRoutine:Rung 2 READ MAJ RLL"><td class="mono">Filler_MAJ_Ctrl</td><td class="mono">MainProgram.MainRoutine:Rung 2</td><td><span class="badge">READ</span></td><td class="mono">MAJ</td><td>RLL</td></tr><tr data-search="Line_Running MainProgram.SpeedCalc:Line 2 READ ST ST"><td class="mono">Line_Running</td><td class="mono">MainProgram.SpeedCalc:Line 2</td><td><span class="badge">READ</span></td><td class="mono">ST</td><td>ST</td></tr><tr data-search="Safe_Zone_OK MainProgram.SpeedCalc:Line 2 READ ST ST"><td class="mono">Safe_Zone_OK</td><td class="mono">MainProgram.SpeedCalc:Line 2</td><td><span class="badge">READ</span></td><td class="mono">ST</td><td>ST</td></tr><tr data-search="Actual_Speed_RPM MainProgram.SpeedCalc:Line 3 WRITE := ST"><td class="mono">Actual_Speed_RPM</td><td class="mono">MainProgram.SpeedCalc:Line 3</td><td><span class="badge">WRITE</span></td><td class="mono">:=</td><td>ST</td></tr><tr data-search="Target_Speed_RPM MainProgram.SpeedCalc:Line 3 READ ST ST"><td class="mono">Target_Speed_RPM</td><td class="mono">MainProgram.SpeedCalc:Line 3</td><td><span class="badge">READ</span></td><td class="mono">ST</td><td>ST</td></tr><tr data-search="Speed_Trim MainProgram.SpeedCalc:Line 3 READ ST ST"><td class="mono">Speed_Trim</td><td class="mono">MainProgram.SpeedCalc:Line 3</td><td><span class="badge">READ</span></td><td class="mono">ST</td><td>ST</td></tr><tr data-search="Actual_Speed_RPM MainProgram.SpeedCalc:Line 5 WRITE := ST"><td class="mono">Actual_Speed_RPM</td><td class="mono">MainProgram.SpeedCalc:Line 5</td><td><span class="badge">WRITE</span></td><td class="mono">:=</td><td>ST</td></tr><tr data-search="Target_Speed_RPM MainProgram.FlowLoop:FBD#1 READ IREF FBD"><td class="mono">Target_Speed_RPM</td><td class="mono">MainProgram.FlowLoop:FBD#1</td><td><span class="badge">READ</span></td><td class="mono">IREF</td><td>FBD</td></tr><tr data-search="Speed_Trim MainProgram.FlowLoop:FBD#2 READ IREF FBD"><td class="mono">Speed_Trim</td><td class="mono">MainProgram.FlowLoop:FBD#2</td><td><span class="badge">READ</span></td><td class="mono">IREF</td><td>FBD</td></tr><tr data-search="ADD_01 MainProgram.FlowLoop:FBD#3 CALL ADD FBD"><td class="mono">ADD_01</td><td class="mono">MainProgram.FlowLoop:FBD#3</td><td><span class="badge">CALL</span></td><td class="mono">ADD</td><td>FBD</td></tr><tr data-search="Actual_Speed_RPM MainProgram.FlowLoop:FBD#4 WRITE OREF FBD"><td class="mono">Actual_Speed_RPM</td><td class="mono">MainProgram.FlowLoop:FBD#4</td><td><span class="badge">WRITE</span></td><td class="mono">OREF</td><td>FBD</td></tr><tr data-search="EStop_Ch1 SafetyProgram.SafetyMain:Rung 0 READ XIC RLL"><td class="mono">EStop_Ch1</td><td class="mono">SafetyProgram.SafetyMain:Rung 0</td><td><span class="badge">READ</span></td><td class="mono">XIC</td><td>RLL</td></tr><tr data-search="EStop_Ch2 SafetyProgram.SafetyMain:Rung 0 READ XIC RLL"><td class="mono">EStop_Ch2</td><td class="mono">SafetyProgram.SafetyMain:Rung 0</td><td><span class="badge">READ</span></td><td class="mono">XIC</td><td>RLL</td></tr><tr data-search="LightCurtain_CAT4 SafetyProgram.SafetyMain:Rung 0 READ XIC RLL"><td class="mono">LightCurtain_CAT4</td><td class="mono">SafetyProgram.SafetyMain:Rung 0</td><td><span class="badge">READ</span></td><td class="mono">XIC</td><td>RLL</td></tr><tr data-search="Safe_Zone_OK SafetyProgram.SafetyMain:Rung 0 WRITE OTE RLL"><td class="mono">Safe_Zone_OK</td><td class="mono">SafetyProgram.SafetyMain:Rung 0</td><td><span class="badge">WRITE</span></td><td class="mono">OTE</td><td>RLL</td></tr><tr data-search="Safety_Reset_PB SafetyProgram.SafetyMain:Rung 1 READ XIC RLL"><td class="mono">Safety_Reset_PB</td><td class="mono">SafetyProgram.SafetyMain:Rung 1</td><td><span class="badge">READ</span></td><td class="mono">XIC</td><td>RLL</td></tr><tr data-search="Filler_Fault SafetyProgram.SafetyMain:Rung 1 READ XIO RLL"><td class="mono">Filler_Fault</td><td class="mono">SafetyProgram.SafetyMain:Rung 1</td><td><span class="badge">READ</span></td><td class="mono">XIO</td><td>RLL</td></tr><tr data-search="Filler_Ready SafetyProgram.SafetyMain:Rung 1 WRITE OTE RLL"><td class="mono">Filler_Ready</td><td class="mono">SafetyProgram.SafetyMain:Rung 1</td><td><span class="badge">WRITE</span></td><td class="mono">OTE</td><td>RLL</td></tr><tr data-search="Permissive AOI:AOI_ValveInterlock.Logic:Rung 0 READ XIC RLL"><td class="mono">Permissive</td><td class="mono">AOI:AOI_ValveInterlock.Logic:Rung 0</td><td><span class="badge">READ</span></td><td class="mono">XIC</td><td>RLL</td></tr><tr data-search="FaultIn AOI:AOI_ValveInterlock.Logic:Rung 0 READ XIO RLL"><td class="mono">FaultIn</td><td class="mono">AOI:AOI_ValveInterlock.Logic:Rung 0</td><td><span class="badge">READ</span></td><td class="mono">XIO</td><td>RLL</td></tr><tr data-search="InterlockOK AOI:AOI_ValveInterlock.Logic:Rung 0 WRITE OTE RLL"><td class="mono">InterlockOK</td><td class="mono">AOI:AOI_ValveInterlock.Logic:Rung 0</td><td><span class="badge">WRITE</span></td><td class="mono">OTE</td><td>RLL</td></tr><tr data-search="CmdOpen AOI:AOI_ValveInterlock.Logic:Rung 1 READ XIC RLL"><td class="mono">CmdOpen</td><td class="mono">AOI:AOI_ValveInterlock.Logic:Rung 1</td><td><span class="badge">READ</span></td><td class="mono">XIC</td><td>RLL</td></tr><tr data-search="InterlockOK AOI:AOI_ValveInterlock.Logic:Rung 1 READ XIC RLL"><td class="mono">InterlockOK</td><td class="mono">AOI:AOI_ValveInterlock.Logic:Rung 1</td><td><span class="badge">READ</span></td><td class="mono">XIC</td><td>RLL</td></tr><tr data-search="ValveOut AOI:AOI_ValveInterlock.Logic:Rung 1 WRITE OTE RLL"><td class="mono">ValveOut</td><td class="mono">AOI:AOI_ValveInterlock.Logic:Rung 1</td><td><span class="badge">WRITE</span></td><td class="mono">OTE</td><td>RLL</td></tr></tbody>
+            <tbody><tr data-search="Start_PB MainProgram.MainRoutine:Rung 0 READ XIC RLL"><td class="mono">Start_PB</td><td class="mono">MainProgram.MainRoutine:Rung 0</td><td><span class="badge">READ</span></td><td class="mono">XIC</td><td>RLL</td></tr><tr data-search="Line_Running MainProgram.MainRoutine:Rung 0 READ XIC RLL"><td class="mono">Line_Running</td><td class="mono">MainProgram.MainRoutine:Rung 0</td><td><span class="badge">READ</span></td><td class="mono">XIC</td><td>RLL</td></tr><tr data-search="Stop_PB MainProgram.MainRoutine:Rung 0 READ XIO RLL"><td class="mono">Stop_PB</td><td class="mono">MainProgram.MainRoutine:Rung 0</td><td><span class="badge">READ</span></td><td class="mono">XIO</td><td>RLL</td></tr><tr data-search="Safe_Zone_OK MainProgram.MainRoutine:Rung 0 READ XIC RLL"><td class="mono">Safe_Zone_OK</td><td class="mono">MainProgram.MainRoutine:Rung 0</td><td><span class="badge">READ</span></td><td class="mono">XIC</td><td>RLL</td></tr><tr data-search="Line_Running MainProgram.MainRoutine:Rung 0 WRITE OTE RLL"><td class="mono">Line_Running</td><td class="mono">MainProgram.MainRoutine:Rung 0</td><td><span class="badge">WRITE</span></td><td class="mono">OTE</td><td>RLL</td></tr><tr data-search="Line_Running MainProgram.MainRoutine:Rung 1 READ XIC RLL"><td class="mono">Line_Running</td><td class="mono">MainProgram.MainRoutine:Rung 1</td><td><span class="badge">READ</span></td><td class="mono">XIC</td><td>RLL</td></tr><tr data-search="Filler_Valve_AOI MainProgram.MainRoutine:Rung 1 CALL AOI_ValveInterlock RLL"><td class="mono">Filler_Valve_AOI</td><td class="mono">MainProgram.MainRoutine:Rung 1</td><td><span class="badge">CALL</span></td><td class="mono">AOI_ValveInterlock</td><td>RLL</td></tr><tr data-search="Infeed_Valve_Cmd MainProgram.MainRoutine:Rung 1 CALL AOI_ValveInterlock RLL"><td class="mono">Infeed_Valve_Cmd</td><td class="mono">MainProgram.MainRoutine:Rung 1</td><td><span class="badge">CALL</span></td><td class="mono">AOI_ValveInterlock</td><td>RLL</td></tr><tr data-search="Filler_Ready MainProgram.MainRoutine:Rung 1 CALL AOI_ValveInterlock RLL"><td class="mono">Filler_Ready</td><td class="mono">MainProgram.MainRoutine:Rung 1</td><td><span class="badge">CALL</span></td><td class="mono">AOI_ValveInterlock</td><td>RLL</td></tr><tr data-search="Filler_Fault MainProgram.MainRoutine:Rung 1 CALL AOI_ValveInterlock RLL"><td class="mono">Filler_Fault</td><td class="mono">MainProgram.MainRoutine:Rung 1</td><td><span class="badge">CALL</span></td><td class="mono">AOI_ValveInterlock</td><td>RLL</td></tr><tr data-search="Infeed_Valve_Out MainProgram.MainRoutine:Rung 1 CALL AOI_ValveInterlock RLL"><td class="mono">Infeed_Valve_Out</td><td class="mono">MainProgram.MainRoutine:Rung 1</td><td><span class="badge">CALL</span></td><td class="mono">AOI_ValveInterlock</td><td>RLL</td></tr><tr data-search="Line_Running MainProgram.MainRoutine:Rung 2 READ XIC RLL"><td class="mono">Line_Running</td><td class="mono">MainProgram.MainRoutine:Rung 2</td><td><span class="badge">READ</span></td><td class="mono">XIC</td><td>RLL</td></tr><tr data-search="Axis_RotaryFiller MainProgram.MainRoutine:Rung 2 WRITE MSO RLL"><td class="mono">Axis_RotaryFiller</td><td class="mono">MainProgram.MainRoutine:Rung 2</td><td><span class="badge">WRITE</span></td><td class="mono">MSO</td><td>RLL</td></tr><tr data-search="Filler_MSO_Ctrl MainProgram.MainRoutine:Rung 2 READ MSO RLL"><td class="mono">Filler_MSO_Ctrl</td><td class="mono">MainProgram.MainRoutine:Rung 2</td><td><span class="badge">READ</span></td><td class="mono">MSO</td><td>RLL</td></tr><tr data-search="Axis_RotaryFiller MainProgram.MainRoutine:Rung 2 WRITE MAM RLL"><td class="mono">Axis_RotaryFiller</td><td class="mono">MainProgram.MainRoutine:Rung 2</td><td><span class="badge">WRITE</span></td><td class="mono">MAM</td><td>RLL</td></tr><tr data-search="Filler_MAM_Ctrl MainProgram.MainRoutine:Rung 2 READ MAM RLL"><td class="mono">Filler_MAM_Ctrl</td><td class="mono">MainProgram.MainRoutine:Rung 2</td><td><span class="badge">READ</span></td><td class="mono">MAM</td><td>RLL</td></tr><tr data-search="Axis_RotaryFiller MainProgram.MainRoutine:Rung 2 WRITE MAJ RLL"><td class="mono">Axis_RotaryFiller</td><td class="mono">MainProgram.MainRoutine:Rung 2</td><td><span class="badge">WRITE</span></td><td class="mono">MAJ</td><td>RLL</td></tr><tr data-search="Filler_MAJ_Ctrl MainProgram.MainRoutine:Rung 2 READ MAJ RLL"><td class="mono">Filler_MAJ_Ctrl</td><td class="mono">MainProgram.MainRoutine:Rung 2</td><td><span class="badge">READ</span></td><td class="mono">MAJ</td><td>RLL</td></tr><tr data-search="Line_Running MainProgram.SpeedCalc:Line 2 READ ST ST"><td class="mono">Line_Running</td><td class="mono">MainProgram.SpeedCalc:Line 2</td><td><span class="badge">READ</span></td><td class="mono">ST</td><td>ST</td></tr><tr data-search="Safe_Zone_OK MainProgram.SpeedCalc:Line 2 READ ST ST"><td class="mono">Safe_Zone_OK</td><td class="mono">MainProgram.SpeedCalc:Line 2</td><td><span class="badge">READ</span></td><td class="mono">ST</td><td>ST</td></tr><tr data-search="Actual_Speed_RPM MainProgram.SpeedCalc:Line 3 WRITE := ST"><td class="mono">Actual_Speed_RPM</td><td class="mono">MainProgram.SpeedCalc:Line 3</td><td><span class="badge">WRITE</span></td><td class="mono">:=</td><td>ST</td></tr><tr data-search="Target_Speed_RPM MainProgram.SpeedCalc:Line 3 READ ST ST"><td class="mono">Target_Speed_RPM</td><td class="mono">MainProgram.SpeedCalc:Line 3</td><td><span class="badge">READ</span></td><td class="mono">ST</td><td>ST</td></tr><tr data-search="Speed_Trim MainProgram.SpeedCalc:Line 3 READ ST ST"><td class="mono">Speed_Trim</td><td class="mono">MainProgram.SpeedCalc:Line 3</td><td><span class="badge">READ</span></td><td class="mono">ST</td><td>ST</td></tr><tr data-search="Actual_Speed_RPM MainProgram.SpeedCalc:Line 5 WRITE := ST"><td class="mono">Actual_Speed_RPM</td><td class="mono">MainProgram.SpeedCalc:Line 5</td><td><span class="badge">WRITE</span></td><td class="mono">:=</td><td>ST</td></tr><tr data-search="Target_Speed_RPM MainProgram.FlowLoop:FBD#1 READ IREF FBD"><td class="mono">Target_Speed_RPM</td><td class="mono">MainProgram.FlowLoop:FBD#1</td><td><span class="badge">READ</span></td><td class="mono">IREF</td><td>FBD</td></tr><tr data-search="Speed_Trim MainProgram.FlowLoop:FBD#2 READ IREF FBD"><td class="mono">Speed_Trim</td><td class="mono">MainProgram.FlowLoop:FBD#2</td><td><span class="badge">READ</span></td><td class="mono">IREF</td><td>FBD</td></tr><tr data-search="ADD_01 MainProgram.FlowLoop:FBD#3 CALL ADD FBD"><td class="mono">ADD_01</td><td class="mono">MainProgram.FlowLoop:FBD#3</td><td><span class="badge">CALL</span></td><td class="mono">ADD</td><td>FBD</td></tr><tr data-search="Actual_Speed_RPM MainProgram.FlowLoop:FBD#4 WRITE OREF FBD"><td class="mono">Actual_Speed_RPM</td><td class="mono">MainProgram.FlowLoop:FBD#4</td><td><span class="badge">WRITE</span></td><td class="mono">OREF</td><td>FBD</td></tr><tr data-search="Step_Idle MainProgram.BottleSeq:Step Step_Idle WRITE STEP SFC"><td class="mono">Step_Idle</td><td class="mono">MainProgram.BottleSeq:Step Step_Idle</td><td><span class="badge">WRITE</span></td><td class="mono">STEP</td><td>SFC</td></tr><tr data-search="Act_ResetCount MainProgram.BottleSeq:Step Step_Idle:Action Act_ResetCount WRITE ACTION:N SFC"><td class="mono">Act_ResetCount</td><td class="mono">MainProgram.BottleSeq:Step Step_Idle:Action Act_ResetCount</td><td><span class="badge">WRITE</span></td><td class="mono">ACTION:N</td><td>SFC</td></tr><tr data-search="Infeed_Valve_Out MainProgram.BottleSeq:Step Step_Idle:Action Act_ResetCount WRITE := SFC"><td class="mono">Infeed_Valve_Out</td><td class="mono">MainProgram.BottleSeq:Step Step_Idle:Action Act_ResetCount</td><td><span class="badge">WRITE</span></td><td class="mono">:=</td><td>SFC</td></tr><tr data-search="Step_Fill MainProgram.BottleSeq:Step Step_Fill WRITE STEP SFC"><td class="mono">Step_Fill</td><td class="mono">MainProgram.BottleSeq:Step Step_Fill</td><td><span class="badge">WRITE</span></td><td class="mono">STEP</td><td>SFC</td></tr><tr data-search="Act_OpenValve MainProgram.BottleSeq:Step Step_Fill:Action Act_OpenValve WRITE ACTION:S SFC"><td class="mono">Act_OpenValve</td><td class="mono">MainProgram.BottleSeq:Step Step_Fill:Action Act_OpenValve</td><td><span class="badge">WRITE</span></td><td class="mono">ACTION:S</td><td>SFC</td></tr><tr data-search="Infeed_Valve_Out MainProgram.BottleSeq:Step Step_Fill:Action Act_OpenValve WRITE := SFC"><td class="mono">Infeed_Valve_Out</td><td class="mono">MainProgram.BottleSeq:Step Step_Fill:Action Act_OpenValve</td><td><span class="badge">WRITE</span></td><td class="mono">:=</td><td>SFC</td></tr><tr data-search="Act_RunIndex MainProgram.BottleSeq:Step Step_Fill:Action Act_RunIndex WRITE ACTION:L SFC"><td class="mono">Act_RunIndex</td><td class="mono">MainProgram.BottleSeq:Step Step_Fill:Action Act_RunIndex</td><td><span class="badge">WRITE</span></td><td class="mono">ACTION:L</td><td>SFC</td></tr><tr data-search="Step_Cap MainProgram.BottleSeq:Step Step_Cap WRITE STEP SFC"><td class="mono">Step_Cap</td><td class="mono">MainProgram.BottleSeq:Step Step_Cap</td><td><span class="badge">WRITE</span></td><td class="mono">STEP</td><td>SFC</td></tr><tr data-search="Act_CloseValve MainProgram.BottleSeq:Step Step_Cap:Action Act_CloseValve WRITE ACTION:R SFC"><td class="mono">Act_CloseValve</td><td class="mono">MainProgram.BottleSeq:Step Step_Cap:Action Act_CloseValve</td><td><span class="badge">WRITE</span></td><td class="mono">ACTION:R</td><td>SFC</td></tr><tr data-search="Tr_Start MainProgram.BottleSeq:Transition Tr_Start READ TRANSITION SFC"><td class="mono">Tr_Start</td><td class="mono">MainProgram.BottleSeq:Transition Tr_Start</td><td><span class="badge">READ</span></td><td class="mono">TRANSITION</td><td>SFC</td></tr><tr data-search="Line_Running MainProgram.BottleSeq:Transition Tr_Start READ CONDITION SFC"><td class="mono">Line_Running</td><td class="mono">MainProgram.BottleSeq:Transition Tr_Start</td><td><span class="badge">READ</span></td><td class="mono">CONDITION</td><td>SFC</td></tr><tr data-search="Safe_Zone_OK MainProgram.BottleSeq:Transition Tr_Start READ CONDITION SFC"><td class="mono">Safe_Zone_OK</td><td class="mono">MainProgram.BottleSeq:Transition Tr_Start</td><td><span class="badge">READ</span></td><td class="mono">CONDITION</td><td>SFC</td></tr><tr data-search="Tr_Full MainProgram.BottleSeq:Transition Tr_Full READ TRANSITION SFC"><td class="mono">Tr_Full</td><td class="mono">MainProgram.BottleSeq:Transition Tr_Full</td><td><span class="badge">READ</span></td><td class="mono">TRANSITION</td><td>SFC</td></tr><tr data-search="Bottle_Count MainProgram.BottleSeq:Transition Tr_Full READ CONDITION SFC"><td class="mono">Bottle_Count</td><td class="mono">MainProgram.BottleSeq:Transition Tr_Full</td><td><span class="badge">READ</span></td><td class="mono">CONDITION</td><td>SFC</td></tr><tr data-search="Tr_CycleDone MainProgram.BottleSeq:Transition Tr_CycleDone READ TRANSITION SFC"><td class="mono">Tr_CycleDone</td><td class="mono">MainProgram.BottleSeq:Transition Tr_CycleDone</td><td><span class="badge">READ</span></td><td class="mono">TRANSITION</td><td>SFC</td></tr><tr data-search="Filler_Ready MainProgram.BottleSeq:Transition Tr_CycleDone READ CONDITION SFC"><td class="mono">Filler_Ready</td><td class="mono">MainProgram.BottleSeq:Transition Tr_CycleDone</td><td><span class="badge">READ</span></td><td class="mono">CONDITION</td><td>SFC</td></tr><tr data-search="Filler_Fault MainProgram.BottleSeq:Transition Tr_CycleDone READ CONDITION SFC"><td class="mono">Filler_Fault</td><td class="mono">MainProgram.BottleSeq:Transition Tr_CycleDone</td><td><span class="badge">READ</span></td><td class="mono">CONDITION</td><td>SFC</td></tr><tr data-search="EStop_Ch1 SafetyProgram.SafetyMain:Rung 0 READ XIC RLL"><td class="mono">EStop_Ch1</td><td class="mono">SafetyProgram.SafetyMain:Rung 0</td><td><span class="badge">READ</span></td><td class="mono">XIC</td><td>RLL</td></tr><tr data-search="EStop_Ch2 SafetyProgram.SafetyMain:Rung 0 READ XIC RLL"><td class="mono">EStop_Ch2</td><td class="mono">SafetyProgram.SafetyMain:Rung 0</td><td><span class="badge">READ</span></td><td class="mono">XIC</td><td>RLL</td></tr><tr data-search="LightCurtain_CAT4 SafetyProgram.SafetyMain:Rung 0 READ XIC RLL"><td class="mono">LightCurtain_CAT4</td><td class="mono">SafetyProgram.SafetyMain:Rung 0</td><td><span class="badge">READ</span></td><td class="mono">XIC</td><td>RLL</td></tr><tr data-search="Safe_Zone_OK SafetyProgram.SafetyMain:Rung 0 WRITE OTE RLL"><td class="mono">Safe_Zone_OK</td><td class="mono">SafetyProgram.SafetyMain:Rung 0</td><td><span class="badge">WRITE</span></td><td class="mono">OTE</td><td>RLL</td></tr><tr data-search="Safety_Reset_PB SafetyProgram.SafetyMain:Rung 1 READ XIC RLL"><td class="mono">Safety_Reset_PB</td><td class="mono">SafetyProgram.SafetyMain:Rung 1</td><td><span class="badge">READ</span></td><td class="mono">XIC</td><td>RLL</td></tr><tr data-search="Filler_Fault SafetyProgram.SafetyMain:Rung 1 READ XIO RLL"><td class="mono">Filler_Fault</td><td class="mono">SafetyProgram.SafetyMain:Rung 1</td><td><span class="badge">READ</span></td><td class="mono">XIO</td><td>RLL</td></tr><tr data-search="Filler_Ready SafetyProgram.SafetyMain:Rung 1 WRITE OTE RLL"><td class="mono">Filler_Ready</td><td class="mono">SafetyProgram.SafetyMain:Rung 1</td><td><span class="badge">WRITE</span></td><td class="mono">OTE</td><td>RLL</td></tr><tr data-search="Permissive AOI:AOI_ValveInterlock.Logic:Rung 0 READ XIC RLL"><td class="mono">Permissive</td><td class="mono">AOI:AOI_ValveInterlock.Logic:Rung 0</td><td><span class="badge">READ</span></td><td class="mono">XIC</td><td>RLL</td></tr><tr data-search="FaultIn AOI:AOI_ValveInterlock.Logic:Rung 0 READ XIO RLL"><td class="mono">FaultIn</td><td class="mono">AOI:AOI_ValveInterlock.Logic:Rung 0</td><td><span class="badge">READ</span></td><td class="mono">XIO</td><td>RLL</td></tr><tr data-search="InterlockOK AOI:AOI_ValveInterlock.Logic:Rung 0 WRITE OTE RLL"><td class="mono">InterlockOK</td><td class="mono">AOI:AOI_ValveInterlock.Logic:Rung 0</td><td><span class="badge">WRITE</span></td><td class="mono">OTE</td><td>RLL</td></tr><tr data-search="CmdOpen AOI:AOI_ValveInterlock.Logic:Rung 1 READ XIC RLL"><td class="mono">CmdOpen</td><td class="mono">AOI:AOI_ValveInterlock.Logic:Rung 1</td><td><span class="badge">READ</span></td><td class="mono">XIC</td><td>RLL</td></tr><tr data-search="InterlockOK AOI:AOI_ValveInterlock.Logic:Rung 1 READ XIC RLL"><td class="mono">InterlockOK</td><td class="mono">AOI:AOI_ValveInterlock.Logic:Rung 1</td><td><span class="badge">READ</span></td><td class="mono">XIC</td><td>RLL</td></tr><tr data-search="ValveOut AOI:AOI_ValveInterlock.Logic:Rung 1 WRITE OTE RLL"><td class="mono">ValveOut</td><td class="mono">AOI:AOI_ValveInterlock.Logic:Rung 1</td><td><span class="badge">WRITE</span></td><td class="mono">OTE</td><td>RLL</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -1001,11 +1057,11 @@ END_IF;</textarea><pre class="code-well"><span class="hl-cmt">// Compute trimmed
 
     <section id="tab-lint" class="tab-panel">
       <div class="card">
-        <div class="table-toolbar"><strong data-i18n="tbLint">Static Diagnostics (OA001–OA006)</strong><span class="muted" data-i18n-tpl="tbCountFindings" data-n="3">3 findings</span></div>
+        <div class="table-toolbar"><strong data-i18n="tbLint">Static Diagnostics (OA001–OA006)</strong><span class="muted" data-i18n-tpl="tbCountFindings" data-n="2">2 findings</span></div>
         <div class="table-wrap">
           <table class="data-table">
             <thead><tr><th data-i18n="thCode">Code</th><th data-i18n="thSeverity">Severity</th><th data-i18n="thTag">Tag</th><th data-i18n="thLocation">Location</th><th data-i18n="thMessage">Message</th></tr></thead>
-            <tbody><tr data-search="OA003 INFO MG_Bottling Controller Tag &#x27;MG_Bottling&#x27; is declared in Controller scope but unused."><td class="mono">OA003</td><td><span class="badge badge-info">INFO</span></td><td class="mono">MG_Bottling</td><td class="mono">Controller</td><td>Tag &#x27;MG_Bottling&#x27; is declared in Controller scope but unused.</td></tr><tr data-search="OA003 INFO Bottle_Count Controller Tag &#x27;Bottle_Count&#x27; is declared in Controller scope but unused."><td class="mono">OA003</td><td><span class="badge badge-info">INFO</span></td><td class="mono">Bottle_Count</td><td class="mono">Controller</td><td>Tag &#x27;Bottle_Count&#x27; is declared in Controller scope but unused.</td></tr><tr data-search="OA003 INFO Spare_Diagnostic_Tag Controller Tag &#x27;Spare_Diagnostic_Tag&#x27; is declared in Controller scope but unused."><td class="mono">OA003</td><td><span class="badge badge-info">INFO</span></td><td class="mono">Spare_Diagnostic_Tag</td><td class="mono">Controller</td><td>Tag &#x27;Spare_Diagnostic_Tag&#x27; is declared in Controller scope but unused.</td></tr></tbody>
+            <tbody><tr data-search="OA003 INFO MG_Bottling Controller Tag &#x27;MG_Bottling&#x27; is declared in Controller scope but unused."><td class="mono">OA003</td><td><span class="badge badge-info">INFO</span></td><td class="mono">MG_Bottling</td><td class="mono">Controller</td><td>Tag &#x27;MG_Bottling&#x27; is declared in Controller scope but unused.</td></tr><tr data-search="OA003 INFO Spare_Diagnostic_Tag Controller Tag &#x27;Spare_Diagnostic_Tag&#x27; is declared in Controller scope but unused."><td class="mono">OA003</td><td><span class="badge badge-info">INFO</span></td><td class="mono">Spare_Diagnostic_Tag</td><td class="mono">Controller</td><td>Tag &#x27;Spare_Diagnostic_Tag&#x27; is declared in Controller scope but unused.</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -1053,7 +1109,7 @@ END_IF;</textarea><pre class="code-well"><span class="hl-cmt">// Compute trimmed
         </div>
         <textarea class="raw-source hidden" aria-hidden="true">&lt;?xml version=&#x27;1.0&#x27; encoding=&#x27;utf-8&#x27;?&gt;
 &lt;project xmlns=&quot;http://www.plcopen.org/xml/tc6_0201&quot; xmlns:xhtml=&quot;http://www.w3.org/1999/xhtml&quot;&gt;
-  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.3.21&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
+  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.4.0&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
   &lt;contentHeader name=&quot;BottlingLine_PLC&quot;&gt;
     &lt;coordinateInfo&gt;
       &lt;fbd&gt;
@@ -1344,6 +1400,73 @@ END_IF;&lt;/xhtml:p&gt;
           &lt;/FBD&gt;
         &lt;/body&gt;
       &lt;/pou&gt;
+      &lt;pou name=&quot;MainProgram_BottleSeq&quot; pouType=&quot;program&quot;&gt;
+        &lt;interface /&gt;
+        &lt;body&gt;
+          &lt;FBD&gt;
+            &lt;block localId=&quot;1&quot; typeName=&quot;STEP&quot;&gt;
+              &lt;position x=&quot;100&quot; y=&quot;100&quot; /&gt;
+              &lt;inputVariables /&gt;
+              &lt;outputVariables /&gt;
+            &lt;/block&gt;
+            &lt;block localId=&quot;2&quot; typeName=&quot;TRANSITION&quot;&gt;
+              &lt;position x=&quot;100&quot; y=&quot;100&quot; /&gt;
+              &lt;inputVariables /&gt;
+              &lt;outputVariables /&gt;
+            &lt;/block&gt;
+            &lt;block localId=&quot;3&quot; typeName=&quot;STEP&quot;&gt;
+              &lt;position x=&quot;100&quot; y=&quot;100&quot; /&gt;
+              &lt;inputVariables /&gt;
+              &lt;outputVariables /&gt;
+            &lt;/block&gt;
+            &lt;block localId=&quot;4&quot; typeName=&quot;TRANSITION&quot;&gt;
+              &lt;position x=&quot;100&quot; y=&quot;100&quot; /&gt;
+              &lt;inputVariables /&gt;
+              &lt;outputVariables /&gt;
+            &lt;/block&gt;
+            &lt;block localId=&quot;5&quot; typeName=&quot;STEP&quot;&gt;
+              &lt;position x=&quot;100&quot; y=&quot;100&quot; /&gt;
+              &lt;inputVariables /&gt;
+              &lt;outputVariables /&gt;
+            &lt;/block&gt;
+            &lt;block localId=&quot;6&quot; typeName=&quot;TRANSITION&quot;&gt;
+              &lt;position x=&quot;100&quot; y=&quot;100&quot; /&gt;
+              &lt;inputVariables /&gt;
+              &lt;outputVariables /&gt;
+            &lt;/block&gt;
+            &lt;block localId=&quot;7&quot; typeName=&quot;DIRECTEDLINK&quot;&gt;
+              &lt;position x=&quot;100&quot; y=&quot;100&quot; /&gt;
+              &lt;inputVariables /&gt;
+              &lt;outputVariables /&gt;
+            &lt;/block&gt;
+            &lt;block localId=&quot;8&quot; typeName=&quot;DIRECTEDLINK&quot;&gt;
+              &lt;position x=&quot;100&quot; y=&quot;100&quot; /&gt;
+              &lt;inputVariables /&gt;
+              &lt;outputVariables /&gt;
+            &lt;/block&gt;
+            &lt;block localId=&quot;9&quot; typeName=&quot;DIRECTEDLINK&quot;&gt;
+              &lt;position x=&quot;100&quot; y=&quot;100&quot; /&gt;
+              &lt;inputVariables /&gt;
+              &lt;outputVariables /&gt;
+            &lt;/block&gt;
+            &lt;block localId=&quot;10&quot; typeName=&quot;DIRECTEDLINK&quot;&gt;
+              &lt;position x=&quot;100&quot; y=&quot;100&quot; /&gt;
+              &lt;inputVariables /&gt;
+              &lt;outputVariables /&gt;
+            &lt;/block&gt;
+            &lt;block localId=&quot;11&quot; typeName=&quot;DIRECTEDLINK&quot;&gt;
+              &lt;position x=&quot;100&quot; y=&quot;100&quot; /&gt;
+              &lt;inputVariables /&gt;
+              &lt;outputVariables /&gt;
+            &lt;/block&gt;
+            &lt;block localId=&quot;12&quot; typeName=&quot;DIRECTEDLINK&quot;&gt;
+              &lt;position x=&quot;100&quot; y=&quot;100&quot; /&gt;
+              &lt;inputVariables /&gt;
+              &lt;outputVariables /&gt;
+            &lt;/block&gt;
+          &lt;/FBD&gt;
+        &lt;/body&gt;
+      &lt;/pou&gt;
       &lt;pou name=&quot;SafetyProgram_SafetyMain&quot; pouType=&quot;program&quot;&gt;
         &lt;interface /&gt;
         &lt;body&gt;
@@ -1576,7 +1699,7 @@ END_IF;&lt;/xhtml:p&gt;
 </textarea>
         <pre class="code-well">&lt;?xml version=&#x27;1.0&#x27; encoding=&#x27;utf-8&#x27;?&gt;
 &lt;project xmlns=&quot;http://www.plcopen.org/xml/tc6_0201&quot; xmlns:xhtml=&quot;http://www.w3.org/1999/xhtml&quot;&gt;
-  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.3.21&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
+  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.4.0&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
   &lt;contentHeader name=&quot;BottlingLine_PLC&quot;&gt;
     &lt;coordinateInfo&gt;
       &lt;fbd&gt;
@@ -1864,6 +1987,73 @@ END_IF;&lt;/xhtml:p&gt;
               &lt;connectionPointIn /&gt;
               &lt;expression&gt;Actual_Speed_RPM&lt;/expression&gt;
             &lt;/outVariable&gt;
+          &lt;/FBD&gt;
+        &lt;/body&gt;
+      &lt;/pou&gt;
+      &lt;pou name=&quot;MainProgram_BottleSeq&quot; pouType=&quot;program&quot;&gt;
+        &lt;interface /&gt;
+        &lt;body&gt;
+          &lt;FBD&gt;
+            &lt;block localId=&quot;1&quot; typeName=&quot;STEP&quot;&gt;
+              &lt;position x=&quot;100&quot; y=&quot;100&quot; /&gt;
+              &lt;inputVariables /&gt;
+              &lt;outputVariables /&gt;
+            &lt;/block&gt;
+            &lt;block localId=&quot;2&quot; typeName=&quot;TRANSITION&quot;&gt;
+              &lt;position x=&quot;100&quot; y=&quot;100&quot; /&gt;
+              &lt;inputVariables /&gt;
+              &lt;outputVariables /&gt;
+            &lt;/block&gt;
+            &lt;block localId=&quot;3&quot; typeName=&quot;STEP&quot;&gt;
+              &lt;position x=&quot;100&quot; y=&quot;100&quot; /&gt;
+              &lt;inputVariables /&gt;
+              &lt;outputVariables /&gt;
+            &lt;/block&gt;
+            &lt;block localId=&quot;4&quot; typeName=&quot;TRANSITION&quot;&gt;
+              &lt;position x=&quot;100&quot; y=&quot;100&quot; /&gt;
+              &lt;inputVariables /&gt;
+              &lt;outputVariables /&gt;
+            &lt;/block&gt;
+            &lt;block localId=&quot;5&quot; typeName=&quot;STEP&quot;&gt;
+              &lt;position x=&quot;100&quot; y=&quot;100&quot; /&gt;
+              &lt;inputVariables /&gt;
+              &lt;outputVariables /&gt;
+            &lt;/block&gt;
+            &lt;block localId=&quot;6&quot; typeName=&quot;TRANSITION&quot;&gt;
+              &lt;position x=&quot;100&quot; y=&quot;100&quot; /&gt;
+              &lt;inputVariables /&gt;
+              &lt;outputVariables /&gt;
+            &lt;/block&gt;
+            &lt;block localId=&quot;7&quot; typeName=&quot;DIRECTEDLINK&quot;&gt;
+              &lt;position x=&quot;100&quot; y=&quot;100&quot; /&gt;
+              &lt;inputVariables /&gt;
+              &lt;outputVariables /&gt;
+            &lt;/block&gt;
+            &lt;block localId=&quot;8&quot; typeName=&quot;DIRECTEDLINK&quot;&gt;
+              &lt;position x=&quot;100&quot; y=&quot;100&quot; /&gt;
+              &lt;inputVariables /&gt;
+              &lt;outputVariables /&gt;
+            &lt;/block&gt;
+            &lt;block localId=&quot;9&quot; typeName=&quot;DIRECTEDLINK&quot;&gt;
+              &lt;position x=&quot;100&quot; y=&quot;100&quot; /&gt;
+              &lt;inputVariables /&gt;
+              &lt;outputVariables /&gt;
+            &lt;/block&gt;
+            &lt;block localId=&quot;10&quot; typeName=&quot;DIRECTEDLINK&quot;&gt;
+              &lt;position x=&quot;100&quot; y=&quot;100&quot; /&gt;
+              &lt;inputVariables /&gt;
+              &lt;outputVariables /&gt;
+            &lt;/block&gt;
+            &lt;block localId=&quot;11&quot; typeName=&quot;DIRECTEDLINK&quot;&gt;
+              &lt;position x=&quot;100&quot; y=&quot;100&quot; /&gt;
+              &lt;inputVariables /&gt;
+              &lt;outputVariables /&gt;
+            &lt;/block&gt;
+            &lt;block localId=&quot;12&quot; typeName=&quot;DIRECTEDLINK&quot;&gt;
+              &lt;position x=&quot;100&quot; y=&quot;100&quot; /&gt;
+              &lt;inputVariables /&gt;
+              &lt;outputVariables /&gt;
+            &lt;/block&gt;
           &lt;/FBD&gt;
         &lt;/body&gt;
       &lt;/pou&gt;
@@ -2126,15 +2316,15 @@ END_IF;&lt;/xhtml:p&gt;
         </div>
         <div class="kpi-grid">
           <div class="kpi-card"><div class="kpi-card-label" data-i18n="tasks">Tasks</div><div class="kpi-card-value">2</div></div>
-          <div class="kpi-card"><div class="kpi-card-label" data-i18n="routines">Routines</div><div class="kpi-card-value">5</div></div>
+          <div class="kpi-card"><div class="kpi-card-label" data-i18n="routines">Routines</div><div class="kpi-card-value">6</div></div>
           <div class="kpi-card"><div class="kpi-card-label" data-i18n="tags">Tags</div><div class="kpi-card-value">23</div></div>
           <div class="kpi-card"><div class="kpi-card-label" data-i18n="drivesAxes">Drives / Axes</div><div class="kpi-card-value">0 / 1</div></div>
           <div class="kpi-card"><div class="kpi-card-label" data-i18n="hmiScreens">HMI Screens</div><div class="kpi-card-value">0</div></div>
-          <div class="kpi-card kpi-card-info"><div class="kpi-card-label" data-i18n="lintFindings">Lint Findings</div><div class="kpi-card-value">3</div></div>
+          <div class="kpi-card kpi-card-info"><div class="kpi-card-label" data-i18n="lintFindings">Lint Findings</div><div class="kpi-card-value">2</div></div>
         </div>
       </section>
       <section id="c-logic" class="compact-section">
-        <div class="compact-section-head" data-i18n="tabLogic" data-count=" (5)">Logic (5)</div>
+        <div class="compact-section-head" data-i18n="tabLogic" data-count=" (6)">Logic (6)</div>
         <div class="compact-section-body"><div class="card"><div class="pane-head"><div><span class="pane-title">MainProgram.MainRoutine</span> <span class="badge">RLL</span></div><span class="muted"></span></div><div class="pane-body"><div class="rung-card"><div class="rung-head"><span><strong>Rung 0</strong><span class="rung-comment">Line start/stop seal-in circuit with GuardLogix safety permissive</span></span><span class="rung-head-actions"><span class="badge">RLL</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="200" viewBox="0 0 960 200" class="logic-svg lad-svg" role="img" aria-label="Rung 0">
 <style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.rung-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:13px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.lad-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.rail{stroke:var(--svg-rail,#1E242B);stroke-width:2.5;stroke-linecap:square;}.wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;}.sym{stroke:var(--svg-sym,#1E242B);stroke-width:2;fill:none;stroke-linecap:round;}.sym-accent{stroke:var(--svg-sym-accent,#2563EB);stroke-width:2;fill:none;stroke-linecap:round;}.sym-mod{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-sym-accent,#2563EB);}.var-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1;}.fn-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.pin-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.inst-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-inst-lbl,#525D6B);}.param-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-var-lbl,#1E242B);}</style>
 <g class="svg-hdr">
@@ -2334,7 +2524,63 @@ END_IF;</textarea><pre class="code-well"><span class="hl-cmt">// Compute trimmed
 <text class="pin-lbl" x="368.4" y="122.5" text-anchor="end" fill="var(--svg-pin-lbl, #525D6B)">Dest</text>
 <rect class="ref-box" x="450.4" y="105.0" width="142.4" height="28.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
 <text class="var-lbl" x="521.6" y="123.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">Actual_Speed_RPM</text>
-</svg></div></div><div class="card"><div class="sub-band" data-i18n="subFbdElements">FBD Elements</div><div class="table-wrap"><table class="data-table"><thead><tr><th class="num" data-i18n="thIndex">#</th><th data-i18n="thType">Type</th><th data-i18n="thNameOperand">Name / Operand</th><th data-i18n="thDetails">Details</th></tr></thead><tbody><tr><td class="num mono">0</td><td><span class="badge">SHEET</span></td><td class="mono">Elem_0</td><td class="muted">{&quot;kind&quot;: &quot;SHEET&quot;, &quot;number&quot;: &quot;1&quot;}</td></tr><tr><td class="num mono">1</td><td><span class="badge">IREF</span></td><td class="mono">Target_Speed_RPM</td><td class="muted">{&quot;id&quot;: &quot;0&quot;, &quot;kind&quot;: &quot;IREF&quot;, &quot;name&quot;: &quot;&quot;, &quot;operand&quot;: &quot;Target_Speed_RPM&quot;, &quot;sheet&quot;: &quot;1&quot;, &quot;x&quot;: 100.0, &quot;y&quot;: 120.0}</td></tr><tr><td class="num mono">2</td><td><span class="badge">IREF</span></td><td class="mono">Speed_Trim</td><td class="muted">{&quot;id&quot;: &quot;1&quot;, &quot;kind&quot;: &quot;IREF&quot;, &quot;name&quot;: &quot;&quot;, &quot;operand&quot;: &quot;Speed_Trim&quot;, &quot;sheet&quot;: &quot;1&quot;, &quot;x&quot;: 100.0, &quot;y&quot;: 180.0}</td></tr><tr><td class="num mono">3</td><td><span class="badge">ADD</span></td><td class="mono">ADD_01</td><td class="muted">{&quot;id&quot;: &quot;2&quot;, &quot;kind&quot;: &quot;BLOCK&quot;, &quot;operand&quot;: &quot;ADD_01&quot;, &quot;sheet&quot;: &quot;1&quot;, &quot;type&quot;: &quot;ADD&quot;, &quot;x&quot;: 280.0, &quot;y&quot;: 120.0}</td></tr><tr><td class="num mono">4</td><td><span class="badge">OREF</span></td><td class="mono">Actual_Speed_RPM</td><td class="muted">{&quot;id&quot;: &quot;3&quot;, &quot;kind&quot;: &quot;OREF&quot;, &quot;name&quot;: &quot;&quot;, &quot;operand&quot;: &quot;Actual_Speed_RPM&quot;, &quot;sheet&quot;: &quot;1&quot;, &quot;x&quot;: 460.0, &quot;y&quot;: 140.0}</td></tr><tr><td class="num mono">5</td><td><span class="badge">WIRE</span></td><td class="mono">Elem_5</td><td class="muted">{&quot;from_id&quot;: &quot;0&quot;, &quot;from_param&quot;: &quot;&quot;, &quot;kind&quot;: &quot;WIRE&quot;, &quot;sheet&quot;: &quot;1&quot;, &quot;to_id&quot;: &quot;2&quot;, &quot;to_param&quot;: &quot;SourceA&quot;}</td></tr><tr><td class="num mono">6</td><td><span class="badge">WIRE</span></td><td class="mono">Elem_6</td><td class="muted">{&quot;from_id&quot;: &quot;1&quot;, &quot;from_param&quot;: &quot;&quot;, &quot;kind&quot;: &quot;WIRE&quot;, &quot;sheet&quot;: &quot;1&quot;, &quot;to_id&quot;: &quot;2&quot;, &quot;to_param&quot;: &quot;SourceB&quot;}</td></tr><tr><td class="num mono">7</td><td><span class="badge">WIRE</span></td><td class="mono">Elem_7</td><td class="muted">{&quot;from_id&quot;: &quot;2&quot;, &quot;from_param&quot;: &quot;Dest&quot;, &quot;kind&quot;: &quot;WIRE&quot;, &quot;sheet&quot;: &quot;1&quot;, &quot;to_id&quot;: &quot;3&quot;, &quot;to_param&quot;: &quot;&quot;}</td></tr></tbody></table></div></div></div></div><div class="card"><div class="pane-head"><div><span class="pane-title">SafetyProgram.SafetyMain</span> <span class="badge">RLL</span> <span class="badge badge-safety">Safety</span></div><span class="muted"></span></div><div class="pane-body"><div class="rung-card"><div class="rung-head"><span><strong>Rung 0</strong><span class="rung-comment">Evaluate dual-channel E-Stop and CAT4 light curtain</span></span><span class="rung-head-actions"><span class="badge">RLL</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="132" viewBox="0 0 960 132" class="logic-svg lad-svg" role="img" aria-label="Rung 0">
+</svg></div></div><div class="card"><div class="sub-band" data-i18n="subFbdElements">FBD Elements</div><div class="table-wrap"><table class="data-table"><thead><tr><th class="num" data-i18n="thIndex">#</th><th data-i18n="thType">Type</th><th data-i18n="thNameOperand">Name / Operand</th><th data-i18n="thDetails">Details</th></tr></thead><tbody><tr><td class="num mono">0</td><td><span class="badge">SHEET</span></td><td class="mono">Elem_0</td><td class="muted">{&quot;kind&quot;: &quot;SHEET&quot;, &quot;number&quot;: &quot;1&quot;}</td></tr><tr><td class="num mono">1</td><td><span class="badge">IREF</span></td><td class="mono">Target_Speed_RPM</td><td class="muted">{&quot;id&quot;: &quot;0&quot;, &quot;kind&quot;: &quot;IREF&quot;, &quot;name&quot;: &quot;&quot;, &quot;operand&quot;: &quot;Target_Speed_RPM&quot;, &quot;sheet&quot;: &quot;1&quot;, &quot;x&quot;: 100.0, &quot;y&quot;: 120.0}</td></tr><tr><td class="num mono">2</td><td><span class="badge">IREF</span></td><td class="mono">Speed_Trim</td><td class="muted">{&quot;id&quot;: &quot;1&quot;, &quot;kind&quot;: &quot;IREF&quot;, &quot;name&quot;: &quot;&quot;, &quot;operand&quot;: &quot;Speed_Trim&quot;, &quot;sheet&quot;: &quot;1&quot;, &quot;x&quot;: 100.0, &quot;y&quot;: 180.0}</td></tr><tr><td class="num mono">3</td><td><span class="badge">ADD</span></td><td class="mono">ADD_01</td><td class="muted">{&quot;id&quot;: &quot;2&quot;, &quot;kind&quot;: &quot;BLOCK&quot;, &quot;operand&quot;: &quot;ADD_01&quot;, &quot;sheet&quot;: &quot;1&quot;, &quot;type&quot;: &quot;ADD&quot;, &quot;x&quot;: 280.0, &quot;y&quot;: 120.0}</td></tr><tr><td class="num mono">4</td><td><span class="badge">OREF</span></td><td class="mono">Actual_Speed_RPM</td><td class="muted">{&quot;id&quot;: &quot;3&quot;, &quot;kind&quot;: &quot;OREF&quot;, &quot;name&quot;: &quot;&quot;, &quot;operand&quot;: &quot;Actual_Speed_RPM&quot;, &quot;sheet&quot;: &quot;1&quot;, &quot;x&quot;: 460.0, &quot;y&quot;: 140.0}</td></tr><tr><td class="num mono">5</td><td><span class="badge">WIRE</span></td><td class="mono">Elem_5</td><td class="muted">{&quot;from_id&quot;: &quot;0&quot;, &quot;from_param&quot;: &quot;&quot;, &quot;kind&quot;: &quot;WIRE&quot;, &quot;sheet&quot;: &quot;1&quot;, &quot;to_id&quot;: &quot;2&quot;, &quot;to_param&quot;: &quot;SourceA&quot;}</td></tr><tr><td class="num mono">6</td><td><span class="badge">WIRE</span></td><td class="mono">Elem_6</td><td class="muted">{&quot;from_id&quot;: &quot;1&quot;, &quot;from_param&quot;: &quot;&quot;, &quot;kind&quot;: &quot;WIRE&quot;, &quot;sheet&quot;: &quot;1&quot;, &quot;to_id&quot;: &quot;2&quot;, &quot;to_param&quot;: &quot;SourceB&quot;}</td></tr><tr><td class="num mono">7</td><td><span class="badge">WIRE</span></td><td class="mono">Elem_7</td><td class="muted">{&quot;from_id&quot;: &quot;2&quot;, &quot;from_param&quot;: &quot;Dest&quot;, &quot;kind&quot;: &quot;WIRE&quot;, &quot;sheet&quot;: &quot;1&quot;, &quot;to_id&quot;: &quot;3&quot;, &quot;to_param&quot;: &quot;&quot;}</td></tr></tbody></table></div></div></div></div><div class="card"><div class="pane-head"><div><span class="pane-title">MainProgram.BottleSeq</span> <span class="badge">SFC</span></div><span class="muted">IEC 61131-3 GRAFCET bottling cycle sequence</span></div><div class="pane-body"><div class="rung-card"><div class="rung-head"><span><strong>Sequential Function Chart</strong></span><span class="rung-head-actions"><span class="badge">SFC</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="720" height="462" viewBox="0 0 720 462" class="logic-svg sfc-svg" role="img" aria-label="BottleSeq">
+<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.sfc-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.sfc-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.sfc-wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;fill:none;}.sfc-fb-wire{stroke:var(--accent-info,#2563EB);stroke-width:1.4;fill:none;stroke-dasharray:5 3;}.sfc-step{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.6;}.sfc-step-init-inner{fill:none;stroke:var(--accent-info,#2563EB);stroke-width:1.2;}.sfc-action-qual{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.2;}.sfc-action-body{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.2;}.sfc-trans-bar{fill:var(--svg-wire,#525D6B);stroke:none;}.sfc-branch-bar{stroke:var(--svg-wire,#525D6B);stroke-width:2;fill:none;}.sfc-stop{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.sfc-step-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.sfc-qual-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.sfc-action-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.sfc-action-code{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10px;font-weight:400;fill:var(--svg-pin-lbl,#525D6B);}.sfc-trans-name{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:700;fill:var(--accent-info,#2563EB);}.sfc-trans-cond{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.empty-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}</style>
+<g class="svg-hdr">
+<rect class="svg-hdr-bg" x="0" y="0" width="720" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
+<line class="svg-hdr-line" x1="0" y1="44" x2="720" y2="44" stroke="var(--svg-hdr-border, #CBD5E1)" stroke-width="1"/>
+<text class="sfc-title" x="14" y="26" fill="var(--svg-var-lbl, #1E242B)">BottleSeq — IEC 61131-3 GRAFCET bottling cycle sequence</text>
+<rect x="662.0" y="11.0" width="44.0" height="22.0" rx="4" fill="#2563EB"/>
+<text class="sfc-pill-txt" x="684.0" y="26.0" text-anchor="middle" fill="#FFFFFF">SFC</text>
+</g>
+<rect class="canvas-bg" x="0" y="44" width="720" height="418" fill="var(--svg-bg, #FFFFFF)"/>
+<line class="sfc-wire" x1="140.0" y1="110.0" x2="140.0" y2="136.0"/>
+<line class="sfc-wire" x1="140.0" y1="166.0" x2="140.0" y2="192.0"/>
+<line class="sfc-wire" x1="140.0" y1="258.0" x2="140.0" y2="284.0"/>
+<line class="sfc-wire" x1="140.0" y1="314.0" x2="140.0" y2="340.0"/>
+<line class="sfc-wire" x1="140.0" y1="378.0" x2="140.0" y2="404.0"/>
+<path class="sfc-fb-wire" d="M 140.0 434.0 L 140.0 446.0 L 32.0 446.0 L 32.0 60.0 L 140.0 60.0 L 140.0 72.0"/>
+<polygon points="136.0,66.0 144.0,66.0 140.0,72.0" fill="var(--accent-info, #2563EB)"/>
+<rect class="sfc-step" x="72.0" y="72.0" width="136.0" height="38.0" rx="0"/>
+<rect class="sfc-step-init-inner" x="76.0" y="76.0" width="128.0" height="30.0" rx="0"/>
+<text class="sfc-step-lbl" x="140.0" y="95.0" text-anchor="middle">Step_Idle</text>
+<line class="sfc-wire" x1="208.0" y1="91.0" x2="228.0" y2="91.0"/>
+<rect class="sfc-action-qual" x="228.0" y="72.0" width="32.0" height="36.0" rx="0"/>
+<text class="sfc-qual-lbl" x="244.0" y="93.5" text-anchor="middle">N</text>
+<rect class="sfc-action-body" x="260.0" y="72.0" width="179.8" height="36.0" rx="0"/>
+<text class="sfc-action-lbl" x="268.0" y="86.0" text-anchor="start">Act_ResetCount</text>
+<text class="sfc-action-code" x="268.0" y="100.0" text-anchor="start">Infeed_Valve_Out := FALSE;</text>
+<rect class="sfc-step" x="72.0" y="192.0" width="136.0" height="38.0" rx="0"/>
+<text class="sfc-step-lbl" x="140.0" y="215.0" text-anchor="middle">Step_Fill</text>
+<line class="sfc-wire" x1="208.0" y1="211.0" x2="228.0" y2="211.0"/>
+<rect class="sfc-action-qual" x="228.0" y="192.0" width="32.0" height="36.0" rx="0"/>
+<text class="sfc-qual-lbl" x="244.0" y="213.5" text-anchor="middle">S</text>
+<rect class="sfc-action-body" x="260.0" y="192.0" width="173.5" height="36.0" rx="0"/>
+<text class="sfc-action-lbl" x="268.0" y="206.0" text-anchor="start">Act_OpenValve</text>
+<text class="sfc-action-code" x="268.0" y="220.0" text-anchor="start">Infeed_Valve_Out := TRUE;</text>
+<line class="sfc-wire" x1="220.0" y1="211.0" x2="220.0" y2="245.0"/>
+<line class="sfc-wire" x1="220.0" y1="245.0" x2="228.0" y2="245.0"/>
+<rect class="sfc-action-qual" x="228.0" y="232.0" width="51.6" height="26.0" rx="0"/>
+<text class="sfc-qual-lbl" x="253.8" y="248.5" text-anchor="middle">L T#5s</text>
+<rect class="sfc-action-body" x="279.6" y="232.0" width="152.0" height="26.0" rx="0"/>
+<text class="sfc-action-lbl" x="287.6" y="248.5" text-anchor="start">Act_RunIndex</text>
+<rect class="sfc-step" x="72.0" y="340.0" width="136.0" height="38.0" rx="0"/>
+<text class="sfc-step-lbl" x="140.0" y="363.0" text-anchor="middle">Step_Cap</text>
+<line class="sfc-wire" x1="208.0" y1="359.0" x2="228.0" y2="359.0"/>
+<rect class="sfc-action-qual" x="228.0" y="340.0" width="32.0" height="26.0" rx="0"/>
+<text class="sfc-qual-lbl" x="244.0" y="356.5" text-anchor="middle">R</text>
+<rect class="sfc-action-body" x="260.0" y="340.0" width="152.0" height="26.0" rx="0"/>
+<text class="sfc-action-lbl" x="268.0" y="356.5" text-anchor="start">Act_CloseValve</text>
+<rect class="sfc-trans-bar" x="122.0" y="149.0" width="36.0" height="4.0"/>
+<text class="sfc-trans-name" x="168.0" y="155.0" text-anchor="start">Tr_Start</text>
+<text class="sfc-trans-cond" x="230.8" y="155.0" text-anchor="start">Line_Running AND Safe_Zone_OK</text>
+<rect class="sfc-trans-bar" x="122.0" y="297.0" width="36.0" height="4.0"/>
+<text class="sfc-trans-name" x="168.0" y="303.0" text-anchor="start">Tr_Full</text>
+<text class="sfc-trans-cond" x="224.2" y="303.0" text-anchor="start">Bottle_Count &gt;= 12</text>
+<rect class="sfc-trans-bar" x="122.0" y="417.0" width="36.0" height="4.0"/>
+<text class="sfc-trans-name" x="168.0" y="423.0" text-anchor="start">Tr_CycleDone</text>
+<text class="sfc-trans-cond" x="257.2" y="423.0" text-anchor="start">Filler_Ready AND NOT Filler_Fault</text>
+</svg></div></div><div class="card"><div class="sub-band" data-i18n="subSfcElements">SFC Elements</div><div class="table-wrap"><table class="data-table"><thead><tr><th class="num" data-i18n="thIndex">#</th><th data-i18n="thType">Type</th><th data-i18n="thNameOperand">Name / Operand</th><th data-i18n="thDetails">Details</th></tr></thead><tbody><tr><td class="num mono">0</td><td><span class="badge">Initial Step</span></td><td class="mono">Step_Idle</td><td class="muted">[N] Act_ResetCount</td></tr><tr><td class="num mono">2</td><td><span class="badge">Step</span></td><td class="mono">Step_Fill</td><td class="muted">[S] Act_OpenValve, [L] Act_RunIndex</td></tr><tr><td class="num mono">4</td><td><span class="badge">Step</span></td><td class="mono">Step_Cap</td><td class="muted">[R] Act_CloseValve</td></tr><tr><td class="num mono">1</td><td><span class="badge">Transition</span></td><td class="mono">Tr_Start</td><td class="muted mono">Line_Running AND Safe_Zone_OK</td></tr><tr><td class="num mono">3</td><td><span class="badge">Transition</span></td><td class="mono">Tr_Full</td><td class="muted mono">Bottle_Count &gt;= 12</td></tr><tr><td class="num mono">5</td><td><span class="badge">Transition</span></td><td class="mono">Tr_CycleDone</td><td class="muted mono">Filler_Ready AND NOT Filler_Fault</td></tr></tbody></table></div></div></div></div><div class="card"><div class="pane-head"><div><span class="pane-title">SafetyProgram.SafetyMain</span> <span class="badge">RLL</span> <span class="badge badge-safety">Safety</span></div><span class="muted"></span></div><div class="pane-body"><div class="rung-card"><div class="rung-head"><span><strong>Rung 0</strong><span class="rung-comment">Evaluate dual-channel E-Stop and CAT4 light curtain</span></span><span class="rung-head-actions"><span class="badge">RLL</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="132" viewBox="0 0 960 132" class="logic-svg lad-svg" role="img" aria-label="Rung 0">
 <style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.rung-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:13px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.lad-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.rail{stroke:var(--svg-rail,#1E242B);stroke-width:2.5;stroke-linecap:square;}.wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;}.sym{stroke:var(--svg-sym,#1E242B);stroke-width:2;fill:none;stroke-linecap:round;}.sym-accent{stroke:var(--svg-sym-accent,#2563EB);stroke-width:2;fill:none;stroke-linecap:round;}.sym-mod{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-sym-accent,#2563EB);}.var-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1;}.fn-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.pin-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.inst-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-inst-lbl,#525D6B);}.param-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-var-lbl,#1E242B);}</style>
 <g class="svg-hdr">
 <rect class="svg-hdr-bg" x="0" y="0" width="960" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
@@ -2484,17 +2730,17 @@ END_IF;</textarea><pre class="code-well"><span class="hl-cmt">// Compute trimmed
         </table></div>
       </section>
       <section id="c-lint" class="compact-section">
-        <div class="compact-section-head" data-i18n="tabLint" data-count=" (3)">Lint (3)</div>
+        <div class="compact-section-head" data-i18n="tabLint" data-count=" (2)">Lint (2)</div>
         <div class="table-wrap"><table class="data-table">
           <thead><tr><th data-i18n="thCode">Code</th><th data-i18n="thSeverity">Severity</th><th data-i18n="thTag">Tag</th><th data-i18n="thLocation">Location</th><th data-i18n="thMessage">Message</th></tr></thead>
-          <tbody><tr data-search="OA003 INFO MG_Bottling Controller Tag &#x27;MG_Bottling&#x27; is declared in Controller scope but unused."><td class="mono">OA003</td><td><span class="badge badge-info">INFO</span></td><td class="mono">MG_Bottling</td><td class="mono">Controller</td><td>Tag &#x27;MG_Bottling&#x27; is declared in Controller scope but unused.</td></tr><tr data-search="OA003 INFO Bottle_Count Controller Tag &#x27;Bottle_Count&#x27; is declared in Controller scope but unused."><td class="mono">OA003</td><td><span class="badge badge-info">INFO</span></td><td class="mono">Bottle_Count</td><td class="mono">Controller</td><td>Tag &#x27;Bottle_Count&#x27; is declared in Controller scope but unused.</td></tr><tr data-search="OA003 INFO Spare_Diagnostic_Tag Controller Tag &#x27;Spare_Diagnostic_Tag&#x27; is declared in Controller scope but unused."><td class="mono">OA003</td><td><span class="badge badge-info">INFO</span></td><td class="mono">Spare_Diagnostic_Tag</td><td class="mono">Controller</td><td>Tag &#x27;Spare_Diagnostic_Tag&#x27; is declared in Controller scope but unused.</td></tr></tbody>
+          <tbody><tr data-search="OA003 INFO MG_Bottling Controller Tag &#x27;MG_Bottling&#x27; is declared in Controller scope but unused."><td class="mono">OA003</td><td><span class="badge badge-info">INFO</span></td><td class="mono">MG_Bottling</td><td class="mono">Controller</td><td>Tag &#x27;MG_Bottling&#x27; is declared in Controller scope but unused.</td></tr><tr data-search="OA003 INFO Spare_Diagnostic_Tag Controller Tag &#x27;Spare_Diagnostic_Tag&#x27; is declared in Controller scope but unused."><td class="mono">OA003</td><td><span class="badge badge-info">INFO</span></td><td class="mono">Spare_Diagnostic_Tag</td><td class="mono">Controller</td><td>Tag &#x27;Spare_Diagnostic_Tag&#x27; is declared in Controller scope but unused.</td></tr></tbody>
         </table></div>
       </section>
       <section id="c-plcopen" class="compact-section">
         <div class="compact-section-head" data-i18n="tabPlcopen">PLCopen XML</div>
         <pre class="code-well">&lt;?xml version=&#x27;1.0&#x27; encoding=&#x27;utf-8&#x27;?&gt;
 &lt;project xmlns=&quot;http://www.plcopen.org/xml/tc6_0201&quot; xmlns:xhtml=&quot;http://www.w3.org/1999/xhtml&quot;&gt;
-  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.3.21&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
+  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.4.0&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
   &lt;contentHeader name=&quot;BottlingLine_PLC&quot;&gt;
     &lt;coordinateInfo&gt;
       &lt;fbd&gt;
@@ -2785,6 +3031,73 @@ END_IF;&lt;/xhtml:p&gt;
           &lt;/FBD&gt;
         &lt;/body&gt;
       &lt;/pou&gt;
+      &lt;pou name=&quot;MainProgram_BottleSeq&quot; pouType=&quot;program&quot;&gt;
+        &lt;interface /&gt;
+        &lt;body&gt;
+          &lt;FBD&gt;
+            &lt;block localId=&quot;1&quot; typeName=&quot;STEP&quot;&gt;
+              &lt;position x=&quot;100&quot; y=&quot;100&quot; /&gt;
+              &lt;inputVariables /&gt;
+              &lt;outputVariables /&gt;
+            &lt;/block&gt;
+            &lt;block localId=&quot;2&quot; typeName=&quot;TRANSITION&quot;&gt;
+              &lt;position x=&quot;100&quot; y=&quot;100&quot; /&gt;
+              &lt;inputVariables /&gt;
+              &lt;outputVariables /&gt;
+            &lt;/block&gt;
+            &lt;block localId=&quot;3&quot; typeName=&quot;STEP&quot;&gt;
+              &lt;position x=&quot;100&quot; y=&quot;100&quot; /&gt;
+              &lt;inputVariables /&gt;
+              &lt;outputVariables /&gt;
+            &lt;/block&gt;
+            &lt;block localId=&quot;4&quot; typeName=&quot;TRANSITION&quot;&gt;
+              &lt;position x=&quot;100&quot; y=&quot;100&quot; /&gt;
+              &lt;inputVariables /&gt;
+              &lt;outputVariables /&gt;
+            &lt;/block&gt;
+            &lt;block localId=&quot;5&quot; typeName=&quot;STEP&quot;&gt;
+              &lt;position x=&quot;100&quot; y=&quot;100&quot; /&gt;
+              &lt;inputVariables /&gt;
+              &lt;outputVariables /&gt;
+            &lt;/block&gt;
+            &lt;block localId=&quot;6&quot; typeName=&quot;TRANSITION&quot;&gt;
+              &lt;position x=&quot;100&quot; y=&quot;100&quot; /&gt;
+              &lt;inputVariables /&gt;
+              &lt;outputVariables /&gt;
+            &lt;/block&gt;
+            &lt;block localId=&quot;7&quot; typeName=&quot;DIRECTEDLINK&quot;&gt;
+              &lt;position x=&quot;100&quot; y=&quot;100&quot; /&gt;
+              &lt;inputVariables /&gt;
+              &lt;outputVariables /&gt;
+            &lt;/block&gt;
+            &lt;block localId=&quot;8&quot; typeName=&quot;DIRECTEDLINK&quot;&gt;
+              &lt;position x=&quot;100&quot; y=&quot;100&quot; /&gt;
+              &lt;inputVariables /&gt;
+              &lt;outputVariables /&gt;
+            &lt;/block&gt;
+            &lt;block localId=&quot;9&quot; typeName=&quot;DIRECTEDLINK&quot;&gt;
+              &lt;position x=&quot;100&quot; y=&quot;100&quot; /&gt;
+              &lt;inputVariables /&gt;
+              &lt;outputVariables /&gt;
+            &lt;/block&gt;
+            &lt;block localId=&quot;10&quot; typeName=&quot;DIRECTEDLINK&quot;&gt;
+              &lt;position x=&quot;100&quot; y=&quot;100&quot; /&gt;
+              &lt;inputVariables /&gt;
+              &lt;outputVariables /&gt;
+            &lt;/block&gt;
+            &lt;block localId=&quot;11&quot; typeName=&quot;DIRECTEDLINK&quot;&gt;
+              &lt;position x=&quot;100&quot; y=&quot;100&quot; /&gt;
+              &lt;inputVariables /&gt;
+              &lt;outputVariables /&gt;
+            &lt;/block&gt;
+            &lt;block localId=&quot;12&quot; typeName=&quot;DIRECTEDLINK&quot;&gt;
+              &lt;position x=&quot;100&quot; y=&quot;100&quot; /&gt;
+              &lt;inputVariables /&gt;
+              &lt;outputVariables /&gt;
+            &lt;/block&gt;
+          &lt;/FBD&gt;
+        &lt;/body&gt;
+      &lt;/pou&gt;
       &lt;pou name=&quot;SafetyProgram_SafetyMain&quot; pouType=&quot;program&quot;&gt;
         &lt;interface /&gt;
         &lt;body&gt;
@@ -3020,7 +3333,7 @@ END_IF;&lt;/xhtml:p&gt;
   </div>
 
   <footer class="footer">
-    Generated offline by <strong>open-ab 0.3.21</strong> (clean-room MIT). Not affiliated with Rockwell Automation or Allen-Bradley.
+    Generated offline by <strong>open-ab 0.4.0</strong> (clean-room MIT). Not affiliated with Rockwell Automation or Allen-Bradley.
   </footer>
   <script>
 (function() {
@@ -3092,6 +3405,7 @@ END_IF;&lt;/xhtml:p&gt;
       tbHardware: "Hardware, Motion & Drive Inventory",
       tbHmi: "HMI Screens & Tag Links",
       subFbdElements: "FBD Elements",
+      subSfcElements: "SFC Elements",
       subDrivesAxes: "Drives, Axes & Technology Objects",
       subVfdDiffs: "VFD Changed-From-Default Parameter Diffs",
       subHmiInventory: "HMI Inventory",
@@ -3209,6 +3523,7 @@ END_IF;&lt;/xhtml:p&gt;
       tbHardware: "Inventario de Hardware, Movimiento y Variadores",
       tbHmi: "Pantallas HMI y Vínculos de Etiquetas",
       subFbdElements: "Elementos FBD",
+      subSfcElements: "Elementos SFC",
       subDrivesAxes: "Variadores, Ejes y Objetos Tecnológicos",
       subVfdDiffs: "Diferencias de Parámetros VFD respecto al Valor por Defecto",
       subHmiInventory: "Inventario HMI",

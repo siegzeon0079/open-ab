@@ -54,7 +54,8 @@
             }
           ],
           "st_lines": [],
-          "fbd_elements": []
+          "fbd_elements": [],
+          "sfc": null
         },
         {
           "name": "DoseCalc",
@@ -71,7 +72,8 @@
             "END_IF;",
             "High_Turbidity_Alarm := Clarifier_Turbidity_NTU > Turbidity_Limit_NTU;"
           ],
-          "fbd_elements": []
+          "fbd_elements": [],
+          "sfc": null
         },
         {
           "name": "LevelLoop",
@@ -145,7 +147,8 @@
               "to_id": "3",
               "to_param": ""
             }
-          ]
+          ],
+          "sfc": null
         }
       ]
     }

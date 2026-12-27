@@ -3,6 +3,20 @@
 All notable changes to `open-ab` are documented in this file.
 This project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-12-26
+
+### Added
+- **Full IEC 61131-3 SFC (GRAFCET) support (completing 4/4 IEC 61131-3 languages):**
+  - Added structured SFC dataclasses on `RoutineInfo` (`SfcChartInfo`, `SfcStepInfo`, `SfcActionInfo`, `SfcTransitionInfo`, `SfcBranchInfo`, `SfcStopInfo`, `SfcLinkInfo`) in `open_ab/ir/model.py`.
+  - Parsed Studio 5000 `.L5X` `<SFCContent>` (`<Step>`, `<Action>` + `<Body><STContent>`, `<Transition>` + `<Condition><STContent>`, `<Branch>`/`<Leg>`, `<Stop>`, `<DirectedLink>`) in `open_ab/parsers/logix_l5x.py`.
+  - Parsed plain-text `.L5K` `SFC_ROUTINE` blocks (`STEP`, `ACTION`, `TRANSITION`, `BRANCH`, `STOP`, `LINK`) in `open_ab/parsers/logix_l5k.py`.
+  - Built ISA-101.01 / IEC 61131-3 GRAFCET SVG renderer `open_ab/ladder/svg_sfc.py` with CSS theme variables (`Light`/`Dark`), `44px` header banner + `SFC` pill badge, double-bordered initial steps, qualifier + operand/ST-body action blocks, `36×4px` transition bars with conditions, Simultaneous (double bar) & Selection (single bar) branches, stop terminators, left-rail feedback loops, XML 1.0 control-char sanitization, and geometry overlap checks.
+  - Exported `<SFCContent>` in `open_ab/exporters/l5x_export.py` for full SFC round-trip export.
+  - Extracted SFC cross-references (step operands, action qualifiers/ST bodies, and transition condition expressions) in `open_ab/analysis/xref.py`.
+  - Wired SFC SVG rendering and bilingual (`EN`/`ES`) `SFC Elements` table into `open_ab/exporters/html_dossier.py`.
+  - Added synthetic `BottleSeq` SFC showcase routine to Demo 1 (`01_bottling_line_logix.L5X`).
+  - Added clean-room unit & round-trip tests in `tests/test_sfc.py`.
+
 ## [0.3.21] - 2026-12-26
 
 ### Added

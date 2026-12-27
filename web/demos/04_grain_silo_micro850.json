@@ -35,7 +35,8 @@
             }
           ],
           "st_lines": [],
-          "fbd_elements": []
+          "fbd_elements": [],
+          "sfc": null
         }
       ]
     }
@@ -63,7 +64,8 @@
             "  TonsOut := 0.0;",
             "END_IF;"
           ],
-          "fbd_elements": []
+          "fbd_elements": [],
+          "sfc": null
         }
       ]
     }

@@ -687,6 +687,7 @@ _DOSSIER_JS = """
       tbHardware: "Hardware, Motion & Drive Inventory",
       tbHmi: "HMI Screens & Tag Links",
       subFbdElements: "FBD Elements",
+      subSfcElements: "SFC Elements",
       subDrivesAxes: "Drives, Axes & Technology Objects",
       subVfdDiffs: "VFD Changed-From-Default Parameter Diffs",
       subHmiInventory: "HMI Inventory",
@@ -804,6 +805,7 @@ _DOSSIER_JS = """
       tbHardware: "Inventario de Hardware, Movimiento y Variadores",
       tbHmi: "Pantallas HMI y Vínculos de Etiquetas",
       subFbdElements: "Elementos FBD",
+      subSfcElements: "Elementos SFC",
       subDrivesAxes: "Variadores, Ejes y Objetos Tecnológicos",
       subVfdDiffs: "Diferencias de Parámetros VFD respecto al Valor por Defecto",
       subHmiInventory: "Inventario HMI",
@@ -1203,7 +1205,49 @@ def _render_routine_detail(
             f'<pre class="code-well">{_highlight_st(raw_st)}</pre>'
             "</div>"
         )
-    if routine.fbd_elements or routine.language.upper() == "FBD":
+    if routine.sfc is not None and not routine.sfc.is_empty:
+        try:
+            from open_ab.ladder.svg_sfc import render_sfc_svg
+
+            sfc_svg = render_sfc_svg(routine)
+            blocks.append(
+                '<div class="rung-card">'
+                '<div class="rung-head"><span><strong>Sequential Function Chart</strong></span>'
+                '<span class="rung-head-actions"><span class="badge">SFC</span>'
+                '<button type="button" class="btn btn-copy-png">Copy PNG</button></span></div>'
+                f'<div class="rung-svg-wrap">{sfc_svg}</div>'
+                "</div>"
+            )
+        except (ImportError, ValueError, RuntimeError):
+            pass
+        sfc_rows = []
+        for s in routine.sfc.steps:
+            acts_txt = ", ".join(f"[{a.qualifier}] {a.operand or a.id}" for a in s.actions) or "—"
+            kind_lbl = "Initial Step" if s.initial else "Step"
+            sfc_rows.append(
+                f'<tr><td class="num mono">{_esc(s.id)}</td>'
+                f'<td><span class="badge">{kind_lbl}</span></td>'
+                f'<td class="mono">{_esc(s.operand)}</td>'
+                f'<td class="muted">{_esc(acts_txt)}</td></tr>'
+            )
+        for t in routine.sfc.transitions:
+            sfc_rows.append(
+                f'<tr><td class="num mono">{_esc(t.id)}</td>'
+                '<td><span class="badge">Transition</span></td>'
+                f'<td class="mono">{_esc(t.operand)}</td>'
+                f'<td class="muted mono">{_esc(t.condition)}</td></tr>'
+            )
+        if sfc_rows:
+            blocks.append(
+                '<div class="card"><div class="sub-band" data-i18n="subSfcElements">SFC Elements</div>'
+                '<div class="table-wrap"><table class="data-table">'
+                '<thead><tr><th class="num" data-i18n="thIndex">#</th>'
+                '<th data-i18n="thType">Type</th>'
+                '<th data-i18n="thNameOperand">Name / Operand</th>'
+                '<th data-i18n="thDetails">Details</th></tr></thead>'
+                f"<tbody>{''.join(sfc_rows)}</tbody></table></div></div>"
+            )
+    elif routine.fbd_elements or routine.language.upper() == "FBD":
         try:
             from open_ab.ladder.svg_fbd import render_fbd_svg
 
@@ -1218,7 +1262,7 @@ def _render_routine_detail(
             )
         except (ImportError, ValueError, RuntimeError):
             pass
-    if routine.fbd_elements:
+    if routine.fbd_elements and not (routine.sfc is not None and not routine.sfc.is_empty):
         rows = []
         for idx, elem in enumerate(routine.fbd_elements):
             etype = _esc(str(elem.get("type") or elem.get("kind") or "BLOCK"))

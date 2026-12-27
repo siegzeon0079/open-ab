@@ -72,7 +72,8 @@
             }
           ],
           "st_lines": [],
-          "fbd_elements": []
+          "fbd_elements": [],
+          "sfc": null
         },
         {
           "name": "SpeedCalc",
@@ -88,7 +89,8 @@
             "  Actual_Speed_RPM := 0.0;",
             "END_IF;"
           ],
-          "fbd_elements": []
+          "fbd_elements": [],
+          "sfc": null
         },
         {
           "name": "FlowLoop",
@@ -162,7 +164,176 @@
               "to_id": "3",
               "to_param": ""
             }
-          ]
+          ],
+          "sfc": null
+        },
+        {
+          "name": "BottleSeq",
+          "language": "SFC",
+          "program": "MainProgram",
+          "description": "IEC 61131-3 GRAFCET bottling cycle sequence",
+          "rungs": [],
+          "st_lines": [],
+          "fbd_elements": [
+            {
+              "kind": "STEP",
+              "id": "0",
+              "name": "Step_Idle"
+            },
+            {
+              "kind": "TRANSITION",
+              "id": "1",
+              "name": "Tr_Start"
+            },
+            {
+              "kind": "STEP",
+              "id": "2",
+              "name": "Step_Fill"
+            },
+            {
+              "kind": "TRANSITION",
+              "id": "3",
+              "name": "Tr_Full"
+            },
+            {
+              "kind": "STEP",
+              "id": "4",
+              "name": "Step_Cap"
+            },
+            {
+              "kind": "TRANSITION",
+              "id": "5",
+              "name": "Tr_CycleDone"
+            },
+            {
+              "kind": "DIRECTEDLINK",
+              "id": "",
+              "name": ""
+            },
+            {
+              "kind": "DIRECTEDLINK",
+              "id": "",
+              "name": ""
+            },
+            {
+              "kind": "DIRECTEDLINK",
+              "id": "",
+              "name": ""
+            },
+            {
+              "kind": "DIRECTEDLINK",
+              "id": "",
+              "name": ""
+            },
+            {
+              "kind": "DIRECTEDLINK",
+              "id": "",
+              "name": ""
+            },
+            {
+              "kind": "DIRECTEDLINK",
+              "id": "",
+              "name": ""
+            }
+          ],
+          "sfc": {
+            "steps": [
+              {
+                "id": "0",
+                "operand": "Step_Idle",
+                "initial": true,
+                "actions": [
+                  {
+                    "id": "0",
+                    "operand": "Act_ResetCount",
+                    "qualifier": "N",
+                    "preset": "",
+                    "body": "Infeed_Valve_Out := FALSE;"
+                  }
+                ]
+              },
+              {
+                "id": "2",
+                "operand": "Step_Fill",
+                "initial": false,
+                "actions": [
+                  {
+                    "id": "1",
+                    "operand": "Act_OpenValve",
+                    "qualifier": "S",
+                    "preset": "",
+                    "body": "Infeed_Valve_Out := TRUE;"
+                  },
+                  {
+                    "id": "2",
+                    "operand": "Act_RunIndex",
+                    "qualifier": "L",
+                    "preset": "T#5s",
+                    "body": ""
+                  }
+                ]
+              },
+              {
+                "id": "4",
+                "operand": "Step_Cap",
+                "initial": false,
+                "actions": [
+                  {
+                    "id": "3",
+                    "operand": "Act_CloseValve",
+                    "qualifier": "R",
+                    "preset": "",
+                    "body": ""
+                  }
+                ]
+              }
+            ],
+            "transitions": [
+              {
+                "id": "1",
+                "operand": "Tr_Start",
+                "condition": "Line_Running AND Safe_Zone_OK"
+              },
+              {
+                "id": "3",
+                "operand": "Tr_Full",
+                "condition": "Bottle_Count >= 12"
+              },
+              {
+                "id": "5",
+                "operand": "Tr_CycleDone",
+                "condition": "Filler_Ready AND NOT Filler_Fault"
+              }
+            ],
+            "branches": [],
+            "stops": [],
+            "links": [
+              {
+                "from_id": "0",
+                "to_id": "1"
+              },
+              {
+                "from_id": "1",
+                "to_id": "2"
+              },
+              {
+                "from_id": "2",
+                "to_id": "3"
+              },
+              {
+                "from_id": "3",
+                "to_id": "4"
+              },
+              {
+                "from_id": "4",
+                "to_id": "5"
+              },
+              {
+                "from_id": "5",
+                "to_id": "0"
+              }
+            ]
+          }
         }
       ]
     },
@@ -195,7 +366,8 @@
             }
           ],
           "st_lines": [],
-          "fbd_elements": []
+          "fbd_elements": [],
+          "sfc": null
         }
       ]
     }
@@ -317,7 +489,8 @@
             }
           ],
           "st_lines": [],
-          "fbd_elements": []
+          "fbd_elements": [],
+          "sfc": null
         }
       ]
     }
@@ -860,6 +1033,125 @@
       "source": "FBD"
     },
     {
+      "tag": "Step_Idle",
+      "location": "MainProgram.BottleSeq:Step Step_Idle",
+      "access": "WRITE",
+      "instruction": "STEP",
+      "source": "SFC"
+    },
+    {
+      "tag": "Act_ResetCount",
+      "location": "MainProgram.BottleSeq:Step Step_Idle:Action Act_ResetCount",
+      "access": "WRITE",
+      "instruction": "ACTION:N",
+      "source": "SFC"
+    },
+    {
+      "tag": "Infeed_Valve_Out",
+      "location": "MainProgram.BottleSeq:Step Step_Idle:Action Act_ResetCount",
+      "access": "WRITE",
+      "instruction": ":=",
+      "source": "SFC"
+    },
+    {
+      "tag": "Step_Fill",
+      "location": "MainProgram.BottleSeq:Step Step_Fill",
+      "access": "WRITE",
+      "instruction": "STEP",
+      "source": "SFC"
+    },
+    {
+      "tag": "Act_OpenValve",
+      "location": "MainProgram.BottleSeq:Step Step_Fill:Action Act_OpenValve",
+      "access": "WRITE",
+      "instruction": "ACTION:S",
+      "source": "SFC"
+    },
+    {
+      "tag": "Infeed_Valve_Out",
+      "location": "MainProgram.BottleSeq:Step Step_Fill:Action Act_OpenValve",
+      "access": "WRITE",
+      "instruction": ":=",
+      "source": "SFC"
+    },
+    {
+      "tag": "Act_RunIndex",
+      "location": "MainProgram.BottleSeq:Step Step_Fill:Action Act_RunIndex",
+      "access": "WRITE",
+      "instruction": "ACTION:L",
+      "source": "SFC"
+    },
+    {
+      "tag": "Step_Cap",
+      "location": "MainProgram.BottleSeq:Step Step_Cap",
+      "access": "WRITE",
+      "instruction": "STEP",
+      "source": "SFC"
+    },
+    {
+      "tag": "Act_CloseValve",
+      "location": "MainProgram.BottleSeq:Step Step_Cap:Action Act_CloseValve",
+      "access": "WRITE",
+      "instruction": "ACTION:R",
+      "source": "SFC"
+    },
+    {
+      "tag": "Tr_Start",
+      "location": "MainProgram.BottleSeq:Transition Tr_Start",
+      "access": "READ",
+      "instruction": "TRANSITION",
+      "source": "SFC"
+    },
+    {
+      "tag": "Line_Running",
+      "location": "MainProgram.BottleSeq:Transition Tr_Start",
+      "access": "READ",
+      "instruction": "CONDITION",
+      "source": "SFC"
+    },
+    {
+      "tag": "Safe_Zone_OK",
+      "location": "MainProgram.BottleSeq:Transition Tr_Start",
+      "access": "READ",
+      "instruction": "CONDITION",
+      "source": "SFC"
+    },
+    {
+      "tag": "Tr_Full",
+      "location": "MainProgram.BottleSeq:Transition Tr_Full",
+      "access": "READ",
+      "instruction": "TRANSITION",
+      "source": "SFC"
+    },
+    {
+      "tag": "Bottle_Count",
+      "location": "MainProgram.BottleSeq:Transition Tr_Full",
+      "access": "READ",
+      "instruction": "CONDITION",
+      "source": "SFC"
+    },
+    {
+      "tag": "Tr_CycleDone",
+      "location": "MainProgram.BottleSeq:Transition Tr_CycleDone",
+      "access": "READ",
+      "instruction": "TRANSITION",
+      "source": "SFC"
+    },
+    {
+      "tag": "Filler_Ready",
+      "location": "MainProgram.BottleSeq:Transition Tr_CycleDone",
+      "access": "READ",
+      "instruction": "CONDITION",
+      "source": "SFC"
+    },
+    {
+      "tag": "Filler_Fault",
+      "location": "MainProgram.BottleSeq:Transition Tr_CycleDone",
+      "access": "READ",
+      "instruction": "CONDITION",
+      "source": "SFC"
+    },
+    {
       "tag": "EStop_Ch1",
       "location": "SafetyProgram.SafetyMain:Rung 0",
       "access": "READ",
@@ -958,13 +1250,6 @@
       "message": "Tag 'MG_Bottling' is declared in Controller scope but unused.",
       "location": "Controller",
       "tag": "MG_Bottling"
-    },
-    {
-      "code": "OA003",
-      "severity": "INFO",
-      "message": "Tag 'Bottle_Count' is declared in Controller scope but unused.",
-      "location": "Controller",
-      "tag": "Bottle_Count"
     },
     {
       "code": "OA003",

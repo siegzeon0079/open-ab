@@ -16,6 +16,13 @@ from open_ab.ir.model import (
     ProjectIR,
     RoutineInfo,
     RungInfo,
+    SfcActionInfo,
+    SfcBranchInfo,
+    SfcChartInfo,
+    SfcLinkInfo,
+    SfcStepInfo,
+    SfcStopInfo,
+    SfcTransitionInfo,
     TagInfo,
     TaskInfo,
 )
@@ -225,6 +232,98 @@ def _parse_fbd_content(fbd_el: ET.Element) -> list[dict[str, Any]]:
     return elements
 
 
+def _extract_st_content_text(parent: ET.Element | None) -> str:
+    """Extract concatenated ST lines from a ``<STContent>`` element."""
+    if parent is None:
+        return ""
+    st_el = _find_child(parent, "STContent")
+    if st_el is None:
+        return (parent.text or "").strip()
+    indexed: list[tuple[int, str]] = []
+    for idx, line_el in enumerate(_find_children(st_el, "Line")):
+        lnum = _parse_int(line_el.attrib.get("Number"))
+        indexed.append((idx if lnum is None else lnum, line_el.text or ""))
+    indexed.sort(key=lambda item: item[0])
+    return "\n".join(text.rstrip() for _, text in indexed).strip()
+
+
+def _parse_sfc_content(sfc_el: ET.Element) -> SfcChartInfo:
+    """Parse Studio 5000 ``<SFCContent>`` into a structured :class:`SfcChartInfo`."""
+    steps: list[SfcStepInfo] = []
+    transitions: list[SfcTransitionInfo] = []
+    branches: list[SfcBranchInfo] = []
+    stops: list[SfcStopInfo] = []
+    links: list[SfcLinkInfo] = []
+
+    for node in sfc_el:
+        ntag = _strip_ns(node.tag)
+        if ntag == "Step":
+            step_id = node.attrib.get("ID", "")
+            step_op = node.attrib.get("Operand", node.attrib.get("Name", ""))
+            init_raw = node.attrib.get("InitialStep", node.attrib.get("Initial", "false"))
+            initial = init_raw.strip().lower() in ("true", "1", "yes")
+            actions: list[SfcActionInfo] = []
+            for act_el in _find_children(node, "Action"):
+                body_el = _find_child(act_el, "Body")
+                body_text = _extract_st_content_text(body_el)
+                actions.append(
+                    SfcActionInfo(
+                        id=act_el.attrib.get("ID", ""),
+                        operand=act_el.attrib.get("Operand", act_el.attrib.get("Name", "")),
+                        qualifier=act_el.attrib.get("Qualifier", "N") or "N",
+                        preset=act_el.attrib.get("Preset", ""),
+                        body=body_text,
+                    )
+                )
+            steps.append(
+                SfcStepInfo(
+                    id=step_id,
+                    operand=step_op,
+                    initial=initial,
+                    actions=actions,
+                )
+            )
+        elif ntag == "Transition":
+            cond_el = _find_child(node, "Condition")
+            cond_text = _extract_st_content_text(cond_el)
+            transitions.append(
+                SfcTransitionInfo(
+                    id=node.attrib.get("ID", ""),
+                    operand=node.attrib.get("Operand", node.attrib.get("Name", "")),
+                    condition=cond_text,
+                )
+            )
+        elif ntag == "Branch":
+            legs: list[str] = []
+            for leg_el in _find_children(node, "Leg"):
+                leg_id = leg_el.attrib.get("ID", "")
+                if leg_id:
+                    legs.append(leg_id)
+            branches.append(
+                SfcBranchInfo(
+                    id=node.attrib.get("ID", ""),
+                    branch_type=node.attrib.get("BranchType", "Selection") or "Selection",
+                    branch_flow=node.attrib.get("BranchFlow", "Diverge") or "Diverge",
+                    legs=legs,
+                )
+            )
+        elif ntag == "Stop":
+            stops.append(SfcStopInfo(id=node.attrib.get("ID", "")))
+        elif ntag == "DirectedLink":
+            from_id = node.attrib.get("FromID", "")
+            to_id = node.attrib.get("ToID", "")
+            if from_id and to_id:
+                links.append(SfcLinkInfo(from_id=from_id, to_id=to_id))
+
+    return SfcChartInfo(
+        steps=steps,
+        transitions=transitions,
+        branches=branches,
+        stops=stops,
+        links=links,
+    )
+
+
 def _parse_routine(el: ET.Element, program_name: str, source_name: str) -> RoutineInfo:
     name = el.attrib.get("Name", "UnnamedRoutine")
     lang = el.attrib.get("Type", "RLL").upper()
@@ -232,6 +331,7 @@ def _parse_routine(el: ET.Element, program_name: str, source_name: str) -> Routi
     rungs: list[RungInfo] = []
     st_lines: list[str] = []
     fbd_elements: list[dict[str, Any]] = []
+    sfc: SfcChartInfo | None = None
 
     rll_el = _find_child(el, "RLLContent")
     if rll_el is not None:
@@ -272,9 +372,10 @@ def _parse_routine(el: ET.Element, program_name: str, source_name: str) -> Routi
     sfc_el = _find_child(el, "SFCContent")
     if sfc_el is not None:
         lang = "SFC"
+        sfc = _parse_sfc_content(sfc_el)
         for node in sfc_el:
             ntag = _strip_ns(node.tag)
-            if ntag in ("Step", "Transition", "Action", "Branch", "DirectedLink"):
+            if ntag in ("Step", "Transition", "Action", "Branch", "Stop", "DirectedLink"):
                 fbd_elements.append(
                     {
                         "kind": ntag.upper(),
@@ -291,6 +392,7 @@ def _parse_routine(el: ET.Element, program_name: str, source_name: str) -> Routi
         rungs=rungs,
         st_lines=st_lines,
         fbd_elements=fbd_elements,
+        sfc=sfc,
     )
 
 

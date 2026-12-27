@@ -13,6 +13,13 @@ from open_ab.ir.model import (
     ProjectIR,
     RoutineInfo,
     RungInfo,
+    SfcActionInfo,
+    SfcBranchInfo,
+    SfcChartInfo,
+    SfcLinkInfo,
+    SfcStepInfo,
+    SfcStopInfo,
+    SfcTransitionInfo,
     TagInfo,
     TaskInfo,
 )
@@ -22,7 +29,8 @@ _CONTROLLER_RE = re.compile(r"^CONTROLLER\s+([A-Za-z_][A-Za-z0-9_]*)\s*(?:\(([^)
 _MODULE_RE = re.compile(r"^MODULE\s+([A-Za-z_][A-Za-z0-9_]*)\s*(?:\(([^)]*)\))?")
 _TASK_RE = re.compile(r"^TASK\s+([A-Za-z_][A-Za-z0-9_]*)\s*(?:\(([^)]*)\))?")
 _PROGRAM_RE = re.compile(r"^PROGRAM\s+([A-Za-z_][A-Za-z0-9_]*)\s*(?:\(([^)]*)\))?")
-_ROUTINE_RE = re.compile(r"^(ROUTINE|ST_ROUTINE|FBD_ROUTINE)\s+([A-Za-z_][A-Za-z0-9_]*)")
+_ROUTINE_RE = re.compile(r"^(ROUTINE|ST_ROUTINE|FBD_ROUTINE|SFC_ROUTINE)\s+([A-Za-z_][A-Za-z0-9_]*)")
+_SFC_ITEM_RE = re.compile(r"^(STEP|TRANSITION|ACTION|BRANCH|STOP|LINK)\s*(?:\(([^)]*)\))?")
 _TAG_LINE_RE = re.compile(
     r"^([A-Za-z_][A-Za-z0-9_]*)\s*:\s*([A-Za-z_][A-Za-z0-9_\[\]]*)(?:\s*\(([^)]*)\))?"
 )
@@ -103,7 +111,7 @@ def parse_l5k(data: bytes | str, source_name: str = "") -> ProjectIR:
         if line == "END_TASK":
             current_task = None
             continue
-        if line in ("END_ROUTINE", "END_ST_ROUTINE", "END_FBD_ROUTINE"):
+        if line in ("END_ROUTINE", "END_ST_ROUTINE", "END_FBD_ROUTINE", "END_SFC_ROUTINE"):
             if current_routine is not None and current_program is not None:
                 current_program.routines.append(current_routine)
             current_routine = None
@@ -146,6 +154,66 @@ def parse_l5k(data: bytes | str, source_name: str = "") -> ProjectIR:
                     elem: dict[str, Any] = {"kind": kind, "sheet": in_fbd_sheet}
                     elem.update(attrs)
                     current_routine.fbd_elements.append(elem)
+            elif current_routine.language == "SFC":
+                if line.startswith("END_"):
+                    continue
+                if current_routine.sfc is None:
+                    current_routine.sfc = SfcChartInfo()
+                sm = _SFC_ITEM_RE.match(line)
+                if sm:
+                    skind = sm.group(1)
+                    sattrs = _parse_attrs(sm.group(2))
+                    if skind == "STEP":
+                        init_val = sattrs.get("InitialStep", sattrs.get("Initial", "false"))
+                        current_routine.sfc.steps.append(
+                            SfcStepInfo(
+                                id=sattrs.get("ID", str(len(current_routine.sfc.steps))),
+                                operand=sattrs.get("Operand", sattrs.get("Name", "")),
+                                initial=init_val.strip().lower() in ("true", "1", "yes"),
+                            )
+                        )
+                    elif skind == "ACTION":
+                        action = SfcActionInfo(
+                            id=sattrs.get("ID", ""),
+                            operand=sattrs.get("Operand", sattrs.get("Name", "")),
+                            qualifier=sattrs.get("Qualifier", "N") or "N",
+                            preset=sattrs.get("Preset", ""),
+                            body=sattrs.get("Body", ""),
+                        )
+                        if current_routine.sfc.steps:
+                            current_routine.sfc.steps[-1].actions.append(action)
+                    elif skind == "TRANSITION":
+                        current_routine.sfc.transitions.append(
+                            SfcTransitionInfo(
+                                id=sattrs.get("ID", str(len(current_routine.sfc.transitions))),
+                                operand=sattrs.get("Operand", sattrs.get("Name", "")),
+                                condition=sattrs.get("Condition", ""),
+                            )
+                        )
+                    elif skind == "BRANCH":
+                        legs_raw = sattrs.get("Legs", "")
+                        legs = [
+                            lg.strip()
+                            for lg in legs_raw.replace(";", ",").split(",")
+                            if lg.strip()
+                        ]
+                        current_routine.sfc.branches.append(
+                            SfcBranchInfo(
+                                id=sattrs.get("ID", str(len(current_routine.sfc.branches))),
+                                branch_type=sattrs.get("BranchType", "Selection") or "Selection",
+                                branch_flow=sattrs.get("BranchFlow", "Diverge") or "Diverge",
+                                legs=legs,
+                            )
+                        )
+                    elif skind == "STOP":
+                        current_routine.sfc.stops.append(
+                            SfcStopInfo(id=sattrs.get("ID", str(len(current_routine.sfc.stops))))
+                        )
+                    elif skind == "LINK":
+                        fid = sattrs.get("FromID", sattrs.get("From", ""))
+                        tid = sattrs.get("ToID", sattrs.get("To", ""))
+                        if fid and tid:
+                            current_routine.sfc.links.append(SfcLinkInfo(from_id=fid, to_id=tid))
             continue
 
         # Tag block
@@ -249,11 +317,17 @@ def parse_l5k(data: bytes | str, source_name: str = "") -> ProjectIR:
         rtm = _ROUTINE_RE.match(line)
         if rtm:
             rkind, rname = rtm.group(1), rtm.group(2)
-            lang = {"ROUTINE": "RLL", "ST_ROUTINE": "ST", "FBD_ROUTINE": "FBD"}[rkind]
+            lang = {
+                "ROUTINE": "RLL",
+                "ST_ROUTINE": "ST",
+                "FBD_ROUTINE": "FBD",
+                "SFC_ROUTINE": "SFC",
+            }[rkind]
             current_routine = RoutineInfo(
                 name=rname,
                 language=lang,
                 program=current_program.name if current_program is not None else "",
+                sfc=SfcChartInfo() if lang == "SFC" else None,
             )
             continue
 

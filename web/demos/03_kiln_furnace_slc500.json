@@ -63,7 +63,8 @@
             }
           ],
           "st_lines": [],
-          "fbd_elements": []
+          "fbd_elements": [],
+          "sfc": null
         }
       ]
     }

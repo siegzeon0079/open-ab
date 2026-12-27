@@ -28,6 +28,62 @@ class RungInfo:
 
 
 @dataclass
+class SfcActionInfo:
+    id: str = ""
+    operand: str = ""
+    qualifier: str = "N"
+    preset: str = ""
+    body: str = ""
+
+
+@dataclass
+class SfcStepInfo:
+    id: str
+    operand: str = ""
+    initial: bool = False
+    actions: list[SfcActionInfo] = field(default_factory=list)
+
+
+@dataclass
+class SfcTransitionInfo:
+    id: str
+    operand: str = ""
+    condition: str = ""
+
+
+@dataclass
+class SfcBranchInfo:
+    id: str
+    branch_type: str = "Selection"  # "Simultaneous" | "Selection"
+    branch_flow: str = "Diverge"  # "Diverge" | "Converge"
+    legs: list[str] = field(default_factory=list)
+
+
+@dataclass
+class SfcStopInfo:
+    id: str
+
+
+@dataclass
+class SfcLinkInfo:
+    from_id: str
+    to_id: str
+
+
+@dataclass
+class SfcChartInfo:
+    steps: list[SfcStepInfo] = field(default_factory=list)
+    transitions: list[SfcTransitionInfo] = field(default_factory=list)
+    branches: list[SfcBranchInfo] = field(default_factory=list)
+    stops: list[SfcStopInfo] = field(default_factory=list)
+    links: list[SfcLinkInfo] = field(default_factory=list)
+
+    @property
+    def is_empty(self) -> bool:
+        return not (self.steps or self.transitions or self.branches or self.stops or self.links)
+
+
+@dataclass
 class RoutineInfo:
     name: str
     language: str = "RLL"  # "RLL" | "ST" | "FBD" | "SFC"
@@ -36,6 +92,7 @@ class RoutineInfo:
     rungs: list[RungInfo] = field(default_factory=list)
     st_lines: list[str] = field(default_factory=list)
     fbd_elements: list[dict[str, Any]] = field(default_factory=list)
+    sfc: SfcChartInfo | None = None
 
 
 @dataclass

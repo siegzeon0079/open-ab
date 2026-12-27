@@ -159,6 +159,60 @@ _DEMO_1_L5X = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
               </Sheet>
             </FBDContent>
           </Routine>
+          <Routine Name="BottleSeq" Type="SFC">
+            <Description><![CDATA[IEC 61131-3 GRAFCET bottling cycle sequence]]></Description>
+            <SFCContent>
+              <Step ID="0" Operand="Step_Idle" InitialStep="true">
+                <Action ID="0" Operand="Act_ResetCount" Qualifier="N">
+                  <Body>
+                    <STContent>
+                      <Line Number="0"><![CDATA[Infeed_Valve_Out := FALSE;]]></Line>
+                    </STContent>
+                  </Body>
+                </Action>
+              </Step>
+              <Transition ID="1" Operand="Tr_Start">
+                <Condition>
+                  <STContent>
+                    <Line Number="0"><![CDATA[Line_Running AND Safe_Zone_OK]]></Line>
+                  </STContent>
+                </Condition>
+              </Transition>
+              <Step ID="2" Operand="Step_Fill">
+                <Action ID="1" Operand="Act_OpenValve" Qualifier="S">
+                  <Body>
+                    <STContent>
+                      <Line Number="0"><![CDATA[Infeed_Valve_Out := TRUE;]]></Line>
+                    </STContent>
+                  </Body>
+                </Action>
+                <Action ID="2" Operand="Act_RunIndex" Qualifier="L" Preset="T#5s"/>
+              </Step>
+              <Transition ID="3" Operand="Tr_Full">
+                <Condition>
+                  <STContent>
+                    <Line Number="0"><![CDATA[Bottle_Count >= 12]]></Line>
+                  </STContent>
+                </Condition>
+              </Transition>
+              <Step ID="4" Operand="Step_Cap">
+                <Action ID="3" Operand="Act_CloseValve" Qualifier="R"/>
+              </Step>
+              <Transition ID="5" Operand="Tr_CycleDone">
+                <Condition>
+                  <STContent>
+                    <Line Number="0"><![CDATA[Filler_Ready AND NOT Filler_Fault]]></Line>
+                  </STContent>
+                </Condition>
+              </Transition>
+              <DirectedLink FromID="0" ToID="1"/>
+              <DirectedLink FromID="1" ToID="2"/>
+              <DirectedLink FromID="2" ToID="3"/>
+              <DirectedLink FromID="3" ToID="4"/>
+              <DirectedLink FromID="4" ToID="5"/>
+              <DirectedLink FromID="5" ToID="0"/>
+            </SFCContent>
+          </Routine>
         </Routines>
       </Program>
       <Program Name="SafetyProgram" MainRoutineName="SafetyMain" Class="Safety">

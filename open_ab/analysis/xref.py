@@ -362,6 +362,112 @@ def _extract_fbd_entries(
                             )
 
 
+def _extract_sfc_entries(
+    routine: RoutineInfo,
+    location_prefix: str,
+    known_tags: set[str],
+    entries: list[CrossRefEntry],
+) -> None:
+    sfc = routine.sfc
+    if sfc is None:
+        return
+    for step in sfc.steps:
+        step_loc = f"{location_prefix}:Step {step.operand or step.id}"
+        if step.operand and _is_operand_tag(step.operand):
+            entries.append(
+                CrossRefEntry(
+                    tag=step.operand.strip(),
+                    location=step_loc,
+                    access="WRITE",
+                    instruction="STEP",
+                    source="SFC",
+                )
+            )
+        for act in step.actions:
+            act_loc = f"{step_loc}:Action {act.operand or act.id}"
+            if act.operand and _is_operand_tag(act.operand):
+                entries.append(
+                    CrossRefEntry(
+                        tag=act.operand.strip(),
+                        location=act_loc,
+                        access="WRITE",
+                        instruction=f"ACTION:{act.qualifier or 'N'}",
+                        source="SFC",
+                    )
+                )
+            if act.body:
+                cleaned = _ST_LINE_CMT_RE.sub("", act.body)
+                cleaned = _ST_BLK_CMT_RE.sub("", cleaned)
+                cleaned = _ST_STR_RE.sub("", cleaned)
+                for raw_line in cleaned.splitlines():
+                    assign = _ST_ASSIGN_RE.match(raw_line)
+                    if assign:
+                        lhs = assign.group(1).strip().split("[", 1)[0]
+                        if lhs and _is_operand_tag(lhs):
+                            entries.append(
+                                CrossRefEntry(
+                                    tag=lhs,
+                                    location=act_loc,
+                                    access="WRITE",
+                                    instruction=":=",
+                                    source="SFC",
+                                )
+                            )
+                        rhs = assign.group(2)
+                    else:
+                        rhs = raw_line
+                    seen_line: set[str] = set()
+                    for ident_m in _IDENT_RE.finditer(rhs):
+                        ident = ident_m.group(1)
+                        if ident.upper() in _ST_KEYWORDS or ident in seen_line:
+                            continue
+                        base = ident.split(".", 1)[0]
+                        if not known_tags or ident in known_tags or base in known_tags:
+                            seen_line.add(ident)
+                            entries.append(
+                                CrossRefEntry(
+                                    tag=ident,
+                                    location=act_loc,
+                                    access="READ",
+                                    instruction="ACTION_ST",
+                                    source="SFC",
+                                )
+                            )
+    for tr in sfc.transitions:
+        tr_loc = f"{location_prefix}:Transition {tr.operand or tr.id}"
+        if tr.operand and _is_operand_tag(tr.operand):
+            entries.append(
+                CrossRefEntry(
+                    tag=tr.operand.strip(),
+                    location=tr_loc,
+                    access="READ",
+                    instruction="TRANSITION",
+                    source="SFC",
+                )
+            )
+        if tr.condition:
+            cleaned = _ST_LINE_CMT_RE.sub("", tr.condition)
+            cleaned = _ST_BLK_CMT_RE.sub("", cleaned)
+            cleaned = _ST_STR_RE.sub("", cleaned)
+            seen_tr: set[str] = set()
+            for ident_m in _IDENT_RE.finditer(cleaned):
+                ident = ident_m.group(1)
+                if ident.upper() in _ST_KEYWORDS or ident in seen_tr:
+                    continue
+                base = ident.split(".", 1)[0]
+                if not known_tags or ident in known_tags or base in known_tags:
+                    seen_tr.add(ident)
+                    entries.append(
+                        CrossRefEntry(
+                            tag=ident,
+                            location=tr_loc,
+                            access="READ",
+                            instruction="CONDITION",
+                            source="SFC",
+                        )
+                    )
+
+
 def _extract_routine_entries(
     routine: RoutineInfo,
     owner: str,
@@ -375,7 +481,9 @@ def _extract_routine_entries(
         _extract_rll_entries(rung.neutral_text, loc, aoi_names, entries)
     if routine.st_lines:
         _extract_st_entries(routine, prefix, known_tags, aoi_names, entries)
-    if routine.fbd_elements:
+    if routine.sfc is not None and not routine.sfc.is_empty:
+        _extract_sfc_entries(routine, prefix, known_tags, entries)
+    elif routine.fbd_elements:
         _extract_fbd_entries(routine, prefix, known_tags, entries)
 
 
