@@ -297,8 +297,34 @@ def run_pyodide_smoke(tmp_dir: Path) -> list[tuple[str, bool, str]]:
             )
             results.append((label, bool(parsed and parsed.get("ok")), str(parsed)))
 
-        _drop_and_wait("Pyodide drop .L5X", l5x_fixture, "BottlingLine_PLC")
+        # Drop .ACD v15 first (unique title, avoids matching auto-loaded Demo 1)
         _drop_and_wait("Pyodide drop .ACD v15", acd_fixture, "SmokeACDCtrl")
+        _drop_and_wait("Pyodide drop .L5X", l5x_fixture, "BottlingLine_PLC")
+
+        # Verify two-level segmented language switcher inside the rendered dossier
+        toggle_res = _cdp_eval(
+            ws,
+            """(() => {
+                const iDoc = document.getElementById("viewer")?.contentDocument;
+                if (!iDoc) return {ok: false, err: "missing iframe document"};
+                const bulk = iDoc.getElementById("bulk-view-toggle");
+                if (!bulk) return {ok: false, err: "missing #bulk-view-toggle"};
+                const cards = [...iDoc.querySelectorAll(".rung-card[data-native-view]")];
+                if (!cards.length) return {ok: false, err: "no toggleable cards"};
+                const before = cards.map(c => c.querySelector(".card-view.active")?.getAttribute("data-view"));
+                bulk.querySelector('[data-bulk-view="st"]').click();
+                const allSt = cards.every(c => c.querySelector(".card-view.active")?.getAttribute("data-view") === "st");
+                bulk.querySelector('[data-bulk-view="fbd"]').click();
+                const hasFbd = cards.some(c => c.querySelector(".card-view.active")?.getAttribute("data-view") === "fbd");
+                bulk.querySelector('[data-bulk-view="default"]').click();
+                const restored = JSON.stringify(before) === JSON.stringify(
+                    cards.map(c => c.querySelector(".card-view.active")?.getAttribute("data-view"))
+                );
+                return {ok: allSt && hasFbd && restored, cards: cards.length, allSt, hasFbd, restored};
+            })()""",
+            events,
+        )
+        results.append(("Web segmented toggles", bool(toggle_res and toggle_res.get("ok")), str(toggle_res)))
 
         # Trigger L5X export in #export-select and confirm reset to placeholder
         exp_res = _cdp_eval(

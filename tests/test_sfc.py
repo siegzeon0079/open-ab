@@ -237,3 +237,53 @@ def test_sfc_svg_strips_xml_control_chars() -> None:
     )
     svg = render_sfc_svg(rtn)
     ET.fromstring(svg)
+
+
+def test_segmented_language_toggles_and_converters() -> None:
+    import tempfile
+    from pathlib import Path
+
+    from open_ab.demos.generator import generate_demo_1
+    from open_ab.ladder.lang_convert import (
+        fbd_routine_to_st,
+        rung_to_fbd_routine,
+        rung_to_st,
+        sfc_routine_to_st,
+    )
+    from open_ab.ladder.svg_fbd import render_fbd_svg
+
+    # RLL -> FBD SVG parses cleanly with zero XML errors
+    nt = "[XIC(Start_PB),XIC(Line_Running)]XIO(Stop_PB)OTE(Line_Running);"
+    fbd_rtn = rung_to_fbd_routine(nt, rung_number=0, comment="Start/stop seal-in")
+    fbd_svg = render_fbd_svg(fbd_rtn)
+    ET.fromstring(fbd_svg)
+
+    # RLL -> ST emits expected IEC 61131-3 ST expression
+    st_code = rung_to_st(nt, rung_number=0, comment="Start/stop seal-in")
+    assert "Line_Running :=" in st_code
+    assert "NOT Stop_PB" in st_code
+    assert "OR" in st_code
+
+    # Demo 1 dossier includes global bar and per-card toggles for RLL, FBD, and SFC
+    with tempfile.TemporaryDirectory() as td:
+        demo_path = generate_demo_1(Path(td))
+        ir = parse_l5x(demo_path.read_text(encoding="utf-8"), demo_path.name)
+        doc = export_html_dossier(ir)
+
+    assert 'id="bulk-view-toggle"' in doc
+    assert 'data-bulk-view="default"' in doc
+    assert 'data-bulk-view="lad"' in doc
+    assert 'data-bulk-view="fbd"' in doc
+    assert 'data-bulk-view="st"' in doc
+    assert 'data-card-view="lad"' in doc
+    assert 'data-card-view="fbd"' in doc
+    assert 'data-card-view="sfc"' in doc
+    assert 'data-card-view="st"' in doc
+
+    # FBD -> ST and SFC -> ST produce readable ST listings
+    fbd_prog_rtn = next(r for r in ir.programs[0].routines if r.language == "FBD")
+    sfc_prog_rtn = next(r for r in ir.programs[0].routines if r.language == "SFC")
+    assert "Actual_Speed_RPM :=" in fbd_routine_to_st(fbd_prog_rtn)
+    sfc_st = sfc_routine_to_st(sfc_prog_rtn)
+    assert "STEP Step_Idle INITIAL:" in sfc_st
+    assert "TRANSITION Tr_Start:" in sfc_st

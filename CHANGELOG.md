@@ -3,6 +3,15 @@
 All notable changes to `open-ab` are documented in this file.
 This project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.1] - 2026-12-26
+
+### Added
+- **Two-level sibling segmented language-switching controls** in `open_ab/exporters/html_dossier.py` (1:1 parity with `open-awl` / `docs/design_guidelines.md`):
+  - Global right-aligned `[ Default | All LAD | All FBD | All ST ]` bulk view bar inside `<nav class="tab-bar">` (auto-hidden on non-Logic tabs, bilingual `EN`/`ES`).
+  - Per-card segmented pills next to `Copy PNG`: `[ LAD | FBD | ST ]` on RLL rungs, `[ FBD | ST ]` on FBD routines, and `[ SFC | ST ]` on SFC routines.
+  - Added pure-stdlib multi-view converter module `open_ab/ladder/lang_convert.py` (`rung_to_st`, `rung_to_fbd_routine`, `fbd_routine_to_st`, `sfc_routine_to_st`).
+  - `Copy PNG` automatically hides in `ST` text view and rasterizes the active graphical view (`LAD`/`FBD`/`SFC`).
+
 ## [0.4.0] - 2026-12-26
 
 ### Added

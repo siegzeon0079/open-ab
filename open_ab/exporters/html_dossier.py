@@ -357,6 +357,44 @@ body {
   gap: 6px;
   flex-shrink: 0;
 }
+.seg-toggle {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.seg-btn {
+  background: var(--bg-elevated);
+  color: var(--ink-primary);
+  border: 0;
+  border-right: 1px solid var(--border);
+  padding: 4px 10px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.seg-btn:last-child { border-right: 0; }
+.seg-btn:hover:not(.active) { background: var(--hover-bg); }
+.seg-btn.active { background: #2563EB; color: #FFFFFF; }
+.seg-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.bulk-view-toggle {
+  margin-left: auto;
+  align-self: center;
+  margin-top: 4px;
+  margin-bottom: 4px;
+  max-width: 100%;
+}
+.bulk-view-toggle .seg-btn {
+  padding: 3px 8px;
+}
+.bulk-view-toggle.hidden { display: none; }
+.card-view { display: none; }
+.card-view.active { display: block; }
+.rung-card.view-st .btn-copy-png { display: none; }
 .rung-comment { color: var(--ink-secondary); font-weight: 400; margin-left: 6px; }
 .rung-svg-wrap { padding: 8px 10px; overflow-x: auto; background: var(--bg-elevated); }
 .rung-svg-wrap svg.lad-svg { width: 100%; height: auto; display: block; }
@@ -622,6 +660,10 @@ _DOSSIER_JS = """
   var I18N = {
     en: {
       tabLogic: "Logic",
+      bulkDefault: "Default",
+      bulkAllLad: "All LAD",
+      bulkAllFbd: "All FBD",
+      bulkAllSt: "All ST",
       tabTags: "Tags",
       tabXref: "Cross-Reference",
       tabLint: "Lint",
@@ -740,6 +782,10 @@ _DOSSIER_JS = """
     },
     es: {
       tabLogic: "Lógica",
+      bulkDefault: "Predet.",
+      bulkAllLad: "Todo LAD",
+      bulkAllFbd: "Todo FBD",
+      bulkAllSt: "Todo ST",
       tabTags: "Etiquetas",
       tabXref: "Referencias Cruzadas",
       tabLint: "Diagnósticos",
@@ -942,7 +988,7 @@ _DOSSIER_JS = """
 
   function copySvgAsPng(btn) {
     var card = btn.closest(".rung-card");
-    var svg = card ? card.querySelector("svg") : null;
+    var svg = card ? (card.querySelector(".card-view.active svg") || card.querySelector("svg")) : null;
     if (!svg) return;
     var isDark = document.documentElement.getAttribute("data-theme") === "dark";
     var origVb = (svg.dataset.origViewbox || svg.getAttribute("viewBox") || "0 0 800 400").split(/[\\s,]+/).map(Number);
@@ -998,7 +1044,47 @@ _DOSSIER_JS = """
     document.querySelectorAll(".tab-panel").forEach(function(p) {
       p.classList.toggle("active", p.id === "tab-" + target);
     });
+    var bulkBar = document.getElementById("bulk-view-toggle");
+    if (bulkBar) {
+      bulkBar.classList.toggle("hidden", target !== "logic");
+    }
   }
+
+  function setCardView(card, view) {
+    var targetPane = card.querySelector('.card-view[data-view="' + view + '"]');
+    if (!targetPane) return false;
+    card.querySelectorAll(".card-view").forEach(function(p) {
+      p.classList.toggle("active", p === targetPane);
+    });
+    card.querySelectorAll(".seg-toggle .seg-btn[data-card-view]").forEach(function(b) {
+      b.classList.toggle("active", b.getAttribute("data-card-view") === view);
+    });
+    card.classList.toggle("view-st", view === "st");
+    return true;
+  }
+
+  function applyBulkView(mode) {
+    document.querySelectorAll("#bulk-view-toggle .seg-btn").forEach(function(b) {
+      b.classList.toggle("active", b.getAttribute("data-bulk-view") === mode);
+    });
+    document.querySelectorAll(".rung-card[data-native-view]").forEach(function(card) {
+      var target = mode === "default" ? card.getAttribute("data-native-view") : mode;
+      setCardView(card, target);
+    });
+  }
+
+  document.querySelectorAll("#bulk-view-toggle .seg-btn").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      applyBulkView(btn.getAttribute("data-bulk-view") || "default");
+    });
+  });
+
+  document.querySelectorAll(".rung-card .seg-btn[data-card-view]").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      var card = btn.closest(".rung-card");
+      if (card) setCardView(card, btn.getAttribute("data-card-view") || "");
+    });
+  });
 
   document.querySelectorAll(".tab-btn").forEach(function(btn) {
     btn.addEventListener("click", function() { switchTab(btn.getAttribute("data-tab")); });
@@ -1121,21 +1207,53 @@ def _highlight_st(code: str) -> str:
 
 
 def _render_rung_html(neutral_text: str, rung_number: int, comment: str) -> str:
+    from open_ab.ladder.lang_convert import rung_to_fbd_routine, rung_to_st
+
     comment_html = f'<span class="rung-comment">{_esc(comment)}</span>' if comment else ""
+    panes: list[str] = []
+    seg_btns: list[str] = []
+    has_graph = False
+
     try:
         from open_ab.ladder.svg_ladder import render_rung_svg
 
-        svg = render_rung_svg(neutral_text, rung_number=rung_number, comment=comment)
-        body = f'<div class="rung-svg-wrap">{svg}</div>'
-        actions = '<span class="badge">RLL</span><button type="button" class="btn btn-copy-png">Copy PNG</button>'
+        lad_svg = render_rung_svg(neutral_text, rung_number=rung_number, comment=comment)
+        panes.append(f'<div class="card-view active" data-view="lad"><div class="rung-svg-wrap">{lad_svg}</div></div>')
+        seg_btns.append('<button type="button" class="seg-btn active" data-card-view="lad">LAD</button>')
+        has_graph = True
     except (ImportError, ValueError, RuntimeError):
-        body = f'<pre class="code-well">{_esc(neutral_text)}</pre>'
-        actions = '<span class="badge">RLL</span>'
+        panes.append(
+            f'<div class="card-view active" data-view="lad"><pre class="code-well">{_esc(neutral_text)}</pre></div>'
+        )
+        seg_btns.append('<button type="button" class="seg-btn active" data-card-view="lad">LAD</button>')
+
+    try:
+        from open_ab.ladder.svg_fbd import render_fbd_svg
+
+        fbd_rtn = rung_to_fbd_routine(neutral_text, rung_number=rung_number, comment=comment)
+        fbd_svg = render_fbd_svg(fbd_rtn)
+        panes.append(f'<div class="card-view" data-view="fbd"><div class="rung-svg-wrap">{fbd_svg}</div></div>')
+        seg_btns.append('<button type="button" class="seg-btn" data-card-view="fbd">FBD</button>')
+        has_graph = True
+    except (ImportError, ValueError, RuntimeError):
+        pass
+
+    st_code = rung_to_st(neutral_text, rung_number=rung_number, comment=comment)
+    panes.append(f'<div class="card-view" data-view="st"><pre class="code-well">{_highlight_st(st_code)}</pre></div>')
+    seg_btns.append('<button type="button" class="seg-btn" data-card-view="st">ST</button>')
+
+    copy_btn = (
+        '<button type="button" class="btn btn-copy-png" data-i18n="copyPng">Copy PNG</button>'
+        if has_graph
+        else ""
+    )
+    seg_html = f'<div class="seg-toggle" role="group" aria-label="Rung view">{"".join(seg_btns)}</div>'
+    actions = f'{seg_html}<span class="badge">RLL</span>{copy_btn}'
     return (
-        f'<div class="rung-card">'
+        '<div class="rung-card" data-native-view="lad">'
         f'<div class="rung-head"><span><strong>Rung {rung_number}</strong>{comment_html}</span>'
         f'<span class="rung-head-actions">{actions}</span></div>'
-        f"{body}</div>"
+        f"{''.join(panes)}</div>"
     )
 
 
@@ -1207,16 +1325,25 @@ def _render_routine_detail(
         )
     if routine.sfc is not None and not routine.sfc.is_empty:
         try:
+            from open_ab.ladder.lang_convert import sfc_routine_to_st
             from open_ab.ladder.svg_sfc import render_sfc_svg
 
             sfc_svg = render_sfc_svg(routine)
+            sfc_st = sfc_routine_to_st(routine)
             blocks.append(
-                '<div class="rung-card">'
+                '<div class="rung-card" data-native-view="sfc">'
                 '<div class="rung-head"><span><strong>Sequential Function Chart</strong></span>'
-                '<span class="rung-head-actions"><span class="badge">SFC</span>'
-                '<button type="button" class="btn btn-copy-png">Copy PNG</button></span></div>'
-                f'<div class="rung-svg-wrap">{sfc_svg}</div>'
-                "</div>"
+                '<span class="rung-head-actions">'
+                '<div class="seg-toggle" role="group" aria-label="SFC view">'
+                '<button type="button" class="seg-btn active" data-card-view="sfc">SFC</button>'
+                '<button type="button" class="seg-btn" data-card-view="st">ST</button>'
+                '</div>'
+                '<span class="badge">SFC</span>'
+                '<button type="button" class="btn btn-copy-png" data-i18n="copyPng">Copy PNG</button>'
+                '</span></div>'
+                f'<div class="card-view active" data-view="sfc"><div class="rung-svg-wrap">{sfc_svg}</div></div>'
+                f'<div class="card-view" data-view="st"><pre class="code-well">{_highlight_st(sfc_st)}</pre></div>'
+                '</div>'
             )
         except (ImportError, ValueError, RuntimeError):
             pass
@@ -1249,16 +1376,25 @@ def _render_routine_detail(
             )
     elif routine.fbd_elements or routine.language.upper() == "FBD":
         try:
+            from open_ab.ladder.lang_convert import fbd_routine_to_st
             from open_ab.ladder.svg_fbd import render_fbd_svg
 
             fbd_svg = render_fbd_svg(routine)
+            fbd_st = fbd_routine_to_st(routine)
             blocks.append(
-                '<div class="rung-card">'
+                '<div class="rung-card" data-native-view="fbd">'
                 '<div class="rung-head"><span><strong>Function Block Diagram</strong></span>'
-                '<span class="rung-head-actions"><span class="badge">FBD</span>'
-                '<button type="button" class="btn btn-copy-png">Copy PNG</button></span></div>'
-                f'<div class="rung-svg-wrap">{fbd_svg}</div>'
-                "</div>"
+                '<span class="rung-head-actions">'
+                '<div class="seg-toggle" role="group" aria-label="FBD view">'
+                '<button type="button" class="seg-btn active" data-card-view="fbd">FBD</button>'
+                '<button type="button" class="seg-btn" data-card-view="st">ST</button>'
+                '</div>'
+                '<span class="badge">FBD</span>'
+                '<button type="button" class="btn btn-copy-png" data-i18n="copyPng">Copy PNG</button>'
+                '</span></div>'
+                f'<div class="card-view active" data-view="fbd"><div class="rung-svg-wrap">{fbd_svg}</div></div>'
+                f'<div class="card-view" data-view="st"><pre class="code-well">{_highlight_st(fbd_st)}</pre></div>'
+                '</div>'
             )
         except (ImportError, ValueError, RuntimeError):
             pass
@@ -1704,6 +1840,12 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
     <button class="tab-btn" type="button" data-tab="hardware" data-i18n="tabHardware" data-count=" ({summary["device_count"]})">Hardware &amp; Motion ({summary["device_count"]})</button>
     <button class="tab-btn" type="button" data-tab="hmi" data-i18n="tabHmi" data-count=" ({summary["hmi_screen_count"]})">HMI ({summary["hmi_screen_count"]})</button>
     <button class="tab-btn" type="button" data-tab="plcopen" data-i18n="tabPlcopen">PLCopen XML</button>
+    <div class="seg-toggle bulk-view-toggle" id="bulk-view-toggle" role="group" aria-label="View all routines as">
+      <button class="seg-btn active" data-bulk-view="default" type="button" data-i18n="bulkDefault">Default</button>
+      <button class="seg-btn" data-bulk-view="lad" type="button" data-i18n="bulkAllLad">All LAD</button>
+      <button class="seg-btn" data-bulk-view="fbd" type="button" data-i18n="bulkAllFbd">All FBD</button>
+      <button class="seg-btn" data-bulk-view="st" type="button" data-i18n="bulkAllSt">All ST</button>
+    </div>
   </nav>
 
   <main>

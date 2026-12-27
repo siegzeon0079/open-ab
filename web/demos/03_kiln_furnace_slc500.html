@@ -336,6 +336,44 @@ body {
   gap: 6px;
   flex-shrink: 0;
 }
+.seg-toggle {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.seg-btn {
+  background: var(--bg-elevated);
+  color: var(--ink-primary);
+  border: 0;
+  border-right: 1px solid var(--border);
+  padding: 4px 10px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.seg-btn:last-child { border-right: 0; }
+.seg-btn:hover:not(.active) { background: var(--hover-bg); }
+.seg-btn.active { background: #2563EB; color: #FFFFFF; }
+.seg-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.bulk-view-toggle {
+  margin-left: auto;
+  align-self: center;
+  margin-top: 4px;
+  margin-bottom: 4px;
+  max-width: 100%;
+}
+.bulk-view-toggle .seg-btn {
+  padding: 3px 8px;
+}
+.bulk-view-toggle.hidden { display: none; }
+.card-view { display: none; }
+.card-view.active { display: block; }
+.rung-card.view-st .btn-copy-png { display: none; }
 .rung-comment { color: var(--ink-secondary); font-weight: 400; margin-left: 6px; }
 .rung-svg-wrap { padding: 8px 10px; overflow-x: auto; background: var(--bg-elevated); }
 .rung-svg-wrap svg.lad-svg { width: 100%; height: auto; display: block; }
@@ -634,13 +672,19 @@ html.embedded #compact-theme-toggle {
     <button class="tab-btn" type="button" data-tab="hardware" data-i18n="tabHardware" data-count=" (1)">Hardware &amp; Motion (1)</button>
     <button class="tab-btn" type="button" data-tab="hmi" data-i18n="tabHmi" data-count=" (1)">HMI (1)</button>
     <button class="tab-btn" type="button" data-tab="plcopen" data-i18n="tabPlcopen">PLCopen XML</button>
+    <div class="seg-toggle bulk-view-toggle" id="bulk-view-toggle" role="group" aria-label="View all routines as">
+      <button class="seg-btn active" data-bulk-view="default" type="button" data-i18n="bulkDefault">Default</button>
+      <button class="seg-btn" data-bulk-view="lad" type="button" data-i18n="bulkAllLad">All LAD</button>
+      <button class="seg-btn" data-bulk-view="fbd" type="button" data-i18n="bulkAllFbd">All FBD</button>
+      <button class="seg-btn" data-bulk-view="st" type="button" data-i18n="bulkAllSt">All ST</button>
+    </div>
   </nav>
 
   <main>
     <section id="tab-logic" class="tab-panel active">
       <div class="explorer-grid">
         <aside class="card"><div class="explorer-title" data-i18n="explorerTitle">Block Explorer</div><div class="explorer-group"><span>LAD 2</span></div><button type="button" class="explorer-item active" data-routine="rt-p-LAD_2-MAIN-0"><span>MAIN</span><span class="lang-badge">RLL</span></button><div class="explorer-group"><span data-i18n="hmiScreens">HMI Screens</span><span class="badge">HMI</span></div><button type="button" class="explorer-item" data-routine="rt-h-0-Kiln_Overview" data-hmi-target="hmi-screen-0"><span>Kiln_Overview</span><span class="lang-badge">HMI</span></button></aside>
-        <div class="card"><div id="rt-p-LAD_2-MAIN-0" class="routine-view active"><div class="pane-head"><div><span class="pane-title">LAD 2.MAIN</span> <span class="badge">RLL</span></div><span class="muted"></span></div><div class="pane-body"><div class="rung-card"><div class="rung-head"><span><strong>Rung 0</strong></span><span class="rung-head-actions"><span class="badge">RLL</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="200" viewBox="0 0 960 200" class="logic-svg lad-svg" role="img" aria-label="Rung 0">
+        <div class="card"><div id="rt-p-LAD_2-MAIN-0" class="routine-view active"><div class="pane-head"><div><span class="pane-title">LAD 2.MAIN</span> <span class="badge">RLL</span></div><span class="muted"></span></div><div class="pane-body"><div class="rung-card" data-native-view="lad"><div class="rung-head"><span><strong>Rung 0</strong></span><span class="rung-head-actions"><div class="seg-toggle" role="group" aria-label="Rung view"><button type="button" class="seg-btn active" data-card-view="lad">LAD</button><button type="button" class="seg-btn" data-card-view="fbd">FBD</button><button type="button" class="seg-btn" data-card-view="st">ST</button></div><span class="badge">RLL</span><button type="button" class="btn btn-copy-png" data-i18n="copyPng">Copy PNG</button></span></div><div class="card-view active" data-view="lad"><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="200" viewBox="0 0 960 200" class="logic-svg lad-svg" role="img" aria-label="Rung 0">
 <style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.rung-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:13px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.lad-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.rail{stroke:var(--svg-rail,#1E242B);stroke-width:2.5;stroke-linecap:square;}.wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;}.sym{stroke:var(--svg-sym,#1E242B);stroke-width:2;fill:none;stroke-linecap:round;}.sym-accent{stroke:var(--svg-sym-accent,#2563EB);stroke-width:2;fill:none;stroke-linecap:round;}.sym-mod{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-sym-accent,#2563EB);}.var-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1;}.fn-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.pin-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.inst-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-inst-lbl,#525D6B);}.param-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-var-lbl,#1E242B);}</style>
 <g class="svg-hdr">
 <rect class="svg-hdr-bg" x="0" y="0" width="960" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
@@ -687,7 +731,58 @@ html.embedded #compact-theme-toggle {
 <path class="sym" d="M 865.0 84.0 Q 853.0 96.0 865.0 108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2" fill="none"/>
 <path class="sym" d="M 875.0 84.0 Q 887.0 96.0 875.0 108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2" fill="none"/>
 <text class="var-lbl" x="870.0" y="78.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">B3:0/0</text>
-</svg></div></div><div class="rung-card"><div class="rung-head"><span><strong>Rung 1</strong></span><span class="rung-head-actions"><span class="badge">RLL</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="196" viewBox="0 0 960 196" class="logic-svg lad-svg" role="img" aria-label="Rung 1">
+</svg></div></div><div class="card-view" data-view="fbd"><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="720" height="297" viewBox="0 0 720 297" class="logic-svg fbd-svg" role="img" aria-label="Rung 0">
+<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.rung-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.fbd-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;fill:none;}.wire-dot{fill:var(--svg-wire,#525D6B);}.fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1;}.ref-box{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.var-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.pin-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.inst-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-inst-lbl,#525D6B);}.empty-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}</style>
+<g class="svg-hdr">
+<rect class="svg-hdr-bg" x="0" y="0" width="720" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
+<line class="svg-hdr-line" x1="0" y1="44" x2="720" y2="44" stroke="var(--svg-hdr-border, #CBD5E1)" stroke-width="1"/>
+<text class="rung-title" x="14" y="26" fill="var(--svg-var-lbl, #1E242B)">Rung 0</text>
+<rect x="662.0" y="11.0" width="44.0" height="22.0" rx="4" fill="#2563EB"/>
+<text class="fbd-pill-txt" x="684.0" y="26.0" text-anchor="middle" fill="#FFFFFF">FBD</text>
+</g>
+<rect class="canvas-bg" x="0" y="44" width="720" height="253" fill="var(--svg-bg, #FFFFFF)"/>
+<path class="wire" d="M 320.0 103.0 L 345.0 103.0 L 345.0 121.0 L 396.0 121.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="wire" d="M 524.0 103.0 L 600.0 103.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="wire" d="M 116.0 103.0 L 192.0 103.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="wire" d="M 116.0 155.0 L 149.0 155.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="wire" d="M 149.0 143.0 L 384.0 143.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="wire" d="M 384.0 143.0 L 384.0 103.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="wire" d="M 384.0 103.0 L 396.0 103.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="wire" d="M 149.0 143.0 L 149.0 155.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="wire" d="M 320.0 193.0 L 355.0 193.0 L 355.0 139.0 L 396.0 139.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="wire" d="M 116.0 207.0 L 159.0 207.0 L 159.0 121.0 L 192.0 121.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="wire" d="M 116.0 259.0 L 169.0 259.0 L 169.0 193.0 L 192.0 193.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<rect class="ref-box" x="28.0" y="89.0" width="88.0" height="28.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<text class="var-lbl" x="72.0" y="107.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">B3:0/0</text>
+<rect class="ref-box" x="28.0" y="141.0" width="88.0" height="28.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<text class="var-lbl" x="72.0" y="159.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">I:0/0</text>
+<rect class="ref-box" x="28.0" y="193.0" width="88.0" height="28.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<text class="var-lbl" x="72.0" y="211.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">B3:0/1</text>
+<rect class="ref-box" x="28.0" y="245.0" width="88.0" height="28.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<text class="var-lbl" x="72.0" y="263.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">I:0/1</text>
+<rect class="fn-box" x="192.0" y="68.0" width="128.0" height="66.0" rx="0" fill="var(--svg-box, #FFFFFF)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<rect class="fn-hdr" x="192.0" y="68.0" width="128.0" height="22.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1"/>
+<text class="fn-title" x="256.0" y="83.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">OR</text>
+<text class="pin-lbl" x="198.0" y="106.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">In1</text>
+<text class="pin-lbl" x="198.0" y="124.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">In2</text>
+<text class="pin-lbl" x="314.0" y="106.5" text-anchor="end" fill="var(--svg-pin-lbl, #525D6B)">ENO</text>
+<rect class="fn-box" x="192.0" y="158.0" width="128.0" height="48.0" rx="0" fill="var(--svg-box, #FFFFFF)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<rect class="fn-hdr" x="192.0" y="158.0" width="128.0" height="22.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1"/>
+<text class="fn-title" x="256.0" y="173.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">NOT</text>
+<text class="pin-lbl" x="198.0" y="196.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">In</text>
+<text class="pin-lbl" x="314.0" y="196.5" text-anchor="end" fill="var(--svg-pin-lbl, #525D6B)">ENO</text>
+<rect class="fn-box" x="396.0" y="68.0" width="128.0" height="84.0" rx="0" fill="var(--svg-box, #FFFFFF)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<rect class="fn-hdr" x="396.0" y="68.0" width="128.0" height="22.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1"/>
+<text class="fn-title" x="460.0" y="83.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">AND</text>
+<text class="pin-lbl" x="402.0" y="106.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">In1</text>
+<text class="pin-lbl" x="402.0" y="124.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">In2</text>
+<text class="pin-lbl" x="402.0" y="142.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">In3</text>
+<text class="pin-lbl" x="518.0" y="106.5" text-anchor="end" fill="var(--svg-pin-lbl, #525D6B)">ENO</text>
+<rect class="ref-box" x="600.0" y="89.0" width="88.0" height="28.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<text class="var-lbl" x="644.0" y="107.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">B3:0/0</text>
+</svg></div></div><div class="card-view" data-view="st"><pre class="code-well"><span class="hl-cmt">// Rung 0</span>
+<span class="hl-cmt">// Source: SOR XIC I:0/0 BST XIC B3:0/0 NXB XIC B3:0/1 BND XIO I:0/1 OTE B3:0/0 EOR</span>
+B3:<span class="hl-num">0</span><span class="hl-op">/</span><span class="hl-num">0</span> <span class="hl-op">:=</span> I:<span class="hl-num">0</span><span class="hl-op">/</span><span class="hl-num">0</span> <span class="hl-kw">AND</span> (B3:<span class="hl-num">0</span><span class="hl-op">/</span><span class="hl-num">0</span> <span class="hl-kw">OR</span> B3:<span class="hl-num">0</span><span class="hl-op">/</span><span class="hl-num">1</span>) <span class="hl-kw">AND</span> <span class="hl-kw">NOT</span> I:<span class="hl-num">0</span><span class="hl-op">/</span><span class="hl-num">1</span>;</pre></div></div><div class="rung-card" data-native-view="lad"><div class="rung-head"><span><strong>Rung 1</strong></span><span class="rung-head-actions"><div class="seg-toggle" role="group" aria-label="Rung view"><button type="button" class="seg-btn active" data-card-view="lad">LAD</button><button type="button" class="seg-btn" data-card-view="fbd">FBD</button><button type="button" class="seg-btn" data-card-view="st">ST</button></div><span class="badge">RLL</span><button type="button" class="btn btn-copy-png" data-i18n="copyPng">Copy PNG</button></span></div><div class="card-view active" data-view="lad"><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="196" viewBox="0 0 960 196" class="logic-svg lad-svg" role="img" aria-label="Rung 1">
 <style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.rung-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:13px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.lad-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.rail{stroke:var(--svg-rail,#1E242B);stroke-width:2.5;stroke-linecap:square;}.wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;}.sym{stroke:var(--svg-sym,#1E242B);stroke-width:2;fill:none;stroke-linecap:round;}.sym-accent{stroke:var(--svg-sym-accent,#2563EB);stroke-width:2;fill:none;stroke-linecap:round;}.sym-mod{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-sym-accent,#2563EB);}.var-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1;}.fn-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.pin-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.inst-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-inst-lbl,#525D6B);}.param-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-var-lbl,#1E242B);}</style>
 <g class="svg-hdr">
 <rect class="svg-hdr-bg" x="0" y="0" width="960" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
@@ -719,7 +814,30 @@ html.embedded #compact-theme-toggle {
 <text class="param-lbl" x="218.0" y="166.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">0</text>
 <line class="wire" x1="138.0" y1="112.0" x2="154.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
 <line class="wire" x1="282.0" y1="112.0" x2="918.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
-</svg></div></div><div class="rung-card"><div class="rung-head"><span><strong>Rung 2</strong></span><span class="rung-head-actions"><span class="badge">RLL</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="328" viewBox="0 0 960 328" class="logic-svg lad-svg" role="img" aria-label="Rung 2">
+</svg></div></div><div class="card-view" data-view="fbd"><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="720" height="157" viewBox="0 0 720 157" class="logic-svg fbd-svg" role="img" aria-label="Rung 1">
+<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.rung-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.fbd-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;fill:none;}.wire-dot{fill:var(--svg-wire,#525D6B);}.fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1;}.ref-box{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.var-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.pin-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.inst-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-inst-lbl,#525D6B);}.empty-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}</style>
+<g class="svg-hdr">
+<rect class="svg-hdr-bg" x="0" y="0" width="720" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
+<line class="svg-hdr-line" x1="0" y1="44" x2="720" y2="44" stroke="var(--svg-hdr-border, #CBD5E1)" stroke-width="1"/>
+<text class="rung-title" x="14" y="26" fill="var(--svg-var-lbl, #1E242B)">Rung 1</text>
+<rect x="662.0" y="11.0" width="44.0" height="22.0" rx="4" fill="#2563EB"/>
+<text class="fbd-pill-txt" x="684.0" y="26.0" text-anchor="middle" fill="#FFFFFF">FBD</text>
+</g>
+<rect class="canvas-bg" x="0" y="44" width="720" height="113" fill="var(--svg-bg, #FFFFFF)"/>
+<path class="wire" d="M 116.0 119.0 L 192.0 119.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<rect class="ref-box" x="28.0" y="105.0" width="88.0" height="28.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<text class="var-lbl" x="72.0" y="123.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">B3:0/0</text>
+<text class="inst-lbl" x="256.0" y="79.0" text-anchor="middle" fill="var(--svg-inst-lbl, #525D6B)">T4:0</text>
+<rect class="fn-box" x="192.0" y="84.0" width="128.0" height="48.0" rx="0" fill="var(--svg-box, #FFFFFF)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<rect class="fn-hdr" x="192.0" y="84.0" width="128.0" height="22.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1"/>
+<text class="fn-title" x="256.0" y="99.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">TON</text>
+<text class="pin-lbl" x="198.0" y="122.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">EnableIn</text>
+<text class="pin-lbl" x="314.0" y="122.5" text-anchor="end" fill="var(--svg-pin-lbl, #525D6B)">ENO</text>
+</svg></div></div><div class="card-view" data-view="st"><pre class="code-well"><span class="hl-cmt">// Rung 1</span>
+<span class="hl-cmt">// Source: SOR XIC B3:0/0 TON T4:0 0.01 1200 0 EOR</span>
+<span class="hl-kw">IF</span> B3:<span class="hl-num">0</span><span class="hl-op">/</span><span class="hl-num">0</span> <span class="hl-kw">THEN</span>
+  TON(T4:<span class="hl-num">0</span>, <span class="hl-num">0.01</span>, <span class="hl-num">1200</span>, <span class="hl-num">0</span>);
+<span class="hl-kw">END_IF</span>;</pre></div></div><div class="rung-card" data-native-view="lad"><div class="rung-head"><span><strong>Rung 2</strong></span><span class="rung-head-actions"><div class="seg-toggle" role="group" aria-label="Rung view"><button type="button" class="seg-btn active" data-card-view="lad">LAD</button><button type="button" class="seg-btn" data-card-view="fbd">FBD</button><button type="button" class="seg-btn" data-card-view="st">ST</button></div><span class="badge">RLL</span><button type="button" class="btn btn-copy-png" data-i18n="copyPng">Copy PNG</button></span></div><div class="card-view active" data-view="lad"><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="328" viewBox="0 0 960 328" class="logic-svg lad-svg" role="img" aria-label="Rung 2">
 <style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.rung-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:13px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.lad-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.rail{stroke:var(--svg-rail,#1E242B);stroke-width:2.5;stroke-linecap:square;}.wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;}.sym{stroke:var(--svg-sym,#1E242B);stroke-width:2;fill:none;stroke-linecap:round;}.sym-accent{stroke:var(--svg-sym-accent,#2563EB);stroke-width:2;fill:none;stroke-linecap:round;}.sym-mod{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-sym-accent,#2563EB);}.var-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1;}.fn-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.pin-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.inst-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-inst-lbl,#525D6B);}.param-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-var-lbl,#1E242B);}</style>
 <g class="svg-hdr">
 <rect class="svg-hdr-bg" x="0" y="0" width="960" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
@@ -766,7 +884,41 @@ html.embedded #compact-theme-toggle {
 <text class="param-lbl" x="234.0" y="298.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">0</text>
 <line class="wire" x1="138.0" y1="112.0" x2="154.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
 <line class="wire" x1="314.0" y1="112.0" x2="918.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
-</svg></div></div><div class="rung-card"><div class="rung-head"><span><strong>Rung 3</strong></span><span class="rung-head-actions"><span class="badge">RLL</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="396" viewBox="0 0 960 396" class="logic-svg lad-svg" role="img" aria-label="Rung 3">
+</svg></div></div><div class="card-view" data-view="fbd"><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="720" height="244" viewBox="0 0 720 244" class="logic-svg fbd-svg" role="img" aria-label="Rung 2">
+<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.rung-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.fbd-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;fill:none;}.wire-dot{fill:var(--svg-wire,#525D6B);}.fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1;}.ref-box{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.var-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.pin-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.inst-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-inst-lbl,#525D6B);}.empty-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}</style>
+<g class="svg-hdr">
+<rect class="svg-hdr-bg" x="0" y="0" width="720" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
+<line class="svg-hdr-line" x1="0" y1="44" x2="720" y2="44" stroke="var(--svg-hdr-border, #CBD5E1)" stroke-width="1"/>
+<text class="rung-title" x="14" y="26" fill="var(--svg-var-lbl, #1E242B)">Rung 2</text>
+<rect x="662.0" y="11.0" width="44.0" height="22.0" rx="4" fill="#2563EB"/>
+<text class="fbd-pill-txt" x="684.0" y="26.0" text-anchor="middle" fill="#FFFFFF">FBD</text>
+</g>
+<rect class="canvas-bg" x="0" y="44" width="720" height="200" fill="var(--svg-bg, #FFFFFF)"/>
+<path class="wire" d="M 116.0 163.0 L 154.0 163.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="wire" d="M 154.0 119.0 L 192.0 119.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="wire" d="M 154.0 207.0 L 192.0 207.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="wire" d="M 154.0 119.0 L 154.0 207.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<circle class="wire-dot" cx="154.0" cy="163.0" r="3" fill="var(--svg-wire, #525D6B)"/>
+<rect class="ref-box" x="28.0" y="149.0" width="88.0" height="28.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<text class="var-lbl" x="72.0" y="167.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">T4:0/DN</text>
+<text class="inst-lbl" x="256.0" y="79.0" text-anchor="middle" fill="var(--svg-inst-lbl, #525D6B)">T4:1</text>
+<rect class="fn-box" x="192.0" y="84.0" width="128.0" height="48.0" rx="0" fill="var(--svg-box, #FFFFFF)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<rect class="fn-hdr" x="192.0" y="84.0" width="128.0" height="22.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1"/>
+<text class="fn-title" x="256.0" y="99.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">TOF</text>
+<text class="pin-lbl" x="198.0" y="122.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">EnableIn</text>
+<text class="pin-lbl" x="314.0" y="122.5" text-anchor="end" fill="var(--svg-pin-lbl, #525D6B)">ENO</text>
+<text class="inst-lbl" x="256.0" y="167.0" text-anchor="middle" fill="var(--svg-inst-lbl, #525D6B)">T4:2</text>
+<rect class="fn-box" x="192.0" y="172.0" width="128.0" height="48.0" rx="0" fill="var(--svg-box, #FFFFFF)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<rect class="fn-hdr" x="192.0" y="172.0" width="128.0" height="22.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1"/>
+<text class="fn-title" x="256.0" y="187.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">RTO</text>
+<text class="pin-lbl" x="198.0" y="210.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">EnableIn</text>
+<text class="pin-lbl" x="314.0" y="210.5" text-anchor="end" fill="var(--svg-pin-lbl, #525D6B)">ENO</text>
+</svg></div></div><div class="card-view" data-view="st"><pre class="code-well"><span class="hl-cmt">// Rung 2</span>
+<span class="hl-cmt">// Source: SOR XIC T4:0/DN BST TOF T4:1 1.0 60 0 NXB RTO T4:2 0.01 3000 0 BND EOR</span>
+<span class="hl-kw">IF</span> T4:<span class="hl-num">0</span><span class="hl-op">/</span>DN <span class="hl-kw">THEN</span>
+  TOF(T4:<span class="hl-num">1</span>, <span class="hl-num">1.0</span>, <span class="hl-num">60</span>, <span class="hl-num">0</span>);
+  RTO(T4:<span class="hl-num">2</span>, <span class="hl-num">0.01</span>, <span class="hl-num">3000</span>, <span class="hl-num">0</span>);
+<span class="hl-kw">END_IF</span>;</pre></div></div><div class="rung-card" data-native-view="lad"><div class="rung-head"><span><strong>Rung 3</strong></span><span class="rung-head-actions"><div class="seg-toggle" role="group" aria-label="Rung view"><button type="button" class="seg-btn active" data-card-view="lad">LAD</button><button type="button" class="seg-btn" data-card-view="fbd">FBD</button><button type="button" class="seg-btn" data-card-view="st">ST</button></div><span class="badge">RLL</span><button type="button" class="btn btn-copy-png" data-i18n="copyPng">Copy PNG</button></span></div><div class="card-view active" data-view="lad"><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="396" viewBox="0 0 960 396" class="logic-svg lad-svg" role="img" aria-label="Rung 3">
 <style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.rung-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:13px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.lad-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.rail{stroke:var(--svg-rail,#1E242B);stroke-width:2.5;stroke-linecap:square;}.wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;}.sym{stroke:var(--svg-sym,#1E242B);stroke-width:2;fill:none;stroke-linecap:round;}.sym-accent{stroke:var(--svg-sym-accent,#2563EB);stroke-width:2;fill:none;stroke-linecap:round;}.sym-mod{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-sym-accent,#2563EB);}.var-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1;}.fn-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.pin-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.inst-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-inst-lbl,#525D6B);}.param-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-var-lbl,#1E242B);}</style>
 <g class="svg-hdr">
 <rect class="svg-hdr-bg" x="0" y="0" width="960" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
@@ -817,7 +969,41 @@ html.embedded #compact-theme-toggle {
 <text class="param-lbl" x="234.0" y="366.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">0</text>
 <line class="wire" x1="138.0" y1="98.0" x2="154.0" y2="98.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
 <line class="wire" x1="314.0" y1="98.0" x2="918.0" y2="98.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
-</svg></div></div><div class="rung-card"><div class="rung-head"><span><strong>Rung 4</strong></span><span class="rung-head-actions"><span class="badge">RLL</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="180" viewBox="0 0 960 180" class="logic-svg lad-svg" role="img" aria-label="Rung 4">
+</svg></div></div><div class="card-view" data-view="fbd"><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="720" height="244" viewBox="0 0 720 244" class="logic-svg fbd-svg" role="img" aria-label="Rung 3">
+<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.rung-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.fbd-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;fill:none;}.wire-dot{fill:var(--svg-wire,#525D6B);}.fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1;}.ref-box{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.var-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.pin-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.inst-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-inst-lbl,#525D6B);}.empty-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}</style>
+<g class="svg-hdr">
+<rect class="svg-hdr-bg" x="0" y="0" width="720" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
+<line class="svg-hdr-line" x1="0" y1="44" x2="720" y2="44" stroke="var(--svg-hdr-border, #CBD5E1)" stroke-width="1"/>
+<text class="rung-title" x="14" y="26" fill="var(--svg-var-lbl, #1E242B)">Rung 3</text>
+<rect x="662.0" y="11.0" width="44.0" height="22.0" rx="4" fill="#2563EB"/>
+<text class="fbd-pill-txt" x="684.0" y="26.0" text-anchor="middle" fill="#FFFFFF">FBD</text>
+</g>
+<rect class="canvas-bg" x="0" y="44" width="720" height="200" fill="var(--svg-bg, #FFFFFF)"/>
+<path class="wire" d="M 116.0 163.0 L 154.0 163.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="wire" d="M 154.0 207.0 L 192.0 207.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="wire" d="M 154.0 119.0 L 192.0 119.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="wire" d="M 154.0 119.0 L 154.0 207.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<circle class="wire-dot" cx="154.0" cy="163.0" r="3" fill="var(--svg-wire, #525D6B)"/>
+<rect class="ref-box" x="28.0" y="149.0" width="88.0" height="28.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<text class="var-lbl" x="72.0" y="167.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">T4:0/DN</text>
+<text class="inst-lbl" x="256.0" y="79.0" text-anchor="middle" fill="var(--svg-inst-lbl, #525D6B)">#B3:10</text>
+<rect class="fn-box" x="192.0" y="84.0" width="128.0" height="48.0" rx="0" fill="var(--svg-box, #FFFFFF)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<rect class="fn-hdr" x="192.0" y="84.0" width="128.0" height="22.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1"/>
+<text class="fn-title" x="256.0" y="99.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">SQO</text>
+<text class="pin-lbl" x="198.0" y="122.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">EnableIn</text>
+<text class="pin-lbl" x="314.0" y="122.5" text-anchor="end" fill="var(--svg-pin-lbl, #525D6B)">ENO</text>
+<text class="inst-lbl" x="256.0" y="167.0" text-anchor="middle" fill="var(--svg-inst-lbl, #525D6B)">I:1.0</text>
+<rect class="fn-box" x="192.0" y="172.0" width="128.0" height="48.0" rx="0" fill="var(--svg-box, #FFFFFF)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<rect class="fn-hdr" x="192.0" y="172.0" width="128.0" height="22.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1"/>
+<text class="fn-title" x="256.0" y="187.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">SCP</text>
+<text class="pin-lbl" x="198.0" y="210.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">EnableIn</text>
+<text class="pin-lbl" x="314.0" y="210.5" text-anchor="end" fill="var(--svg-pin-lbl, #525D6B)">ENO</text>
+</svg></div></div><div class="card-view" data-view="st"><pre class="code-well"><span class="hl-cmt">// Rung 3</span>
+<span class="hl-cmt">// Source: SOR XIC T4:0/DN BST SCP I:1.0 0 32767 0 1200 N7:0 NXB SQO #B3:10 00FF O:2.0 R6:0 4 0 BND EOR</span>
+<span class="hl-kw">IF</span> T4:<span class="hl-num">0</span><span class="hl-op">/</span>DN <span class="hl-kw">THEN</span>
+  SCP(I:<span class="hl-num">1.0</span>, <span class="hl-num">0</span>, <span class="hl-num">32767</span>, <span class="hl-num">0</span>, <span class="hl-num">1200</span>, N7:<span class="hl-num">0</span>);
+  SQO(#B3:<span class="hl-num">10</span>, 00FF, O:<span class="hl-num">2.0</span>, R6:<span class="hl-num">0</span>, <span class="hl-num">4</span>, <span class="hl-num">0</span>);
+<span class="hl-kw">END_IF</span>;</pre></div></div><div class="rung-card" data-native-view="lad"><div class="rung-head"><span><strong>Rung 4</strong></span><span class="rung-head-actions"><div class="seg-toggle" role="group" aria-label="Rung view"><button type="button" class="seg-btn active" data-card-view="lad">LAD</button><button type="button" class="seg-btn" data-card-view="fbd">FBD</button><button type="button" class="seg-btn" data-card-view="st">ST</button></div><span class="badge">RLL</span><button type="button" class="btn btn-copy-png" data-i18n="copyPng">Copy PNG</button></span></div><div class="card-view active" data-view="lad"><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="180" viewBox="0 0 960 180" class="logic-svg lad-svg" role="img" aria-label="Rung 4">
 <style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.rung-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:13px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.lad-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.rail{stroke:var(--svg-rail,#1E242B);stroke-width:2.5;stroke-linecap:square;}.wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;}.sym{stroke:var(--svg-sym,#1E242B);stroke-width:2;fill:none;stroke-linecap:round;}.sym-accent{stroke:var(--svg-sym-accent,#2563EB);stroke-width:2;fill:none;stroke-linecap:round;}.sym-mod{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-sym-accent,#2563EB);}.var-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1;}.fn-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.pin-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.inst-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-inst-lbl,#525D6B);}.param-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-var-lbl,#1E242B);}</style>
 <g class="svg-hdr">
 <rect class="svg-hdr-bg" x="0" y="0" width="960" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
@@ -848,7 +1034,30 @@ html.embedded #compact-theme-toggle {
 <text class="param-lbl" x="218.0" y="150.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">ACC: 0</text>
 <line class="wire" x1="138.0" y1="112.0" x2="154.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
 <line class="wire" x1="282.0" y1="112.0" x2="918.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
-</svg></div></div></div></div><div id="rt-h-0-Kiln_Overview" class="routine-view"><div class="pane-head"><span class="pane-title">Kiln_Overview</span><span class="muted">Crimson 3.0</span></div><div class="pane-body"><div class="rung-card"><div class="rung-head"><span><strong>Kiln_Overview</strong><span class="rung-comment">800x480 · <span data-i18n-tpl="hmiMetaWidgets" data-n="3">3 widget(s)</span></span></span><span class="rung-head-actions"><span class="badge">HMI</span><button type="button" class="btn btn-copy-png" data-i18n="copyPng">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="848" height="564" viewBox="0 0 848 564" class="logic-svg hmi-svg" role="img" aria-label="Kiln_Overview">
+</svg></div></div><div class="card-view" data-view="fbd"><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="720" height="157" viewBox="0 0 720 157" class="logic-svg fbd-svg" role="img" aria-label="Rung 4">
+<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.rung-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.fbd-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;fill:none;}.wire-dot{fill:var(--svg-wire,#525D6B);}.fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1;}.ref-box{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.var-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.pin-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.inst-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-inst-lbl,#525D6B);}.empty-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}</style>
+<g class="svg-hdr">
+<rect class="svg-hdr-bg" x="0" y="0" width="720" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
+<line class="svg-hdr-line" x1="0" y1="44" x2="720" y2="44" stroke="var(--svg-hdr-border, #CBD5E1)" stroke-width="1"/>
+<text class="rung-title" x="14" y="26" fill="var(--svg-var-lbl, #1E242B)">Rung 4</text>
+<rect x="662.0" y="11.0" width="44.0" height="22.0" rx="4" fill="#2563EB"/>
+<text class="fbd-pill-txt" x="684.0" y="26.0" text-anchor="middle" fill="#FFFFFF">FBD</text>
+</g>
+<rect class="canvas-bg" x="0" y="44" width="720" height="113" fill="var(--svg-bg, #FFFFFF)"/>
+<path class="wire" d="M 116.0 119.0 L 192.0 119.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<rect class="ref-box" x="28.0" y="105.0" width="88.0" height="28.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<text class="var-lbl" x="72.0" y="123.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">T4:0/DN</text>
+<text class="inst-lbl" x="256.0" y="79.0" text-anchor="middle" fill="var(--svg-inst-lbl, #525D6B)">C5:0</text>
+<rect class="fn-box" x="192.0" y="84.0" width="128.0" height="48.0" rx="0" fill="var(--svg-box, #FFFFFF)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<rect class="fn-hdr" x="192.0" y="84.0" width="128.0" height="22.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1"/>
+<text class="fn-title" x="256.0" y="99.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">CTU</text>
+<text class="pin-lbl" x="198.0" y="122.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">EnableIn</text>
+<text class="pin-lbl" x="314.0" y="122.5" text-anchor="end" fill="var(--svg-pin-lbl, #525D6B)">ENO</text>
+</svg></div></div><div class="card-view" data-view="st"><pre class="code-well"><span class="hl-cmt">// Rung 4</span>
+<span class="hl-cmt">// Source: SOR XIC T4:0/DN CTU C5:0 100 0 EOR</span>
+<span class="hl-kw">IF</span> T4:<span class="hl-num">0</span><span class="hl-op">/</span>DN <span class="hl-kw">THEN</span>
+  CTU(C5:<span class="hl-num">0</span>, <span class="hl-num">100</span>, <span class="hl-num">0</span>);
+<span class="hl-kw">END_IF</span>;</pre></div></div></div></div><div id="rt-h-0-Kiln_Overview" class="routine-view"><div class="pane-head"><span class="pane-title">Kiln_Overview</span><span class="muted">Crimson 3.0</span></div><div class="pane-body"><div class="rung-card"><div class="rung-head"><span><strong>Kiln_Overview</strong><span class="rung-comment">800x480 · <span data-i18n-tpl="hmiMetaWidgets" data-n="3">3 widget(s)</span></span></span><span class="rung-head-actions"><span class="badge">HMI</span><button type="button" class="btn btn-copy-png" data-i18n="copyPng">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="848" height="564" viewBox="0 0 848 564" class="logic-svg hmi-svg" role="img" aria-label="Kiln_Overview">
 <style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.hmi-hdr-title{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.hmi-pill-txt{font-family:ui-monospace, "Cascadia Code", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.hmi-canvas-bg{fill:var(--svg-bg,#FFFFFF);}.hmi-frame{fill:var(--bg-surface,#F7F8FA);stroke:var(--border,#CFD5DE);stroke-width:1;}.hmi-empty-card{fill:var(--bg-elevated,#FFFFFF);stroke:var(--border,#CFD5DE);stroke-width:1.2;stroke-dasharray:5 4;}.hmi-empty-title{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:13px;font-weight:700;fill:var(--ink-primary,#1E242B);}.hmi-empty-sub{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:11.5px;font-weight:400;fill:var(--ink-secondary,#525D6B);}.hmi-oa-pill{fill:var(--accent-info-bg,#E0F2FE);stroke:var(--accent-info,#0369A1);stroke-width:1;}.hmi-oa-txt{font-family:ui-monospace, "Cascadia Code", Consolas, monospace;font-size:10.5px;font-weight:700;fill:var(--accent-info-ink,#0369A1);}.hmi-pipe{fill:none;stroke:var(--svg-wire,#525D6B);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;}.hmi-vessel{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.6;}.hmi-valve{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-sym,#1E242B);stroke-width:1.5;}.hmi-btn{fill:var(--svg-box,#FFFFFF);stroke:var(--accent-active,#2563EB);stroke-width:1.5;}.hmi-io{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.4;}.hmi-other{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.2;}.hmi-frame-box{fill:none;stroke:var(--border,#94A3B8);stroke-width:1;stroke-dasharray:4 3;}.hmi-circle{fill:var(--svg-box,#FFFFFF);stroke:var(--accent-active,#2563EB);stroke-width:1.5;}.hmi-lbl{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.hmi-annot{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:11px;font-weight:600;fill:var(--svg-pin-lbl,#525D6B);}.hmi-tag{font-family:ui-monospace, "Cascadia Code", Consolas, monospace;font-size:9px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}</style>
 <defs><clipPath id="hmi-clip-1"><rect x="146.0" y="156.0" width="176.0" height="44.0"/></clipPath><clipPath id="hmi-clip-2"><ellipse cx="439.0" cy="178.0" rx="72.0" ry="22.0"/></clipPath><clipPath id="hmi-clip-3"><rect x="546.0" y="156.0" width="156.0" height="44.0"/></clipPath></defs>
 <g class="svg-hdr">
@@ -988,7 +1197,7 @@ html.embedded #compact-theme-toggle {
         </div>
         <textarea class="raw-source hidden" aria-hidden="true">&lt;?xml version=&#x27;1.0&#x27; encoding=&#x27;utf-8&#x27;?&gt;
 &lt;project xmlns=&quot;http://www.plcopen.org/xml/tc6_0201&quot; xmlns:xhtml=&quot;http://www.w3.org/1999/xhtml&quot;&gt;
-  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.4.0&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
+  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.4.1&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
   &lt;contentHeader name=&quot;KILN_FURNACE_SLC505&quot;&gt;
     &lt;coordinateInfo&gt;
       &lt;fbd&gt;
@@ -1286,7 +1495,7 @@ html.embedded #compact-theme-toggle {
 </textarea>
         <pre class="code-well">&lt;?xml version=&#x27;1.0&#x27; encoding=&#x27;utf-8&#x27;?&gt;
 &lt;project xmlns=&quot;http://www.plcopen.org/xml/tc6_0201&quot; xmlns:xhtml=&quot;http://www.w3.org/1999/xhtml&quot;&gt;
-  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.4.0&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
+  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.4.1&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
   &lt;contentHeader name=&quot;KILN_FURNACE_SLC505&quot;&gt;
     &lt;coordinateInfo&gt;
       &lt;fbd&gt;
@@ -1620,7 +1829,7 @@ html.embedded #compact-theme-toggle {
       </section>
       <section id="c-logic" class="compact-section">
         <div class="compact-section-head" data-i18n="tabLogic" data-count=" (1)">Logic (1)</div>
-        <div class="compact-section-body"><div class="card"><div class="pane-head"><div><span class="pane-title">LAD 2.MAIN</span> <span class="badge">RLL</span></div><span class="muted"></span></div><div class="pane-body"><div class="rung-card"><div class="rung-head"><span><strong>Rung 0</strong></span><span class="rung-head-actions"><span class="badge">RLL</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="200" viewBox="0 0 960 200" class="logic-svg lad-svg" role="img" aria-label="Rung 0">
+        <div class="compact-section-body"><div class="card"><div class="pane-head"><div><span class="pane-title">LAD 2.MAIN</span> <span class="badge">RLL</span></div><span class="muted"></span></div><div class="pane-body"><div class="rung-card" data-native-view="lad"><div class="rung-head"><span><strong>Rung 0</strong></span><span class="rung-head-actions"><div class="seg-toggle" role="group" aria-label="Rung view"><button type="button" class="seg-btn active" data-card-view="lad">LAD</button><button type="button" class="seg-btn" data-card-view="fbd">FBD</button><button type="button" class="seg-btn" data-card-view="st">ST</button></div><span class="badge">RLL</span><button type="button" class="btn btn-copy-png" data-i18n="copyPng">Copy PNG</button></span></div><div class="card-view active" data-view="lad"><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="200" viewBox="0 0 960 200" class="logic-svg lad-svg" role="img" aria-label="Rung 0">
 <style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.rung-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:13px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.lad-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.rail{stroke:var(--svg-rail,#1E242B);stroke-width:2.5;stroke-linecap:square;}.wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;}.sym{stroke:var(--svg-sym,#1E242B);stroke-width:2;fill:none;stroke-linecap:round;}.sym-accent{stroke:var(--svg-sym-accent,#2563EB);stroke-width:2;fill:none;stroke-linecap:round;}.sym-mod{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-sym-accent,#2563EB);}.var-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1;}.fn-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.pin-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.inst-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-inst-lbl,#525D6B);}.param-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-var-lbl,#1E242B);}</style>
 <g class="svg-hdr">
 <rect class="svg-hdr-bg" x="0" y="0" width="960" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
@@ -1667,7 +1876,58 @@ html.embedded #compact-theme-toggle {
 <path class="sym" d="M 865.0 84.0 Q 853.0 96.0 865.0 108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2" fill="none"/>
 <path class="sym" d="M 875.0 84.0 Q 887.0 96.0 875.0 108.0" stroke="var(--svg-sym, #1E242B)" stroke-width="2" fill="none"/>
 <text class="var-lbl" x="870.0" y="78.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">B3:0/0</text>
-</svg></div></div><div class="rung-card"><div class="rung-head"><span><strong>Rung 1</strong></span><span class="rung-head-actions"><span class="badge">RLL</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="196" viewBox="0 0 960 196" class="logic-svg lad-svg" role="img" aria-label="Rung 1">
+</svg></div></div><div class="card-view" data-view="fbd"><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="720" height="297" viewBox="0 0 720 297" class="logic-svg fbd-svg" role="img" aria-label="Rung 0">
+<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.rung-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.fbd-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;fill:none;}.wire-dot{fill:var(--svg-wire,#525D6B);}.fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1;}.ref-box{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.var-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.pin-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.inst-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-inst-lbl,#525D6B);}.empty-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}</style>
+<g class="svg-hdr">
+<rect class="svg-hdr-bg" x="0" y="0" width="720" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
+<line class="svg-hdr-line" x1="0" y1="44" x2="720" y2="44" stroke="var(--svg-hdr-border, #CBD5E1)" stroke-width="1"/>
+<text class="rung-title" x="14" y="26" fill="var(--svg-var-lbl, #1E242B)">Rung 0</text>
+<rect x="662.0" y="11.0" width="44.0" height="22.0" rx="4" fill="#2563EB"/>
+<text class="fbd-pill-txt" x="684.0" y="26.0" text-anchor="middle" fill="#FFFFFF">FBD</text>
+</g>
+<rect class="canvas-bg" x="0" y="44" width="720" height="253" fill="var(--svg-bg, #FFFFFF)"/>
+<path class="wire" d="M 320.0 103.0 L 345.0 103.0 L 345.0 121.0 L 396.0 121.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="wire" d="M 524.0 103.0 L 600.0 103.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="wire" d="M 116.0 103.0 L 192.0 103.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="wire" d="M 116.0 155.0 L 149.0 155.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="wire" d="M 149.0 143.0 L 384.0 143.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="wire" d="M 384.0 143.0 L 384.0 103.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="wire" d="M 384.0 103.0 L 396.0 103.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="wire" d="M 149.0 143.0 L 149.0 155.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="wire" d="M 320.0 193.0 L 355.0 193.0 L 355.0 139.0 L 396.0 139.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="wire" d="M 116.0 207.0 L 159.0 207.0 L 159.0 121.0 L 192.0 121.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="wire" d="M 116.0 259.0 L 169.0 259.0 L 169.0 193.0 L 192.0 193.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<rect class="ref-box" x="28.0" y="89.0" width="88.0" height="28.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<text class="var-lbl" x="72.0" y="107.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">B3:0/0</text>
+<rect class="ref-box" x="28.0" y="141.0" width="88.0" height="28.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<text class="var-lbl" x="72.0" y="159.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">I:0/0</text>
+<rect class="ref-box" x="28.0" y="193.0" width="88.0" height="28.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<text class="var-lbl" x="72.0" y="211.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">B3:0/1</text>
+<rect class="ref-box" x="28.0" y="245.0" width="88.0" height="28.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<text class="var-lbl" x="72.0" y="263.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">I:0/1</text>
+<rect class="fn-box" x="192.0" y="68.0" width="128.0" height="66.0" rx="0" fill="var(--svg-box, #FFFFFF)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<rect class="fn-hdr" x="192.0" y="68.0" width="128.0" height="22.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1"/>
+<text class="fn-title" x="256.0" y="83.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">OR</text>
+<text class="pin-lbl" x="198.0" y="106.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">In1</text>
+<text class="pin-lbl" x="198.0" y="124.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">In2</text>
+<text class="pin-lbl" x="314.0" y="106.5" text-anchor="end" fill="var(--svg-pin-lbl, #525D6B)">ENO</text>
+<rect class="fn-box" x="192.0" y="158.0" width="128.0" height="48.0" rx="0" fill="var(--svg-box, #FFFFFF)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<rect class="fn-hdr" x="192.0" y="158.0" width="128.0" height="22.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1"/>
+<text class="fn-title" x="256.0" y="173.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">NOT</text>
+<text class="pin-lbl" x="198.0" y="196.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">In</text>
+<text class="pin-lbl" x="314.0" y="196.5" text-anchor="end" fill="var(--svg-pin-lbl, #525D6B)">ENO</text>
+<rect class="fn-box" x="396.0" y="68.0" width="128.0" height="84.0" rx="0" fill="var(--svg-box, #FFFFFF)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<rect class="fn-hdr" x="396.0" y="68.0" width="128.0" height="22.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1"/>
+<text class="fn-title" x="460.0" y="83.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">AND</text>
+<text class="pin-lbl" x="402.0" y="106.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">In1</text>
+<text class="pin-lbl" x="402.0" y="124.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">In2</text>
+<text class="pin-lbl" x="402.0" y="142.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">In3</text>
+<text class="pin-lbl" x="518.0" y="106.5" text-anchor="end" fill="var(--svg-pin-lbl, #525D6B)">ENO</text>
+<rect class="ref-box" x="600.0" y="89.0" width="88.0" height="28.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<text class="var-lbl" x="644.0" y="107.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">B3:0/0</text>
+</svg></div></div><div class="card-view" data-view="st"><pre class="code-well"><span class="hl-cmt">// Rung 0</span>
+<span class="hl-cmt">// Source: SOR XIC I:0/0 BST XIC B3:0/0 NXB XIC B3:0/1 BND XIO I:0/1 OTE B3:0/0 EOR</span>
+B3:<span class="hl-num">0</span><span class="hl-op">/</span><span class="hl-num">0</span> <span class="hl-op">:=</span> I:<span class="hl-num">0</span><span class="hl-op">/</span><span class="hl-num">0</span> <span class="hl-kw">AND</span> (B3:<span class="hl-num">0</span><span class="hl-op">/</span><span class="hl-num">0</span> <span class="hl-kw">OR</span> B3:<span class="hl-num">0</span><span class="hl-op">/</span><span class="hl-num">1</span>) <span class="hl-kw">AND</span> <span class="hl-kw">NOT</span> I:<span class="hl-num">0</span><span class="hl-op">/</span><span class="hl-num">1</span>;</pre></div></div><div class="rung-card" data-native-view="lad"><div class="rung-head"><span><strong>Rung 1</strong></span><span class="rung-head-actions"><div class="seg-toggle" role="group" aria-label="Rung view"><button type="button" class="seg-btn active" data-card-view="lad">LAD</button><button type="button" class="seg-btn" data-card-view="fbd">FBD</button><button type="button" class="seg-btn" data-card-view="st">ST</button></div><span class="badge">RLL</span><button type="button" class="btn btn-copy-png" data-i18n="copyPng">Copy PNG</button></span></div><div class="card-view active" data-view="lad"><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="196" viewBox="0 0 960 196" class="logic-svg lad-svg" role="img" aria-label="Rung 1">
 <style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.rung-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:13px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.lad-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.rail{stroke:var(--svg-rail,#1E242B);stroke-width:2.5;stroke-linecap:square;}.wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;}.sym{stroke:var(--svg-sym,#1E242B);stroke-width:2;fill:none;stroke-linecap:round;}.sym-accent{stroke:var(--svg-sym-accent,#2563EB);stroke-width:2;fill:none;stroke-linecap:round;}.sym-mod{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-sym-accent,#2563EB);}.var-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1;}.fn-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.pin-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.inst-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-inst-lbl,#525D6B);}.param-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-var-lbl,#1E242B);}</style>
 <g class="svg-hdr">
 <rect class="svg-hdr-bg" x="0" y="0" width="960" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
@@ -1699,7 +1959,30 @@ html.embedded #compact-theme-toggle {
 <text class="param-lbl" x="218.0" y="166.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">0</text>
 <line class="wire" x1="138.0" y1="112.0" x2="154.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
 <line class="wire" x1="282.0" y1="112.0" x2="918.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
-</svg></div></div><div class="rung-card"><div class="rung-head"><span><strong>Rung 2</strong></span><span class="rung-head-actions"><span class="badge">RLL</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="328" viewBox="0 0 960 328" class="logic-svg lad-svg" role="img" aria-label="Rung 2">
+</svg></div></div><div class="card-view" data-view="fbd"><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="720" height="157" viewBox="0 0 720 157" class="logic-svg fbd-svg" role="img" aria-label="Rung 1">
+<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.rung-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.fbd-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;fill:none;}.wire-dot{fill:var(--svg-wire,#525D6B);}.fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1;}.ref-box{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.var-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.pin-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.inst-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-inst-lbl,#525D6B);}.empty-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}</style>
+<g class="svg-hdr">
+<rect class="svg-hdr-bg" x="0" y="0" width="720" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
+<line class="svg-hdr-line" x1="0" y1="44" x2="720" y2="44" stroke="var(--svg-hdr-border, #CBD5E1)" stroke-width="1"/>
+<text class="rung-title" x="14" y="26" fill="var(--svg-var-lbl, #1E242B)">Rung 1</text>
+<rect x="662.0" y="11.0" width="44.0" height="22.0" rx="4" fill="#2563EB"/>
+<text class="fbd-pill-txt" x="684.0" y="26.0" text-anchor="middle" fill="#FFFFFF">FBD</text>
+</g>
+<rect class="canvas-bg" x="0" y="44" width="720" height="113" fill="var(--svg-bg, #FFFFFF)"/>
+<path class="wire" d="M 116.0 119.0 L 192.0 119.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<rect class="ref-box" x="28.0" y="105.0" width="88.0" height="28.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<text class="var-lbl" x="72.0" y="123.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">B3:0/0</text>
+<text class="inst-lbl" x="256.0" y="79.0" text-anchor="middle" fill="var(--svg-inst-lbl, #525D6B)">T4:0</text>
+<rect class="fn-box" x="192.0" y="84.0" width="128.0" height="48.0" rx="0" fill="var(--svg-box, #FFFFFF)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<rect class="fn-hdr" x="192.0" y="84.0" width="128.0" height="22.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1"/>
+<text class="fn-title" x="256.0" y="99.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">TON</text>
+<text class="pin-lbl" x="198.0" y="122.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">EnableIn</text>
+<text class="pin-lbl" x="314.0" y="122.5" text-anchor="end" fill="var(--svg-pin-lbl, #525D6B)">ENO</text>
+</svg></div></div><div class="card-view" data-view="st"><pre class="code-well"><span class="hl-cmt">// Rung 1</span>
+<span class="hl-cmt">// Source: SOR XIC B3:0/0 TON T4:0 0.01 1200 0 EOR</span>
+<span class="hl-kw">IF</span> B3:<span class="hl-num">0</span><span class="hl-op">/</span><span class="hl-num">0</span> <span class="hl-kw">THEN</span>
+  TON(T4:<span class="hl-num">0</span>, <span class="hl-num">0.01</span>, <span class="hl-num">1200</span>, <span class="hl-num">0</span>);
+<span class="hl-kw">END_IF</span>;</pre></div></div><div class="rung-card" data-native-view="lad"><div class="rung-head"><span><strong>Rung 2</strong></span><span class="rung-head-actions"><div class="seg-toggle" role="group" aria-label="Rung view"><button type="button" class="seg-btn active" data-card-view="lad">LAD</button><button type="button" class="seg-btn" data-card-view="fbd">FBD</button><button type="button" class="seg-btn" data-card-view="st">ST</button></div><span class="badge">RLL</span><button type="button" class="btn btn-copy-png" data-i18n="copyPng">Copy PNG</button></span></div><div class="card-view active" data-view="lad"><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="328" viewBox="0 0 960 328" class="logic-svg lad-svg" role="img" aria-label="Rung 2">
 <style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.rung-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:13px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.lad-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.rail{stroke:var(--svg-rail,#1E242B);stroke-width:2.5;stroke-linecap:square;}.wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;}.sym{stroke:var(--svg-sym,#1E242B);stroke-width:2;fill:none;stroke-linecap:round;}.sym-accent{stroke:var(--svg-sym-accent,#2563EB);stroke-width:2;fill:none;stroke-linecap:round;}.sym-mod{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-sym-accent,#2563EB);}.var-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1;}.fn-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.pin-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.inst-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-inst-lbl,#525D6B);}.param-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-var-lbl,#1E242B);}</style>
 <g class="svg-hdr">
 <rect class="svg-hdr-bg" x="0" y="0" width="960" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
@@ -1746,7 +2029,41 @@ html.embedded #compact-theme-toggle {
 <text class="param-lbl" x="234.0" y="298.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">0</text>
 <line class="wire" x1="138.0" y1="112.0" x2="154.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
 <line class="wire" x1="314.0" y1="112.0" x2="918.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
-</svg></div></div><div class="rung-card"><div class="rung-head"><span><strong>Rung 3</strong></span><span class="rung-head-actions"><span class="badge">RLL</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="396" viewBox="0 0 960 396" class="logic-svg lad-svg" role="img" aria-label="Rung 3">
+</svg></div></div><div class="card-view" data-view="fbd"><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="720" height="244" viewBox="0 0 720 244" class="logic-svg fbd-svg" role="img" aria-label="Rung 2">
+<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.rung-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.fbd-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;fill:none;}.wire-dot{fill:var(--svg-wire,#525D6B);}.fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1;}.ref-box{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.var-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.pin-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.inst-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-inst-lbl,#525D6B);}.empty-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}</style>
+<g class="svg-hdr">
+<rect class="svg-hdr-bg" x="0" y="0" width="720" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
+<line class="svg-hdr-line" x1="0" y1="44" x2="720" y2="44" stroke="var(--svg-hdr-border, #CBD5E1)" stroke-width="1"/>
+<text class="rung-title" x="14" y="26" fill="var(--svg-var-lbl, #1E242B)">Rung 2</text>
+<rect x="662.0" y="11.0" width="44.0" height="22.0" rx="4" fill="#2563EB"/>
+<text class="fbd-pill-txt" x="684.0" y="26.0" text-anchor="middle" fill="#FFFFFF">FBD</text>
+</g>
+<rect class="canvas-bg" x="0" y="44" width="720" height="200" fill="var(--svg-bg, #FFFFFF)"/>
+<path class="wire" d="M 116.0 163.0 L 154.0 163.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="wire" d="M 154.0 119.0 L 192.0 119.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="wire" d="M 154.0 207.0 L 192.0 207.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="wire" d="M 154.0 119.0 L 154.0 207.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<circle class="wire-dot" cx="154.0" cy="163.0" r="3" fill="var(--svg-wire, #525D6B)"/>
+<rect class="ref-box" x="28.0" y="149.0" width="88.0" height="28.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<text class="var-lbl" x="72.0" y="167.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">T4:0/DN</text>
+<text class="inst-lbl" x="256.0" y="79.0" text-anchor="middle" fill="var(--svg-inst-lbl, #525D6B)">T4:1</text>
+<rect class="fn-box" x="192.0" y="84.0" width="128.0" height="48.0" rx="0" fill="var(--svg-box, #FFFFFF)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<rect class="fn-hdr" x="192.0" y="84.0" width="128.0" height="22.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1"/>
+<text class="fn-title" x="256.0" y="99.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">TOF</text>
+<text class="pin-lbl" x="198.0" y="122.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">EnableIn</text>
+<text class="pin-lbl" x="314.0" y="122.5" text-anchor="end" fill="var(--svg-pin-lbl, #525D6B)">ENO</text>
+<text class="inst-lbl" x="256.0" y="167.0" text-anchor="middle" fill="var(--svg-inst-lbl, #525D6B)">T4:2</text>
+<rect class="fn-box" x="192.0" y="172.0" width="128.0" height="48.0" rx="0" fill="var(--svg-box, #FFFFFF)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<rect class="fn-hdr" x="192.0" y="172.0" width="128.0" height="22.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1"/>
+<text class="fn-title" x="256.0" y="187.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">RTO</text>
+<text class="pin-lbl" x="198.0" y="210.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">EnableIn</text>
+<text class="pin-lbl" x="314.0" y="210.5" text-anchor="end" fill="var(--svg-pin-lbl, #525D6B)">ENO</text>
+</svg></div></div><div class="card-view" data-view="st"><pre class="code-well"><span class="hl-cmt">// Rung 2</span>
+<span class="hl-cmt">// Source: SOR XIC T4:0/DN BST TOF T4:1 1.0 60 0 NXB RTO T4:2 0.01 3000 0 BND EOR</span>
+<span class="hl-kw">IF</span> T4:<span class="hl-num">0</span><span class="hl-op">/</span>DN <span class="hl-kw">THEN</span>
+  TOF(T4:<span class="hl-num">1</span>, <span class="hl-num">1.0</span>, <span class="hl-num">60</span>, <span class="hl-num">0</span>);
+  RTO(T4:<span class="hl-num">2</span>, <span class="hl-num">0.01</span>, <span class="hl-num">3000</span>, <span class="hl-num">0</span>);
+<span class="hl-kw">END_IF</span>;</pre></div></div><div class="rung-card" data-native-view="lad"><div class="rung-head"><span><strong>Rung 3</strong></span><span class="rung-head-actions"><div class="seg-toggle" role="group" aria-label="Rung view"><button type="button" class="seg-btn active" data-card-view="lad">LAD</button><button type="button" class="seg-btn" data-card-view="fbd">FBD</button><button type="button" class="seg-btn" data-card-view="st">ST</button></div><span class="badge">RLL</span><button type="button" class="btn btn-copy-png" data-i18n="copyPng">Copy PNG</button></span></div><div class="card-view active" data-view="lad"><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="396" viewBox="0 0 960 396" class="logic-svg lad-svg" role="img" aria-label="Rung 3">
 <style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.rung-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:13px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.lad-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.rail{stroke:var(--svg-rail,#1E242B);stroke-width:2.5;stroke-linecap:square;}.wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;}.sym{stroke:var(--svg-sym,#1E242B);stroke-width:2;fill:none;stroke-linecap:round;}.sym-accent{stroke:var(--svg-sym-accent,#2563EB);stroke-width:2;fill:none;stroke-linecap:round;}.sym-mod{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-sym-accent,#2563EB);}.var-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1;}.fn-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.pin-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.inst-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-inst-lbl,#525D6B);}.param-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-var-lbl,#1E242B);}</style>
 <g class="svg-hdr">
 <rect class="svg-hdr-bg" x="0" y="0" width="960" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
@@ -1797,7 +2114,41 @@ html.embedded #compact-theme-toggle {
 <text class="param-lbl" x="234.0" y="366.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">0</text>
 <line class="wire" x1="138.0" y1="98.0" x2="154.0" y2="98.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
 <line class="wire" x1="314.0" y1="98.0" x2="918.0" y2="98.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
-</svg></div></div><div class="rung-card"><div class="rung-head"><span><strong>Rung 4</strong></span><span class="rung-head-actions"><span class="badge">RLL</span><button type="button" class="btn btn-copy-png">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="180" viewBox="0 0 960 180" class="logic-svg lad-svg" role="img" aria-label="Rung 4">
+</svg></div></div><div class="card-view" data-view="fbd"><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="720" height="244" viewBox="0 0 720 244" class="logic-svg fbd-svg" role="img" aria-label="Rung 3">
+<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.rung-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.fbd-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;fill:none;}.wire-dot{fill:var(--svg-wire,#525D6B);}.fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1;}.ref-box{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.var-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.pin-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.inst-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-inst-lbl,#525D6B);}.empty-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}</style>
+<g class="svg-hdr">
+<rect class="svg-hdr-bg" x="0" y="0" width="720" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
+<line class="svg-hdr-line" x1="0" y1="44" x2="720" y2="44" stroke="var(--svg-hdr-border, #CBD5E1)" stroke-width="1"/>
+<text class="rung-title" x="14" y="26" fill="var(--svg-var-lbl, #1E242B)">Rung 3</text>
+<rect x="662.0" y="11.0" width="44.0" height="22.0" rx="4" fill="#2563EB"/>
+<text class="fbd-pill-txt" x="684.0" y="26.0" text-anchor="middle" fill="#FFFFFF">FBD</text>
+</g>
+<rect class="canvas-bg" x="0" y="44" width="720" height="200" fill="var(--svg-bg, #FFFFFF)"/>
+<path class="wire" d="M 116.0 163.0 L 154.0 163.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="wire" d="M 154.0 207.0 L 192.0 207.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="wire" d="M 154.0 119.0 L 192.0 119.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<path class="wire" d="M 154.0 119.0 L 154.0 207.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<circle class="wire-dot" cx="154.0" cy="163.0" r="3" fill="var(--svg-wire, #525D6B)"/>
+<rect class="ref-box" x="28.0" y="149.0" width="88.0" height="28.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<text class="var-lbl" x="72.0" y="167.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">T4:0/DN</text>
+<text class="inst-lbl" x="256.0" y="79.0" text-anchor="middle" fill="var(--svg-inst-lbl, #525D6B)">#B3:10</text>
+<rect class="fn-box" x="192.0" y="84.0" width="128.0" height="48.0" rx="0" fill="var(--svg-box, #FFFFFF)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<rect class="fn-hdr" x="192.0" y="84.0" width="128.0" height="22.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1"/>
+<text class="fn-title" x="256.0" y="99.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">SQO</text>
+<text class="pin-lbl" x="198.0" y="122.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">EnableIn</text>
+<text class="pin-lbl" x="314.0" y="122.5" text-anchor="end" fill="var(--svg-pin-lbl, #525D6B)">ENO</text>
+<text class="inst-lbl" x="256.0" y="167.0" text-anchor="middle" fill="var(--svg-inst-lbl, #525D6B)">I:1.0</text>
+<rect class="fn-box" x="192.0" y="172.0" width="128.0" height="48.0" rx="0" fill="var(--svg-box, #FFFFFF)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<rect class="fn-hdr" x="192.0" y="172.0" width="128.0" height="22.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1"/>
+<text class="fn-title" x="256.0" y="187.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">SCP</text>
+<text class="pin-lbl" x="198.0" y="210.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">EnableIn</text>
+<text class="pin-lbl" x="314.0" y="210.5" text-anchor="end" fill="var(--svg-pin-lbl, #525D6B)">ENO</text>
+</svg></div></div><div class="card-view" data-view="st"><pre class="code-well"><span class="hl-cmt">// Rung 3</span>
+<span class="hl-cmt">// Source: SOR XIC T4:0/DN BST SCP I:1.0 0 32767 0 1200 N7:0 NXB SQO #B3:10 00FF O:2.0 R6:0 4 0 BND EOR</span>
+<span class="hl-kw">IF</span> T4:<span class="hl-num">0</span><span class="hl-op">/</span>DN <span class="hl-kw">THEN</span>
+  SCP(I:<span class="hl-num">1.0</span>, <span class="hl-num">0</span>, <span class="hl-num">32767</span>, <span class="hl-num">0</span>, <span class="hl-num">1200</span>, N7:<span class="hl-num">0</span>);
+  SQO(#B3:<span class="hl-num">10</span>, 00FF, O:<span class="hl-num">2.0</span>, R6:<span class="hl-num">0</span>, <span class="hl-num">4</span>, <span class="hl-num">0</span>);
+<span class="hl-kw">END_IF</span>;</pre></div></div><div class="rung-card" data-native-view="lad"><div class="rung-head"><span><strong>Rung 4</strong></span><span class="rung-head-actions"><div class="seg-toggle" role="group" aria-label="Rung view"><button type="button" class="seg-btn active" data-card-view="lad">LAD</button><button type="button" class="seg-btn" data-card-view="fbd">FBD</button><button type="button" class="seg-btn" data-card-view="st">ST</button></div><span class="badge">RLL</span><button type="button" class="btn btn-copy-png" data-i18n="copyPng">Copy PNG</button></span></div><div class="card-view active" data-view="lad"><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="180" viewBox="0 0 960 180" class="logic-svg lad-svg" role="img" aria-label="Rung 4">
 <style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.rung-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:13px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.lad-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.rail{stroke:var(--svg-rail,#1E242B);stroke-width:2.5;stroke-linecap:square;}.wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;}.sym{stroke:var(--svg-sym,#1E242B);stroke-width:2;fill:none;stroke-linecap:round;}.sym-accent{stroke:var(--svg-sym-accent,#2563EB);stroke-width:2;fill:none;stroke-linecap:round;}.sym-mod{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-sym-accent,#2563EB);}.var-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1;}.fn-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.pin-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.inst-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-inst-lbl,#525D6B);}.param-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-var-lbl,#1E242B);}</style>
 <g class="svg-hdr">
 <rect class="svg-hdr-bg" x="0" y="0" width="960" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
@@ -1828,7 +2179,30 @@ html.embedded #compact-theme-toggle {
 <text class="param-lbl" x="218.0" y="150.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">ACC: 0</text>
 <line class="wire" x1="138.0" y1="112.0" x2="154.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
 <line class="wire" x1="282.0" y1="112.0" x2="918.0" y2="112.0" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
-</svg></div></div></div></div></div>
+</svg></div></div><div class="card-view" data-view="fbd"><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="720" height="157" viewBox="0 0 720 157" class="logic-svg fbd-svg" role="img" aria-label="Rung 4">
+<style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.rung-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.fbd-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;fill:none;}.wire-dot{fill:var(--svg-wire,#525D6B);}.fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1;}.ref-box{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.var-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.pin-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.inst-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-inst-lbl,#525D6B);}.empty-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}</style>
+<g class="svg-hdr">
+<rect class="svg-hdr-bg" x="0" y="0" width="720" height="44" fill="var(--svg-hdr-bg, #E8EDF3)"/>
+<line class="svg-hdr-line" x1="0" y1="44" x2="720" y2="44" stroke="var(--svg-hdr-border, #CBD5E1)" stroke-width="1"/>
+<text class="rung-title" x="14" y="26" fill="var(--svg-var-lbl, #1E242B)">Rung 4</text>
+<rect x="662.0" y="11.0" width="44.0" height="22.0" rx="4" fill="#2563EB"/>
+<text class="fbd-pill-txt" x="684.0" y="26.0" text-anchor="middle" fill="#FFFFFF">FBD</text>
+</g>
+<rect class="canvas-bg" x="0" y="44" width="720" height="113" fill="var(--svg-bg, #FFFFFF)"/>
+<path class="wire" d="M 116.0 119.0 L 192.0 119.0" fill="none" stroke="var(--svg-wire, #525D6B)" stroke-width="1.6"/>
+<rect class="ref-box" x="28.0" y="105.0" width="88.0" height="28.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<text class="var-lbl" x="72.0" y="123.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">T4:0/DN</text>
+<text class="inst-lbl" x="256.0" y="79.0" text-anchor="middle" fill="var(--svg-inst-lbl, #525D6B)">C5:0</text>
+<rect class="fn-box" x="192.0" y="84.0" width="128.0" height="48.0" rx="0" fill="var(--svg-box, #FFFFFF)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1.5"/>
+<rect class="fn-hdr" x="192.0" y="84.0" width="128.0" height="22.0" rx="0" fill="var(--svg-box-hdr, #E2E8F0)" stroke="var(--svg-box-stroke, #525D6B)" stroke-width="1"/>
+<text class="fn-title" x="256.0" y="99.0" text-anchor="middle" fill="var(--svg-var-lbl, #1E242B)">CTU</text>
+<text class="pin-lbl" x="198.0" y="122.5" text-anchor="start" fill="var(--svg-pin-lbl, #525D6B)">EnableIn</text>
+<text class="pin-lbl" x="314.0" y="122.5" text-anchor="end" fill="var(--svg-pin-lbl, #525D6B)">ENO</text>
+</svg></div></div><div class="card-view" data-view="st"><pre class="code-well"><span class="hl-cmt">// Rung 4</span>
+<span class="hl-cmt">// Source: SOR XIC T4:0/DN CTU C5:0 100 0 EOR</span>
+<span class="hl-kw">IF</span> T4:<span class="hl-num">0</span><span class="hl-op">/</span>DN <span class="hl-kw">THEN</span>
+  CTU(C5:<span class="hl-num">0</span>, <span class="hl-num">100</span>, <span class="hl-num">0</span>);
+<span class="hl-kw">END_IF</span>;</pre></div></div></div></div></div>
       </section>
       <section id="c-hmi" class="compact-section"><div class="compact-section-head" data-i18n="tabHmi" data-count=" (1)">HMI (1)</div><div class="compact-section-body"><div class="rung-card" id="hmi-screen-0"><div class="rung-head"><span><strong>Kiln_Overview</strong><span class="rung-comment">800x480 · <span data-i18n-tpl="hmiMetaWidgets" data-n="3">3 widget(s)</span></span></span><span class="rung-head-actions"><span class="badge">HMI</span><button type="button" class="btn btn-copy-png" data-i18n="copyPng">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="848" height="564" viewBox="0 0 848 564" class="logic-svg hmi-svg" role="img" aria-label="Kiln_Overview">
 <style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.hmi-hdr-title{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:12px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.hmi-pill-txt{font-family:ui-monospace, "Cascadia Code", Consolas, monospace;font-size:11px;font-weight:700;fill:#FFFFFF;}.hmi-canvas-bg{fill:var(--svg-bg,#FFFFFF);}.hmi-frame{fill:var(--bg-surface,#F7F8FA);stroke:var(--border,#CFD5DE);stroke-width:1;}.hmi-empty-card{fill:var(--bg-elevated,#FFFFFF);stroke:var(--border,#CFD5DE);stroke-width:1.2;stroke-dasharray:5 4;}.hmi-empty-title{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:13px;font-weight:700;fill:var(--ink-primary,#1E242B);}.hmi-empty-sub{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:11.5px;font-weight:400;fill:var(--ink-secondary,#525D6B);}.hmi-oa-pill{fill:var(--accent-info-bg,#E0F2FE);stroke:var(--accent-info,#0369A1);stroke-width:1;}.hmi-oa-txt{font-family:ui-monospace, "Cascadia Code", Consolas, monospace;font-size:10.5px;font-weight:700;fill:var(--accent-info-ink,#0369A1);}.hmi-pipe{fill:none;stroke:var(--svg-wire,#525D6B);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;}.hmi-vessel{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.6;}.hmi-valve{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-sym,#1E242B);stroke-width:1.5;}.hmi-btn{fill:var(--svg-box,#FFFFFF);stroke:var(--accent-active,#2563EB);stroke-width:1.5;}.hmi-io{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.4;}.hmi-other{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.2;}.hmi-frame-box{fill:none;stroke:var(--border,#94A3B8);stroke-width:1;stroke-dasharray:4 3;}.hmi-circle{fill:var(--svg-box,#FFFFFF);stroke:var(--accent-active,#2563EB);stroke-width:1.5;}.hmi-lbl{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.hmi-annot{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;font-size:11px;font-weight:600;fill:var(--svg-pin-lbl,#525D6B);}.hmi-tag{font-family:ui-monospace, "Cascadia Code", Consolas, monospace;font-size:9px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}</style>
@@ -1885,7 +2259,7 @@ html.embedded #compact-theme-toggle {
         <div class="compact-section-head" data-i18n="tabPlcopen">PLCopen XML</div>
         <pre class="code-well">&lt;?xml version=&#x27;1.0&#x27; encoding=&#x27;utf-8&#x27;?&gt;
 &lt;project xmlns=&quot;http://www.plcopen.org/xml/tc6_0201&quot; xmlns:xhtml=&quot;http://www.w3.org/1999/xhtml&quot;&gt;
-  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.4.0&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
+  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.4.1&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
   &lt;contentHeader name=&quot;KILN_FURNACE_SLC505&quot;&gt;
     &lt;coordinateInfo&gt;
       &lt;fbd&gt;
@@ -2186,13 +2560,17 @@ html.embedded #compact-theme-toggle {
   </div>
 
   <footer class="footer">
-    Generated offline by <strong>open-ab 0.4.0</strong> (clean-room MIT). Not affiliated with Rockwell Automation or Allen-Bradley.
+    Generated offline by <strong>open-ab 0.4.1</strong> (clean-room MIT). Not affiliated with Rockwell Automation or Allen-Bradley.
   </footer>
   <script>
 (function() {
   var I18N = {
     en: {
       tabLogic: "Logic",
+      bulkDefault: "Default",
+      bulkAllLad: "All LAD",
+      bulkAllFbd: "All FBD",
+      bulkAllSt: "All ST",
       tabTags: "Tags",
       tabXref: "Cross-Reference",
       tabLint: "Lint",
@@ -2311,6 +2689,10 @@ html.embedded #compact-theme-toggle {
     },
     es: {
       tabLogic: "Lógica",
+      bulkDefault: "Predet.",
+      bulkAllLad: "Todo LAD",
+      bulkAllFbd: "Todo FBD",
+      bulkAllSt: "Todo ST",
       tabTags: "Etiquetas",
       tabXref: "Referencias Cruzadas",
       tabLint: "Diagnósticos",
@@ -2513,7 +2895,7 @@ html.embedded #compact-theme-toggle {
 
   function copySvgAsPng(btn) {
     var card = btn.closest(".rung-card");
-    var svg = card ? card.querySelector("svg") : null;
+    var svg = card ? (card.querySelector(".card-view.active svg") || card.querySelector("svg")) : null;
     if (!svg) return;
     var isDark = document.documentElement.getAttribute("data-theme") === "dark";
     var origVb = (svg.dataset.origViewbox || svg.getAttribute("viewBox") || "0 0 800 400").split(/[\s,]+/).map(Number);
@@ -2569,7 +2951,47 @@ html.embedded #compact-theme-toggle {
     document.querySelectorAll(".tab-panel").forEach(function(p) {
       p.classList.toggle("active", p.id === "tab-" + target);
     });
+    var bulkBar = document.getElementById("bulk-view-toggle");
+    if (bulkBar) {
+      bulkBar.classList.toggle("hidden", target !== "logic");
+    }
   }
+
+  function setCardView(card, view) {
+    var targetPane = card.querySelector('.card-view[data-view="' + view + '"]');
+    if (!targetPane) return false;
+    card.querySelectorAll(".card-view").forEach(function(p) {
+      p.classList.toggle("active", p === targetPane);
+    });
+    card.querySelectorAll(".seg-toggle .seg-btn[data-card-view]").forEach(function(b) {
+      b.classList.toggle("active", b.getAttribute("data-card-view") === view);
+    });
+    card.classList.toggle("view-st", view === "st");
+    return true;
+  }
+
+  function applyBulkView(mode) {
+    document.querySelectorAll("#bulk-view-toggle .seg-btn").forEach(function(b) {
+      b.classList.toggle("active", b.getAttribute("data-bulk-view") === mode);
+    });
+    document.querySelectorAll(".rung-card[data-native-view]").forEach(function(card) {
+      var target = mode === "default" ? card.getAttribute("data-native-view") : mode;
+      setCardView(card, target);
+    });
+  }
+
+  document.querySelectorAll("#bulk-view-toggle .seg-btn").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      applyBulkView(btn.getAttribute("data-bulk-view") || "default");
+    });
+  });
+
+  document.querySelectorAll(".rung-card .seg-btn[data-card-view]").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      var card = btn.closest(".rung-card");
+      if (card) setCardView(card, btn.getAttribute("data-card-view") || "");
+    });
+  });
 
   document.querySelectorAll(".tab-btn").forEach(function(btn) {
     btn.addEventListener("click", function() { switchTab(btn.getAttribute("data-tab")); });
