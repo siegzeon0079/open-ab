@@ -459,9 +459,9 @@ def _resolve_target_name(root: ET.Element, ctrl_el: ET.Element | None, source_na
 def parse_l5x(data: bytes | str, source_name: str = "") -> ProjectIR:
     """Parse a Studio 5000 / RSLogix 5000 .L5X XML export into ProjectIR."""
     if isinstance(data, bytes):
-        text = data.decode("utf-8-sig", errors="replace")
+        text = data.decode("utf-8-sig", errors="replace").lstrip("\ufeff \t\r\n")
     else:
-        text = data.lstrip("\ufeff")
+        text = data.lstrip("\ufeff \t\r\n")
 
     root = ET.fromstring(text)
     target_type = root.attrib.get("TargetType", "Controller") or "Controller"

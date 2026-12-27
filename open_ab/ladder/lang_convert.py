@@ -45,8 +45,10 @@ def _cond_expr(node: Node) -> str:
         op = node.operands[0] if node.operands else "?"
         if mn in ("XIO", "NC"):
             return f"NOT {op}"
-        if mn == "ONS":
+        if mn in ("ONS", "XIP"):
             return f"R_TRIG({op})"
+        if mn == "XIN":
+            return f"F_TRIG({op})"
         if mn in _CMP_OPS and len(node.operands) >= 2:
             return f"({node.operands[0]} {_CMP_OPS[mn]} {node.operands[1]})"
         if mn == "LIM" and len(node.operands) >= 3:
@@ -232,9 +234,16 @@ def rung_to_fbd_routine(
                     {"kind": "WIRE", "from_id": b_id, "from_param": "", "to_id": cmp_id, "to_param": "SourceB"}
                 )
                 return cmp_id
-            if mn in ("XIC", "NO", "ONS"):
+            if mn in ("XIC", "NO", "ONS", "XIP", "XIN"):
                 in_id = _new_id("ir")
                 elements.append({"kind": "IREF", "id": in_id, "operand": op})
+                if mn in ("XIP", "XIN"):
+                    trig_id = _new_id("blk")
+                    elements.append({"kind": "BLOCK", "id": trig_id, "type": "R_TRIG" if mn == "XIP" else "F_TRIG"})
+                    elements.append(
+                        {"kind": "WIRE", "from_id": in_id, "from_param": "", "to_id": trig_id, "to_param": "CLK"}
+                    )
+                    return trig_id
                 return in_id
             blk_id = _new_id("blk")
             elements.append({"kind": "BLOCK", "id": blk_id, "type": mn, "operand": op})

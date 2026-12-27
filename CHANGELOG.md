@@ -3,6 +3,15 @@
 All notable changes to `open-ab` are documented in this file.
 This project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.5] - 2026-12-26
+
+### Added
+- **CCW QuickLD symbolic operator FB mapping** in `open_ab/parsers/ccw_micro800.py`: map `=`/`<>`/`<`/`<=`/`>`/`>=` to `EQU`/`NEQ`/`LES`/`LEQ`/`GRT`/`GEQ`, `+`/`-`/`*`/`/` to `ADD`/`SUB`/`MUL`/`DIV`, and strip self-bound rail pins on `R_TRIG`/`F_TRIG`/`TON`/`TOF`/`CTU`/`CTD`.
+- **`XIP`/`XIN` edge contacts** across `open_ab/ladder/{neutral_ladder,svg_ladder,lang_convert}.py`: render `XIP` as `--|P|--` and `XIN` as `--|N|--` in LAD, and emit `R_TRIG`/`F_TRIG` blocks in ST and FBD.
+
+### Fixed
+- **`.L5X` BOM + leading whitespace stripping** in `open_ab/parsers/logix_l5x.py` before `ET.fromstring(text)`.
+
 ## [0.4.4] - 2026-12-26
 
 ### Fixed

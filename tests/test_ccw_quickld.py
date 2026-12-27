@@ -177,3 +177,67 @@ def test_crlf_qld_wrapping_end_info_and_no_false_oa004_callout() -> None:
     assert 'class="oa004-callout"' not in empty_doc
     assert "No logic statements or rungs in this routine." in empty_doc
     assert "Esta rutina no contiene peldaños ni sentencias de lógica." in empty_doc
+
+
+def test_qld_symbolic_operators_edge_contacts_and_l5x_bom() -> None:
+    from open_ab.parsers.logix_l5x import parse_l5x
+
+    qld = """PROGRAM OpTest
+BOF
+#info= QLD
+SOR [0,0] (**) (**)
+  XIP [1,0] (*Rise_Btn*) (**)
+  XIN [2,0] (*Fall_Btn*) (**)
+  FB [3,0] (*=*) (*101*) (EN:EN, i1:Seq (**), i2:1 (**); ENO:ENO, o1:(**))
+  FB [4,0] (*R_TRIG*) (*RT_1*) (CLK:CLK; Q:Q)
+  OTE [5,0] (*Pulse_Out*) (**)
+EOR [0,0]
+SOR [0,1] (**) (**)
+  FB [1,0] (*>*) (*102*) (EN:EN, i1:Temp (**), i2:100 (**); ENO:ENO, o1:(**))
+  FB [2,0] (*+*) (*103*) (EN:EN, i1:Count (**), i2:1 (**); ENO:ENO, o1:Count (**))
+EOR [0,1]
+#end_info
+EOF
+END_PROGRAM
+"""
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as zf:
+        zf.writestr("Project.ccwsln", 'Project("{0000}") = "SynthOps", "Proj.acfproj", "{1111}"\n')
+        zf.writestr("controller/Controller/Micro850/Micro850/OpTest.stf", qld.encode("utf-8"))
+
+    ir = parse_ccw_ccwarc(buf.getvalue(), "synth_ops.ccwarc")
+    rungs = ir.programs[0].routines[0].rungs
+    assert len(rungs) == 2
+
+    r0, r1 = rungs[0], rungs[1]
+    assert "XIP(Rise_Btn)" in r0.neutral_text
+    assert "XIN(Fall_Btn)" in r0.neutral_text
+    assert "EQU(Seq,1)" in r0.neutral_text
+    assert "R_TRIG(RT_1)" in r0.neutral_text
+    assert "GRT(Temp,100)" in r1.neutral_text
+    assert "ADD(Count,1,Count)" in r1.neutral_text
+
+    # Zero opaque RLL fallback boxes in either LAD or LAD->FBD SVGs
+    for r in rungs:
+        lad_svg = render_rung_svg(r.neutral_text, rung_number=r.number)
+        ET.fromstring(lad_svg)
+        fbd_rtn = rung_to_fbd_routine(r.neutral_text, rung_number=r.number)
+        assert not any(e.get("type") == "RLL" for e in fbd_rtn.fbd_elements)
+        fbd_svg = render_fbd_svg(fbd_rtn)
+        ET.fromstring(fbd_svg)
+
+    # XIP/XIN render P and N edge modifiers
+    lad0 = render_rung_svg(r0.neutral_text, rung_number=0)
+    assert ">P</text>" in lad0
+    assert ">N</text>" in lad0
+
+    # UTF-8 BOM + leading whitespace before L5X XML
+    bom_l5x = (
+        b"\xef\xbb\xbf  \n"
+        b'<?xml version="1.0" encoding="UTF-8"?>\n'
+        b'<RSLogix5000Content TargetName="BomCtrl" TargetType="Controller">'
+        b'<Controller Name="BomCtrl" ProcessorType="1756-L83E" MajorRev="33" MinorRev="11"/>'
+        b"</RSLogix5000Content>\n"
+    )
+    ir_bom = parse_l5x(bom_l5x, "bom.L5X")
+    assert ir_bom.controller.name == "BomCtrl"

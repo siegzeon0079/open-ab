@@ -329,10 +329,15 @@ def _draw_node(
                     f'x2="{rx - 2.0:.1f}" y2="{top_y + 2.0:.1f}" '
                     f'stroke="var(--svg-sym-accent, #2563EB)" stroke-width="2"/>'
                 )
-            elif upper == "ONS":
+            elif upper in ("ONS", "XIP"):
                 svg_parts.append(
                     f'<text class="sym-mod" x="{cx:.1f}" y="{wire_y + 4.0:.1f}" '
                     f'text-anchor="middle" fill="var(--svg-sym-accent, #2563EB)">P</text>'
+                )
+            elif upper == "XIN":
+                svg_parts.append(
+                    f'<text class="sym-mod" x="{cx:.1f}" y="{wire_y + 4.0:.1f}" '
+                    f'text-anchor="middle" fill="var(--svg-sym-accent, #2563EB)">N</text>'
                 )
 
             lbl_y = wire_y - 18.0

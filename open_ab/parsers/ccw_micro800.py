@@ -52,6 +52,23 @@ _QLD_OP_RE = re.compile(
 _QLD_PIN_BIND_RE = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)\s*:\s*([^,;()]+)")
 
 
+_QLD_CMP_MAP = {
+    "=": "EQU",
+    "<>": "NEQ",
+    "<": "LES",
+    "<=": "LEQ",
+    ">": "GRT",
+    ">=": "GEQ",
+}
+_QLD_MATH_MAP = {
+    "+": "ADD",
+    "-": "SUB",
+    "*": "MUL",
+    "/": "DIV",
+}
+_QLD_RAIL_FBS = frozenset({"R_TRIG", "F_TRIG", "TON", "TOF", "CTU", "CTD"})
+
+
 def _convert_qld_fb(match: re.Match[str]) -> str:
     fb_type = match.group(1).strip()
     fb_inst = match.group(2).strip()
@@ -84,8 +101,31 @@ def _convert_qld_fb(match: re.Match[str]) -> str:
         dst = next((a for p, a in out_pins if p.lower() == "o1"), out_pins[0][1] if out_pins else "?")
         return f"MOV({src},{dst})"
 
+    # Symbolic comparison operators (=, <>, <, <=, >, >=)
+    if fb_type in _QLD_CMP_MAP:
+        i1 = next((a for p, a in in_pins if p.lower() == "i1"), in_pins[0][1] if in_pins else "?")
+        i2 = next((a for p, a in in_pins if p.lower() == "i2"), in_pins[1][1] if len(in_pins) > 1 else "?")
+        return f"{_QLD_CMP_MAP[fb_type]}({i1},{i2})"
+
+    # Symbolic math operators (+, -, *, /)
+    if fb_type in _QLD_MATH_MAP:
+        i1 = next((a for p, a in in_pins if p.lower() == "i1"), in_pins[0][1] if in_pins else "?")
+        i2 = next((a for p, a in in_pins if p.lower() == "i2"), in_pins[1][1] if len(in_pins) > 1 else "?")
+        o1 = next((a for p, a in out_pins if p.lower() == "o1"), out_pins[0][1] if out_pins else "?")
+        return f"{_QLD_MATH_MAP[fb_type]}({i1},{i2},{o1})"
+
+    # Inline rail FBs (R_TRIG, F_TRIG, TON, TOF, CTU, CTD): drop self-bound rail pins
+    if fb_type.upper() in _QLD_RAIL_FBS:
+        filtered = [
+            (p, a)
+            for p, a in in_pins + out_pins
+            if not (p.upper() == a.upper() and p.upper() in ("CLK", "Q", "IN", "CU", "CD"))
+        ]
+        args = ([fb_inst] if fb_inst else []) + [f"{p}={a}" for p, a in filtered]
+        return f"{fb_type.upper()}({','.join(args)})"
+
     safe_type = re.sub(r"\s+", "_", fb_type) or "FB"
-    args: list[str] = []
+    args = []
     if fb_inst:
         args.append(fb_inst)
     for pin, arg in in_pins + out_pins:

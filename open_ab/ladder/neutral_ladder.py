@@ -19,6 +19,8 @@ CONTACT_MNEMONICS: frozenset[str] = frozenset(
     {
         "XIC",
         "XIO",
+        "XIP",
+        "XIN",
         "ONS",
         "NO",
         "NC",
@@ -172,7 +174,9 @@ KNOWN_MNEMONICS: frozenset[str] = frozenset(
         "TON",
         "TRN",
         "XIC",
+        "XIN",
         "XIO",
+        "XIP",
         "XOR",
         "XPY",
         "NO",
