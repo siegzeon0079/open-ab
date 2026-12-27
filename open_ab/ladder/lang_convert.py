@@ -136,8 +136,16 @@ def _collect_output_stmts(node: Node, indent: str, out: list[str]) -> None:
     if isinstance(node, InstructionNode):
         out.append(_emit_output_stmt(node, indent))
     elif isinstance(node, SeriesNode):
-        for item in node.elements:
-            _collect_output_stmts(item, indent, out)
+        leg_conds, leg_outs = _split_cond_and_outputs(node.elements)
+        if leg_conds and leg_outs:
+            leg_cond_str = " AND ".join(_cond_expr(c) for c in leg_conds)
+            out.append(f"{indent}IF {leg_cond_str} THEN")
+            for item in leg_outs:
+                _collect_output_stmts(item, indent + "  ", out)
+            out.append(f"{indent}END_IF;")
+        else:
+            for item in leg_outs or node.elements:
+                _collect_output_stmts(item, indent, out)
     elif isinstance(node, BranchNode):
         for leg in node.branches:
             _collect_output_stmts(leg, indent, out)
@@ -358,8 +366,28 @@ def rung_to_fbd_routine(
                     {"kind": "WIRE", "from_id": blk_id, "from_param": "ENO", "to_id": out_id, "to_param": ""}
                 )
         elif isinstance(node, SeriesNode):
-            for item in node.elements:
-                _wire_output(item, src_id)
+            leg_conds, leg_outs = _split_cond_and_outputs(node.elements)
+            if leg_conds:
+                leg_cond_id = _build_cond(
+                    leg_conds[0] if len(leg_conds) == 1 else SeriesNode(elements=leg_conds)
+                )
+                if src_id and leg_cond_id:
+                    and_id = _new_id("blk")
+                    elements.append({"kind": "BLOCK", "id": and_id, "type": "AND"})
+                    elements.append(
+                        {"kind": "WIRE", "from_id": src_id, "from_param": "", "to_id": and_id, "to_param": "In1"}
+                    )
+                    elements.append(
+                        {"kind": "WIRE", "from_id": leg_cond_id, "from_param": "", "to_id": and_id, "to_param": "In2"}
+                    )
+                    eff_src = and_id
+                else:
+                    eff_src = leg_cond_id or src_id
+                for item in leg_outs:
+                    _wire_output(item, eff_src)
+            else:
+                for item in leg_outs:
+                    _wire_output(item, src_id)
         elif isinstance(node, BranchNode):
             for leg in node.branches:
                 _wire_output(leg, src_id)

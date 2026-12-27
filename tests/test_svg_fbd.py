@@ -366,3 +366,157 @@ class TestSvgFbdRenderer:
                         box_crossings += 1
 
         assert box_crossings == 0
+
+    def test_mixed_output_branch_lowers_conditions_in_fbd_and_st(self) -> None:
+        from open_ab.ladder.lang_convert import rung_to_fbd_routine, rung_to_st
+
+        nt = "XIC(A)XIO(B)[XIC(C) TON(T1,?,?) ,OTL(D)]"
+        fbd_rtn = rung_to_fbd_routine(nt, rung_number=0)
+        layout = layout_fbd(fbd_rtn)
+        ET.fromstring(layout.svg)
+        assert_no_fbd_overlaps(layout)
+
+        blocks = [e for e in fbd_rtn.fbd_elements if e.get("kind") == "BLOCK"]
+        wires = [e for e in fbd_rtn.fbd_elements if e.get("kind") == "WIRE"]
+        irefs = [e for e in fbd_rtn.fbd_elements if e.get("kind") == "IREF"]
+
+        # Zero literal XIC/XIO blocks emitted
+        assert not any(b["type"] in ("XIC", "XIO") for b in blocks)
+
+        # Zero orphan blocks
+        wired_ids = {w["from_id"] for w in wires} | {w["to_id"] for w in wires}
+        assert {b["id"] for b in blocks} <= wired_ids
+
+        # Outer AND combines A and NOT B; inner AND combines outer AND with C into TON.EN
+        ton = next(b for b in blocks if b["type"] == "TON")
+        otl = next(b for b in blocks if b["type"] == "OTL")
+        ton_en_src = next(w["from_id"] for w in wires if w["to_id"] == ton["id"] and w["to_param"] == "EN")
+        otl_in_src = next(w["from_id"] for w in wires if w["to_id"] == otl["id"] and w["to_param"] == "IN")
+
+        blocks_by_id = {b["id"]: b for b in blocks}
+        irefs_by_id = {r["id"]: r for r in irefs}
+        assert blocks_by_id[otl_in_src]["type"] == "AND"
+        assert blocks_by_id[ton_en_src]["type"] == "AND"
+
+        inner_and_inputs = {w["from_id"] for w in wires if w["to_id"] == ton_en_src}
+        assert otl_in_src in inner_and_inputs
+        c_irefs = [irefs_by_id[sid]["operand"] for sid in inner_and_inputs if sid in irefs_by_id]
+        assert c_irefs == ["C"]
+
+        # ST conversion emits nested IF C THEN for the mixed branch leg
+        st = rung_to_st(nt, rung_number=0)
+        assert "IF A AND NOT B THEN" in st
+        assert "  IF C THEN" in st
+        assert "    TON(T1, ?, ?);" in st
+        assert "  END_IF;" in st
+        assert "  D := TRUE;" in st
+
+    def test_acd_fbd_routine_attribution_via_nameless_and_fallback(self) -> None:
+        import struct
+
+        from open_ab.containers.faircom import build_acd_bytes, pack_fafa_record
+        from open_ab.parsers.logix_acd import parse_acd
+
+        def _fafa(payload: bytes) -> bytes:
+            return pack_fafa_record(payload)
+
+        def _v24_comp(obj_id: int, parent_id: int, name: str, cid: int, mcid: int) -> bytes:
+            buf = bytearray(0xD0)
+            struct.pack_into("<II", buf, 12, obj_id, parent_id)
+            enc = name.encode("utf-16le")
+            buf[0x14 : 0x14 + len(enc)] = enc
+            struct.pack_into("<H", buf, 0x9A, cid)
+            struct.pack_into("<H", buf, 0xCA, mcid)
+            return _fafa(bytes(buf))
+
+        def _nl_link(obj_id: int, parent_id: int) -> bytes:
+            payload = struct.pack("<III", 0x0002, parent_id, obj_id)
+            return _fafa(payload)
+
+        def _region_nt(reg_id: int, text: str) -> bytes:
+            raw = text.encode("utf-16le")
+            hdr = bytearray(0x33)
+            struct.pack_into("<I", hdr, 2, reg_id)
+            hdr[6:15] = b"REGION NT"
+            struct.pack_into("<I", hdr, 0x2F, len(raw))
+            return _fafa(bytes(hdr) + raw)
+
+        def _regnlink(entries: list[tuple[int, int, int]]) -> bytes:
+            buf = bytearray(0x906)
+            struct.pack_into("<H", buf, 0x2C, 22)
+            for rid, cur_id, nxt_id in entries:
+                slot = bytearray(22)
+                struct.pack_into("<III", slot, 10, rid, cur_id, nxt_id)
+                buf.extend(slot)
+            return bytes(buf)
+
+        prog_id = 0x1000
+        rtn_coll_id = 0x1001
+        rtn_scl_id, rtn_lim_id = 0x2001, 0x2002
+        body_scl, cont_scl, sheet_scl = 0x3001, 0x3002, 0x3003
+        body_lim, cont_lim, sheet_lim = 0x4001, 0x4002, 0x4003
+        r_scl_1, r_lim_1, r_lim_2 = 0x5001, 0x5002, 0x5003
+
+        comps = (
+            _v24_comp(prog_id, 0, "PlantProgram", 0x0068, 0x0068)
+            + _v24_comp(rtn_coll_id, prog_id, "RxRoutineCollection", 0x0068, 0x006D)
+            + _v24_comp(rtn_scl_id, rtn_coll_id, "Scale_FBD", 0x0068, 0x006D)
+            + _v24_comp(rtn_lim_id, rtn_coll_id, "Limit_FBD", 0x0068, 0x006D)
+        )
+        nameless = (
+            _nl_link(body_scl, rtn_scl_id)
+            + _nl_link(cont_scl, body_scl)
+            + _nl_link(sheet_scl, cont_scl)
+            + _nl_link(body_lim, rtn_lim_id)
+            + _nl_link(cont_lim, body_lim)
+            + _nl_link(sheet_lim, cont_lim)
+        )
+        sb_region = (
+            _region_nt(r_scl_1, "OTL(SCL_01.EnableIn)MOV(Raw_In,SCL_01.In)XIC(SCL_01.EnableIn)SCL(SCL_01);")
+            + _region_nt(r_lim_1, "MOV(Raw_In,__l0001);")
+            + _region_nt(r_lim_2, "OTL(LEQ_01.EnableIn)MOV(__l0001,LEQ_01.In1)MOV(50,LEQ_01.In2)XIC(LEQ_01.EnableIn)LEQ(LEQ_01);")
+        )
+        regnlink = _regnlink(
+            [
+                (sheet_scl, sheet_scl, r_scl_1),
+                (sheet_scl, r_scl_1, 0xFFFFFFFF),
+                (sheet_lim, sheet_lim, r_lim_1),
+                (sheet_lim, r_lim_1, r_lim_2),
+                (sheet_lim, r_lim_2, 0xFFFFFFFF),
+            ]
+        )
+
+        # Case 1: With Nameless.Dat, both FBD routines resolve to their real names & program
+        acd_named = build_acd_bytes(
+            {
+                "Comps.Dat": comps,
+                "Nameless.Dat": nameless,
+                "SbRegion.Dat": sb_region,
+                "RegnLink.Dat": regnlink,
+            },
+            build_ver=3805,
+            compress=True,
+        )
+        ir_named = parse_acd(acd_named, "synth_fbd_named.ACD")
+        fbd_map = {(r.program, r.name): r for r in ir_named.all_routines() if r.language == "FBD"}
+        assert set(fbd_map) == {
+            ("PlantProgram", "Scale_FBD"),
+            ("PlantProgram", "Limit_FBD"),
+        }
+        assert [e["type"] for e in fbd_map[("PlantProgram", "Scale_FBD")].fbd_elements if e.get("kind") == "BLOCK"] == ["SCL"]
+        assert [e["type"] for e in fbd_map[("PlantProgram", "Limit_FBD")].fbd_elements if e.get("kind") == "BLOCK"] == ["LEQ"]
+
+        # Case 2: Without Nameless.Dat, fallback MainProgram.FBD_Routine is preserved
+        acd_fallback = build_acd_bytes(
+            {
+                "Comps.Dat": comps,
+                "SbRegion.Dat": sb_region,
+                "RegnLink.Dat": regnlink,
+            },
+            build_ver=3805,
+            compress=True,
+        )
+        ir_fb = parse_acd(acd_fallback, "synth_fbd_fallback.ACD")
+        fb_rtns = [r for r in ir_fb.all_routines() if r.language == "FBD"]
+        assert len(fb_rtns) == 1
+        assert (fb_rtns[0].program, fb_rtns[0].name) == ("MainProgram", "FBD_Routine")

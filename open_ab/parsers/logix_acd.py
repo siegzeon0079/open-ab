@@ -786,13 +786,63 @@ def _parse_regnlink_chains(
     return chains
 
 
+def _parse_nameless_parents(nameless_data: bytes) -> dict[int, int]:
+    """Extract ``obj_id -> parent_id`` links from ``Nameless.Dat`` ``0xFAFA`` records."""
+    parents: dict[int, int] = {}
+    for rec in iter_fafa_records(nameless_data):
+        p = rec.payload
+        if len(p) >= 12:
+            parent_id = struct.unpack_from("<I", p, 4)[0]
+            obj_id = struct.unpack_from("<I", p, 8)[0]
+            if obj_id and parent_id:
+                parents[obj_id] = parent_id
+    return parents
+
+
+def _resolve_fbd_routine_id(
+    sheet_id: int,
+    nl_parent: dict[int, int],
+    comps: dict[int, _CompEntry],
+) -> int | None:
+    """Walk ``Nameless.Dat`` parent links from an FBD sheet ID to its owning ``Comps.Dat`` routine."""
+    cur = sheet_id
+    seen: set[int] = set()
+    for _ in range(16):
+        if not cur or cur in seen:
+            return None
+        seen.add(cur)
+        entry = comps.get(cur)
+        if entry is not None and entry.class_id == 0x0068 and entry.mirror_class_id == 0x006D:
+            return cur
+        nxt = nl_parent.get(cur)
+        if nxt is None:
+            return None
+        cur = nxt
+    return None
+
+
 def _extract_sbregion_rll_and_fbd(
     sb_data: bytes, comps: dict[int, _CompEntry]
 ) -> tuple[dict[int, str], list[RungInfo], list[dict[str, Any]]]:
+    """Compatibility wrapper returning ``(rung_by_id, rungs, fbd_elements)``."""
+    rung_by_id, rungs, region_by_id, region_nt_texts, struct_fbd = _extract_sbregion_records(
+        sb_data, comps
+    )
+    fbd_elements = list(struct_fbd)
+    all_regions = list(region_by_id.values()) + region_nt_texts
+    if all_regions:
+        fbd_elements.extend(_parse_fbd_region_nt_records(all_regions))
+    return rung_by_id, rungs, fbd_elements
+
+
+def _extract_sbregion_records(
+    sb_data: bytes, comps: dict[int, _CompEntry]
+) -> tuple[dict[int, str], list[RungInfo], dict[int, str], list[str], list[dict[str, Any]]]:
     rung_by_id: dict[int, str] = {}
     rungs: list[RungInfo] = []
-    fbd_elements: list[dict[str, Any]] = []
+    region_by_id: dict[int, str] = {}
     region_nt_texts: list[str] = []
+    struct_fbd: list[dict[str, Any]] = []
     seen_rungs: set[str] = set()
 
     rung_nt_u16 = "Rung NT".encode("utf-16le")
@@ -822,13 +872,18 @@ def _extract_sbregion_rll_and_fbd(
 
         # Path A2: binary ASCII "REGION NT" marker (FBD region text)
         if len(p) >= 0x33 and p[6:15] == b"REGION NT":
+            reg_id = struct.unpack_from("<I", p, 2)[0]
             text_byte_len = struct.unpack_from("<I", p, 0x2F)[0]
             raw = p[0x33 : 0x33 + text_byte_len] if 0 < text_byte_len <= len(p) - 0x33 else p[0x33:]
             if len(raw) % 2:
                 raw = raw[:-1]
             decoded = raw.decode("utf-16le", errors="ignore").rstrip("\x00").strip()
             if decoded:
-                region_nt_texts.append(_resolve_obj_refs(decoded, comps))
+                resolved = _resolve_obj_refs(decoded, comps)
+                if reg_id:
+                    region_by_id[reg_id] = resolved
+                else:
+                    region_nt_texts.append(resolved)
             continue
 
         # Check for structured FBD record types in SbRegion.Dat
@@ -837,7 +892,7 @@ def _extract_sbregion_rll_and_fbd(
             if rec_type in (0x0011, 0x0007, 0x007F):
                 kind = {0x0011: "WIRE", 0x0007: "IREF", 0x007F: "SHEET_BLOCK"}[rec_type]
                 strings = _extract_utf16_strings(p[2:])
-                fbd_elements.append(
+                struct_fbd.append(
                     {
                         "kind": kind,
                         "record_type": f"0x{rec_type:04x}",
@@ -889,10 +944,7 @@ def _extract_sbregion_rll_and_fbd(
                         )
                     )
 
-    if region_nt_texts:
-        fbd_elements.extend(_parse_fbd_region_nt_records(region_nt_texts))
-
-    return rung_by_id, rungs, fbd_elements
+    return rung_by_id, rungs, region_by_id, region_nt_texts, struct_fbd
 
 
 def _extract_nameless_st_and_fbd(
@@ -1268,13 +1320,19 @@ def parse_acd(data: bytes, source_name: str = "") -> ProjectIR:
 
     rung_by_id: dict[int, str] = {}
     rungs: list[RungInfo] = []
+    region_by_id: dict[int, str] = {}
+    unkeyed_region_texts: list[str] = []
     fbd_elements: list[dict[str, Any]] = []
     if sb_data and "SbRegion.Dat" not in wrapped_streams:
-        rung_by_id, rungs, sb_fbd = _extract_sbregion_rll_and_fbd(sb_data, comps)
-        fbd_elements.extend(sb_fbd)
+        rung_by_id, rungs, region_by_id, unkeyed_region_texts, struct_fbd = _extract_sbregion_records(
+            sb_data, comps
+        )
+        fbd_elements.extend(struct_fbd)
 
+    nl_parent: dict[int, int] = {}
     st_blocks: list[tuple[str, list[str]]] = []
     if nameless_data and "Nameless.Dat" not in wrapped_streams:
+        nl_parent = _parse_nameless_parents(nameless_data)
         st_blocks, nl_fbd = _extract_nameless_st_and_fbd(nameless_data, comps)
         fbd_elements.extend(nl_fbd)
 
@@ -1360,6 +1418,44 @@ def parse_acd(data: bytes, source_name: str = "") -> ProjectIR:
         )
         if not prog.main_routine:
             prog.main_routine = owner_name
+
+    # Attribute REGION NT chains to their real owning Comps.Dat FBD routine via
+    # RegnLink.Dat (sheet_id) + Nameless.Dat (obj_id -> parent_id) 3-hop links.
+    attributed_reg_ids: set[int] = set()
+    fbd_regions_by_routine: dict[int, list[str]] = {}
+    if rl_data and region_by_id and nl_parent and "RegnLink.Dat" not in wrapped_streams:
+        for sheet_id, ordered_reg_ids in _parse_regnlink_chains(rl_data, region_by_id):
+            rtn_obj_id = _resolve_fbd_routine_id(sheet_id, nl_parent, comps)
+            if rtn_obj_id is None:
+                continue
+            comp = comps.get(rtn_obj_id)
+            if comp is None or comp.class_id == _DELETED_ROUTINE_CLASS:
+                continue
+            fbd_regions_by_routine.setdefault(rtn_obj_id, []).extend(
+                region_by_id[rid] for rid in ordered_reg_ids
+            )
+            attributed_reg_ids.update(ordered_reg_ids)
+
+    for rtn_obj_id, texts in fbd_regions_by_routine.items():
+        comp = comps[rtn_obj_id]
+        prog_name = _resolve_program_name(comp, comps, ctrl_name)
+        prog = programs_by_name.setdefault(prog_name, ProgramInfo(name=prog_name, routines=[]))
+        prog.routines.append(
+            RoutineInfo(
+                name=comp.name,
+                language="FBD",
+                program=prog_name,
+                fbd_elements=_parse_fbd_region_nt_records(texts),
+            )
+        )
+        if not prog.main_routine:
+            prog.main_routine = comp.name
+
+    fallback_region_texts = [
+        text for rid, text in region_by_id.items() if rid not in attributed_reg_ids
+    ] + unkeyed_region_texts
+    if fallback_region_texts:
+        fbd_elements.extend(_parse_fbd_region_nt_records(fallback_region_texts))
 
     if fbd_elements:
         prog = programs_by_name.setdefault("MainProgram", ProgramInfo(name="MainProgram", routines=[]))

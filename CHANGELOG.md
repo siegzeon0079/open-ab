@@ -3,6 +3,14 @@
 All notable changes to `open-ab` are documented in this file.
 This project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.10] - 2026-12-26
+
+### Fixed
+- **Lower leading conditions inside mixed `RLL → FBD` / `RLL → ST` output branches** in `open_ab/ladder/lang_convert.py`:
+  - Call `_split_cond_and_outputs()` on `SeriesNode` inside `_wire_output()` and `_collect_output_stmts()` so rungs like `XIC(A)XIO(B)[XIC(C) TON(T1,?,?) ,OTL(D)]` emit an `AND` block feeding `TON.EN` (and a nested `IF C THEN ... END_IF;` in ST) instead of literal `BLOCK(type="XIC")` / `BLOCK(type="XIO")` blocks.
+- **Attribute `.ACD` FBD `REGION NT` chains to their real `Comps.Dat` routine & program** in `open_ab/parsers/logix_acd.py`:
+  - Parse `Nameless.Dat` `0xFAFA` parent links (`obj_id -> parent_id`) and walk from each `RegnLink.Dat` FBD `sheet_id` to its owning `Comps.Dat` routine `obj_id` (3 hops), emitting separate FBD routines under their real `name` and owning `program` while keeping `MainProgram.FBD_Routine` as fallback when unlinked.
+
 ## [0.4.9] - 2026-12-26
 
 ### Fixed
