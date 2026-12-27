@@ -218,3 +218,15 @@ All 5 demos are generated programmatically by `open_ab/demos/generator.py` using
 * **Dual Headless-Chromium Verification Gates:**
   * `scripts/visual_verify.py`: 25 checks across all 5 synthetic demos × (`Light`, `Dark`, `ES`, `Classic`, `Compact`).
   * `scripts/smoke_test.py`: 12 checks covering CLI `--version`, multi-family CLI exports (`L5X`, `ACD v15`, `.ccwarc`, `.csf`), web cache-busting tags, live Pyodide `.ACD v15` + `.L5X` drops, segmented toggle switching, `#export-select` `.L5X` reset, and 0 console/page errors (plus optional `--live` GitHub Pages HTTP 200 verification).
+
+### 6.5 Format Depth, FBD Layout & ACD Attribution (`v0.4.6`–`v0.5.0`)
+
+* **FactoryTalk Optix (`hmi_optix.py`):** Nested ZIP root-wrapper normalization, `MainWindow`/`Window`/`Dialog`/`ScreenType`/`TabPanel` + `LeftMargin`/`TopMargin` widget extraction (`Nodes/UI/**/*.yaml`), `Model`/`Retentivity`/`Alarms`/`CommDrivers` tag extraction, `Translations` locales, and `ProjectFiles/NetSolution/*.cs` C# NetLogic routines surfaced in the Logic tab.
+* **PanelView Plus (`hmi_pvplus.py`, `detector.py`, `html_dossier.py`):** `ls00000409` string-table caption mapping, `.mer`/`.ggfx` routing, and bilingual `Widgets & Tag Bindings` / `Widgets y Enlaces de Tags` tables beneath HMI screen SVGs.
+* **CCW Micro800 (`ccw_micro800.py`):** `<PouBody>` XML body extraction and non-POU metadata filtering across `.ccwarc`, `.UDFB.7z`, and `.zip` archives.
+* **FBD Layout & Language Conversion (`svg_fbd.py`, `lang_convert.py`):** Target-pin-aware upstream row ordering with top corridor routing (`oy0 - 7.0`), and mixed output-branch `SeriesNode` condition lowering (`AND` in `RLL → FBD`, nested `IF ... THEN ... END_IF;` in `RLL → ST`).
+* **Studio 5000 `.ACD` FBD Reconstruction & Attribution (`logix_acd.py`):**
+  * Unlocked Studio 5000 v33–v36 `.ACD` projects store cleartext UTF-16LE `Rung NT` and `REGION NT` in `SbRegion.Dat` (`aa96=False`), with native `?` placeholders for runtime timer/counter `.PRE`/`.ACC` args; `aa 96 aa 0a` high-entropy wrapping triggers `OA004`.
+  * Pass (0) 6-record FBD conditional-branch reconstruction (`LEQ`/`GRT`/comparison blocks), `RECON(...)`/`JMP`/`LBL NOP()` scaffolding suppression, and per-pin literal `IREF` nodes for zero-crossing constant wiring.
+  * 3-hop `Nameless.Dat` parent-chain resolution (`parent_id` @ `rec[14:18]`, `obj_id` @ `rec[18:22]`) mapping `RegnLink.Dat` `sheet_id` chains to their owning `Comps.Dat` routine `obj_id` (splitting multi-FBD-routine projects under their real names and programs, keeping `MainProgram.FBD_Routine` as fallback).
+  * PanelView 800 `.cha` (`cHMIP` header + encrypted payload at `0x50`) documented as `OA004` metadata-only HMI screen.

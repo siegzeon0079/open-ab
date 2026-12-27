@@ -520,3 +520,81 @@ class TestSvgFbdRenderer:
         fb_rtns = [r for r in ir_fb.all_routines() if r.language == "FBD"]
         assert len(fb_rtns) == 1
         assert (fb_rtns[0].program, fb_rtns[0].name) == ("MainProgram", "FBD_Routine")
+
+    def test_acd_fbd_per_pin_literal_irefs_zero_crossings(self) -> None:
+        import re
+
+        from open_ab.parsers.logix_acd import _parse_fbd_region_nt_records
+
+        region_texts = [
+            "MOV(Sensor_Raw,__l0001);",
+            (
+                "OTL(SCL_01.EnableIn)"
+                "MOV(__l0001,SCL_01.In)"
+                "MOV(0,SCL_01.InRawMin)"
+                "MOV(300,SCL_01.InEUMax)"
+                "MOV(0,SCL_01.InEUMin)"
+                "XIC(SCL_01.EnableIn)SCL(SCL_01);"
+            ),
+            "MOV(SCL_01.Out,Scaled_PV);",
+        ]
+
+        elements = _parse_fbd_region_nt_records(region_texts)
+        zero_irefs = [e for e in elements if e.get("kind") == "IREF" and e.get("operand") == "0"]
+        assert len(zero_irefs) == 2
+
+        rtn = RoutineInfo(name="ScaleZeroCross_FBD", language="FBD", fbd_elements=elements)
+        layout = layout_fbd(rtn)
+        ET.fromstring(layout.svg)
+        assert_no_fbd_overlaps(layout)
+
+        segs: list[tuple[tuple[float, float], tuple[float, float]]] = []
+        for d in re.findall(r'<path class="wire[^"]*" d="([^"]+)"', layout.svg):
+            pts = [
+                (float(x), float(y))
+                for x, y in re.findall(r"[ML]\s*([-\d.]+)\s+([-\d.]+)", d)
+            ]
+            for i in range(len(pts) - 1):
+                segs.append((pts[i], pts[i + 1]))
+
+        eps = 0.5
+        wire_crossings = 0
+        for i, ((ax1, ay1), (ax2, ay2)) in enumerate(segs):
+            a_h = abs(ay1 - ay2) < eps
+            a_v = abs(ax1 - ax2) < eps
+            for (bx1, by1), (bx2, by2) in segs[i + 1 :]:
+                b_h = abs(by1 - by2) < eps
+                b_v = abs(bx1 - bx2) < eps
+                if a_h and b_v:
+                    if (
+                        min(ax1, ax2) + eps < bx1 < max(ax1, ax2) - eps
+                        and min(by1, by2) + eps < ay1 < max(by1, by2) - eps
+                    ):
+                        wire_crossings += 1
+                elif (
+                    a_v
+                    and b_h
+                    and min(bx1, bx2) + eps < ax1 < max(bx1, bx2) - eps
+                    and min(ay1, ay2) + eps < by1 < max(ay1, ay2) - eps
+                ):
+                    wire_crossings += 1
+        assert wire_crossings == 0
+
+        box_crossings = 0
+        for (x1, y1), (x2, y2) in segs:
+            if abs(y1 - y2) < eps:
+                lo, hi = min(x1, x2), max(x1, x2)
+                for b in layout.boxes:
+                    if (
+                        b.y + eps < y1 < b.y + b.height - eps
+                        and lo < b.x + b.width - eps
+                        and hi > b.x + eps
+                        and not (abs(hi - b.x) <= eps or abs(lo - (b.x + b.width)) <= eps)
+                    ):
+                        box_crossings += 1
+            elif abs(x1 - x2) < eps:
+                lo, hi = min(y1, y2), max(y1, y2)
+                for b in layout.boxes:
+                    if b.x + eps < x1 < b.x + b.width - eps and lo < b.y + b.height - eps and hi > b.y + eps:
+                        box_crossings += 1
+        assert box_crossings == 0

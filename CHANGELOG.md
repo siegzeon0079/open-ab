@@ -3,6 +3,13 @@
 All notable changes to `open-ab` are documented in this file.
 This project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.0] - 2026-12-26
+
+### Added & Fixed
+- **Per-pin literal `IREF`s in `.ACD` FBD reconstruction** (`open_ab/parsers/logix_acd.py`): keep deduplicating real tag `IREF`s by name, while emitting dedicated `IREF` nodes for numeric/base/boolean literals (`0`, `300`, `1.5`, `-1`, `16#...`, `TRUE`, `FALSE`) so repeated constants on non-adjacent pins (e.g. `SCL.InRawMin=0` and `SCL.InEUMin=0` straddling `InEUMax=300`) render with **0 wire-wire crossings** and **0 wire-box crossings**.
+- **Architecture documentation synced (`v0.4.6`–`v0.5.0`)** in `docs/architecture.md` covering FactoryTalk Optix depth, PanelView Plus captions & `.mer`/`.ggfx`, CCW Micro800 `<PouBody>` UDFB extraction, target-pin-aware FBD routing & mixed output-branch lowering, and Studio 5000 `.ACD` FBD conditional reconstruction + 3-hop `Nameless.Dat` routine attribution.
+- **Milestone release** consolidating `v0.4.0`–`v0.4.10` (4/4 IEC 61131-3 visualizers, two-level segmented language switcher, pure-stdlib `.L5X` exporter, zero-crossing FBD rendering, and clean-room verified multi-family parsing).
+
 ## [0.4.10] - 2026-12-26
 
 ### Fixed

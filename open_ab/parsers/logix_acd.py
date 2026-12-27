@@ -325,6 +325,10 @@ _DELETED_ROUTINE_CLASS = 0x806D
 _SENTINEL_ID = 0xFFFFFFFF
 
 _TEMP_WIRE_RE = re.compile(r"^__[lL][0-9a-fA-F]+$")
+_LITERAL_IREF_RE = re.compile(
+    r"^(?:[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|(?:2|8|16)#[0-9A-Fa-f_]+|TRUE|FALSE)$",
+    re.IGNORECASE,
+)
 _MOV_CALL_RE = re.compile(r"\bMOVE?\(\s*([^,()]+?)\s*,\s*([^,()]+?)\s*\)")
 _BOOL_WIRE_RE = re.compile(r"\bXIC\(\s*([^()]+?)\s*\)\s*OTE\(\s*([^()]+?)\s*\)(?:\s*ATI\(\))?")
 _ENABLEIN_BLOCK_RE = re.compile(
@@ -683,11 +687,18 @@ def _parse_fbd_region_nt_records(region_texts: list[str]) -> list[dict[str, Any]
                 from_id = cand_id
                 from_param = src_param
         if not from_id:
-            iref_id = iref_by_operand.get(src.lower())
-            if iref_id is None:
+            if _LITERAL_IREF_RE.fullmatch(src):
+                # Emit a dedicated IREF per literal pin so repeated constants
+                # (e.g. InRawMin=0 and InEUMin=0 straddling InEUMax=300) do not
+                # create crossing fan-out trunks.
                 iref_id = f"iref_{len(irefs)}"
-                iref_by_operand[src.lower()] = iref_id
                 irefs.append({"kind": "IREF", "id": iref_id, "operand": src})
+            else:
+                iref_id = iref_by_operand.get(src.lower())
+                if iref_id is None:
+                    iref_id = f"iref_{len(irefs)}"
+                    iref_by_operand[src.lower()] = iref_id
+                    irefs.append({"kind": "IREF", "id": iref_id, "operand": src})
             from_id = iref_id
         wkey = (from_id, from_param, dst_id, dst_param)
         if wkey not in seen_wires:
