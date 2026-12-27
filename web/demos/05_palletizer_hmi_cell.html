@@ -619,6 +619,13 @@ html.embedded #compact-theme-toggle {
   overflow: hidden;
   margin-bottom: 16px;
 }
+.compact-section-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .compact-section-head {
   font-size: 16px;
   font-weight: 700;
@@ -962,7 +969,7 @@ html.embedded #compact-theme-toggle {
         </div>
         <textarea class="raw-source hidden" aria-hidden="true">&lt;?xml version=&#x27;1.0&#x27; encoding=&#x27;utf-8&#x27;?&gt;
 &lt;project xmlns=&quot;http://www.plcopen.org/xml/tc6_0201&quot; xmlns:xhtml=&quot;http://www.w3.org/1999/xhtml&quot;&gt;
-  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.4.1&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
+  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.4.2&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
   &lt;contentHeader name=&quot;Palletizer_HMI&quot;&gt;
     &lt;coordinateInfo&gt;
       &lt;fbd&gt;
@@ -1098,7 +1105,7 @@ html.embedded #compact-theme-toggle {
 </textarea>
         <pre class="code-well">&lt;?xml version=&#x27;1.0&#x27; encoding=&#x27;utf-8&#x27;?&gt;
 &lt;project xmlns=&quot;http://www.plcopen.org/xml/tc6_0201&quot; xmlns:xhtml=&quot;http://www.w3.org/1999/xhtml&quot;&gt;
-  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.4.1&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
+  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.4.2&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
   &lt;contentHeader name=&quot;Palletizer_HMI&quot;&gt;
     &lt;coordinateInfo&gt;
       &lt;fbd&gt;
@@ -1269,7 +1276,15 @@ html.embedded #compact-theme-toggle {
         </div>
       </section>
       <section id="c-logic" class="compact-section">
-        <div class="compact-section-head" data-i18n="tabLogic" data-count=" (0)">Logic (0)</div>
+        <div class="compact-section-head compact-section-head-row">
+          <span data-i18n="tabLogic" data-count=" (0)">Logic (0)</span>
+          <div class="seg-toggle bulk-view-toggle" id="compact-bulk-view-toggle" role="group" aria-label="View all routines as">
+            <button class="seg-btn active" data-bulk-view="default" type="button" data-i18n="bulkDefault">Default</button>
+            <button class="seg-btn" data-bulk-view="lad" type="button" data-i18n="bulkAllLad">All LAD</button>
+            <button class="seg-btn" data-bulk-view="fbd" type="button" data-i18n="bulkAllFbd">All FBD</button>
+            <button class="seg-btn" data-bulk-view="st" type="button" data-i18n="bulkAllSt">All ST</button>
+          </div>
+        </div>
         <div class="compact-section-body"><p class="muted" data-i18n="noRoutinesMsg">No PLC logic routines were found in this archive.</p></div>
       </section>
       <section id="c-hmi" class="compact-section"><div class="compact-section-head" data-i18n="tabHmi" data-count=" (2)">HMI (2)</div><div class="compact-section-body"><div class="rung-card" id="hmi-screen-0"><div class="rung-head"><span><strong>Faults</strong><span class="rung-comment">800x600 · <span data-i18n-tpl="hmiMetaWidgets" data-n="6">6 widget(s)</span> · <span data-i18n="modeOnTop">On-Top</span> · 500 ms</span></span><span class="rung-head-actions"><span class="badge">HMI</span><button type="button" class="btn btn-copy-png" data-i18n="copyPng">Copy PNG</button></span></div><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="848" height="684" viewBox="0 0 848 684" class="logic-svg hmi-svg" role="img" aria-label="Faults">
@@ -1396,7 +1411,7 @@ html.embedded #compact-theme-toggle {
         <div class="compact-section-head" data-i18n="tabPlcopen">PLCopen XML</div>
         <pre class="code-well">&lt;?xml version=&#x27;1.0&#x27; encoding=&#x27;utf-8&#x27;?&gt;
 &lt;project xmlns=&quot;http://www.plcopen.org/xml/tc6_0201&quot; xmlns:xhtml=&quot;http://www.w3.org/1999/xhtml&quot;&gt;
-  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.4.1&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
+  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.4.2&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
   &lt;contentHeader name=&quot;Palletizer_HMI&quot;&gt;
     &lt;coordinateInfo&gt;
       &lt;fbd&gt;
@@ -1535,7 +1550,7 @@ html.embedded #compact-theme-toggle {
   </div>
 
   <footer class="footer">
-    Generated offline by <strong>open-ab 0.4.1</strong> (clean-room MIT). Not affiliated with Rockwell Automation or Allen-Bradley.
+    Generated offline by <strong>open-ab 0.4.2</strong> (clean-room MIT). Not affiliated with Rockwell Automation or Allen-Bradley.
   </footer>
   <script>
 (function() {
@@ -1612,6 +1627,12 @@ html.embedded #compact-theme-toggle {
       tbHmi: "HMI Screens & Tag Links",
       subFbdElements: "FBD Elements",
       subSfcElements: "SFC Elements",
+      sfcCardTitle: "Sequential Function Chart",
+      sfcInitialStep: "Initial Step",
+      sfcStep: "Step",
+      sfcTransition: "Transition",
+      sfcBranch: "Branch",
+      sfcStop: "Stop",
       subDrivesAxes: "Drives, Axes & Technology Objects",
       subVfdDiffs: "VFD Changed-From-Default Parameter Diffs",
       subHmiInventory: "HMI Inventory",
@@ -1734,6 +1755,12 @@ html.embedded #compact-theme-toggle {
       tbHmi: "Pantallas HMI y Vínculos de Etiquetas",
       subFbdElements: "Elementos FBD",
       subSfcElements: "Elementos SFC",
+      sfcCardTitle: "Gráfico Secuencial (SFC)",
+      sfcInitialStep: "Paso Inicial",
+      sfcStep: "Paso",
+      sfcTransition: "Transición",
+      sfcBranch: "Rama",
+      sfcStop: "Parada",
       subDrivesAxes: "Variadores, Ejes y Objetos Tecnológicos",
       subVfdDiffs: "Diferencias de Parámetros VFD respecto al Valor por Defecto",
       subHmiInventory: "Inventario HMI",
@@ -1946,7 +1973,7 @@ html.embedded #compact-theme-toggle {
   }
 
   function applyBulkView(mode) {
-    document.querySelectorAll("#bulk-view-toggle .seg-btn").forEach(function(b) {
+    document.querySelectorAll(".bulk-view-toggle .seg-btn").forEach(function(b) {
       b.classList.toggle("active", b.getAttribute("data-bulk-view") === mode);
     });
     document.querySelectorAll(".rung-card[data-native-view]").forEach(function(card) {
@@ -1955,7 +1982,7 @@ html.embedded #compact-theme-toggle {
     });
   }
 
-  document.querySelectorAll("#bulk-view-toggle .seg-btn").forEach(function(btn) {
+  document.querySelectorAll(".bulk-view-toggle .seg-btn").forEach(function(btn) {
     btn.addEventListener("click", function() {
       applyBulkView(btn.getAttribute("data-bulk-view") || "default");
     });

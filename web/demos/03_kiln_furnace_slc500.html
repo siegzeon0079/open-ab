@@ -619,6 +619,13 @@ html.embedded #compact-theme-toggle {
   overflow: hidden;
   margin-bottom: 16px;
 }
+.compact-section-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .compact-section-head {
   font-size: 16px;
   font-weight: 700;
@@ -1197,7 +1204,7 @@ B3:<span class="hl-num">0</span><span class="hl-op">/</span><span class="hl-num"
         </div>
         <textarea class="raw-source hidden" aria-hidden="true">&lt;?xml version=&#x27;1.0&#x27; encoding=&#x27;utf-8&#x27;?&gt;
 &lt;project xmlns=&quot;http://www.plcopen.org/xml/tc6_0201&quot; xmlns:xhtml=&quot;http://www.w3.org/1999/xhtml&quot;&gt;
-  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.4.1&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
+  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.4.2&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
   &lt;contentHeader name=&quot;KILN_FURNACE_SLC505&quot;&gt;
     &lt;coordinateInfo&gt;
       &lt;fbd&gt;
@@ -1495,7 +1502,7 @@ B3:<span class="hl-num">0</span><span class="hl-op">/</span><span class="hl-num"
 </textarea>
         <pre class="code-well">&lt;?xml version=&#x27;1.0&#x27; encoding=&#x27;utf-8&#x27;?&gt;
 &lt;project xmlns=&quot;http://www.plcopen.org/xml/tc6_0201&quot; xmlns:xhtml=&quot;http://www.w3.org/1999/xhtml&quot;&gt;
-  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.4.1&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
+  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.4.2&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
   &lt;contentHeader name=&quot;KILN_FURNACE_SLC505&quot;&gt;
     &lt;coordinateInfo&gt;
       &lt;fbd&gt;
@@ -1828,7 +1835,15 @@ B3:<span class="hl-num">0</span><span class="hl-op">/</span><span class="hl-num"
         </div>
       </section>
       <section id="c-logic" class="compact-section">
-        <div class="compact-section-head" data-i18n="tabLogic" data-count=" (1)">Logic (1)</div>
+        <div class="compact-section-head compact-section-head-row">
+          <span data-i18n="tabLogic" data-count=" (1)">Logic (1)</span>
+          <div class="seg-toggle bulk-view-toggle" id="compact-bulk-view-toggle" role="group" aria-label="View all routines as">
+            <button class="seg-btn active" data-bulk-view="default" type="button" data-i18n="bulkDefault">Default</button>
+            <button class="seg-btn" data-bulk-view="lad" type="button" data-i18n="bulkAllLad">All LAD</button>
+            <button class="seg-btn" data-bulk-view="fbd" type="button" data-i18n="bulkAllFbd">All FBD</button>
+            <button class="seg-btn" data-bulk-view="st" type="button" data-i18n="bulkAllSt">All ST</button>
+          </div>
+        </div>
         <div class="compact-section-body"><div class="card"><div class="pane-head"><div><span class="pane-title">LAD 2.MAIN</span> <span class="badge">RLL</span></div><span class="muted"></span></div><div class="pane-body"><div class="rung-card" data-native-view="lad"><div class="rung-head"><span><strong>Rung 0</strong></span><span class="rung-head-actions"><div class="seg-toggle" role="group" aria-label="Rung view"><button type="button" class="seg-btn active" data-card-view="lad">LAD</button><button type="button" class="seg-btn" data-card-view="fbd">FBD</button><button type="button" class="seg-btn" data-card-view="st">ST</button></div><span class="badge">RLL</span><button type="button" class="btn btn-copy-png" data-i18n="copyPng">Copy PNG</button></span></div><div class="card-view active" data-view="lad"><div class="rung-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="200" viewBox="0 0 960 200" class="logic-svg lad-svg" role="img" aria-label="Rung 0">
 <style>.svg-hdr-bg{fill:var(--svg-hdr-bg,#E8EDF3);}.svg-hdr-line{stroke:var(--svg-hdr-border,#CBD5E1);stroke-width:1;}.rung-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:13px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.lad-pill-txt{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10px;font-weight:700;fill:#FFFFFF;}.canvas-bg{fill:var(--svg-bg,#FFFFFF);}.rail{stroke:var(--svg-rail,#1E242B);stroke-width:2.5;stroke-linecap:square;}.wire{stroke:var(--svg-wire,#525D6B);stroke-width:1.6;}.sym{stroke:var(--svg-sym,#1E242B);stroke-width:2;fill:none;stroke-linecap:round;}.sym-accent{stroke:var(--svg-sym-accent,#2563EB);stroke-width:2;fill:none;stroke-linecap:round;}.sym-mod{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:12px;font-weight:700;fill:var(--svg-sym-accent,#2563EB);}.var-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:600;fill:var(--svg-var-lbl,#1E242B);}.fn-box{fill:var(--svg-box,#FFFFFF);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1.5;}.fn-hdr{fill:var(--svg-box-hdr,#E2E8F0);stroke:var(--svg-box-stroke,#525D6B);stroke-width:1;}.fn-title{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:11.5px;font-weight:700;fill:var(--svg-var-lbl,#1E242B);}.pin-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-pin-lbl,#525D6B);}.inst-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:600;fill:var(--svg-inst-lbl,#525D6B);}.param-lbl{font-family:ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--svg-var-lbl,#1E242B);}</style>
 <g class="svg-hdr">
@@ -2259,7 +2274,7 @@ B3:<span class="hl-num">0</span><span class="hl-op">/</span><span class="hl-num"
         <div class="compact-section-head" data-i18n="tabPlcopen">PLCopen XML</div>
         <pre class="code-well">&lt;?xml version=&#x27;1.0&#x27; encoding=&#x27;utf-8&#x27;?&gt;
 &lt;project xmlns=&quot;http://www.plcopen.org/xml/tc6_0201&quot; xmlns:xhtml=&quot;http://www.w3.org/1999/xhtml&quot;&gt;
-  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.4.1&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
+  &lt;fileHeader companyName=&quot;open-ab&quot; productName=&quot;open-ab&quot; productVersion=&quot;0.4.2&quot; creationDateTime=&quot;2026-01-15T00:00:00&quot; /&gt;
   &lt;contentHeader name=&quot;KILN_FURNACE_SLC505&quot;&gt;
     &lt;coordinateInfo&gt;
       &lt;fbd&gt;
@@ -2560,7 +2575,7 @@ B3:<span class="hl-num">0</span><span class="hl-op">/</span><span class="hl-num"
   </div>
 
   <footer class="footer">
-    Generated offline by <strong>open-ab 0.4.1</strong> (clean-room MIT). Not affiliated with Rockwell Automation or Allen-Bradley.
+    Generated offline by <strong>open-ab 0.4.2</strong> (clean-room MIT). Not affiliated with Rockwell Automation or Allen-Bradley.
   </footer>
   <script>
 (function() {
@@ -2637,6 +2652,12 @@ B3:<span class="hl-num">0</span><span class="hl-op">/</span><span class="hl-num"
       tbHmi: "HMI Screens & Tag Links",
       subFbdElements: "FBD Elements",
       subSfcElements: "SFC Elements",
+      sfcCardTitle: "Sequential Function Chart",
+      sfcInitialStep: "Initial Step",
+      sfcStep: "Step",
+      sfcTransition: "Transition",
+      sfcBranch: "Branch",
+      sfcStop: "Stop",
       subDrivesAxes: "Drives, Axes & Technology Objects",
       subVfdDiffs: "VFD Changed-From-Default Parameter Diffs",
       subHmiInventory: "HMI Inventory",
@@ -2759,6 +2780,12 @@ B3:<span class="hl-num">0</span><span class="hl-op">/</span><span class="hl-num"
       tbHmi: "Pantallas HMI y Vínculos de Etiquetas",
       subFbdElements: "Elementos FBD",
       subSfcElements: "Elementos SFC",
+      sfcCardTitle: "Gráfico Secuencial (SFC)",
+      sfcInitialStep: "Paso Inicial",
+      sfcStep: "Paso",
+      sfcTransition: "Transición",
+      sfcBranch: "Rama",
+      sfcStop: "Parada",
       subDrivesAxes: "Variadores, Ejes y Objetos Tecnológicos",
       subVfdDiffs: "Diferencias de Parámetros VFD respecto al Valor por Defecto",
       subHmiInventory: "Inventario HMI",
@@ -2971,7 +2998,7 @@ B3:<span class="hl-num">0</span><span class="hl-op">/</span><span class="hl-num"
   }
 
   function applyBulkView(mode) {
-    document.querySelectorAll("#bulk-view-toggle .seg-btn").forEach(function(b) {
+    document.querySelectorAll(".bulk-view-toggle .seg-btn").forEach(function(b) {
       b.classList.toggle("active", b.getAttribute("data-bulk-view") === mode);
     });
     document.querySelectorAll(".rung-card[data-native-view]").forEach(function(card) {
@@ -2980,7 +3007,7 @@ B3:<span class="hl-num">0</span><span class="hl-op">/</span><span class="hl-num"
     });
   }
 
-  document.querySelectorAll("#bulk-view-toggle .seg-btn").forEach(function(btn) {
+  document.querySelectorAll(".bulk-view-toggle .seg-btn").forEach(function(btn) {
     btn.addEventListener("click", function() {
       applyBulkView(btn.getAttribute("data-bulk-view") || "default");
     });

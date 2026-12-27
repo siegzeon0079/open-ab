@@ -271,6 +271,7 @@ def test_segmented_language_toggles_and_converters() -> None:
         doc = export_html_dossier(ir)
 
     assert 'id="bulk-view-toggle"' in doc
+    assert 'id="compact-bulk-view-toggle"' in doc
     assert 'data-bulk-view="default"' in doc
     assert 'data-bulk-view="lad"' in doc
     assert 'data-bulk-view="fbd"' in doc
@@ -279,6 +280,13 @@ def test_segmented_language_toggles_and_converters() -> None:
     assert 'data-card-view="fbd"' in doc
     assert 'data-card-view="sfc"' in doc
     assert 'data-card-view="st"' in doc
+    assert 'data-i18n="sfcCardTitle"' in doc
+    assert 'data-i18n="sfcInitialStep"' in doc
+    assert 'data-i18n="sfcStep"' in doc
+    assert 'data-i18n="sfcTransition"' in doc
+    assert "Paso Inicial" in doc
+    assert "Transición" in doc
+    assert "Gráfico Secuencial (SFC)" in doc
 
     # FBD -> ST and SFC -> ST produce readable ST listings
     fbd_prog_rtn = next(r for r in ir.programs[0].routines if r.language == "FBD")

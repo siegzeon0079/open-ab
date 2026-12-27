@@ -640,6 +640,13 @@ html.embedded #compact-theme-toggle {
   overflow: hidden;
   margin-bottom: 16px;
 }
+.compact-section-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .compact-section-head {
   font-size: 16px;
   font-weight: 700;
@@ -730,6 +737,12 @@ _DOSSIER_JS = """
       tbHmi: "HMI Screens & Tag Links",
       subFbdElements: "FBD Elements",
       subSfcElements: "SFC Elements",
+      sfcCardTitle: "Sequential Function Chart",
+      sfcInitialStep: "Initial Step",
+      sfcStep: "Step",
+      sfcTransition: "Transition",
+      sfcBranch: "Branch",
+      sfcStop: "Stop",
       subDrivesAxes: "Drives, Axes & Technology Objects",
       subVfdDiffs: "VFD Changed-From-Default Parameter Diffs",
       subHmiInventory: "HMI Inventory",
@@ -852,6 +865,12 @@ _DOSSIER_JS = """
       tbHmi: "Pantallas HMI y Vínculos de Etiquetas",
       subFbdElements: "Elementos FBD",
       subSfcElements: "Elementos SFC",
+      sfcCardTitle: "Gráfico Secuencial (SFC)",
+      sfcInitialStep: "Paso Inicial",
+      sfcStep: "Paso",
+      sfcTransition: "Transición",
+      sfcBranch: "Rama",
+      sfcStop: "Parada",
       subDrivesAxes: "Variadores, Ejes y Objetos Tecnológicos",
       subVfdDiffs: "Diferencias de Parámetros VFD respecto al Valor por Defecto",
       subHmiInventory: "Inventario HMI",
@@ -1064,7 +1083,7 @@ _DOSSIER_JS = """
   }
 
   function applyBulkView(mode) {
-    document.querySelectorAll("#bulk-view-toggle .seg-btn").forEach(function(b) {
+    document.querySelectorAll(".bulk-view-toggle .seg-btn").forEach(function(b) {
       b.classList.toggle("active", b.getAttribute("data-bulk-view") === mode);
     });
     document.querySelectorAll(".rung-card[data-native-view]").forEach(function(card) {
@@ -1073,7 +1092,7 @@ _DOSSIER_JS = """
     });
   }
 
-  document.querySelectorAll("#bulk-view-toggle .seg-btn").forEach(function(btn) {
+  document.querySelectorAll(".bulk-view-toggle .seg-btn").forEach(function(btn) {
     btn.addEventListener("click", function() {
       applyBulkView(btn.getAttribute("data-bulk-view") || "default");
     });
@@ -1332,7 +1351,7 @@ def _render_routine_detail(
             sfc_st = sfc_routine_to_st(routine)
             blocks.append(
                 '<div class="rung-card" data-native-view="sfc">'
-                '<div class="rung-head"><span><strong>Sequential Function Chart</strong></span>'
+                '<div class="rung-head"><span><strong data-i18n="sfcCardTitle">Sequential Function Chart</strong></span>'
                 '<span class="rung-head-actions">'
                 '<div class="seg-toggle" role="group" aria-label="SFC view">'
                 '<button type="button" class="seg-btn active" data-card-view="sfc">SFC</button>'
@@ -1350,19 +1369,34 @@ def _render_routine_detail(
         sfc_rows = []
         for s in routine.sfc.steps:
             acts_txt = ", ".join(f"[{a.qualifier}] {a.operand or a.id}" for a in s.actions) or "—"
+            kind_key = "sfcInitialStep" if s.initial else "sfcStep"
             kind_lbl = "Initial Step" if s.initial else "Step"
             sfc_rows.append(
                 f'<tr><td class="num mono">{_esc(s.id)}</td>'
-                f'<td><span class="badge">{kind_lbl}</span></td>'
+                f'<td><span class="badge" data-i18n="{kind_key}">{kind_lbl}</span></td>'
                 f'<td class="mono">{_esc(s.operand)}</td>'
                 f'<td class="muted">{_esc(acts_txt)}</td></tr>'
             )
         for t in routine.sfc.transitions:
             sfc_rows.append(
                 f'<tr><td class="num mono">{_esc(t.id)}</td>'
-                '<td><span class="badge">Transition</span></td>'
+                '<td><span class="badge" data-i18n="sfcTransition">Transition</span></td>'
                 f'<td class="mono">{_esc(t.operand)}</td>'
                 f'<td class="muted mono">{_esc(t.condition)}</td></tr>'
+            )
+        for br in routine.sfc.branches:
+            sfc_rows.append(
+                f'<tr><td class="num mono">{_esc(br.id)}</td>'
+                '<td><span class="badge" data-i18n="sfcBranch">Branch</span></td>'
+                f'<td class="mono">{_esc(br.branch_type)} / {_esc(br.branch_flow)}</td>'
+                f'<td class="muted mono">{_esc(", ".join(br.legs) or "—")}</td></tr>'
+            )
+        for stp in routine.sfc.stops:
+            sfc_rows.append(
+                f'<tr><td class="num mono">{_esc(stp.id)}</td>'
+                '<td><span class="badge" data-i18n="sfcStop">Stop</span></td>'
+                '<td class="mono">STOP</td>'
+                '<td class="muted">—</td></tr>'
             )
         if sfc_rows:
             blocks.append(
@@ -1971,7 +2005,15 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
         </div>
       </section>
       <section id="c-logic" class="compact-section">
-        <div class="compact-section-head" data-i18n="tabLogic" data-count=" ({total_routines})">Logic ({total_routines})</div>
+        <div class="compact-section-head compact-section-head-row">
+          <span data-i18n="tabLogic" data-count=" ({total_routines})">Logic ({total_routines})</span>
+          <div class="seg-toggle bulk-view-toggle" id="compact-bulk-view-toggle" role="group" aria-label="View all routines as">
+            <button class="seg-btn active" data-bulk-view="default" type="button" data-i18n="bulkDefault">Default</button>
+            <button class="seg-btn" data-bulk-view="lad" type="button" data-i18n="bulkAllLad">All LAD</button>
+            <button class="seg-btn" data-bulk-view="fbd" type="button" data-i18n="bulkAllFbd">All FBD</button>
+            <button class="seg-btn" data-bulk-view="st" type="button" data-i18n="bulkAllSt">All ST</button>
+          </div>
+        </div>
         <div class="compact-section-body">{compact_logic_html}</div>
       </section>
       {compact_hmi_html}

@@ -3,6 +3,12 @@
 All notable changes to `open-ab` are documented in this file.
 This project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.2] - 2026-12-26
+
+### Fixed
+- **Spanish (`ES`) SFC localization** in `open_ab/exporters/html_dossier.py`: added `data-i18n` EN/ES keys for the SFC card header (`sfcCardTitle`: `Gráfico Secuencial (SFC)`) and `SFC Elements` type badges (`sfcInitialStep`, `sfcStep`, `sfcTransition`, `sfcBranch`, `sfcStop`).
+- **Compact-mode global language switcher** in `open_ab/exporters/html_dossier.py`: surfaced `#compact-bulk-view-toggle` (`Default | All LAD | All FBD | All ST`) inside the Compact `Logic` section header, wired to the same `applyBulkView()` handler and synced with Classic mode.
+
 ## [0.4.1] - 2026-12-26
 
 ### Added
