@@ -789,6 +789,8 @@ _DOSSIER_JS = """
       thTagReferences: "Tag References",
       thTagRefs: "Tag Refs",
       thType: "Type",
+      subHmiWidgets: "Widgets & Tag Bindings",
+      thCaptionTags: "Caption / Tags",
       thTypeModel: "Type / Model",
       thUnits: "Units",
       thWidgets: "Widgets"
@@ -917,6 +919,8 @@ _DOSSIER_JS = """
       thTagReferences: "Referencias de Etiqueta",
       thTagRefs: "Ref. de Etiquetas",
       thType: "Tipo",
+      subHmiWidgets: "Widgets y Enlaces de Tags",
+      thCaptionTags: "Texto / Tags",
       thTypeModel: "Tipo / Modelo",
       thUnits: "Unidades",
       thWidgets: "Componentes"
@@ -1304,12 +1308,41 @@ def _render_hmi_card(screen: HmiScreenInfo, card_id: str = "") -> str:
         meta_parts.append(f"{screen.update_rate_ms} ms")
     meta_html = " · ".join(meta_parts)
     id_attr = f' id="{_esc(card_id)}"' if card_id else ""
+    table_html = ""
+    if screen.widgets:
+        w_rows: list[str] = []
+        shown = screen.widgets[:50]
+        for w in shown:
+            cap_tags = w.caption or "—"
+            if w.tag_refs:
+                cap_tags = f"{cap_tags} [{', '.join(w.tag_refs)}]" if w.caption else ", ".join(w.tag_refs)
+            geom = f"{int(w.x)},{int(w.y)} {int(w.width)}×{int(w.height)}"
+            w_rows.append(
+                f'<tr><td><span class="badge">{_esc(w.widget_type)}</span></td>'
+                f'<td class="mono">{_esc(w.name)}</td>'
+                f'<td class="mono muted">{_esc(geom)}</td>'
+                f'<td class="muted">{_esc(cap_tags)}</td></tr>'
+            )
+        extra_note = (
+            f'<div class="pane-body"><span class="muted">+{len(screen.widgets) - 50} more widget(s)</span></div>'
+            if len(screen.widgets) > 50
+            else ""
+        )
+        table_html = (
+            '<div class="sub-band" data-i18n="subHmiWidgets">Widgets &amp; Tag Bindings</div>'
+            '<div class="table-wrap"><table class="data-table">'
+            '<thead><tr><th data-i18n="thType">Type</th>'
+            '<th data-i18n="thName">Name</th>'
+            '<th data-i18n="thDetails">Details</th>'
+            '<th data-i18n="thCaptionTags">Caption / Tags</th></tr></thead>'
+            f"<tbody>{''.join(w_rows)}</tbody></table></div>{extra_note}"
+        )
     return (
         f'<div class="rung-card"{id_attr}>'
         f'<div class="rung-head"><span><strong>{_esc(screen.name)}</strong>'
         f'<span class="rung-comment">{meta_html}</span></span>'
         f'<span class="rung-head-actions"><span class="badge">{badge_txt}</span>{copy_btn}</span></div>'
-        f"{body}</div>"
+        f"{body}{table_html}</div>"
     )
 
 

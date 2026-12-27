@@ -51,7 +51,9 @@ _EXT_MAP = {
     ".iuux": "iuux",
     ".csf": "csf",
     ".apa": "apa",
+    ".mer": "apa",
     ".gfx": "gfx",
+    ".ggfx": "gfx",
     ".optix": "optix",
     ".pba": "pba",
     ".pva": "pva",
@@ -68,7 +70,7 @@ def _sniff_ole2_format(data: bytes) -> str:
         return "pba"
     if "contents" in streams:
         return "gfx"
-    if "ls00000409" in streams or any(s.endswith(".gfx") for s in streams):
+    if "ls00000409" in streams or any(s.endswith((".gfx", ".ggfx")) for s in streams):
         return "apa"
     return "rss"
 
@@ -96,7 +98,7 @@ def detect_format(path: Path, data: bytes | None = None) -> str:
                 return "ccwarc"
             if ext == ".iuux":
                 return "iuux"
-            if ext == ".apa":
+            if ext in (".apa", ".mer"):
                 return "apa"
             return "zip"
         if b"<RSLogix5000Content" in head:
@@ -174,9 +176,9 @@ def _parse_zip_bundle(data: bytes, source_name: str) -> ProjectIR:
                 iuux_entries.append((info.filename, raw))
             elif ext == ".csf":
                 csf_entries.append((info.filename, raw))
-            elif ext == ".apa":
+            elif ext in (".apa", ".mer"):
                 apa_entries.append((info.filename, raw))
-            elif ext == ".gfx":
+            elif ext in (".gfx", ".ggfx"):
                 gfx_entries.append((info.filename, raw))
             elif ext == ".pba":
                 pba_entries.append((info.filename, raw))

@@ -329,6 +329,7 @@ def _extract_widgets(contents: bytes, captions: dict[int, str]) -> list[HmiWidge
         search = idx + 8
 
     widgets: list[HmiWidgetInfo] = []
+    used_captions: set[str] = set()
     for i, pos in enumerate(marker_positions):
         affine = struct.unpack_from("<6f", contents, pos - 24)
         if not all(math.isfinite(v) for v in affine):
@@ -349,6 +350,8 @@ def _extract_widgets(contents: bytes, captions: dict[int, str]) -> list[HmiWidge
         trailer_end = min(next_start, pos + 16 + 512)
         trailer = contents[pos + 16 : trailer_end] if trailer_end > pos + 16 else b""
         wname, wtype, caption, tag_refs = _parse_widget_trailer(trailer, captions)
+        if caption:
+            used_captions.add(caption)
         if not wname:
             wname = f"Widget_{len(widgets) + 1}"
 
@@ -364,6 +367,18 @@ def _extract_widgets(contents: bytes, captions: dict[int, str]) -> list[HmiWidge
                 tag_refs=tag_refs,
             )
         )
+
+    # Map any unmatched ls00000409 captions sequentially onto uncaptioned widgets
+    # so binary ME displays without OABW trailers still expose their localized labels.
+    unmatched = [txt for _sid, txt in sorted(captions.items()) if txt and txt not in used_captions]
+    u_idx = 0
+    for w in widgets:
+        if u_idx >= len(unmatched):
+            break
+        if not w.caption:
+            w.caption = unmatched[u_idx]
+            u_idx += 1
+
     return widgets
 
 
@@ -482,7 +497,7 @@ def parse_pvplus_apa(
         base = Path(name).name.lower()
         if base == "ls00000409":
             captions.update(parse_ls00000409(raw))
-        elif base.endswith(".gfx"):
+        elif base.endswith((".gfx", ".ggfx")):
             gfx_entries.append((name, raw))
         elif base in ("hmi_tags", "hmi_tags.csv", "tags.csv"):
             hmi_tags.extend(_parse_hmi_tags_stream(raw))
@@ -507,7 +522,7 @@ def parse_pvplus_apa(
 def parse_pvplus_project(data: bytes, source_name: str = "") -> ProjectIR:
     """Parse a standalone ``.apa`` or ``.gfx`` file into a :class:`ProjectIR`."""
     suffix = Path(source_name).suffix.lower()
-    if suffix == ".gfx":
+    if suffix in (".gfx", ".ggfx"):
         screen = parse_pvplus_gfx(data, screen_name=source_name)
         return ProjectIR(
             source_name=source_name,

@@ -3,6 +3,15 @@
 All notable changes to `open-ab` are documented in this file.
 This project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.7] - 2026-12-26
+
+### Added
+- **PanelView HMI caption mapping, `.mer`/`.ggfx` routing & widget table:**
+  - `open_ab/parsers/hmi_pvplus.py`: map unmatched `ls00000409` localized English captions sequentially onto uncaptioned `.gfx` widgets when `OABW` trailers are absent (22/22 real widgets captioned across 7 `.gfx` displays) and support `.ggfx` global objects.
+  - `open_ab/parsers/detector.py`: route `.mer` runtimes and `.ggfx` global object files through the PanelView Plus parser.
+  - `open_ab/exporters/html_dossier.py`: render a concise bilingual (`EN`/`ES`) `Widgets & Tag Bindings` table beneath each HMI screen SVG card (capped cleanly at 50 rows with overflow count).
+  - Added clean-room regression tests in `tests/test_panelview_audit.py`.
+
 ## [0.4.6] - 2026-12-26
 
 ### Added
