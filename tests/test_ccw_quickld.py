@@ -114,3 +114,66 @@ def test_rung_to_fbd_unconditional_parallel_mov_no_orphans() -> None:
             wired_ids.add(str(e["to_id"]))
     assert len(block_ids) == 2
     assert block_ids <= wired_ids
+
+
+def test_crlf_qld_wrapping_end_info_and_no_false_oa004_callout() -> None:
+    from open_ab.exporters.html_dossier import export_html_dossier
+    from open_ab.ir.model import (
+        ControllerInfo,
+        LintDiagnostic,
+        ProgramInfo,
+        ProjectIR,
+        RoutineInfo,
+    )
+
+    crlf_qld = (
+        "PROGRAM SynthMain\r\n"
+        "BOF\r\n"
+        "#info= QLD\r\n"
+        "SOR  [0,1] (**) (**)\r\n"
+        "  XIC [1,1] (*Btn_In*) (**)\r\n"
+        "  OTE [2,1] (*Lamp_Out*) (**)\r\n"
+        "EOR [5,0]\r\n"
+        "#end_info\r\n"
+        "EOF\r\n"
+        "END_PROGRAM\r\n"
+    )
+    fb_st = (
+        "FUNCTION_BLOCK SynthFB\r\n"
+        "IF Enable THEN\r\n"
+        "  OutVal := InVal + 1;\r\n"
+        "END_IF;\r\n"
+        "END_FUNCTION_BLOCK\r\n"
+    )
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as zf:
+        zf.writestr("Project.ccwsln", 'Project("{0000}") = "SynthCrlf", "Proj.acfproj", "{1111}"\n')
+        zf.writestr("controller/Controller/Micro850/Micro850/SynthMain.stf", crlf_qld.encode("utf-8"))
+        zf.writestr("controller/Controller/Micro850/Micro850/SynthFB.stf", fb_st.encode("utf-8"))
+        zf.writestr("PVc Project/Screen1.cha", b"\x00" * 80)
+
+    ir = parse_ccw_ccwarc(buf.getvalue(), "synth_crlf.ccwarc")
+    routs = ir.all_routines()
+    assert len(routs) == 2
+    rll = next(r for r in routs if r.language == "RLL")
+    st = next(r for r in routs if r.language == "ST")
+    assert len(rll.rungs) == 1
+    assert "XIC(Btn_In)" in rll.rungs[0].neutral_text
+    assert "OTE(Lamp_Out)" in rll.rungs[0].neutral_text
+    assert len(st.st_lines) >= 3
+
+    doc = export_html_dossier(ir)
+    assert 'class="oa004-callout"' not in doc
+
+    # Even with an OA004 diagnostic on a non-ACD project, an empty routine must show neutral notice
+    non_acd_empty = ProjectIR(
+        source_name="empty.ccwarc",
+        format_id="ccwarc",
+        controller=ControllerInfo(name="EmptyCCW", family="Micro800"),
+        programs=[ProgramInfo(name="P", main_routine="R", routines=[RoutineInfo(name="R", language="RLL")])],
+        diagnostics=[LintDiagnostic(code="OA004", severity="WARNING", message="Header-only .cha")],
+    )
+    empty_doc = export_html_dossier(non_acd_empty)
+    assert 'class="oa004-callout"' not in empty_doc
+    assert "No logic statements or rungs in this routine." in empty_doc
+    assert "Esta rutina no contiene peldaños ni sentencias de lógica." in empty_doc

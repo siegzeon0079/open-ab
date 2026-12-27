@@ -3,6 +3,12 @@
 All notable changes to `open-ab` are documented in this file.
 This project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.4] - 2026-12-26
+
+### Fixed
+- **Gate `OA004` protected-body callout strictly to `.ACD` archives** in `open_ab/exporters/html_dossier.py`: non-ACD projects (e.g., `.ccwarc` with `.cha` header-only `OA004` diagnostics) now render a neutral EN/ES empty-routine notice instead of the `.ACD` `aa 96 aa 0a` callout.
+- **Fix CCW QuickLD `#info= QLD` ... `#end_info` span stripping** in `open_ab/parsers/ccw_micro800.py`: `#info= QLD` wraps the entire `SOR ... EOR` body until `#end_info` at EOF; removing the destructive span regex restores all rungs cleanly (including CRLF and double-spaced `SOR  [c,r]` headers).
+
 ## [0.4.3] - 2026-12-26
 
 ### Fixed

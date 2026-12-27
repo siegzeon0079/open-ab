@@ -107,10 +107,11 @@ def _normalize_qld_rung(raw_body: str) -> str:
 
 def _split_and_normalize_qld_rungs(text: str, source_name: str) -> list[RungInfo]:
     """Split a CCW QuickLD (``#info= QLD``) ``.stf`` body into one ``RungInfo`` per ``SOR...EOR``."""
-    # Strip BOF/EOF, #info...#end_info, and PROGRAM/END_PROGRAM wrappers
-    cleaned = re.sub(r"(?is)#info\s*=.*?#end_info", "\n", text)
+    # Strip BOF/EOF, #info.../#end_info directive lines, and PROGRAM/END_PROGRAM wrappers.
+    # NOTE: #info= QLD wraps the entire SOR...EOR body until #end_info at EOF, so never
+    # strip the span between #info= and #end_info.
     lines = []
-    for ln in cleaned.splitlines():
+    for ln in text.replace("\r\n", "\n").replace("\r", "\n").splitlines():
         st = ln.strip()
         up = st.upper()
         if not st or up in ("BOF", "EOF", "END_PROGRAM") or up.startswith(("PROGRAM ", "#")):

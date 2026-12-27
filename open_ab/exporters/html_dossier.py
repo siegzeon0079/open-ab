@@ -719,7 +719,7 @@ _DOSSIER_JS = """
       hmiMetaWidgets: "{n} widget(s)",
       noRoutinesTitle: "No Routines",
       noRoutinesMsg: "No PLC logic routines were found in this archive.",
-      noRoutineBody: "No rungs, ST lines, or FBD elements extracted for this routine.",
+      noRoutineBody: "No logic statements or rungs in this routine.",
       oa004Title: "Protected Logic Body (OA004)",
       oa004Body: "This routine's logic body uses Studio 5000's aa 96 aa 0a binary envelope and cannot be decoded offline from the .ACD archive. Export the project as .L5X for full routine logic.",
       subXrefRefs: "Cleartext References (XRefs.Dat)",
@@ -847,7 +847,7 @@ _DOSSIER_JS = """
       hmiMetaWidgets: "{n} componente(s)",
       noRoutinesTitle: "Sin Rutinas",
       noRoutinesMsg: "No se encontraron rutinas de lógica PLC en este archivo.",
-      noRoutineBody: "No se extrajeron escalones, líneas ST ni elementos FBD para esta rutina.",
+      noRoutineBody: "Esta rutina no contiene peldaños ni sentencias de lógica.",
       oa004Title: "Cuerpo Lógico Protegido (OA004)",
       oa004Body: "El cuerpo lógico de esta rutina utiliza el sobre binario aa 96 aa 0a de Studio 5000 y no puede decodificarse sin conexión desde el archivo .ACD. Exporte el proyecto como .L5X para ver la lógica completa.",
       subXrefRefs: "Referencias en Texto Plano (XRefs.Dat)",
@@ -1488,7 +1488,7 @@ def _render_routine_detail(
         else:
             blocks.append(
                 '<p class="muted" data-i18n="noRoutineBody">'
-                "No rungs, ST lines, or FBD elements extracted for this routine.</p>"
+                "No logic statements or rungs in this routine.</p>"
             )
 
     return (
@@ -1520,7 +1520,7 @@ def export_html_dossier(ir: ProjectIR, out_path: Path | None = None) -> str:
     err_count = sum(1 for d in diagnostics if d.severity.upper() == "ERROR")
     warn_count = sum(1 for d in diagnostics if d.severity.upper() == "WARNING")
     info_count = sum(1 for d in diagnostics if d.severity.upper() == "INFO")
-    has_oa004 = any(d.code == "OA004" for d in diagnostics)
+    has_oa004 = ir.format_id.lower() == "acd" and any(d.code == "OA004" for d in diagnostics)
     xrefs_by_loc: dict[str, list[CrossRefEntry]] = {}
     for xr in xref:
         if xr.source == "XRefs.Dat":
