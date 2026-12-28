@@ -534,6 +534,55 @@ def test_rss_minimal_ole2_emits_oa004() -> None:
     assert any(d.code == "OA004" for d in ir.diagnostics)
 
 
+def test_rss_nested_and_case_variant_objectdata_streams_decoded() -> None:
+    from open_ab.parsers.slc_rss import parse_rss
+
+    cins_pid = b"\x0b\x80"
+    prog_raw = bytearray()
+    prog_raw.extend(b"\xff\xff\x80\x00\x0b\x00CProgHolder\x01\x00")
+    prog_raw.extend(b"\xff\xff\x80\x00\x08\x00CLadFile")
+    prog_raw.extend(b"\x03\x80\x04\x00\x01\x00ALT_PROG\x00\x01\x00\x00\x01\x00")
+    prog_raw.extend(b"\xff\xff\x80\x00\x05\x00CRung")
+    prog_raw.extend(b"\xff\xff\x80\x00\x0a\x00CBranchLeg\x03\x00")
+    prog_raw.extend(b"\xff\xff\x80\x00\x04\x00CIns\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00")
+    prog_raw.extend(_mfc_cins_record(cins_pid, ["I:1/0"], 0x39))  # XIC
+    prog_raw.extend(_mfc_cins_record(cins_pid, ["O:1/0"], 0x2F))  # OTE
+
+    nested_rss = write_ole2_bytes(
+        {
+            "Contents": b"\x80\x00\x00\x00\x00\x00\x00\x00",
+            "PROCESSOR/ObjectData": _wrap_rss_object_data(b"CProc 1766-L32BXB", compressed=False),
+            "Backup/Program Files/ObjectData": _wrap_rss_object_data(
+                bytes(prog_raw), compressed=True
+            ),
+        }
+    )
+    ir_nested = parse_rss(nested_rss, source_name="NestedBackup.RSS")
+    assert len(ir_nested.programs) == 1
+    assert ir_nested.programs[0].name == "ALT_PROG"
+    assert not any(d.code == "OA004" for d in ir_nested.diagnostics)
+    assert "BACKUP/PROGRAM FILES/OBJECTDATA" in ir_nested.metadata["objectdata_streams"]
+    assert {t.address for t in ir_nested.tags} >= {"I:1/0", "O:1/0"}
+
+    lowercase_rss = write_ole2_bytes(
+        {
+            "Contents": b"\x80\x00\x00\x00\x00\x00\x00\x00",
+            "processor/objectdata": _wrap_rss_object_data(b"CProc 1747-L551", compressed=False),
+            "archive/alt_object/objectdata": _wrap_rss_object_data(
+                bytes(prog_raw), compressed=True
+            ),
+        }
+    )
+    ir_lower = parse_rss(lowercase_rss, source_name="LowerCase.RSS")
+    assert len(ir_lower.programs) == 1
+    assert ir_lower.programs[0].name == "ALT_PROG"
+    assert not any(d.code == "OA004" for d in ir_lower.diagnostics)
+    assert "ARCHIVE/ALT_OBJECT/OBJECTDATA" in ir_lower.metadata["objectdata_streams"]
+    assert ir_lower.to_dict()["metadata"]["objectdata_streams"] == ir_lower.metadata[
+        "objectdata_streams"
+    ]
+
+
 # ---------------------------------------------------------------------------
 # 6. Nested .ccwarc & unpacked CCW project .zip bundles
 # ---------------------------------------------------------------------------

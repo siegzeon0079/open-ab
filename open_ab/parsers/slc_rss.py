@@ -237,6 +237,47 @@ def _parse_cins_operands(prog: bytes, start: int, n_ops: int) -> tuple[list[str]
     return ops, op_code, cur + 4
 
 
+_PRIMARY_OBJECTDATA_STREAMS: tuple[str, ...] = (
+    "PROGRAM FILES/OBJECTDATA",
+    "ONLINEIMAGE/PROGRAM FILES/OBJECTDATA",
+)
+
+
+def _normalize_stream_path(name: str) -> str:
+    """Normalize an OLE2 stream path for case-insensitive lookup and metadata."""
+    return name.replace("\\", "/").strip("/").upper()
+
+
+def _is_objectdata_stream(norm_name: str) -> bool:
+    """Return True when a normalized OLE2 stream path refers to ObjectData."""
+    return norm_name == "OBJECTDATA" or norm_name.endswith("/OBJECTDATA")
+
+
+def _ordered_objectdata_candidates(obj_streams: dict[str, bytes]) -> list[str]:
+    """Order ObjectData stream candidates with exact-match priority before fallback."""
+    ordered: list[str] = []
+    seen: set[str] = set()
+
+    for key in _PRIMARY_OBJECTDATA_STREAMS:
+        if key in obj_streams and key not in seen:
+            ordered.append(key)
+            seen.add(key)
+
+    nested_program_files = sorted(
+        k
+        for k in obj_streams
+        if k not in seen
+        and (k.endswith("/PROGRAM FILES/OBJECTDATA") or "PROGRAM FILES/" in k)
+    )
+    for key in nested_program_files:
+        ordered.append(key)
+        seen.add(key)
+
+    other_objectdata = sorted(k for k in obj_streams if k not in seen)
+    ordered.extend(other_objectdata)
+    return ordered
+
+
 def _decode_program_files_objectdata(
     prog: bytes, source_name: str
 ) -> tuple[list[ProgramInfo], list[str], list[str]]:
@@ -380,6 +421,8 @@ def parse_rss(data: bytes, source_name: str = "") -> ProjectIR:
             tags.append(tag)
 
     obj_streams: dict[str, bytes] = {}
+    objectdata_streams: list[str] = []
+    objectdata_seen: set[str] = set()
     for sname in streams:
         try:
             blob = ole.read_stream(sname)
@@ -388,13 +431,17 @@ def parse_rss(data: bytes, source_name: str = "") -> ProjectIR:
             continue
 
         decoded_blob = blob
-        if sname.lower().endswith("/objectdata"):
+        norm_name = _normalize_stream_path(sname)
+        if _is_objectdata_stream(norm_name):
             try:
                 decoded_blob = _read_rss_object_data(blob)
             except (zlib.error, ValueError) as exc:
                 _LOG.debug("Could not decompress RSS ObjectData stream %s: %s", sname, exc)
                 decoded_blob = blob
-            obj_streams[sname.upper()] = decoded_blob
+            obj_streams[norm_name] = decoded_blob
+            if norm_name not in objectdata_seen:
+                objectdata_seen.add(norm_name)
+                objectdata_streams.append(norm_name)
 
         text = decoded_blob.decode("latin-1", errors="ignore")
 
@@ -453,7 +500,7 @@ def parse_rss(data: bytes, source_name: str = "") -> ProjectIR:
             )
         )
     else:
-        for pf_key in ("PROGRAM FILES/OBJECTDATA", "ONLINEIMAGE/PROGRAM FILES/OBJECTDATA"):
+        for pf_key in _ordered_objectdata_candidates(obj_streams):
             prog_blob = obj_streams.get(pf_key)
             if not prog_blob:
                 continue
@@ -497,6 +544,8 @@ def parse_rss(data: bytes, source_name: str = "") -> ProjectIR:
         "opcode_table_size": len(SLC_OPCODES),
         "opcodes_seen": opcodes_seen,
     }
+    if objectdata_streams:
+        metadata["objectdata_streams"] = objectdata_streams
 
     return ProjectIR(
         source_name=source_name,

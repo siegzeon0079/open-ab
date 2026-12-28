@@ -187,7 +187,7 @@ def test_crimson3_multipage_lzf() -> None:
     assert tags[0].address == "N7:10"
 
 
-def test_svg_hmi_shapes_frame_suppression_and_plcopen() -> None:
+def test_svg_hmi_shapes_frame_suppression_and_plcopen(tmp_path: Path) -> None:
     screen = HmiScreenInfo(
         name="TestScreen",
         hmi_family="PanelView Plus",
@@ -215,7 +215,7 @@ def test_svg_hmi_shapes_frame_suppression_and_plcopen() -> None:
     # Verify PLCopen XML is valid TC6 v2.01 on Demo 1
     from open_ab.demos.generator import generate_demo_1
 
-    demo1_path = generate_demo_1(Path("/tmp/open_ab_test_plcopen"))
+    demo1_path = generate_demo_1(tmp_path / "open_ab_test_plcopen")
     ir = parse_file(demo1_path)
     xml_text = export_plcopen_xml(ir)
     xml_root = ET.fromstring(xml_text)
