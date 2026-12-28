@@ -13,6 +13,12 @@ Inspector offline *clean-room* en Python 3.11+ sin dependencias externas en tiem
 
 > **Demo en el Navegador (Cero Subidas):** Prueba **`open-ab`** al instante en **[https://siegzeon0079.github.io/open-ab/](https://siegzeon0079.github.io/open-ab/)** mediante la barra unificada `v0.10.0` de 3 partes (`DEMOS`, zona central para soltar archivos y menú desplegable `Exportar...`) con **5 demos sintéticos *clean-room***. Todo el análisis se ejecuta 100% en tu navegador vía WebAssembly (Pyodide): tus archivos **nunca salen de tu dispositivo**.
 
+![Interfaz web ISA-101.01 de open-ab mostrando lógica ladder de BottlingLine_PLC en modo claro](docs/assets/isa101_web_ui.png)
+
+| P&ID de FactoryTalk Optix (Claro) | Hardware, Seguridad y Motion CIP (Oscuro) |
+| --- | --- |
+| ![Diagrama P&ID Clarifier Overview de FactoryTalk Optix renderizado por open-ab](docs/assets/isa101_optix_pid.png) | ![Inventario de Hardware y Motion en modo oscuro de open-ab para ControlLogix, GuardLogix y Kinetix CIP](docs/assets/isa101_hardware_dark.png) |
+
 ---
 
 ## Formatos Soportados
