@@ -17,6 +17,8 @@
   - Added `.vpd` manifest/asset metadata with `OA004`, PVPlus `ls00000409` caption tag extraction, scoped `OA001` coil checks, multi-line `.L5K` `RC` comments, `.acd_v*` support, tightened OLE2-to-`.rss` detection, and aligned nested ZIP depth (`MAX_ZIP_DEPTH = 3`) and zlib bounds (`limits.py`).
 - **AB7.1 – AB7.3 — Documentation Parity:**
   - Added [docs/AB_FORMAT.md](docs/AB_FORMAT.md) and [docs/AB_PROGRAMMING_GUIDE.md](docs/AB_PROGRAMMING_GUIDE.md), linked them in `README.md` / `README.es.md`, and added this `TODO.md`.
+- **AB8.1 — Generalized `.rss` `OBJECTDATA` Stream Discovery:**
+  - Added exact-match priority followed by case-insensitive nested `PROGRAM FILES` / `OBJECTDATA` fallback discovery in `open_ab/parsers/slc_rss.py`, recorded deduplicated normalized stream names in `metadata["objectdata_streams"]`, preserved `OA004` fallback on empty/non-program OLE2 `.rss` archives, and added synthetic fixture tests.
 
 ---
 
@@ -24,7 +26,7 @@
 
 ### Format & Parser Coverage (Clean-Room)
 - **PanelBuilder32 `.pva` runtime binary:** Expand best-effort decoding of `.pva` runtime screens, widgets, and alarm tables using clean-room synthetic fixtures.
-- **RSLogix 500 `.rss` edge cases:** Document and cover additional `CIns` / `OBJECTDATA` stream layouts where valid OLE2 `.rss` files currently fall back to `OA004`.
+- **RSLogix 500 `.rss` edge cases:** Generalized `OBJECTDATA` stream discovery implemented in `AB8.1`; continue expanding coverage if additional `CIns` binary layouts are discovered with clean-room fixtures.
 - **Studio 5000 `.L5K` / `.L5X` parity:** Continue expanding instruction, motion axis, and safety signature coverage as new clean-room fixtures are added.
 
 ### Protected & Metadata-Only Formats (By Design)
