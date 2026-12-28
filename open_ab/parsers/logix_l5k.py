@@ -7,8 +7,10 @@ from pathlib import Path
 from typing import Any
 
 from open_ab.ir.model import (
+    AoiInfo,
     ControllerInfo,
     HardwareNode,
+    MotionAxisInfo,
     ProgramInfo,
     ProjectIR,
     RoutineInfo,
@@ -23,12 +25,23 @@ from open_ab.ir.model import (
     TagInfo,
     TaskInfo,
 )
+from open_ab.parsers.logix_l5x import (
+    _AXIS_TYPES,
+    _MOTION_CALL_RE,
+    _SAFETY_CATALOG_RE,
+    _infer_family,
+    _infer_module_category,
+)
 
 _IE_VER_RE = re.compile(r"IE_VER\s*:=\s*([0-9.]+)")
 _CONTROLLER_RE = re.compile(r"^CONTROLLER\s+([A-Za-z_][A-Za-z0-9_]*)\s*(?:\(([^)]*)\))?")
 _MODULE_RE = re.compile(r"^MODULE\s+([A-Za-z_][A-Za-z0-9_]*)\s*(?:\(([^)]*)\))?")
-_TASK_RE = re.compile(r"^TASK\s+([A-Za-z_][A-Za-z0-9_]*)\s*(?:\(([^)]*)\))?")
+_TASK_RE = re.compile(r"^(?:TASK|SAFETY_TASK)\s+([A-Za-z_][A-Za-z0-9_]*)\s*(?:\(([^)]*)\))?")
 _PROGRAM_RE = re.compile(r"^PROGRAM\s+([A-Za-z_][A-Za-z0-9_]*)\s*(?:\(([^)]*)\))?")
+_AOI_RE = re.compile(
+    r"^ADD_ON_INSTRUCTION_DEFINITION\s+([A-Za-z_][A-Za-z0-9_]*)\s*(?:\(([^)]*)\))?"
+)
+_DATATYPE_RE = re.compile(r"^DATATYPE\s+([A-Za-z_][A-Za-z0-9_]*)\s*(?:\(([^)]*)\))?")
 _ROUTINE_RE = re.compile(r"^(ROUTINE|ST_ROUTINE|FBD_ROUTINE|SFC_ROUTINE)\s+([A-Za-z_][A-Za-z0-9_]*)")
 _SFC_ITEM_RE = re.compile(r"^(STEP|TRANSITION|ACTION|BRANCH|STOP|LINK)\s*(?:\(([^)]*)\))?")
 _TAG_LINE_RE = re.compile(
@@ -117,10 +130,17 @@ def parse_l5k(data: bytes | str, source_name: str = "") -> ProjectIR:
     hardware: list[HardwareNode] = []
     tags: list[TagInfo] = []
     programs: list[ProgramInfo] = []
+    aois: list[AoiInfo] = []
+    datatypes: list[dict[str, Any]] = []
+    tag_extra_attrs: dict[str, dict[str, str]] = {}
 
     current_program: ProgramInfo | None = None
+    current_aoi: AoiInfo | None = None
+    current_aoi_section: str = ""
+    current_datatype: dict[str, Any] | None = None
     current_task: TaskInfo | None = None
     current_routine: RoutineInfo | None = None
+    current_module: HardwareNode | None = None
     in_tag_block = False
     in_module = False
     in_fbd_sheet = "1"
@@ -151,15 +171,36 @@ def parse_l5k(data: bytes | str, source_name: str = "") -> ProjectIR:
         if line == "END_TAG":
             in_tag_block = False
             continue
+        if line == "END_PARAMETERS":
+            current_aoi_section = ""
+            continue
+        if line == "END_LOCAL_TAGS":
+            current_aoi_section = ""
+            continue
+        if line == "END_ADD_ON_INSTRUCTION_DEFINITION":
+            if current_aoi is not None:
+                aois.append(current_aoi)
+            current_aoi = None
+            current_aoi_section = ""
+            continue
+        if line == "END_DATATYPE":
+            if current_datatype is not None:
+                datatypes.append(current_datatype)
+            current_datatype = None
+            continue
         if line == "END_MODULE":
             in_module = False
+            current_module = None
             continue
-        if line == "END_TASK":
+        if line in ("END_TASK", "END_SAFETY_TASK"):
             current_task = None
             continue
         if line in ("END_ROUTINE", "END_ST_ROUTINE", "END_FBD_ROUTINE", "END_SFC_ROUTINE"):
-            if current_routine is not None and current_program is not None:
-                current_program.routines.append(current_routine)
+            if current_routine is not None:
+                if current_aoi is not None:
+                    current_aoi.routines.append(current_routine)
+                elif current_program is not None:
+                    current_program.routines.append(current_routine)
             current_routine = None
             in_rc = False
             rc_buf.clear()
@@ -303,6 +344,44 @@ def parse_l5k(data: bytes | str, source_name: str = "") -> ProjectIR:
                             current_routine.sfc.links.append(SfcLinkInfo(from_id=fid, to_id=tid))
             continue
 
+        # AOI parameter / local tag blocks
+        if current_aoi is not None and current_aoi_section in ("PARAMETERS", "LOCAL_TAGS"):
+            if ":=" in line and ":" not in line.split(":=", 1)[0]:
+                continue
+            tm = _TAG_LINE_RE.match(line)
+            if tm:
+                tname = tm.group(1)
+                tdtype = tm.group(2)
+                tattrs = _parse_attrs(tm.group(3))
+                aoi_tag = TagInfo(
+                    name=tname,
+                    data_type=tdtype,
+                    scope=current_aoi.name,
+                    description=tattrs.get("Description", ""),
+                    alias_for=tattrs.get("AliasFor", ""),
+                    external_access=tattrs.get("ExternalAccess", ""),
+                    is_safety=tattrs.get("Class", "").lower() == "safety",
+                )
+                if current_aoi_section == "PARAMETERS":
+                    current_aoi.parameters.append(aoi_tag)
+                else:
+                    current_aoi.local_tags.append(aoi_tag)
+            continue
+
+        # DATATYPE (UDT) members
+        if current_datatype is not None:
+            tm = _TAG_LINE_RE.match(line)
+            if tm:
+                m_attrs = _parse_attrs(tm.group(3))
+                current_datatype["members"].append(
+                    {
+                        "name": tm.group(1),
+                        "data_type": tm.group(2),
+                        "description": m_attrs.get("Description", ""),
+                    }
+                )
+            continue
+
         # Tag block
         if in_tag_block:
             if ":=" in line and ":" not in line.split(":=", 1)[0]:
@@ -313,6 +392,12 @@ def parse_l5k(data: bytes | str, source_name: str = "") -> ProjectIR:
                 tdtype = tm.group(2)
                 tattrs = _parse_attrs(tm.group(3))
                 scope = current_program.name if current_program is not None else "Controller"
+                is_safety_tag = (
+                    tattrs.get("Class", "").lower() == "safety"
+                    or "safety" in tattrs.get("Usage", "").lower()
+                )
+                if tattrs.get("MotionGroup") or tattrs.get("AssociatedModule") or tattrs.get("Module"):
+                    tag_extra_attrs[tname] = tattrs
                 tags.append(
                     TagInfo(
                         name=tname,
@@ -321,11 +406,15 @@ def parse_l5k(data: bytes | str, source_name: str = "") -> ProjectIR:
                         description=tattrs.get("Description", ""),
                         alias_for=tattrs.get("AliasFor", ""),
                         external_access=tattrs.get("ExternalAccess", ""),
+                        is_safety=is_safety_tag,
                     )
                 )
             continue
 
         if in_module:
+            if current_module is not None and "safetyinfo" in line.lower():
+                current_module.is_safety = True
+                current_module.category = "SAFETY"
             continue
 
         # Inside TASK: scheduled program names
@@ -360,29 +449,33 @@ def parse_l5k(data: bytes | str, source_name: str = "") -> ProjectIR:
             is_safety = (
                 "safety" in mname.lower()
                 or mattrs.get("Class", "").lower() == "safety"
-                or "1791DS" in cat.upper()
+                or bool(_SAFETY_CATALOG_RE.search(cat))
             )
-            hardware.append(
-                HardwareNode(
-                    name=mname,
-                    catalog_number=cat,
-                    category="SAFETY" if is_safety else "DEVICE",
-                    vendor=mattrs.get("Vendor", "Rockwell Automation"),
-                    parent=mattrs.get("Parent", ""),
-                    rack_slot_addr=mattrs.get("Slot", mattrs.get("Address", "-")),
-                    firmware=mattrs.get("Major", ""),
-                    is_safety=is_safety,
-                )
+            current_module = HardwareNode(
+                name=mname,
+                catalog_number=cat,
+                category=_infer_module_category(cat, mname, is_safety),
+                vendor=mattrs.get("Vendor", "Rockwell Automation"),
+                parent=mattrs.get("Parent", ""),
+                rack_slot_addr=mattrs.get("Slot", mattrs.get("Address", "-")),
+                firmware=mattrs.get("Major", ""),
+                is_safety=is_safety,
             )
+            hardware.append(current_module)
             in_module = True
             continue
 
         tkm = _TASK_RE.match(line)
         if tkm:
+            is_safety_kw = line.startswith("SAFETY_TASK")
             tkname = tkm.group(1)
             tkattrs = _parse_attrs(tkm.group(2))
-            tktype = tkattrs.get("Type", "CONTINUOUS").upper()
-            is_safety = tkattrs.get("Class", "").lower() == "safety" or tktype == "SAFETY"
+            tktype = tkattrs.get("Type", "SAFETY" if is_safety_kw else "CONTINUOUS").upper()
+            is_safety = (
+                is_safety_kw
+                or tkattrs.get("Class", "").lower() == "safety"
+                or tktype == "SAFETY"
+            )
             task = TaskInfo(
                 name=tkname,
                 task_type=tktype,
@@ -393,6 +486,33 @@ def parse_l5k(data: bytes | str, source_name: str = "") -> ProjectIR:
             )
             tasks.append(task)
             current_task = task
+            continue
+
+        aoim = _AOI_RE.match(line)
+        if aoim:
+            aname = aoim.group(1)
+            aattrs = _parse_attrs(aoim.group(2))
+            current_aoi = AoiInfo(
+                name=aname,
+                revision=aattrs.get("Revision", ""),
+                vendor=aattrs.get("Vendor", ""),
+                description=aattrs.get("Description", ""),
+            )
+            current_aoi_section = ""
+            continue
+
+        if current_aoi is not None and line in ("PARAMETERS", "LOCAL_TAGS"):
+            current_aoi_section = line
+            continue
+
+        dtm = _DATATYPE_RE.match(line)
+        if dtm:
+            dtattrs = _parse_attrs(dtm.group(2))
+            current_datatype = {
+                "name": dtm.group(1),
+                "description": dtattrs.get("Description", ""),
+                "members": [],
+            }
             continue
 
         pm = _PROGRAM_RE.match(line)
@@ -419,7 +539,9 @@ def parse_l5k(data: bytes | str, source_name: str = "") -> ProjectIR:
             current_routine = RoutineInfo(
                 name=rname,
                 language=lang,
-                program=current_program.name if current_program is not None else "",
+                program=current_aoi.name
+                if current_aoi is not None
+                else (current_program.name if current_program is not None else ""),
                 sfc=SfcChartInfo() if lang == "SFC" else None,
             )
             in_rc = False
@@ -450,19 +572,73 @@ def parse_l5k(data: bytes | str, source_name: str = "") -> ProjectIR:
     else:
         software_version = ie_ver
 
+    # Extract MOTION_GROUP tags and MotionAxisInfo from AXIS_* tags (parity with logix_l5x).
+    motion_groups = [t.name for t in tags if t.data_type.upper() == "MOTION_GROUP"]
+    default_group = motion_groups[0] if motion_groups else ""
+
+    motion_axes: list[MotionAxisInfo] = []
+    axis_by_name: dict[str, MotionAxisInfo] = {}
+    for tag in tags:
+        dt = tag.data_type.upper()
+        if dt in _AXIS_TYPES:
+            extra = tag_extra_attrs.get(tag.name, {})
+            axis = MotionAxisInfo(
+                name=tag.name,
+                axis_type=dt,
+                motion_group=extra.get("MotionGroup", default_group),
+                module=extra.get("AssociatedModule", extra.get("Module", "")),
+                details=tag.description,
+            )
+            motion_axes.append(axis)
+            axis_by_name[tag.name] = axis
+
+    if axis_by_name:
+        scan_routines = [r for p in programs for r in p.routines] + [
+            r for a in aois for r in a.routines
+        ]
+        for rout in scan_routines:
+            sources = [r.neutral_text for r in rout.rungs] + list(rout.st_lines)
+            for line in sources:
+                for match in _MOTION_CALL_RE.finditer(line):
+                    instr, operand = match.group(1), match.group(2)
+                    axis = axis_by_name.get(operand)
+                    if axis is not None and instr not in axis.instructions:
+                        axis.instructions.append(instr)
+
+    has_safety_task = any(t.is_safety for t in tasks)
+    processor_type = ctrl_attrs.get("ProcessorType", "")
     controller = ControllerInfo(
         name=ctrl_name,
-        processor_type=ctrl_attrs.get("ProcessorType", ""),
-        family="ControlLogix",
+        processor_type=processor_type,
+        family=_infer_family(processor_type, has_safety_task=has_safety_task),
         software_version=software_version,
         major_rev=major_rev,
         minor_rev=minor_rev,
         description=ctrl_attrs.get("Description", ""),
     )
 
-    metadata: dict[str, Any] = {}
+    safety_meta: dict[str, Any] = {}
+    for key in (
+        "SafetySignature",
+        "SafetyLevel",
+        "SafetyLocked",
+        "SafetyLockPassword",
+        "SafetyConfigure",
+        "SafetyInfo",
+    ):
+        if key in ctrl_attrs:
+            safety_meta[key] = ctrl_attrs[key]
+    safety_tasks = [t.name for t in tasks if t.is_safety]
+    if safety_tasks:
+        safety_meta["safety_tasks"] = safety_tasks
+
+    metadata: dict[str, Any] = {"motion_groups": motion_groups}
     if ie_ver:
         metadata["ie_ver"] = ie_ver
+    if safety_meta:
+        metadata["safety"] = safety_meta
+    if datatypes:
+        metadata["datatypes"] = datatypes
 
     return ProjectIR(
         source_name=source_name,
@@ -470,7 +646,9 @@ def parse_l5k(data: bytes | str, source_name: str = "") -> ProjectIR:
         controller=controller,
         tasks=tasks,
         programs=programs,
+        aois=aois,
         tags=tags,
         hardware=hardware,
+        motion_axes=motion_axes,
         metadata=metadata,
     )
