@@ -221,3 +221,47 @@ def test_svg_hmi_shapes_frame_suppression_and_plcopen(tmp_path: Path) -> None:
     xml_root = ET.fromstring(xml_text)
     assert xml_root.tag.endswith("project")
     assert "http://www.plcopen.org/xml/tc6_0201" in xml_text
+
+
+def test_pb32_pva_hwcfg_and_cp850_string_pool() -> None:
+    import struct
+
+    def _pool_record(string_id: int, text: str) -> bytes:
+        raw = text.encode("cp850")
+        rec_len = len(raw) + 6
+        return struct.pack("<HHBB", rec_len, string_id, 0x01, len(raw)) + raw
+
+    hwcfg = b"HWCFG TS SS5.5 P0.232 P1.232\x00"
+    padding = b"\x00\x00\xff\x01\x02\x03"
+    pool_items = [
+        (10, "AlarmWord1 Motor Fault B3:0/1"),
+        (11, "Overtemp Shutdown"),
+        (12, "Main Screen"),
+        (13, "Batch Setpoint N7:12"),
+        (14, "Start Cycle"),
+        (15, "Line Status"),
+    ]
+    pool_blob = b"".join(_pool_record(sid, txt) for sid, txt in pool_items)
+    tail = b"\xaa\x96\x77\xee\x55\x12\x99\x00" * 4
+    raw_pva = struct.pack("<II", 0x50564131, len(pool_items)) + hwcfg + padding + pool_blob + tail
+
+    ir = parse_pb32_pva(raw_pva, source_name="LinePanel.PVA")
+    assert ir.metadata["hwcfg"] == "HWCFG TS SS5.5 P0.232 P1.232"
+    assert "HWCFG TS SS5.5 P0.232 P1.232" in ir.hardware[0].details
+    assert ir.metadata["string_pool_count"] == len(pool_items)
+
+    screen = ir.hmi_screens[0]
+    assert "HWCFG TS SS5.5 P0.232 P1.232" in screen.details
+    assert {"B3:0/1", "N7:12"}.issubset(set(screen.tag_refs))
+
+    by_caption = {w.caption: w for w in screen.widgets}
+    assert set(by_caption) == {txt for _, txt in pool_items}
+    assert by_caption["AlarmWord1 Motor Fault B3:0/1"].widget_type == "AlarmText"
+    assert by_caption["Overtemp Shutdown"].widget_type == "AlarmText"
+    assert by_caption["Main Screen"].widget_type == "Text"
+    assert by_caption["Start Cycle"].widget_type == "Text"
+
+    oa004 = [d for d in ir.diagnostics if d.code == "OA004"]
+    assert len(oa004) == 1
+    assert oa004[0].severity == "INFO"
+    assert ".PBA" in oa004[0].message

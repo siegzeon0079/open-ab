@@ -7,6 +7,7 @@ import struct
 from pathlib import Path
 from typing import Any
 
+from open_ab.containers.limits import MAX_DECOMPRESSED_BYTES
 from open_ab.containers.ole2 import Ole2File, write_ole2_bytes
 from open_ab.ir.model import (
     ControllerInfo,
@@ -20,7 +21,9 @@ from open_ab.ir.model import (
 
 _SLC_ADDR_RE = re.compile(r"\b(?:[NBFTRCISO]\d*:\d+(?:/\d+)?(?:\.\w+)?|S:\d+(?:/\d+)?)\b")
 _XML_ILLEGAL_CTRL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
+_ALARM_POOL_RE = re.compile(r"\b(?:alarmword\w*|alarm|fault|error|trip|overload|overtemp|e-?stop)\b", re.IGNORECASE)
 _PV800_HEADER_LEN = 80
+_PVA_MAX_POOL_WIDGETS = 200
 
 
 def _strip_ctrl(text: str) -> str:
@@ -191,6 +194,63 @@ def parse_pb32_pba_project(data: bytes, source_name: str = "") -> ProjectIR:
     return parse_pb32_pba(data, source_name=source_name)
 
 
+def _extract_pva_string_pool(
+    data: bytes,
+    *,
+    min_run: int = 5,
+    max_entries: int = 2000,
+) -> list[tuple[int, str]]:
+    """Scan a binary ``.PVA`` runtime for contiguous ``type=0x01`` CP850 string-pool runs.
+
+    Record layout: ``<uint16 LE record_len><uint16 LE string_id><uint8 0x01><uint8 str_len><CP850 bytes>``
+    with invariant ``record_len == str_len + 6``.
+    """
+    if max_entries <= 0 or min_run <= 0:
+        return []
+    scan_len = min(len(data), MAX_DECOMPRESSED_BYTES)
+    results: list[tuple[int, str]] = []
+    pos = 0
+
+    def _read_record(offset: int) -> tuple[int, int, str] | None:
+        if offset + 6 > scan_len:
+            return None
+        record_len, string_id, rec_type, str_len = struct.unpack_from("<HHBB", data, offset)
+        if rec_type != 0x01 or str_len == 0 or record_len != str_len + 6:
+            return None
+        end = offset + record_len
+        if end > scan_len:
+            return None
+        raw = data[offset + 6 : end]
+        # Reject records containing C0 control bytes (except tab)
+        if any(b < 0x20 and b != 0x09 for b in raw):
+            return None
+        text = _strip_ctrl(raw.decode("cp850", errors="replace")).strip()
+        if not text:
+            return None
+        return (end, string_id, text)
+
+    while pos + 6 <= scan_len and len(results) < max_entries:
+        rec = _read_record(pos)
+        if rec is None:
+            pos += 1
+            continue
+        run: list[tuple[int, str]] = []
+        cursor = pos
+        while cursor + 6 <= scan_len and len(results) + len(run) < max_entries:
+            nxt = _read_record(cursor)
+            if nxt is None:
+                break
+            cursor, sid, text = nxt
+            run.append((sid, text))
+        if len(run) >= min_run:
+            results.extend(run)
+            pos = cursor
+        else:
+            pos += 1
+
+    return results[:max_entries]
+
+
 def parse_pb32_pva(data: bytes, source_name: str = "") -> ProjectIR:
     """Parse a PanelBuilder32 ``.PVA`` runtime file (``HWCFG`` + CP850 strings/I/O)."""
     app_name = Path(source_name).stem if source_name else "PB32_Runtime"
@@ -199,11 +259,24 @@ def parse_pb32_pva(data: bytes, source_name: str = "") -> ProjectIR:
     widgets: list[HmiWidgetInfo] = []
     tags: list[TagInfo] = []
     tag_refs: list[str] = []
+    diagnostics: list[LintDiagnostic] = []
+    metadata: dict[str, Any] = {}
+    hwcfg_str = ""
 
     text = data.decode("cp850", errors="replace")
     hw_idx = data.find(b"HWCFG")
     if hw_idx >= 0:
-        hw_chunk = data[hw_idx : hw_idx + 256].decode("cp850", errors="replace")
+        hw_raw = data[hw_idx : hw_idx + 256]
+        # Capture null-terminated (or newline-terminated) ASCII HWCFG config record
+        end_idx = len(hw_raw)
+        for sep in (b"\x00", b"\r", b"\n"):
+            sep_pos = hw_raw.find(sep)
+            if sep_pos >= 0 and sep_pos < end_idx:
+                end_idx = sep_pos
+        hwcfg_str = _strip_ctrl(hw_raw[:end_idx].decode("ascii", errors="ignore")).strip()
+        if hwcfg_str:
+            metadata["hwcfg"] = hwcfg_str
+        hw_chunk = hw_raw.decode("cp850", errors="replace")
         m_cat = re.search(r"(2711-[A-Z0-9]+)", hw_chunk)
         if m_cat:
             catalog = m_cat.group(1)
@@ -228,7 +301,7 @@ def parse_pb32_pva(data: bytes, source_name: str = "") -> ProjectIR:
                 )
             )
 
-    # Extract structured CP850 alarm / text entries if present
+    # Extract structured CP850 alarm / text entries if present (text-prefixed fallback)
     for idx, line in enumerate(text.splitlines()):
         clean = "".join(ch for ch in line if 32 <= ord(ch) <= 126 or ord(ch) >= 160).strip()
         if clean.startswith(("ALM:", "MSG:", "TXT:")):
@@ -247,6 +320,57 @@ def parse_pb32_pva(data: bytes, source_name: str = "") -> ProjectIR:
                 )
             )
 
+    # Deterministic CP850 interned string pool (type=0x01 records)
+    pool_entries = _extract_pva_string_pool(data)
+    if pool_entries:
+        metadata["string_pool_count"] = len(pool_entries)
+        for sid, caption in pool_entries:
+            wrefs = list(dict.fromkeys(_SLC_ADDR_RE.findall(caption)))
+            for addr in wrefs:
+                if addr not in seen_addrs:
+                    seen_addrs.add(addr)
+                    tag_refs.append(addr)
+                    tags.append(
+                        TagInfo(
+                            name=addr,
+                            scope="HMI_TagDB",
+                            address=addr,
+                            description="Referenced in .PVA string pool",
+                        )
+                    )
+            if len(widgets) < _PVA_MAX_POOL_WIDGETS:
+                is_alarm = bool(_ALARM_POOL_RE.search(caption))
+                widgets.append(
+                    HmiWidgetInfo(
+                        name=f"PoolStr_{sid}",
+                        widget_type="AlarmText" if is_alarm else "Text",
+                        x=24.0,
+                        y=24.0 + len(widgets) * 32.0,
+                        width=260.0,
+                        height=24.0,
+                        caption=caption,
+                        tag_refs=wrefs,
+                    )
+                )
+        diagnostics.append(
+            LintDiagnostic(
+                code="OA004",
+                severity="INFO",
+                message=(
+                    f"PanelBuilder32 .PVA runtime '{source_name or app_name}' decoded best-effort "
+                    f"({len(pool_entries)} CP850 string-pool record(s)); screen/widget geometry "
+                    "requires the .PBA source archive."
+                ),
+                location=source_name or app_name,
+            )
+        )
+
+    detail_parts = [catalog, f"{len(tag_refs)} I/O ref(s)"]
+    if pool_entries:
+        detail_parts.append(f"{len(pool_entries)} string-pool record(s)")
+    if hwcfg_str:
+        detail_parts.append(hwcfg_str)
+
     screen = HmiScreenInfo(
         name=app_name,
         hmi_family="PanelBuilder32",
@@ -254,8 +378,9 @@ def parse_pb32_pva(data: bytes, source_name: str = "") -> ProjectIR:
         height=height,
         widgets=widgets,
         tag_refs=tag_refs,
-        details=f"PB32 .PVA runtime ({catalog}, {len(tag_refs)} I/O ref(s))",
+        details=f"PB32 .PVA runtime ({', '.join(detail_parts)})",
     )
+    hw_details = f"PanelBuilder32 .PVA runtime ({hwcfg_str})" if hwcfg_str else "PanelBuilder32 .PVA runtime"
     return ProjectIR(
         source_name=source_name,
         format_id="pva",
@@ -272,10 +397,12 @@ def parse_pb32_pva(data: bytes, source_name: str = "") -> ProjectIR:
                 catalog_number=catalog,
                 category="HMI",
                 vendor="Rockwell Automation",
-                details="PanelBuilder32 .PVA runtime",
+                details=hw_details,
             )
         ],
         hmi_screens=[screen],
+        diagnostics=diagnostics,
+        metadata=metadata,
     )
 
 
