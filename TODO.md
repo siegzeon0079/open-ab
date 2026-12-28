@@ -1,0 +1,37 @@
+# `open-ab` Roadmap & TODO
+
+> Clean-room, zero-dependency Python 3.11+ offline inspector for Allen-Bradley / Rockwell Automation PLC, HMI, Motion, Safety, and Drive archives.
+
+---
+
+## Completed Milestones
+
+- **v0.3.x – v0.4.x — Core Parsers, Renderers & Multi-View Web Shell:**
+  - Clean-room parsers for Studio 5000 / RSLogix 5000 (`.L5X`, `.L5K`, `.ACD`), RSLogix 500 (`.RSS`, `.SLC`, `.SY5`), CCW Micro800 (`.ccwarc`, `.udfb.7z`, QuickLD), PowerFlex Drives (`.iuux`, `.csf`), PanelView Plus (`.apa`, `.mer`, `.gfx`, `.ggfx`), FactoryTalk Optix (`.optix`), PanelBuilder32 (`.PBA`, `.PVA`), and Red Lion Crimson 3.0 (`.cd3`).
+  - IEC 61131-3 / ISA-101.01 SVG rendering for Ladder (`RLL`), Function Block Diagram (`FBD` with Sugiyama barycenter ordering), Sequential Function Chart (`SFC` / GRAFCET), and Optix 4-layer P&ID.
+  - Clean-room PLCopen TC6 XML v2.01 / L5X export, tag cross-referencing (`xref`), static PLC linting (`OA001`–`OA006`), bilingual `EN | ES` UI, and `smoke_test.py` for CLI, Pyodide drop-zone, and live Pages.
+- **v0.5.0 – v0.5.2 — FBD/SFC Hardening & Docs Parity:**
+  - Per-pin literal IREFs for zero-crossing FBD, SFC branch legs/qualifiers, IRD guard, decompression caps, Pyodide resilience, `README.es.md`, `SECURITY.md`, and `CONTRIBUTING.md`.
+- **v0.6.0 – v0.6.4 — Modularization, `.vpd` Metadata, Bounds & `.acd_v*`:**
+  - Modularized `html_dossier.py` and `svg_fbd.py`.
+  - Added `.vpd` manifest/asset metadata with `OA004`, PVPlus `ls00000409` caption tag extraction, scoped `OA001` coil checks, multi-line `.L5K` `RC` comments, `.acd_v*` support, tightened OLE2-to-`.rss` detection, and aligned nested ZIP depth (`MAX_ZIP_DEPTH = 3`) and zlib bounds (`limits.py`).
+- **AB7.1 – AB7.3 — Documentation Parity:**
+  - Added [docs/AB_FORMAT.md](docs/AB_FORMAT.md) and [docs/AB_PROGRAMMING_GUIDE.md](docs/AB_PROGRAMMING_GUIDE.md), linked them in `README.md` / `README.es.md`, and added this `TODO.md`.
+
+---
+
+## Open / Future Items
+
+### Format & Parser Coverage (Clean-Room)
+- **PanelBuilder32 `.pva` runtime binary:** Expand best-effort decoding of `.pva` runtime screens, widgets, and alarm tables using clean-room synthetic fixtures.
+- **RSLogix 500 `.rss` edge cases:** Document and cover additional `CIns` / `OBJECTDATA` stream layouts where valid OLE2 `.rss` files currently fall back to `OA004`.
+- **Studio 5000 `.L5K` / `.L5X` parity:** Continue expanding instruction, motion axis, and safety signature coverage as new clean-room fixtures are added.
+
+### Protected & Metadata-Only Formats (By Design)
+- **Studio 5000 v24+ `.ACD` (`aa 96 aa 0a` wrapped regions):** Remains metadata-only + `OA004` fallback; full logic inspection requires `.L5X` export.
+- **Studio 5000 View Designer `.vpd`:** Remains metadata-only (`META-INF/MANIFEST.MF` + asset inventory) + `OA004`; `ViewProject.h2.db` and encrypted assets are not decrypted.
+- **PanelView 800 `.cha`:** Remains 80-byte plaintext header-only + `OA004`; encrypted payload is not decoded.
+
+### Analysis, Export & Web Shell
+- **Static Linter (`OA001`–`OA006`):** Refine edge-case tag/alias resolution across mixed PLC + HMI + Drive bundles.
+- **Web Shell & Pyodide:** Keep `web/demos/` and `scripts/build_demos.py` deterministic and aligned with CLI `inspect` / `export` / `lint` output.
