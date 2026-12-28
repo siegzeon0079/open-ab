@@ -68,7 +68,7 @@ pip install -e ".[dev]"
 ## Uso por Línea de Comandos (CLI)
 
 ```bash
-# Imprimir versión (open-ab 0.7.0)
+# Imprimir versión (open-ab 0.7.1)
 open-ab --version
 python3 -m open_ab --version
 
@@ -131,7 +131,7 @@ ruff check .
 pytest -q
 ```
 
-- **Versión actual:** `v0.7.0` (SemVer 2.0.0 estricto, solo stdlib de Python 3.11+). Consulta [CHANGELOG.md](CHANGELOG.md).
+- **Versión actual:** `v0.7.1` (SemVer 2.0.0 estricto, solo stdlib de Python 3.11+). Consulta [CHANGELOG.md](CHANGELOG.md).
 - [docs/architecture.md](docs/architecture.md) — arquitectura del pipeline, formatos binarios y reconstrucción FBD/SFC.
 - [docs/AB_FORMAT.md](docs/AB_FORMAT.md) — referencia *clean-room* de contenedores, detección por *magic bytes*, `limits.py` y formatos PLC/HMI/Drive.
 - [docs/AB_PROGRAMMING_GUIDE.md](docs/AB_PROGRAMMING_GUIDE.md) — mapeo de instrucciones/lenguajes, enlaces HMI, reglas `OA001`–`OA006` y extracción `xref`.
