@@ -13,6 +13,12 @@ Zero-dependency, clean-room Python 3.11+ offline inspector for Allen-Bradley / R
 
 > **Live Browser Demo (Zero Uploads):** Try **`open-ab`** instantly at **[https://siegzeon0079.github.io/open-ab/](https://siegzeon0079.github.io/open-ab/)** via the unified `v0.10.0` 3-part web shell toolbar (`DEMOS` select, centered Drop Zone, reset-on-change `Export...` select) with **5 detached clean-room synthetic demos**. All archive parsing runs 100% client-side in your browser via WebAssembly (Pyodide) — your files **never leave your device**.
 
+![open-ab ISA-101.01 Web UI showing ControlLogix BottlingLine_PLC ladder logic in light mode](docs/assets/isa101_web_ui.png)
+
+| FactoryTalk Optix P&ID (Light) | Hardware, Safety & CIP Motion (Dark) |
+| --- | --- |
+| ![FactoryTalk Optix Clarifier Overview P&ID rendered by open-ab](docs/assets/isa101_optix_pid.png) | ![open-ab dark-mode Hardware & Motion inventory for ControlLogix, GuardLogix, and Kinetix CIP Drive](docs/assets/isa101_hardware_dark.png) |
+
 ---
 
 ## Supported Formats
@@ -130,6 +136,7 @@ pytest -q
 ```
 
 - **Current release:** `v0.7.2` (strict SemVer 2.0.0, pure Python 3.11+ stdlib). See [CHANGELOG.md](CHANGELOG.md).
+- [docs/architecture.md](docs/architecture.md) — pipeline architecture, binary formats, and FBD/SFC reconstruction.
 - [docs/AB_FORMAT.md](docs/AB_FORMAT.md) — clean-room container, magic-byte sniffing, `limits.py`, and PLC/HMI/Drive format reference.
 - [docs/AB_PROGRAMMING_GUIDE.md](docs/AB_PROGRAMMING_GUIDE.md) — instruction/language mapping, HMI tag bindings, `OA001`–`OA006` lint rules, and `xref` extraction.
 
