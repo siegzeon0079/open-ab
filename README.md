@@ -135,6 +135,8 @@ ruff check .
 pytest -q
 ```
 
+- Parallel local sample corpus testing: `python scripts/test_samples.py` (with `-j`/`--workers`; `Samples/` is local-only and gitignored).
+
 - **Current release:** `v0.7.2` (strict SemVer 2.0.0, pure Python 3.11+ stdlib). See [CHANGELOG.md](CHANGELOG.md).
 - [docs/architecture.md](docs/architecture.md) — pipeline architecture, binary formats, and FBD/SFC reconstruction.
 - [docs/AB_FORMAT.md](docs/AB_FORMAT.md) — clean-room container, magic-byte sniffing, `limits.py`, and PLC/HMI/Drive format reference.

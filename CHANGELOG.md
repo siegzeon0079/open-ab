@@ -8,6 +8,23 @@ This project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0
 ### Documentation
 - **Doc & Screenshot Parity (`AB8.6`):** Added `1280×800` ISA-101 Web UI demo screenshots (`docs/assets/isa101_web_ui.png`, `isa101_optix_pid.png`, `isa101_hardware_dark.png`) and synced bilingual README embeds and `docs/architecture.md` link parity.
 
+## [0.7.2] - 2026-12-28
+
+### Added
+- **Parallel Local Sample Runner (`scripts/test_samples.py`):** Added pure-stdlib `ProcessPoolExecutor` sample-archive runner with `-j`/`--workers` (`--workers 1` sequential mode).
+- **PanelBuilder32 `.PVA` `HWCFG` + CP850 String Pool (`AB8.4b`):** Upgraded `parse_pb32_pva()` in `open_ab/parsers/hmi_pb32.py` to capture the full `HWCFG` record, decode contiguous `type=0x01` CP850 string-pool runs (`record_len == str_len + 6`), emit `AlarmText`/`Text` widgets, and emit `OA004` `INFO` noting geometry requires `.PBA`.
+
+## [0.7.1] - 2026-12-28
+
+### Added
+- **Studio 5000 `.L5K` vs `.L5X` Parity (`AB8.2`):** Added `MOTION_GROUP`, `AXIS_*` motion axes, `SafetyTask`/safety metadata, `ADD_ON_INSTRUCTION_DEFINITION`, and `DATATYPE` UDT extraction in `open_ab/parsers/logix_l5k.py`.
+
+## [0.7.0] - 2026-12-28
+
+### Added
+- **Generalized `.rss` `OBJECTDATA` Discovery (`AB8.1`):** Added exact-match + case-insensitive nested `PROGRAM FILES`/`OBJECTDATA` discovery in `open_ab/parsers/slc_rss.py`.
+- **Technical Guides & Sibling Parity (`AB7.1`–`AB7.3`):** Added `docs/AB_FORMAT.md` and `docs/AB_PROGRAMMING_GUIDE.md` and synced bilingual READMEs and `TODO.md`.
+
 ## [0.6.4] - 2026-12-27
 
 ### Security
