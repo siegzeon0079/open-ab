@@ -130,6 +130,8 @@ pytest -q
 ```
 
 - **Current release:** `v0.6.4` (strict SemVer 2.0.0, pure Python 3.11+ stdlib). See [CHANGELOG.md](CHANGELOG.md).
+- [docs/AB_FORMAT.md](docs/AB_FORMAT.md) — clean-room container, magic-byte sniffing, `limits.py`, and PLC/HMI/Drive format reference.
+- [docs/AB_PROGRAMMING_GUIDE.md](docs/AB_PROGRAMMING_GUIDE.md) — instruction/language mapping, HMI tag bindings, `OA001`–`OA006` lint rules, and `xref` extraction.
 
 ---
 
