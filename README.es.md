@@ -112,13 +112,15 @@ python3 -m http.server -d web 8765
 
 ---
 
-## Proyectos Hermanos
+## Ecosistema Hermano
 
-`open-ab` forma parte de una suite interoperable *clean-room* sin dependencias que comparte el dossier HTML ISA-101.01 y la arquitectura de shell web Pyodide `v0.10.0`:
-
-- **[open-awl](https://github.com/siegzeon0079/open-awl)** — Inspector de Siemens Classic STEP 7 (`.s7p`) AWL/STL, SCL y S7-GRAPH SFC.
-- **[open-zap](https://github.com/siegzeon0079/open-zap)** — Inspector de Siemens TIA Portal (`.zap*` / SimaticML) LAD, FBD, SCL, GRAPH SFC y WinCC HMI.
-- **[open-smc2](https://github.com/siegzeon0079/open-smc2)** — Inspector de Omron Sysmac Studio (`.smc2`) NJ/NX PLC, EtherCAT y NA HMI.
+| Repositorio | Plataforma Destino | Formatos |
+| :--- | :--- | :--- |
+| **[open-smc2](https://github.com/siegzeon0079/open-smc2)** | Omron Sysmac Studio | `.smc2` |
+| **[open-awl](https://github.com/siegzeon0079/open-awl)** | Siemens STEP 7 (Classic) | `.s7p`, `.zip` |
+| **[open-zap](https://github.com/siegzeon0079/open-zap)** | Siemens TIA Portal | `.zap*`, `.ap*` |
+| **[open-ab](https://github.com/siegzeon0079/open-ab)** | **Rockwell / Allen-Bradley (Studio 5000, RSLogix 500, CCW, PanelView, PowerFlex)** | **`.ACD`, `.L5X`, `.L5K`, `.RSS`, `.ccwarc`, `.apa`, `.csf`, `.iuux`** |
+| **[open-loguito](https://github.com/siegzeon0079/open-loguito)** | Siemens LOGO!Soft Comfort | `.lsc`, `.lld`, `.lma`, `.lnp`, `.mnp`, `.zip` |
 
 ---
 
