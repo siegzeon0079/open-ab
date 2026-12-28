@@ -133,6 +133,8 @@ pytest -q
 
 - **Versión actual:** `v0.6.4` (SemVer 2.0.0 estricto, solo stdlib de Python 3.11+). Consulta [CHANGELOG.md](CHANGELOG.md).
 - [docs/architecture.md](docs/architecture.md) — arquitectura del pipeline, formatos binarios y reconstrucción FBD/SFC.
+- [docs/AB_FORMAT.md](docs/AB_FORMAT.md) — referencia *clean-room* de contenedores, detección por *magic bytes*, `limits.py` y formatos PLC/HMI/Drive.
+- [docs/AB_PROGRAMMING_GUIDE.md](docs/AB_PROGRAMMING_GUIDE.md) — mapeo de instrucciones/lenguajes, enlaces HMI, reglas `OA001`–`OA006` y extracción `xref`.
 - [CONTRIBUTING.md](CONTRIBUTING.md) — configuración local, verificaciones y reglas *clean-room*.
 - [SECURITY.md](SECURITY.md) — modelo de seguridad offline, límites de descompresión y reporte privado.
 
