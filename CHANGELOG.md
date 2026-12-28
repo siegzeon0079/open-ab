@@ -3,6 +3,11 @@
 All notable changes to `open-ab` are documented in this file.
 This project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Documentation
+- **Doc & Screenshot Parity (`AB8.6`):** Added `1280×800` ISA-101 Web UI demo screenshots (`docs/assets/isa101_web_ui.png`, `isa101_optix_pid.png`, `isa101_hardware_dark.png`) and synced bilingual README embeds and `docs/architecture.md` link parity.
+
 ## [0.6.4] - 2026-12-27
 
 ### Security
