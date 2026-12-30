@@ -16,7 +16,7 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
-from open_ab.containers.limits import read_all_zip_members_bounded
+from open_ab.containers.limits import parse_xml_safe, read_all_zip_members_bounded
 from open_ab.ir.model import (
     ControllerInfo,
     HardwareNode,
@@ -127,10 +127,14 @@ def _to_float(val: Any, default: float = 0.0) -> float:
         return default
 
 
+_SVG_BARE_DOCTYPE_RE = re.compile(rb"<!DOCTYPE\s+svg\b[^>\[]*>", re.IGNORECASE)
+
+
 def _parse_svg_pid_layers(svg_bytes: bytes, svg_name: str) -> tuple[int, int, list[HmiWidgetInfo]]:
     """Parse a 4-layer SVG P&ID into pure ``HmiWidgetInfo`` objects (no raw SVG in IR)."""
+    cleaned_svg = _SVG_BARE_DOCTYPE_RE.sub(b"", svg_bytes, count=1)
     try:
-        root = ET.fromstring(svg_bytes)
+        root = parse_xml_safe(cleaned_svg)
     except ET.ParseError:
         return 0, 0, []
 

@@ -6,6 +6,7 @@ import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+from open_ab.containers.limits import parse_xml_safe
 from open_ab.ir.model import (
     ControllerInfo,
     DriveParamDiff,
@@ -47,7 +48,7 @@ def parse_pf40p_csf(data: bytes | str, source_name: str = "") -> DriveUnitInfo:
     stripped = text.strip()
     if stripped.startswith("<"):
         try:
-            root = ET.fromstring(stripped)
+            root = parse_xml_safe(stripped)
             name = root.attrib.get("Name", name) or name
             model = root.attrib.get("Model", model) or model
             rating = root.attrib.get("Rating", "")
