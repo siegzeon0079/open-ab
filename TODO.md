@@ -19,6 +19,8 @@
   - Added [docs/AB_FORMAT.md](docs/AB_FORMAT.md) and [docs/AB_PROGRAMMING_GUIDE.md](docs/AB_PROGRAMMING_GUIDE.md), linked them in `README.md` / `README.es.md`, and added this `TODO.md`.
 - **AB8.1 — Generalized `.rss` `OBJECTDATA` Stream Discovery:**
   - Added exact-match priority followed by case-insensitive nested `PROGRAM FILES` / `OBJECTDATA` fallback discovery in `open_ab/parsers/slc_rss.py`, recorded deduplicated normalized stream names in `metadata["objectdata_streams"]`, preserved `OA004` fallback on empty/non-program OLE2 `.rss` archives, and added synthetic fixture tests.
+- **AB8.1 (Security Hardening) — Archive, XML & CSV Guards:**
+  - Added `validate_zip_member_path()` and `parse_xml_safe()` in `open_ab/containers/limits.py`, wired `parse_xml_safe()` into `open_ab/parsers/logix_l5x.py`, added `sanitize_csv_cell()` across all CSV exporters in `open_ab/exporters/csv_export.py`, verified two-job `.github/workflows/pages.yml` and `rel="noopener noreferrer"` in `web/index.html`, and added `tests/test_security_hardening.py`.
 - **AB8.2 — Studio 5000 `.L5K` vs `.L5X` Parity:**
   - Added `MOTION_GROUP` (`metadata["motion_groups"]`) and `AXIS_*` motion axis extraction (`motion_axes[]`, motion instruction scan across program/AOI routines), `CONTROLLER` / `MODULE` / `TASK` (`SAFETY_TASK`, `Type := SAFETY`) / `TAG` safety metadata (`metadata["safety"]`, `_infer_family` for `GuardLogix`/`CompactLogix`/`ControlLogix`), `ADD_ON_INSTRUCTION_DEFINITION` (`aois[]` with `PARAMETERS`, `LOCAL_TAGS`, routines), and `DATATYPE` UDT extraction (`metadata["datatypes"]`) in `open_ab/parsers/logix_l5k.py`, with synthetic parity tests.
 - **AB8.4 — PanelBuilder32 `.PVA` `HWCFG` + CP850 String-Pool Decoding:**

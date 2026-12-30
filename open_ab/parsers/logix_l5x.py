@@ -7,6 +7,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any
 
+from open_ab.containers.limits import parse_xml_safe
 from open_ab.ir.model import (
     AoiInfo,
     ControllerInfo,
@@ -463,7 +464,7 @@ def parse_l5x(data: bytes | str, source_name: str = "") -> ProjectIR:
     else:
         text = data.lstrip("\ufeff \t\r\n")
 
-    root = ET.fromstring(text)
+    root = parse_xml_safe(text)
     target_type = root.attrib.get("TargetType", "Controller") or "Controller"
     sw_rev = root.attrib.get("SoftwareRevision", "")
     ctrl_el = _find_child(root, "Controller")

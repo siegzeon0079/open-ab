@@ -5,6 +5,14 @@ This project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0
 
 ## [Unreleased]
 
+### Security
+- **Security Hardening (`AB8.1`):**
+  - Added `validate_zip_member_path()` (rejecting `..` traversal, absolute paths, drive letters, and NUL bytes) inside `check_zip_limits()` and `read_all_zip_members_bounded()` in `open_ab/containers/limits.py`.
+  - Added `parse_xml_safe()` (rejecting `<!DOCTYPE`/`<!ENTITY` declarations on both `str` and `bytes` payloads) in `open_ab/containers/limits.py` and wired it into `open_ab/parsers/logix_l5x.py`.
+  - Added `sanitize_csv_cell()` in `open_ab/exporters/csv_export.py` (prefixing formula-leading `=`, `+`, `-`, `@`, `\t`, `\r` string cells with `'`, while preserving pure negative numeric values) and applied it across all 5 CSV outputs (`tags.csv`, `hardware.csv`, `xref.csv`, `lint.csv`, `drives_diff.csv`).
+  - Verified `.github/workflows/pages.yml` already uses the two-job `build` + `deploy` split with `concurrency: { group: "pages", cancel-in-progress: false }`, and `web/index.html` already includes `rel="noopener noreferrer"` on `target="_blank"`.
+  - Added focused unit tests in `tests/test_security_hardening.py`.
+
 ### Documentation
 - **Doc & Screenshot Parity (`AB8.6`):** Added `1280×800` ISA-101 Web UI demo screenshots (`docs/assets/isa101_web_ui.png`, `isa101_optix_pid.png`, `isa101_hardware_dark.png`) and synced bilingual README embeds and `docs/architecture.md` link parity.
 
