@@ -5,6 +5,8 @@ This project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0
 
 ## [Unreleased]
 
+## [0.7.3] - 2026-12-30
+
 ### Security
 - **Security Hardening (`AB8.1`):**
   - Added `validate_zip_member_path()` (rejecting `..` traversal, absolute paths, drive letters, and NUL bytes) inside `check_zip_limits()` and `read_all_zip_members_bounded()` in `open_ab/containers/limits.py`.
