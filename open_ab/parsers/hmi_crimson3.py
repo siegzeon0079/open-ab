@@ -7,6 +7,7 @@ import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+from open_ab.containers.limits import parse_xml_safe
 from open_ab.containers.lzf import decompress_crimson3_cd3
 from open_ab.ir.model import (
     ControllerInfo,
@@ -54,7 +55,7 @@ def parse_crimson3_cd3(
     xml_start = text.find("<")
     if xml_start != -1 and not text.lstrip().startswith("TreeFile"):
         try:
-            root = ET.fromstring(text[xml_start:])
+            root = parse_xml_safe(text[xml_start:])
             meta["project_name"] = _attr(root, "name", default=default_name) or default_name
             meta["model"] = _attr(root, "model", default="Crimson 3.0") or "Crimson 3.0"
 

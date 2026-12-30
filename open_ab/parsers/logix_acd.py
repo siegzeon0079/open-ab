@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from open_ab.containers.faircom import iter_fafa_records, read_acd_streams
+from open_ab.containers.limits import parse_xml_safe
 from open_ab.ir.model import (
     ControllerInfo,
     CrossRefEntry,
@@ -173,7 +174,7 @@ def _parse_taginfo_xml(xml_bytes: bytes) -> tuple[str, list[TagInfo]]:
             text = xml_bytes.decode("utf-16", errors="replace")
         else:
             text = xml_bytes.decode("utf-8-sig", errors="replace")
-        root = ET.fromstring(text.strip("\x00"))
+        root = parse_xml_safe(text.strip("\x00"))
     except (ET.ParseError, UnicodeDecodeError):
         return ctrl_name, tags
 
@@ -300,7 +301,7 @@ def _extract_v21_ports(comps_data: bytes) -> list[HardwareNode]:
     for idx, match in enumerate(_PORT_XML_RE.finditer(comps_data)):
         frag = match.group(0).decode("utf-8", errors="ignore")
         try:
-            el = ET.fromstring(frag)
+            el = parse_xml_safe(frag)
         except ET.ParseError:
             el = None
         if el is None:
@@ -409,7 +410,7 @@ def _parse_quickinfo_version(xml_bytes: bytes) -> tuple[str, str]:
             text = xml_bytes.decode("utf-16", errors="replace")
         else:
             text = xml_bytes.decode("utf-8-sig", errors="replace")
-        root = ET.fromstring(text.strip("\x00"))
+        root = parse_xml_safe(text.strip("\x00"))
     except (ET.ParseError, UnicodeDecodeError):
         return "", ""
 

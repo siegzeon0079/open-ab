@@ -3,10 +3,29 @@
 from __future__ import annotations
 
 import csv
+import re
 from pathlib import Path
 
 from open_ab.analysis.xref import build_xref
 from open_ab.ir.model import ProjectIR
+
+_NUMERIC_RE = re.compile(r"^-[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?$")
+_CSV_FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
+
+
+def sanitize_csv_cell(value: object) -> object:
+    """Neutralize spreadsheet formula injection while preserving pure negative numbers."""
+    if not isinstance(value, str):
+        return value
+    if value.startswith(_CSV_FORMULA_PREFIXES):
+        if value.startswith("-") and _NUMERIC_RE.match(value):
+            return value
+        return "'" + value
+    return value
+
+
+def _write_safe_row(writer: csv.writer, row: list[object]) -> None:
+    writer.writerow([sanitize_csv_cell(cell) for cell in row])
 
 
 def export_csv_bundle(ir: ProjectIR, out_dir: Path) -> list[Path]:
@@ -34,7 +53,8 @@ def export_csv_bundle(ir: ProjectIR, out_dir: Path) -> list[Path]:
             ]
         )
         for tag in ir.tags:
-            writer.writerow(
+            _write_safe_row(
+                writer,
                 [
                     tag.name,
                     tag.data_type,
@@ -46,7 +66,7 @@ def export_csv_bundle(ir: ProjectIR, out_dir: Path) -> list[Path]:
                     "true" if tag.is_safety else "false",
                     tag.external_access,
                     tag.description,
-                ]
+                ],
             )
     written.append(tags_path)
 
@@ -69,7 +89,8 @@ def export_csv_bundle(ir: ProjectIR, out_dir: Path) -> list[Path]:
             ]
         )
         for node in ir.hardware:
-            writer.writerow(
+            _write_safe_row(
+                writer,
                 [
                     "DEVICE",
                     node.name,
@@ -81,7 +102,7 @@ def export_csv_bundle(ir: ProjectIR, out_dir: Path) -> list[Path]:
                     node.firmware,
                     "true" if node.is_safety else "false",
                     node.details,
-                ]
+                ],
             )
         for axis in ir.motion_axes:
             inst_str = ", ".join(axis.instructions)
@@ -90,7 +111,8 @@ def export_csv_bundle(ir: ProjectIR, out_dir: Path) -> list[Path]:
                 detail += f"; Instructions: {inst_str}"
             if axis.details:
                 detail += f"; {axis.details}"
-            writer.writerow(
+            _write_safe_row(
+                writer,
                 [
                     "MOTION_AXIS",
                     axis.name,
@@ -102,10 +124,11 @@ def export_csv_bundle(ir: ProjectIR, out_dir: Path) -> list[Path]:
                     "",
                     "false",
                     detail,
-                ]
+                ],
             )
         for drive in ir.drives:
-            writer.writerow(
+            _write_safe_row(
+                writer,
                 [
                     "DRIVE",
                     drive.name,
@@ -117,10 +140,11 @@ def export_csv_bundle(ir: ProjectIR, out_dir: Path) -> list[Path]:
                     drive.firmware,
                     "false",
                     f"{len(drive.diffs)} non-default parameter(s)",
-                ]
+                ],
             )
         for screen in ir.hmi_screens:
-            writer.writerow(
+            _write_safe_row(
+                writer,
                 [
                     "HMI_SCREEN",
                     screen.name,
@@ -132,7 +156,7 @@ def export_csv_bundle(ir: ProjectIR, out_dir: Path) -> list[Path]:
                     "",
                     "false",
                     f"{len(screen.widgets)} widgets; {len(screen.tag_refs)} tags",
-                ]
+                ],
             )
     written.append(hw_path)
 
@@ -143,7 +167,7 @@ def export_csv_bundle(ir: ProjectIR, out_dir: Path) -> list[Path]:
         writer = csv.writer(fh)
         writer.writerow(["tag", "location", "access", "instruction", "source"])
         for entry in xref_entries:
-            writer.writerow([entry.tag, entry.location, entry.access, entry.instruction, entry.source])
+            _write_safe_row(writer, [entry.tag, entry.location, entry.access, entry.instruction, entry.source])
     written.append(xref_path)
 
     # lint.csv (only when diagnostics present)
@@ -153,7 +177,7 @@ def export_csv_bundle(ir: ProjectIR, out_dir: Path) -> list[Path]:
             writer = csv.writer(fh)
             writer.writerow(["code", "severity", "location", "tag", "message"])
             for diag in ir.diagnostics:
-                writer.writerow([diag.code, diag.severity, diag.location, diag.tag, diag.message])
+                _write_safe_row(writer, [diag.code, diag.severity, diag.location, diag.tag, diag.message])
         written.append(lint_path)
 
     # drives_diff.csv (only when drives present)
@@ -178,7 +202,8 @@ def export_csv_bundle(ir: ProjectIR, out_dir: Path) -> list[Path]:
             )
             for drive in ir.drives:
                 for diff in drive.diffs:
-                    writer.writerow(
+                    _write_safe_row(
+                        writer,
                         [
                             drive.name,
                             drive.model,
@@ -191,7 +216,7 @@ def export_csv_bundle(ir: ProjectIR, out_dir: Path) -> list[Path]:
                             diff.actual_value,
                             diff.units,
                             diff.category,
-                        ]
+                        ],
                     )
         written.append(diff_path)
 

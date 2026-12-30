@@ -11,6 +11,7 @@ from typing import Any
 from open_ab.containers.limits import (
     MAX_ZIP_TOTAL_BYTES,
     check_zip_limits,
+    parse_xml_safe,
     read_zip_member_bounded,
 )
 from open_ab.ir.model import (
@@ -86,7 +87,7 @@ def _read_xml_from_zip_bytes(raw_zip: bytes, predicate: Any = None) -> list[tupl
                     )
                 text = blob.decode("utf-8-sig", errors="replace").strip("\x00")
                 try:
-                    results.append((name, ET.fromstring(text)))
+                    results.append((name, parse_xml_safe(text)))
                 except ET.ParseError:
                     continue
     except zipfile.BadZipFile:
@@ -100,7 +101,7 @@ def _parse_header_xml(zf: zipfile.ZipFile) -> dict[str, str]:
         if Path(name).name.lower() == "_header.xml":
             text = read_zip_member_bounded(zf, name).decode("utf-8-sig", errors="replace").strip("\x00")
             try:
-                root = ET.fromstring(text)
+                root = parse_xml_safe(text)
             except ET.ParseError:
                 break
             for k, v in root.attrib.items():

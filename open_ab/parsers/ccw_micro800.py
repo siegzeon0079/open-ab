@@ -13,6 +13,7 @@ from pathlib import Path
 from open_ab.containers.limits import (
     MAX_ZIP_MEMBERS,
     MAX_ZIP_TOTAL_BYTES,
+    parse_xml_safe,
     read_all_zip_members_bounded,
     read_zip_member_bounded,
 )
@@ -250,7 +251,7 @@ def _parse_isaxml_entry(
     params: list[TagInfo] = []
     body_text = ""
     try:
-        root = ET.fromstring(text.strip("\x00"))
+        root = parse_xml_safe(text.strip("\x00"))
         root_tag = root.tag.split("}", 1)[-1]
         name = root.attrib.get("Name", name) or name
         lang = root.attrib.get("Language", lang).upper() or lang
@@ -326,7 +327,7 @@ def _parse_udfb_files(files: dict[str, bytes], source_name: str, format_id: str)
         if low == "summary.xml":
             text = _decode_text(raw)
             try:
-                root = ET.fromstring(text.strip("\x00"))
+                root = parse_xml_safe(text.strip("\x00"))
                 if root.attrib.get("Name"):
                     ctrl_name = root.attrib["Name"]
                     summary_has_name = True
