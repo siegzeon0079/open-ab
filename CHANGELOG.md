@@ -5,6 +5,15 @@ This project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0
 
 ## [Unreleased]
 
+## [0.7.4] - 2026-12-30
+
+### Added
+- Added Python 3.13 to the CI test matrix.
+
+### Fixed
+- Hardened XML DTD/entity rejection against UTF-16/32 encodings and added a cumulative archive budget for PowerFlex 525 archives.
+- Updated web uploads to accept `.ggfx`, guard against stale concurrent loads, and permit reselecting the same file.
+
 ## [0.7.3] - 2026-12-30
 
 ### Security

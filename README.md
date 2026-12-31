@@ -2,6 +2,8 @@ English | [Español](README.es.md)
 
 # open-ab
 
+> **Early Development (0.x):** This project is in early development; supported formats, features, and APIs may change between releases.
+
 [![CI](https://github.com/siegzeon0079/open-ab/actions/workflows/ci.yml/badge.svg)](https://github.com/siegzeon0079/open-ab/actions/workflows/ci.yml)
 [![Pages](https://github.com/siegzeon0079/open-ab/actions/workflows/pages.yml/badge.svg)](https://github.com/siegzeon0079/open-ab/actions/workflows/pages.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -31,7 +33,7 @@ Zero-dependency, clean-room Python 3.11+ offline inspector for Allen-Bradley / R
 | **RSLogix 500 (SLC 500 / MicroLogix)** | `.RSS`, `.SLC`, `.SY5` | OLE2 CFB `CIns` 57-opcode decoder (with timebase-split timers), neutral-text `.SLC`, `.SY5` symbol tables |
 | **CCW Micro800** | `.ccwarc`, `.zip`, `.UDFB.7z` | `Project.ccwsln`, QuickLD `.stf`, ST UDFBs, `LogicalValues.csv`, pure-stdlib 7z (`Copy`/`LZMA1`/`LZMA2`), embedded drives & PV800 |
 | **PowerFlex Drives** | `.iuux`, `.csf` | PowerFlex 525 OPC ZIP-in-ZIP `.iuux` parameter diff & `.dlf` English names/groups; PowerFlex 40P `.csf` overrides |
-| **PanelView Plus** | `.apa`, `.gfx` | Chunked FTView LZSS unpacking, `Settings`/`Contents` screen dimensions, affine/RECT widgets, `ls00000409` UTF-16LE captions |
+| **PanelView Plus** | `.apa`, `.mer`, `.gfx`, `.ggfx` | Chunked FTView LZSS unpacking, `Settings`/`Contents` screen dimensions, affine/RECT widgets, `ls00000409` UTF-16LE captions |
 | **FactoryTalk Optix** | `.optix`, `.yaml` | 4-hop `RAEtherNetIPTag` -> `Station` -> `CommDriver` -> PLC tag cross-linking + 4-layer ISA-101 SVG P&ID |
 | **PanelBuilder32** | `.PBA`, `.PVA` | OLE2 `SUMMARY`, `TAGS_AND_DEVICES`, `MSGTXT`, `SCREENVIEWS`, `OBJECTS`; `.PVA` `HWCFG` + CP850 runtime strings/alarms |
 | **Studio 5000 View Designer** | `.vpd` | Cleartext `META-INF/MANIFEST.MF` version, encryption status, and embedded asset inventory (`Documents/*.pdf`, `Images/res/*.vg`) with `OA004` — no AES-GCM decryption keys |

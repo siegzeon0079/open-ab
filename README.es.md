@@ -2,6 +2,8 @@
 
 # open-ab
 
+> **Desarrollo inicial (0.x):** El proyecto está en una etapa temprana; los formatos compatibles, las funciones y las API pueden cambiar entre versiones.
+
 [![CI](https://github.com/siegzeon0079/open-ab/actions/workflows/ci.yml/badge.svg)](https://github.com/siegzeon0079/open-ab/actions/workflows/ci.yml)
 [![Pages](https://github.com/siegzeon0079/open-ab/actions/workflows/pages.yml/badge.svg)](https://github.com/siegzeon0079/open-ab/actions/workflows/pages.yml)
 [![Licencia: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
