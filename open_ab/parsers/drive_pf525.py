@@ -202,6 +202,7 @@ def parse_pf525_iuux(data: bytes, source_name: str = "") -> DriveUnitInfo:
     """Parse a PowerFlex 525 OPC ZIP-in-ZIP .iuux archive into DriveUnitInfo."""
     stem = Path(source_name).stem if source_name else "PowerFlex525_VFD"
     with zipfile.ZipFile(io.BytesIO(data), "r") as zf:
+        check_zip_limits(zf)
         header = _parse_header_xml(zf)
         dev_info, param_defs = _parse_iudx(zf)
         param_names, param_groups, group_names = _parse_dlf(zf)

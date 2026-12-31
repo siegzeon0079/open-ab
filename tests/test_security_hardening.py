@@ -16,6 +16,7 @@ from open_ab.containers.limits import (
 )
 from open_ab.exporters.csv_export import export_csv_bundle, sanitize_csv_cell
 from open_ab.ir.model import ControllerInfo, ProjectIR, TagInfo
+from open_ab.parsers import drive_pf525
 
 
 def _make_zip_bytes(names: list[str]) -> bytes:
@@ -81,6 +82,16 @@ def test_parse_xml_safe_rejects_dtd_and_entity(payload: str | bytes) -> None:
         parse_xml_safe(payload)
 
 
+@pytest.mark.parametrize(
+    "encoding",
+    ["utf-8", "utf-16-le", "utf-16-be", "utf-16", "utf-32-le", "utf-32-be", "utf-32"],
+)
+def test_parse_xml_safe_rejects_utf16_and_utf32_dtd(encoding: str) -> None:
+    payload = '  <!DOCTYPE r [<!ENTITY x "ok">]><r>&x;</r>'.encode(encoding)
+    with pytest.raises(ValueError, match="DTD/ENTITY"):
+        parse_xml_safe(payload)
+
+
 def test_parse_xml_safe_accepts_valid_xml() -> None:
     root = parse_xml_safe('<RSLogix5000Content SchemaRevision="1.0"><Controller Name="C1"/></RSLogix5000Content>')
     assert root.tag == "RSLogix5000Content"
@@ -128,3 +139,25 @@ def test_export_csv_bundle_neutralizes_formula_injection(tmp_path: Path) -> None
     assert "'=EVIL" in tags_csv
     assert "'@cmd" in tags_csv
     assert ",-42," in tags_csv
+
+
+@pytest.mark.parametrize(
+    ("limit_kwargs", "message"),
+    [
+        ({"max_members": 1}, "exceeding limit"),
+        ({"max_total_bytes": 3}, "declared uncompressed size"),
+    ],
+)
+def test_pf525_outer_archive_enforces_archive_budgets(
+    monkeypatch: pytest.MonkeyPatch,
+    limit_kwargs: dict[str, int],
+    message: str,
+) -> None:
+    raw = _make_zip_bytes(["one.bin", "two.bin"])
+
+    def _tiny_check(zf: zipfile.ZipFile) -> None:
+        check_zip_limits(zf, **limit_kwargs)
+
+    monkeypatch.setattr(drive_pf525, "check_zip_limits", _tiny_check)
+    with pytest.raises(ValueError, match=message):
+        drive_pf525.parse_pf525_iuux(raw)
