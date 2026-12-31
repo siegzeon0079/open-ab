@@ -54,6 +54,7 @@
 
   let manifest = null;
   let pyodideReady = null;
+  let loadSeq = 0;
   let currentViewerBlobUrl = null;
   let currentExports = null; // { name, html, json, plcopen, zipB64, urls }
 
@@ -162,27 +163,36 @@
     if (!manifest) return;
     const entry = manifest.demos.find((d) => d.id === demoId);
     if (!entry) return;
+    const seq = ++loadSeq;
     showError("");
-    const v = encodeURIComponent(manifest.build_hash || "dev");
-    const resp = await fetch(entry.html + "?v=" + v, { cache: "no-store" });
-    if (!resp.ok) {
-      showError(I18N[lang].errLoadDemo + ": " + entry.html);
-      return;
-    }
-    const htmlText = await resp.text();
-    setViewerHtml(htmlText);
-    currentExports = {
-      name: entry.id,
-      urls: {
-        html: entry.html + "?v=" + v,
-        json: entry.json + "?v=" + v,
-        l5x: (entry.l5x || ("demos/" + entry.id + ".L5X")) + "?v=" + v,
-        plcopen: entry.plcopen + "?v=" + v,
-        zip: entry.export_zip + "?v=" + v
+    try {
+      const v = encodeURIComponent(manifest.build_hash || "dev");
+      const resp = await fetch(entry.html + "?v=" + v, { cache: "no-store" });
+      if (seq !== loadSeq) return;
+      if (!resp.ok) {
+        showError(I18N[lang].errLoadDemo + ": " + entry.html);
+        return;
       }
-    };
-    exportSelect.disabled = false;
-    exportSelect.value = "";
+      const htmlText = await resp.text();
+      if (seq !== loadSeq) return;
+      setViewerHtml(htmlText);
+      currentExports = {
+        name: entry.id,
+        urls: {
+          html: entry.html + "?v=" + v,
+          json: entry.json + "?v=" + v,
+          l5x: (entry.l5x || ("demos/" + entry.id + ".L5X")) + "?v=" + v,
+          plcopen: entry.plcopen + "?v=" + v,
+          zip: entry.export_zip + "?v=" + v
+        }
+      };
+      exportSelect.disabled = false;
+      exportSelect.value = "";
+    } catch (err) {
+      if (seq === loadSeq) {
+        showError(err && err.message ? err.message : String(err));
+      }
+    }
   }
 
   async function ensurePyodide() {
@@ -224,12 +234,15 @@ if "/pkg" not in sys.path:
   }
 
   async function handleUserFile(file) {
+    const seq = ++loadSeq;
     showError("");
     let py = null;
     let inPath = null;
     try {
       py = await ensurePyodide();
+      if (seq !== loadSeq) return;
       const buf = new Uint8Array(await file.arrayBuffer());
+      if (seq !== loadSeq) return;
       const safeName = file.name.replace(/[^A-Za-z0-9_.-]+/g, "_");
       inPath = "/input/" + safeName;
       py.FS.mkdirTree("/input");
@@ -250,13 +263,16 @@ json.dumps({
 })
 `);
       const res = JSON.parse(resJson);
+      if (seq !== loadSeq) return;
       currentExports = { name: res.name, html: res.html, lazyPy: true };
       demoSelect.value = "";
       exportSelect.disabled = false;
       exportSelect.value = "";
       setViewerHtml(res.html);
     } catch (err) {
-      showError(I18N[lang].errLocalParse + ": " + (err && err.message ? err.message : String(err)));
+      if (seq === loadSeq) {
+        showError(I18N[lang].errLocalParse + ": " + (err && err.message ? err.message : String(err)));
+      }
     } finally {
       if (py && inPath) {
         try { py.FS.unlink(inPath); } catch (_) {}
@@ -370,7 +386,9 @@ _out
     }
   });
   fileInput.addEventListener("change", () => {
-    if (fileInput.files && fileInput.files[0]) handleUserFile(fileInput.files[0]);
+    const file = fileInput.files && fileInput.files[0];
+    fileInput.value = "";
+    if (file) handleUserFile(file);
   });
   dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("dragover"); });
   dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
@@ -387,12 +405,17 @@ _out
   });
 
   applyUi();
+  const startupLoadSeq = loadSeq;
   loadManifest()
     .then(() => {
-      if (manifest && manifest.demos && manifest.demos.length > 0) {
+      if (loadSeq === startupLoadSeq && manifest && manifest.demos && manifest.demos.length > 0) {
         return loadDemoById(manifest.demos[0].id);
       }
       return undefined;
     })
-    .catch((err) => showError(err && err.message ? err.message : String(err)));
+    .catch((err) => {
+      if (loadSeq === startupLoadSeq) {
+        showError(err && err.message ? err.message : String(err));
+      }
+    });
 })();
